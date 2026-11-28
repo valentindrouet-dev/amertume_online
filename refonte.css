@@ -144,9 +144,9 @@ body.ui-refonte .barre-onglets .pa-pilule .pt::before{content:'';position:absolu
  body.ui-refonte.carte-pleine main.layout>.stack.left>.panel:has(#actors){flex:0 1 auto;min-height:96px;display:flex;flex-direction:column}
  body.ui-refonte.carte-pleine main.layout>.stack.left>.panel:has(#actors)>*{flex:none}
  body.ui-refonte.carte-pleine main.layout>.stack.left>.panel:has(#actors) #actors{flex:0 1 auto;min-height:0;overflow-y:auto;padding:2px}
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions{box-sizing:border-box;display:flex;flex-flow:row wrap;align-content:flex-start;align-items:flex-start;justify-content:space-between;gap:3.5px 4px;
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions{box-sizing:border-box;display:flex;flex-flow:row wrap;align-content:flex-start;align-items:flex-start;justify-content:space-between;gap:2px 4px;
   left:calc((100% - 790px) / 2);right:auto;margin:0;width:790px;min-width:0;max-width:none;height:192px;translate:var(--barre-dx,0px) var(--barre-dy,0px);transform:scale(var(--ech,1));transform-origin:50% 100%;
-  padding:104px 246px 0 184px;border:0;border-image:none;border-radius:0;background:none;
+  padding:104px 184px 0 184px;border:0;border-image:none;border-radius:0;background:none;
   box-shadow:none;filter:drop-shadow(0 8px 12px #00000080);color:var(--rf-encre);overflow:visible}
  /* Le dessin de la barre est posé par-dessus le portrait (qui passe dessous, z-index -1) et sous tout le reste : le portrait remplit le médaillon. */
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions::before{content:'';position:absolute;inset:0;background:url(img/ui/kit-barre-action.webp) 0 0/100% 100% no-repeat;pointer-events:none}
@@ -184,17 +184,20 @@ body.ui-refonte .barre-onglets .pa-pilule .pt::before{content:'';position:absolu
     sépare la première de la seconde. 7 px sous le trait, 7 px entre les rangées, 12 px au-dessus du bord : rien ne se touche. Les deux rangées, réparties, commencent et finissent au même endroit. */
  body.ui-refonte main.layout .barre-actions:not(.vide)>#attack-choices:not([hidden]),body.ui-refonte main.layout .barre-actions>#attack-row:not([hidden]),
  body.ui-refonte main.layout .barre-actions :is(#etat-actions,#actions-contexte:not(:empty)){display:contents}
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions::after{content:'';flex:0 0 100%;height:0;order:2}
- body.ui-refonte main.layout .barre-actions :is(#attack-choices,#attack-row,#etat-actions,#actions-contexte)>*,body.ui-refonte main.layout .barre-actions>.emplacement.r2{order:3}
- body.ui-refonte main.layout .barre-actions #attack-choices>button:not([data-genre=bonus]),body.ui-refonte main.layout .barre-actions>.emplacement.r1{order:1}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions::after{content:'';flex:0 0 100%;height:0;order:200}
+ body.ui-refonte main.layout .barre-actions :is(#attack-choices,#attack-row,#etat-actions,#actions-contexte)>*,body.ui-refonte main.layout .barre-actions>.emplacement.r2{order:300}
+ body.ui-refonte main.layout .barre-actions #attack-choices>button:not([data-genre=bonus]),body.ui-refonte main.layout .barre-actions>.emplacement.r1{order:100}
+ /* v1.437 — Chaque bouton et chaque place libre porte sa place en ligne (order : 100 + place sur la première rangée, 300 + place sur la seconde ; tailleRondsBarre). */
  body.ui-refonte main.layout .barre-actions .barre-sep{display:none}
  /* Une place libre : le support beige, estompé. */
- body.ui-refonte main.layout .barre-actions>.emplacement{display:block;flex:none;width:var(--b2,31px);height:var(--b2,31px);background:url(img/ui/kit-btn-autre.webp) center/100% 100% no-repeat;opacity:.5}
- body.ui-refonte main.layout .barre-actions>.emplacement.r1{width:var(--b1,38px);height:var(--b1,38px)}
+ body.ui-refonte main.layout .barre-actions>.emplacement{display:block;flex:none;width:var(--b2,33px);height:var(--b2,33px);background:url(img/ui/kit-btn-autre.webp) center/100% 100% no-repeat;opacity:.5}
+ body.ui-refonte main.layout .barre-actions>.emplacement.r1{width:var(--b1,40px);height:var(--b1,40px)}
+ body.ui-refonte main.layout .barre-actions>.emplacement.cible-place,body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond.cible-place{opacity:1;outline:2px solid #C79A3B;outline-offset:1px}
+ body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond.deplace{position:relative;z-index:6;pointer-events:none;opacity:.9;filter:drop-shadow(0 4px 6px #00000080);cursor:grabbing}
  /* Un bouton : son support carré, tel que dessiné (l'arrondi du bouton reste en deçà du sien, pour ne pas le rogner), l'icône au centre. */
- body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond{--t:var(--b2,31px);flex:none;width:var(--t);height:var(--t);margin:0;padding:0;border:0;border-radius:11%;
+ body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond{--t:var(--b2,33px);touch-action:none;flex:none;width:var(--t);height:var(--t);margin:0;padding:0;border:0;border-radius:11%;
   background:url(img/ui/kit-btn-autre.webp) center/100% 100% no-repeat;box-shadow:none;font-size:calc(var(--t)*.46);color:#3a2e22}
- body.ui-refonte main.layout .map-panel .barre-actions #attack-choices>button.btn-action.rond.rond:not([data-genre=bonus]){--t:var(--b1,38px)}
+ body.ui-refonte main.layout .map-panel .barre-actions #attack-choices>button.btn-action.rond.rond:not([data-genre=bonus]){--t:var(--b1,40px)}
  body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond[data-genre=action]{background-image:url(img/ui/kit-btn-action.webp)}
  body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond[data-genre=maitrise]{background-image:url(img/ui/kit-btn-maitrise.webp)}
  body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond[data-genre=mouvement]{background-image:url(img/ui/kit-btn-mouvement.webp)}
@@ -219,16 +222,25 @@ body.ui-refonte .barre-onglets .pa-pilule .pt::before{content:'';position:absolu
  body.ui-refonte .portrait-actif .pa-token{z-index:-1;left:-161.5px;top:-8px;right:auto;bottom:auto;transform:none;width:126px;height:126px;border:0;border-radius:50%;overflow:hidden;box-shadow:none;
   background:color-mix(in srgb,var(--teinte,var(--rf-vert)) 24%,#F3E7D3);font-size:54px}
  body.ui-refonte .portrait-actif .pa-token.enemy{background:color-mix(in srgb,var(--rf-rouge) 24%,#F3E7D3)}
- /* Au bout de la barre, sous le trait : trois grands boutons de 60 px sur le support beige — Inventaire, Talents, et un libre. */
- body.ui-refonte main.layout .barre-actions>.gros-boutons{display:flex;gap:9px;position:absolute;left:558px;top:112px}
+ /* Au bout de la barre, sous le trait : deux grands boutons de 60 px sur le support beige — Inventaire et Talents, ceux de la fiche. L'ancien bouton d'inventaire de la
+    rangée ne se montre plus dans la barre dessinée. */
+ body.ui-refonte main.layout .barre-actions>.gros-boutons{display:flex;gap:9px;position:absolute;left:622px;top:112px}
  body.ui-refonte main.layout .barre-actions>.gros-boutons>*{display:grid;place-items:center;box-sizing:border-box;width:60px;height:60px;margin:0;padding:0;border:0;border-radius:11%;
   background:url(img/ui/kit-btn-autre.webp) center/100% 100% no-repeat;box-shadow:none;color:#3a2e22;transform:none}
  body.ui-refonte main.layout .barre-actions>.gros-boutons>.gros-vide{opacity:.5}
  body.ui-refonte main.layout .barre-actions>.gros-boutons>button:hover{filter:brightness(1.08)}
+ body.ui-refonte main.layout .barre-actions>.gros-boutons>button.absente{opacity:.5}
  body.ui-refonte main.layout .barre-actions>.gros-boutons svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
- body.ui-refonte main.layout .barre-actions>.gros-boutons img{width:40px;height:40px;object-fit:contain}
- body.ui-refonte main.layout .map-panel .barre-actions button#inventaire-table.btn-action.rond.rond{--t:60px;position:absolute;left:558px;top:112px;z-index:1}
- body.ui-refonte main.layout .map-panel .barre-actions button#inventaire-table svg{width:32px;height:32px}
+ body.ui-refonte main.layout .barre-actions>.gros-boutons img{width:42px;height:42px;object-fit:contain}
+ body.ui-refonte main.layout .map-panel .barre-actions button#inventaire-table{display:none}
+ /* v1.437 — Le focus : une petite sphère (img/ui/kit-focus.webp, 49 × 56 px) au coin inférieur droit du médaillon, le jeton de la cible dans son anneau.
+    Désignée : pleine ; prise d'elle-même par la prochaine attaque : un peu estompée. */
+ body.ui-refonte .portrait-actif .pa-focus{position:absolute;left:-74px;top:74px;width:49px;height:56px;background:url(img/ui/kit-focus.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 2px 3px #00000073)}
+ body.ui-refonte .portrait-actif .pa-focus-image{position:absolute;z-index:-1;left:3.5px;top:10.2px;width:42px;height:42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--teinte,var(--rf-vert)) 24%,#F3E7D3);color:var(--teinte,var(--rf-vert));font:700 22px/1 'Killam',Georgia,serif}
+ body.ui-refonte .portrait-actif .pa-focus-image.enemy{background:color-mix(in srgb,var(--rf-rouge) 24%,#F3E7D3);color:var(--rf-rouge)}
+ body.ui-refonte .portrait-actif .pa-focus-image img{width:100%;height:100%;object-fit:cover}
+ body.ui-refonte .portrait-actif .pa-focus.auto .pa-focus-image{opacity:.72}
 }
 
 /* ---------- v1.434 — Journal : chaque ligne dans une vignette (img/ui/kit-j-*.webp). Celles de la troupe et de ses alliés portent leur flèche à gauche
@@ -394,3 +406,6 @@ body.ui-refonte #accueil-page .accueil-cherche input{box-shadow:none}
 body.ui-refonte #accueil-page .accueil-vues button{border:1px solid transparent;border-image:var(--k-bouton);background:none;border-radius:0}
 body.ui-refonte #accueil-page .accueil-vues button.on{border-image:var(--k-bouton-or);color:#FFF8EA}
 body.ui-refonte #accueil-page #accueil-actifs .accueil-heros::before{content:'';position:absolute;top:2px;left:11px;right:11px;height:4px;border-radius:0 0 3px 3px;background:var(--teinte);pointer-events:none}
+/* v1.437 — L'indice de performance dans la bande du menu (placé par placeIndicePerf, editor.js) : plus fin, sans ombre. */
+body.ui-refonte .indice-perf{padding:2px 4px 2px 9px;gap:7px;border-color:#B8935A8c;background:#1919178c;box-shadow:none;font-size:12.5px}
+body.ui-refonte .indice-perf .indice-perf-fermer{width:17px;height:17px;font:700 12px/17px system-ui}

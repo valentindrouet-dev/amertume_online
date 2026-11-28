@@ -7787,9 +7787,9 @@ poseJournalTranslucide();
 const HABILLAGE_CLE='amertume-habillage';
 const habillageVoulu=()=>{try{return localStorage.getItem(HABILLAGE_CLE)!=='0'}catch(e){return true}};
 function poseHabillage(){const on=habillageVoulu(),avant=document.body.classList.contains('ui-refonte'),pris=on&&!document.body.classList.contains('sombre');
- document.body.classList.toggle('ui-refonte',pris);const b=$('habillage-switch');if(b)b.textContent=on?'Désactiver':'Activer';
+ document.body.classList.toggle('ui-refonte',pris);if(typeof placeIndicePerf==='function')requestAnimationFrame(placeIndicePerf);const b=$('habillage-switch');if(b)b.textContent=on?'Désactiver':'Activer';
  // La hauteur de l'en-tête change : la Table se recale.
- if(pris!==avant&&typeof placeTablePleine==='function')requestAnimationFrame(()=>{placeTablePleine();if(typeof applyMapZoom==='function')applyMapZoom();if(typeof render==='function')render();if(typeof placeMvtCle!=='undefined'){placeMvtCle='';if(typeof placeBarreMouvement==='function')placeBarreMouvement()}})}
+ if(pris!==avant&&typeof placeTablePleine==='function')requestAnimationFrame(()=>{placeTablePleine();if(typeof applyMapZoom==='function')applyMapZoom();if(typeof render==='function')render();placeIndicePerf();if(typeof placeMvtCle!=='undefined'){placeMvtCle='';if(typeof placeBarreMouvement==='function')placeBarreMouvement()}})}
 poseHabillage();
 {const t=applyTheme;applyTheme=function(...x){const o=t.apply(this,x);poseHabillage();return o}}
 $('habillage-switch').onclick=()=>{try{localStorage.setItem(HABILLAGE_CLE,habillageVoulu()?'0':'1')}catch(e){}poseHabillage()};
@@ -9359,13 +9359,19 @@ function enteteTalent(d,t,o={}){const nomP=d.querySelector(':scope>.talent-bulle
    jusqu'à 50 ms, à l'orange jusqu'à 150 ms, au rouge au-delà. Sa croix le cache sur cet appareil ; les Réglages le rendent. */
 const INDICE_PERF_CLE='amertume-indice-perf';
 function indicePerfVoulu(){try{return localStorage.getItem(INDICE_PERF_CLE)!=='0'}catch(e){return true}}
+/* v1.437 : avec l'habillage, l'indice se tient dans la bande sombre des onglets du menu, à droite, centré sur sa hauteur ; il la suit quand la page défile.
+   Sans l'habillage, en bas à gauche comme avant. */
+function placeIndicePerf(){const e=$('indice-perf');if(!e)return;const n=document.querySelector('body.ui-refonte>header>nav.tabs'),r=n&&n.offsetParent?n.getBoundingClientRect():null;
+ if(!r){['left','right','top','bottom'].forEach(k=>e.style[k]='');return}
+ e.style.left='auto';e.style.bottom='auto';e.style.right=Math.max(8,Math.round(innerWidth-r.right+16))+'px';e.style.top=Math.round(r.top+(r.height-e.offsetHeight)/2)+'px'}
+addEventListener('resize',placeIndicePerf);addEventListener('scroll',placeIndicePerf,{passive:true});
 function poseIndicePerf(){const mj=typeof mjIci==='function'&&mjIci(),b=$('indice-perf');
  if(!mj||!indicePerfVoulu()){if(b)b.remove();return}
  if(b)return;const e=document.createElement('div');e.id='indice-perf';e.className='indice-perf';e.setAttribute('role','status');
  const pt=document.createElement('i'),ips=document.createElement('b'),max=document.createElement('span'),x=document.createElement('button');
  x.type='button';x.className='indice-perf-fermer';x.textContent='×';x.setAttribute('aria-label','Masquer l’indice de performance');
  x.onclick=()=>{try{localStorage.setItem(INDICE_PERF_CLE,'0')}catch(err){}poseIndicePerf();if($('bloc-perf')&&!$('bloc-perf').hidden)renderSettings()};
- e.append(pt,ips,max,x);document.body.append(e);
+ e.append(pt,ips,max,x);document.body.append(e);placeIndicePerf();
  // Dans la couche du dessus, comme le bandeau de version : au-dessus de l'arbre, des éditeurs, de tout ce qui s'ouvre.
  if(typeof e.showPopover==='function'){e.setAttribute('popover','manual');try{e.showPopover()}catch(err){}
   new MutationObserver(()=>{if(!e.isConnected||!e.matches(':popover-open'))return;const n=document.querySelectorAll('dialog[open]').length;
@@ -9375,7 +9381,7 @@ function poseIndicePerf(){const mj=typeof mjIci==='function'&&mjIci(),b=$('indic
  const pas=t=>{if(!e.isConnected)return;images.push(t);while(images.length&&t-images[0]>2000)images.shift();
   // La première lecture attend une seconde pleine : un compte partiel afficherait trop peu d'images.
   if(t-affiche>=500&&t-images[0]>=1000){affiche=t;let n=0,m=0;for(let k=1;k<images.length;k++){const d=images[k]-images[k-1];if(d>2000)continue;if(d>m)m=d;if(t-images[k]<=1000)n++}
-   ips.textContent=n+' i/s';max.textContent=Math.round(m)+' ms';e.classList.toggle('moyen',m>50&&m<=150);e.classList.toggle('mauvais',m>150)}
+   ips.textContent=n+' i/s';max.textContent=Math.round(m)+' ms';placeIndicePerf();e.classList.toggle('moyen',m>50&&m<=150);e.classList.toggle('mauvais',m>150)}
   requestAnimationFrame(pas)};
  requestAnimationFrame(pas)}
 poseIndicePerf();document.addEventListener('amertume-mj-change',poseIndicePerf);
@@ -10414,7 +10420,8 @@ function coutTotalSpherier(classe){const tot={};talentsSphere(classe).forEach(t=
 /* v1.400, v1.401 — Les touches 1 à 9 jouent la ligne du haut de la barre d'actions (attaques et talents) : ses neuf premiers ronds
    affichés, dans l'ordre où on les lit, portent leur chiffre (écrans à clavier) et répondent à la touche de même rang — celle du haut du clavier, sans Maj même en AZERTY, ou
    celle du pavé. Un rond grisé garde son chiffre et ne répond pas. Rien en dehors de la Table, ni fenêtre ouverte, ni en écrivant. */
-function rondsDeLaBarre(){return [...document.querySelectorAll('section.attack-card .choix-attaques button.btn-action')].filter(b=>!b.hidden&&b.offsetParent)}
+// v1.437 : dans l'ordre des places de la barre, quand ses boutons en ont une (index.html, tailleRondsBarre).
+function rondsDeLaBarre(){return [...document.querySelectorAll('section.attack-card .choix-attaques button.btn-action')].filter(b=>!b.hidden&&b.offsetParent).sort((x,y)=>(+x.dataset.place||0)-(+y.dataset.place||0))}
 function numeroteBarre(){const l=rondsDeLaBarre();
  document.querySelectorAll('section.attack-card button[data-touche]').forEach(b=>{const i=l.indexOf(b);if(i<0||i>8)delete b.dataset.touche});
  l.slice(0,9).forEach((b,i)=>{const n=String(i+1);if(b.dataset.touche!==n)b.dataset.touche=n})}

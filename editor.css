@@ -5149,3 +5149,5 @@ body:not(.ui-refonte) .barre-actions>.poignee-coin{display:none}
 .barre-actions>.barre-onglets{display:flex;justify-content:center;align-items:center;gap:10px;width:100%}
 .barre-onglets>.onglet{display:none;align-items:center;gap:6px}
 .barre-onglets>.onglet:has(.pa-pilule>.pt,.etat-tete,.cellule-plasma:not([hidden]),#barre-mouvement:not([hidden]),#barre-mvt-bonus:not([hidden])){display:flex}
+.portrait-actif .pa-focus{display:none}
+body.ui-refonte .portrait-actif .pa-focus{display:block}
