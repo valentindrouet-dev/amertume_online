@@ -185,6 +185,12 @@ body.ui-refonte .barre-onglets .pa-pilule .pt::before{content:'';position:absolu
  body.ui-refonte.actions-autrui main.layout .map-panel>.attack-card.barre-actions,
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions:not(:has(button:not([hidden]))){display:none}
  body.ui-refonte main.layout .barre-actions>.portrait-actif{position:absolute;left:184px;right:34px;top:41px;height:54px;width:auto;min-width:0;gap:8px}
+ /* v1.451 : Dégâts et DEF à gauche de la jauge, icônes de 40 px, chiffre cerné comme sur la fiche. */
+ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres{flex:none;display:flex;gap:2px;margin:0;align-items:center}
+ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-ico{width:40px;height:40px}
+ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile .ecu{width:33px;height:40px}
+ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile.avec-icone strong{font-size:21px}
+ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile .ecu b{font-size:17px}
  body.ui-refonte .portrait-actif .pa-pv{min-width:90px}
  /* Les deux rangées (voir tailleRondsBarre, index.html) : les boutons des deux groupes deviennent ceux de la barre ; un retour à la ligne (::after)
     sépare la première de la seconde. 7 px sous le trait, 7 px entre les rangées, 12 px au-dessus du bord : rien ne se touche. Les deux rangées, réparties, commencent et finissent au même endroit. */
@@ -249,6 +255,8 @@ body.ui-refonte .barre-onglets .pa-pilule .pt::before{content:'';position:absolu
  body.ui-refonte .portrait-actif .pa-focus-image.enemy{background:color-mix(in srgb,var(--rf-rouge) 24%,#F3E7D3);color:var(--rf-rouge)}
  body.ui-refonte .portrait-actif .pa-focus-image img{width:100%;height:100%;object-fit:cover}
  body.ui-refonte .portrait-actif .pa-focus.auto .pa-focus-image{opacity:.72}
+ /* v1.451 : le focus sur un adversaire standard, en gris (kit-focus-gris), comme sa barre. */
+ body.ui-refonte .portrait-actif .pa-focus.standard{background-image:url(img/ui/kit-focus-gris.webp)}
 }
 
 /* ---------- v1.434 — Journal : chaque ligne dans une vignette (img/ui/kit-j-*.webp). Celles de la troupe et de ses alliés portent leur flèche à gauche
@@ -256,13 +264,12 @@ body.ui-refonte .barre-onglets .pa-pilule .pt::before{content:'';position:absolu
    de personne, tient dans une barre sans flèche. La variété suit le ton : soin en vert, talent et état en mauve, attaque et dégâts en gris au
    losange rouge, butin, compétence et analyse en or, le reste en simple. Le cadre s'étire en neuf zones ; la flèche, posée au milieu du bord, ne se déforme pas. ---------- */
 body.ui-refonte main.layout #journal{border:1px solid transparent;border-image:var(--k-champ);border-radius:10px;background:none;box-shadow:none}
+/* v1.451 : un jour sous la dernière vignette, avant le bord. */
+body.ui-refonte main.layout #journal>li:last-child{margin-bottom:8px}
+/* v1.451 : une seule vignette, le beige de la planche, quel que soit le ton de la ligne. */
 body.ui-refonte main.layout #journal>li.j-entry{--v:url(img/ui/kit-j-simple.webp);--v-g:url(img/ui/kit-j-simple-g.webp);--v-d:url(img/ui/kit-j-simple-d.webp);
- position:relative;flex:none;box-sizing:border-box;min-height:40px;margin:2px 14px;padding:8px 14px;border:1px solid transparent;border-image:url(img/ui/kit-j-annonce.webp) 60 fill/20px stretch;border-radius:0;background:none;
+ position:relative;flex:none;box-sizing:border-box;min-height:40px;margin:2px 14px;padding:8px 14px;border:1px solid transparent;border-image:var(--v) 40 fill/8.8px stretch;border-radius:0;background:none;
  font:13.5px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--rf-encre)}
-body.ui-refonte main.layout #journal>li.j-entry:is(.ton-soin){--v:url(img/ui/kit-j-vert.webp);--v-g:url(img/ui/kit-j-vert-g.webp);--v-d:url(img/ui/kit-j-vert-d.webp)}
-body.ui-refonte main.layout #journal>li.j-entry:is(.ton-talent,.ton-etat){--v:url(img/ui/kit-j-mauve.webp);--v-g:url(img/ui/kit-j-mauve-g.webp);--v-d:url(img/ui/kit-j-mauve-d.webp)}
-body.ui-refonte main.layout #journal>li.j-entry:is(.ton-attaque,.ton-degats){--v:url(img/ui/kit-j-gris.webp);--v-g:url(img/ui/kit-j-gris-g.webp);--v-d:url(img/ui/kit-j-gris-d.webp)}
-body.ui-refonte main.layout #journal>li.j-entry:is(.ton-butin,.ton-competence,.ton-reveal){--v:url(img/ui/kit-j-or.webp);--v-g:url(img/ui/kit-j-or-g.webp);--v-d:url(img/ui/kit-j-or-d.webp)}
 /* À gauche : une parole de joueur, ou une ligne qui commence par le nom de quelqu'un de la troupe. */
 /* v1.442 : planche 795 — la flèche entière (80×112 de la planche, à 0,22 comme le cadre), sans fondu : elle dépasse de 7,7 px, son bord droit recouvre celui du cadre. */
 body.ui-refonte main.layout #journal>li.j-entry:is(.j-chat,:has(>.j-name:first-child)){margin:2px 22px 2px 12px;padding:8px 14px;border-image:var(--v) 40 fill/8.8px stretch}

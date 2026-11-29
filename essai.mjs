@@ -267,8 +267,14 @@ try{
     const R=document.querySelector('#arbres .arbre-roue'),q=id=>{const e=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="'+id+'"] .arbre-rond');return e&&e.getBoundingClientRect()},I=q('ef-init'),G=q('ef-g10'),M=q('ef-m10'),o={};
     o.frise=!!R&&R.classList.contains('arbre-frise');o.gauche=!!(I&&G&&M)&&I.right<G.left&&I.right<M.left;o.dessus=!!(I&&G)&&G.bottom<I.top+I.height/2;o.dessous=!!(I&&M)&&M.top>I.top+I.height/2;
     o.marque=!!document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="ef-init"] .sat-rangee .sat-marque');o.fleche=!!R&&!!R.querySelector('.frise-fleche')&&R.querySelectorAll('.frise-accolade').length>=4;
-    arbresDialog.close();catalog.talents.splice(n0);Object.assign(a,avant);render();return o});
-   dit(r.absent||(r.frise&&r.gauche&&r.dessus&&r.dessous&&r.marque&&r.fleche),'arbre de talents en frise : initial à gauche, gros au-dessus, moyens dessous, Marques sous le talent',JSON.stringify(r))}
+    arbresDialog.close();
+    // v1.451 : chez le MJ, + ajoute une place à la rangée, − retire la dernière vide, ✕ sort un talent de l'arbre.
+    openArbresClasse('Gardien');await new Promise(ok=>setTimeout(ok,150));const pf0=JSON.stringify(catalog.placesFrise||{}),btn=()=>[...document.querySelectorAll('#arbres .frise-place-btn')];o.mj=btn().length>=4&&!!document.querySelector('#arbres .frise-retire');
+    btn()[0].click();o.plus=Object.values(catalog.placesFrise||{}).includes(3);btn()[1].click();o.moins=Object.values(catalog.placesFrise||{}).includes(2)&&!Object.values(catalog.placesFrise||{}).includes(3);
+    const x=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="ef-g10"] .frise-retire');if(x)x.click();o.retire=!!(catalog.talents.find(t=>t.id==='ef-g10')||{}).horsArbre;
+    arbresDialog.close();if(pf0==='{}')delete catalog.placesFrise;else catalog.placesFrise=JSON.parse(pf0);
+    catalog.talents=catalog.talents.filter(t=>!(t&&(String(t.id).startsWith('ef-')||(estVide(t)&&t.famille==='Gardien'&&!catalog.talents.slice(0,n0).includes(t)))));Object.assign(a,avant);render();return o});
+   dit(r.absent||(r.frise&&r.gauche&&r.dessus&&r.dessous&&r.marque&&r.fleche&&r.mj&&r.plus&&r.moins&&r.retire),'arbre de talents en frise : initial à gauche, gros au-dessus, moyens dessous, Marques sous le talent ; chez le MJ, + / − / ✕',JSON.stringify(r))}
   // v1.450 : le Feu qui brûle, un soin, de l'Armure, un critique jouent leur planche sur le socle.
   {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};const hp0=e.hp,arm0=e.armure,st0=[...(e.states||[])];vfxRecents.clear();
     const vu=n=>document.querySelectorAll('#floaters .vfx-'+n).length;e.hp=Math.max(1,e.hp-2);applyHeal(e,1);o.soin=vu('soin');donneArmure(e,1);o.bouclier=vu('bouclier');subitDegatsEtat(e,'Feu',0);o.brulure=vu('etat-brulure');
@@ -341,7 +347,7 @@ try{
    const bord=l=>[Math.round(Math.min(...l.map(q=>q.left))),Math.round(Math.max(...l.map(q=>q.right)))];v.r1=bord(r1);v.r2=bord(r2);v.bas=Math.round((B.getBoundingClientRect().bottom-Math.max(...r2.map(q=>q.bottom)))/(B.getBoundingClientRect().height/192));
    log(h.name+' fouille.',{ton:'carte',toujours:true});const lg=document.getElementById('journal').lastElementChild,cg=getComputedStyle(lg);log(nomNum(e)+' grogne.',{ton:'etat',toujours:true});const ld=document.getElementById('journal').lastElementChild,cd=getComputedStyle(ld);
    v.gauche=cg.borderImageSource.includes('kit-j-simple')&&parseFloat(cg.marginLeft)<parseFloat(cg.marginRight)&&getComputedStyle(lg,'::before').backgroundImage.includes('kit-j-simple-g')&&getComputedStyle(lg,'::before').maskImage==='none';
-   v.droite=cd.borderImageSource.includes('kit-j-mauve')&&parseFloat(cd.marginLeft)>parseFloat(cd.marginRight)&&getComputedStyle(ld,'::before').backgroundImage.includes('kit-j-mauve-d');lg.remove();ld.remove();
+   v.droite=cd.borderImageSource.includes('kit-j-simple')&&parseFloat(cd.marginLeft)>parseFloat(cd.marginRight)&&getComputedStyle(ld,'::before').backgroundImage.includes('kit-j-simple-d');lg.remove();ld.remove();
    v.titre=getComputedStyle(document.getElementById('carte-titre')).fontSize==='0px';
    // v1.442 : au contact, la planche de l'arme sur la cible — une épée taille, une lance perce, une masse frappe.
    {const n0=activeAttack(h).name,f=nom=>vfxArme({hero:false,weapons:[],attacks:[{name:nom}]});v.vfx=[vfxArme(h),f('Lance rouillée'),f('Masse'),f('Morsure'),f('Griffes')];

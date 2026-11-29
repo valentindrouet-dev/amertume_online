@@ -5173,3 +5173,19 @@ body.ui-refonte .portrait-actif .pa-focus{display:block}
 .arbre-roue.arbre-frise>.roue-moyen .arbre-rond,.arbre-roue.arbre-frise>.arbre-place-groupe.roue-moyen,.arbre-roue.arbre-frise>.arbre-noeud.choisi.roue-moyen::after{width:84px;height:84px}
 .arbres-cols:has(.arbre-roue.arbre-frise){flex-direction:column;flex-wrap:nowrap;align-items:stretch}
 .arbres-cols:has(.arbre-roue.arbre-frise)>.arbre-col{flex:none;min-width:0;width:auto}
+/* v1.451 : PV pleins contre la Nécrose — la jonction est droite, pas arrondie au milieu de la jauge. */
+:is(.lifebar,#pv-layer .pv,#hpbar):has(>.pv-necrose.jointe)>:is(i,.lifebar-fill,#hpfill){border-top-right-radius:0!important;border-bottom-right-radius:0!important}
+/* v1.451 : hors habillage, pas de Dégâts ni de DEF dans la barre sombre. */
+body:not(.ui-refonte) .portrait-actif>.pa-chiffres{display:none}
+/* v1.451 : au survol d'une attaque, au-dessus de chaque combattant qu'elle viserait, une flèche dorée qui monte et descend. */
+#map-view .token.vise-survol::after{content:'';position:absolute;left:50%;bottom:calc(100% + 4px);width:max(14px,calc(var(--token)*.34));height:max(16px,calc(var(--token)*.4));transform:translateX(-50%);
+ background:linear-gradient(#f2c14e,#c99a3c);clip-path:polygon(30% 0,70% 0,70% 48%,100% 48%,50% 100%,0 48%,30% 48%);pointer-events:none;animation:vise-fleche .7s ease-in-out infinite alternate}
+@keyframes vise-fleche{from{transform:translate(-50%,-6px)}to{transform:translate(-50%,2px)}}
+@media (prefers-reduced-motion:reduce){#map-view .token.vise-survol::after{animation:none}}
+/* v1.451 : la carte d'un aventurier à la largeur de ce qu'elle porte — plus de place vide à droite de ses derniers boutons. */
+#hero-grid>.hero-vignette{justify-self:start;width:max-content;max-width:100%}
+/* v1.451 — L'arbre en frise, chez le MJ : + et − au bout des rangées, ✕ au coin d'un talent (au survol). */
+.arbre-roue.arbre-frise>.frise-place-btn{position:absolute;z-index:3;transform:translate(-50%,-50%);width:22px;height:22px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:700 14px/20px system-ui;cursor:pointer;opacity:.7}
+.arbre-roue.arbre-frise>.frise-place-btn:hover{opacity:1;border-color:#c99a3c}
+.arbre-roue.arbre-frise .arbre-rond>.frise-retire{position:absolute;z-index:4;top:-8px;right:-8px;width:22px;height:22px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--red,#b8352f);font:700 12px/20px system-ui;cursor:pointer;opacity:0;pointer-events:auto}
+.arbre-roue.arbre-frise>.arbre-noeud:hover .arbre-rond>.frise-retire,.arbre-roue.arbre-frise .arbre-rond>.frise-retire:focus-visible{opacity:1}

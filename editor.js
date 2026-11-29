@@ -2485,7 +2485,9 @@ function ouvrirBulle(ancre,contenu,classe){const suite=!!bulleEl||performance.no
     sur la page, elle passerait sous la fenêtre. */
  bulleEl.append(contenu);(ancre.closest('dialog[open]')||document.body).append(bulleEl);bulleAncre=ancre;
  /* v1.439 — Le genre de la bulle, pour sa teinte (refonte.css) : celui du bouton survolé dans la barre d'action, sinon le type du talent qu'elle décrit. */
- {const g=ancre.closest&&ancre.closest('[data-genre]'),m=!g&&/(?:^|\s)t-(act|abon|mvt|reac|pass|mait)(?:\s|$)/.exec([contenu,...contenu.querySelectorAll('[class*="t-"]')].map(e=>e.className).find(c=>/(?:^|\s)t-(act|abon|mvt|reac|pass|mait)(?:\s|$)/.test(c))||'');
+ /* v1.451 : la bulle d'un combattant ne prend pas la teinte du premier talent qu'elle liste : grise pour un adversaire standard, beige sinon. */
+ if(contenu.classList&&contenu.classList.contains('bulle-combattant-corps')){if(contenu.classList.contains('k-standard'))bulleEl.dataset.genre='passif'}
+ else{const g=ancre.closest&&ancre.closest('[data-genre]'),m=!g&&/(?:^|\s)t-(act|abon|mvt|reac|pass|mait)(?:\s|$)/.exec([contenu,...contenu.querySelectorAll('[class*="t-"]')].map(e=>e.className).find(c=>/(?:^|\s)t-(act|abon|mvt|reac|pass|mait)(?:\s|$)/.test(c))||'');
   const genre=g?g.dataset.genre:m?{act:'action',abon:'bonus',mvt:'mouvement',reac:'reaction',pass:'passif',mait:'maitrise'}[m[1]]:'';if(genre)bulleEl.dataset.genre=genre}
  /* v1.400 — Maj tenue compare partout : toute bulle de pièce (Armurerie, magasin, butin, coffre, carte) se compare à ce que
     porte l'aventurier sélectionné, comme le faisaient déjà l'inventaire et le journal. Là où la bulle règle elle-même sa
@@ -7255,7 +7257,11 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
       son centre (t.orbite), et les joueurs le voient là. Décoché, l'arbre reprend le gabarit ; les places libres restent en mémoire. */
    const manuel=t=>!!(t&&t.orbite&&Number.isFinite(t.orbite.dx)&&Number.isFinite(t.orbite.dy));let enLibre=arbreLibre(classe);
    const lieu=(q,t,p)=>enLibre&&manuel(t)?{x:q.c0.x+t.orbite.dx,y:q.c0.y+t.orbite.dy}:p;
-   const plans=groupes.map((x,i)=>{const c0={x:i%2?-DX:0,y:i*DY},G=gabarit(i,x.g),P={},hors=[];
+   /* v1.451 — En frise, chaque rangée d'un palier a son nombre de places (2 d'office, de 0 à 8), que le MJ change par + et −
+      (catalog.placesFrise, par colonne, palier et rangée). Un talent au-delà des places se range après elles : rien ne se perd. */
+   const clePlaces=(g,l)=>(c.famille||'')+'|'+(c.voie||'')+'|'+g+'|'+l,nPlaces=(g,l)=>{const v=catalog.placesFrise&&catalog.placesFrise[clePlaces(g,l)];return Number.isInteger(v)&&v>=0&&v<=8?v:2};
+   const posePlaces=(g,l,n)=>{catalog.placesFrise={...(catalog.placesFrise||{}),[clePlaces(g,l)]:Math.max(0,Math.min(8,n))}};
+   const plans=groupes.map((x,i)=>{const c0={x:i%2?-DX:0,y:i*DY},G=ARBRE_FRISE?{gros:new Array(nPlaces(x.g,'gros')).fill(0),moyen:new Array(nPlaces(x.g,'moyen')).fill(0),r:RAYONS.n}:gabarit(i,x.g),P={},hors=[];
     ['gros','moyen'].forEach(ligne=>{const n=G[ligne].length,T=new Array(n).fill(null),attente=[],l=ligne==='gros'?x.gros:x.moyens;
      l.forEach(t=>{const k=Number(t.ordreArbre);if(Number.isInteger(k)&&k>=0&&k<n&&!T[k])T[k]=t;else attente.push(t)});
      attente.forEach(t=>{const k=T.indexOf(null);if(k>=0)T[k]=t;else hors.push([ligne,t])});P[ligne]=T});
@@ -7304,6 +7310,9 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
    const niveauA=a?palierOuvert(a,c.liste):Infinity;
    // v1.256 : le lien se dore à proportion des Marques dépensées dans le palier d'avant, sur celles qu'il demande.
    const partPalier=(g1,g2)=>a?Math.max(0,Math.min(1,marquesDuPalier(a,c.liste,g1)/(MARQUES_PALIER[g2]||1))):1;
+   // v1.451 : ✕ — le talent quitte l'arbre (il reste au catalogue), sa place reste, vide.
+   const retireFrise=(el,t)=>{const b=document.createElement('button');b.type='button';b.className='frise-retire';b.textContent='✕';b.title='Retirer « '+(t.name||'ce talent')+' » de l’arbre (il reste au catalogue)';b.setAttribute('aria-label',b.title);
+    b.draggable=false;b.onclick=e=>{e.stopPropagation();e.preventDefault();if(videDeLArbre(t))arbreChange()};(el.querySelector('.arbre-rond')||el).append(b)};
    const pose=(el,p,cls,x)=>{el.classList.add('roue-'+cls);if(x.cache)el.classList.add('hors-limite-mj');el.style.left=p.x+'px';el.style.top=p.y+'px';roue.append(el)};
    /* En placement libre, chez le MJ : un rond se prend et se pose où l'on veut ; près d'un autre centre, il change de palier ;
       lâché sur un centre, il reprend sa place du gabarit. Un clic sans bouger l'ouvre, comme avant. */
@@ -7348,7 +7357,14 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
      [['gros',-1],['moyen',1]].forEach(([l,s])=>{const n=q.F.R[l].length;if(!n)return;const p1=sh(enF(q,l,(e,j)=>j===0)),p2=sh(enF(q,l,(e,j)=>j===Math.min(1,n-1))),xl=p1.x-DF/2+8,xr=p2.x+DF/2-8;
       const ya=o.y+s*(l==='gros'?-Y_F.gros-DF/2-30:Y_F.moyen-DF/2-8),yt=o.y+s*24,ym=(ya+yt)/2,r=Math.min(14,(xr-xl)/4),c=sh(q.c0).x,f=v=>v.toFixed(1);
       const b=document.createElementNS(NS,'path');b.setAttribute('d','M'+f(xl)+' '+f(ya)+' Q'+f(xl)+' '+f(ym)+' '+f(xl+r)+' '+f(ym)+' L'+f(c-r)+' '+f(ym)+' Q'+f(c)+' '+f(ym)+' '+f(c)+' '+f(yt)+' Q'+f(c)+' '+f(ym)+' '+f(c+r)+' '+f(ym)+' L'+f(xr-r)+' '+f(ym)+' Q'+f(xr)+' '+f(ym)+' '+f(xr)+' '+f(ya));
-      b.setAttribute('class','frise-accolade');svg.append(b)})})}
+      b.setAttribute('class','frise-accolade');svg.append(b)})});
+    // Chez le MJ : + et − au bout de chaque rangée, pour ajouter une place ou retirer la dernière vide.
+    if(mj)plans.forEach(q=>{if(q.masque)return;[['gros',-1],['moyen',1]].forEach(([l])=>{const n=q.F.R[l].length,cx=sh(q.c0).x,y=sh({x:0,y:Y_F[l]}).y,x0=n?sh(enF(q,l,(e,j)=>j===Math.min(1,n-1))).x+DF/2+16:cx;
+     const bouton=(txt,dy,titre,agir)=>{const b=document.createElement('button');b.type='button';b.className='frise-place-btn';b.textContent=txt;b.title=titre;b.setAttribute('aria-label',titre);b.style.left=x0+'px';b.style.top=(y+dy)+'px';b.onclick=e=>{e.stopPropagation();agir()};roue.append(b)};
+     bouton('+',-13,'Ajouter une place '+(l==='gros'?'au-dessus':'en dessous')+' de la ligne',()=>{if(q.P[l].length>=8){note('Huit places au plus par rangée.');return}posePlaces(q.g,l,q.P[l].length+1);arbreChange()});
+     bouton('−',13,'Retirer la dernière place vide de cette rangée',()=>{const T=q.P[l];let k=-1;for(let j=T.length-1;j>=0;j--)if(!T[j]||estVide(T[j])){k=j;break}
+      if(k<0){note(T.length?'Toutes ces places sont prises : retire d’abord un talent (✕) pour libérer la sienne.':'Cette rangée n’a plus de place.');return}
+      const v=T[k];T.forEach((t,j)=>{if(t&&j>k&&!estVide(t))t.ordreArbre=j-1});posePlaces(q.g,l,T.length-1);if(v&&estVide(v))supprimeRondVide(v);else arbreChange()})})})}
    plans.forEach((x,i)=>{const g=x.g,c0=sh(x.c0);
     // Le chemin : de centre en centre, le niveau à mi-chemin (pas au premier) ; après le dernier, en pointillés vers le niveau suivant.
     if(ARBRE_FRISE){if(g>1)pastille(g,c0.x,c0.y,niveauA<g)}
@@ -7359,11 +7375,11 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
     if(x.masque)pose(repere(x.centre&&!estVide(x.centre)?x.centre:'mait'),cP,cL,x);
     else if(x.centre){const el=estVide(x.centre)?noeudVide(x.centre,c,false):noeudArbre(x.centre,c,libre);if(!estVide(x.centre))satellites(el,x.centre,'centre',i%2===0);
      else if(mj){const t=x.centre;el.onclick=()=>{if(lienDepuis){lienDepuis=null}ajouterDansArbre({famille:c.famille,voie:c.voie,pos:posDe(t),groupe:g,ordreArbre:ordreArbre(t),type:'act',centreGroupe:true,remplace:t.id})}}if(x.centre===initial)el.classList.add('racine');
-     if(mj)surDepot(el,g,'centre',x.centre===initial?null:x.centre);pose(el,cP,cL,x)}
+     if(mj){surDepot(el,g,'centre',x.centre===initial?null:x.centre);if(ARBRE_FRISE&&x.centre!==initial&&!estVide(x.centre))retireFrise(el,x.centre)}pose(el,cP,cL,x)}
     else if(mj&&(g>1||!(c.rang>0)))pose(place('centre',g,'centre'),cP,cL,x);
     const rond=(ligne,t,p)=>{let el;if(x.masque){pose(repere(estVide(t)?(ligne==='moyen'?'pass':'act'):t),sh(lieu(x,t,p)),ligne,x);return}if(!estVide(t)){el=noeudArbre(t,c,libre);satellites(el,t,ligne,i%2===0)}else{el=noeudVide(t,c,false);
       if(mj)el.onclick=()=>{if(lienDepuis){lienDepuis=null}ajouterDansArbre({famille:c.famille,voie:c.voie,pos:posDe(t),groupe:g,ordreArbre:ordreArbre(t),type:ligne==='moyen'?'pass':'act',remplace:t.id})}}
-     if(mj){surDepot(el,g,ligne,t);if(enLibre)glisseLibre(el,t,ligne,g)}pose(el,sh(lieu(x,t,p)),ligne,x)};
+     if(mj){surDepot(el,g,ligne,t);if(enLibre)glisseLibre(el,t,ligne,g);if(ARBRE_FRISE&&!estVide(t))retireFrise(el,t)}pose(el,sh(lieu(x,t,p)),ligne,x)};
     const ouF=(ligne,v,k)=>ARBRE_FRISE?slotF(x,ligne,k):autour(x.c0,v,ligne,x.G);
     ['gros','moyen'].forEach(ligne=>x.G[ligne].forEach((v,k)=>{const t=x.P[ligne][k],p=sh(ouF(ligne,v,k));
      // v1.323 : chez un aventurier, une place vide d'un palier visible garde sa bulle « ? », comme dans un palier masqué.
