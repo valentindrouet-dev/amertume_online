@@ -346,6 +346,12 @@ try{
     ouvrirBulle(b,d,'bulle-talent');const B=document.querySelector('.bulle'),c=B&&B.firstElementChild,v={cadre:!!c&&getComputedStyle(c).borderImageSource.includes('kit-bulle.webp'),pointe:!!B&&getComputedStyle(B,'::after').backgroundImage.includes('kit-bulle-pointe'),filet:!!c&&getComputedStyle(c,'::before').width==='3px'};fermerBulle();return v};
    const on=lit();document.getElementById('habillage-switch').click();const off=lit();document.getElementById('habillage-switch').click();return {on,off}});
   dit(r.on.cadre&&r.on.pointe&&r.on.filet&&!r.off.cadre&&!r.off.pointe,'infobulles : le cadre et la pointe de la planche, la teinte en filet ; le réglage rend celles d’avant',JSON.stringify(r))}
+ {const r=await p.evaluate(()=>{showPage('table');const B=document.querySelector('.map-panel>.barre-actions'),b=B.querySelector('#attack-choices button[data-genre]');if(!b)return null;const g0=b.dataset.genre,v={};
+   const ouvre=()=>{const d=document.createElement('div');d.className='talent-detail large bulle-action';d.textContent='Essai';ouvrirBulle(b,d,'bulle-talent');const L=document.querySelector('.bulle'),c=L.firstElementChild,o={g:L.dataset.genre,cadre:getComputedStyle(c).borderImageSource,pointe:getComputedStyle(L,'::after').backgroundImage,filet:getComputedStyle(c,'::before').display};fermerBulle();return o};
+   b.dataset.genre='reaction';v.rea=ouvre();b.dataset.genre=g0;
+   const t=document.createElement('div');t.className='talent-detail large t-mvt';t.textContent='Essai';ouvrirBulle(document.getElementById('round'),t,'bulle-talent');v.type=document.querySelector('.bulle').dataset.genre;fermerBulle();
+   const f=B.querySelector('.pa-focus');v.focus=f?Math.round(parseFloat(getComputedStyle(f).width)):'—';return v});
+  dit(!!r&&r.rea.g==='reaction'&&r.rea.cadre.includes('kit-bulle-reaction')&&r.rea.pointe.includes('kit-bulle-pointe-reaction')&&r.rea.filet==='none'&&r.type==='mouvement','infobulles teintées : la couleur du bouton survolé, sinon celle du type du talent',JSON.stringify(r))}
  // v1.427 : une seule famille de boîtes — toute image de l'habillage vient du kit (ou est le casque), et chaque fichier cité existe.
  {const r=await p.evaluate(async()=>{const css=await (await fetch('./refonte.css')).text(),urls=[...new Set([...css.matchAll(/url\(([^)]+)\)/g)].map(m=>m[1]))];
    const hors=urls.filter(u=>!/img\/ui\/(kit-[a-z-]+|casque)\.webp$/.test(u)),manque=[];for(const u of urls){const q=await fetch('./'+u,{method:'HEAD'});if(!q.ok)manque.push(u)}

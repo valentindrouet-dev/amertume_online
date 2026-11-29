@@ -233,11 +233,12 @@ body.ui-refonte .barre-onglets .pa-pilule .pt::before{content:'';position:absolu
  body.ui-refonte main.layout .barre-actions>.gros-boutons svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
  body.ui-refonte main.layout .barre-actions>.gros-boutons img{width:42px;height:42px;object-fit:contain}
  body.ui-refonte main.layout .map-panel .barre-actions button#inventaire-table{display:none}
- /* v1.437 — Le focus : une petite sphère (img/ui/kit-focus.webp, 49 × 56 px) au coin inférieur droit du médaillon, le jeton de la cible dans son anneau.
+ /* v1.437 — Le focus : une sphère (img/ui/kit-focus.webp) au coin inférieur droit du médaillon, le jeton de la cible dans son anneau.
     Désignée : pleine ; prise d'elle-même par la prochaine attaque : un peu estompée. */
- body.ui-refonte .portrait-actif .pa-focus{position:absolute;left:-74px;top:74px;width:49px;height:56px;background:url(img/ui/kit-focus.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 2px 3px #00000073)}
- body.ui-refonte .portrait-actif .pa-focus-image{position:absolute;z-index:-1;left:3.5px;top:10.2px;width:42px;height:42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
-  background:color-mix(in srgb,var(--teinte,var(--rf-vert)) 24%,#F3E7D3);color:var(--teinte,var(--rf-vert));font:700 22px/1 'Killam',Georgia,serif}
+ /* v1.439 : plus grande (72 × 82 px), descendue et poussée à droite, dans la place libre entre le médaillon, les boutons et le bas de la barre. */
+ body.ui-refonte .portrait-actif .pa-focus{position:absolute;left:-72px;top:63px;width:72px;height:82px;background:url(img/ui/kit-focus.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 2px 4px #00000073)}
+ body.ui-refonte .portrait-actif .pa-focus-image{position:absolute;z-index:-1;left:5px;top:14.8px;width:62px;height:62px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--teinte,var(--rf-vert)) 24%,#F3E7D3);color:var(--teinte,var(--rf-vert));font:700 30px/1 'Killam',Georgia,serif}
  body.ui-refonte .portrait-actif .pa-focus-image.enemy{background:color-mix(in srgb,var(--rf-rouge) 24%,#F3E7D3);color:var(--rf-rouge)}
  body.ui-refonte .portrait-actif .pa-focus-image img{width:100%;height:100%;object-fit:cover}
  body.ui-refonte .portrait-actif .pa-focus.auto .pa-focus-image{opacity:.72}
@@ -426,3 +427,25 @@ body.ui-refonte .bulle>.bulles-paliers>.talent-detail.grisee{filter:grayscale(.6
 /* La pointe : le morceau de bord de la planche, posé pour que son trait prolonge celui du cadre (3 px au-dessus du bas de la bulle). */
 body.ui-refonte .bulle::after{width:40px;height:23px;margin-left:-20px;top:calc(100% - 14.5px);border:0;background:url(img/ui/kit-bulle-pointe.webp) 0 0/100% 100% no-repeat}
 body.ui-refonte .bulle.dessous::after{top:auto;bottom:calc(100% - 14.5px);transform:scaleY(-1)}
+/* v1.439 — Teintées : la bulle d'un bouton de la barre d'action prend la couleur de son support (Action, Maîtrise, Mouvement, Réaction, Bonus, Passif) ; ailleurs, celle
+   du type du talent qu'elle décrit (data-genre, posé par ouvrirBulle). Cadres et pointes générés depuis ceux de la planche (kit-bulle-<genre>.webp,
+   kit-bulle-pointe-<genre>.webp) : bord à la couleur du bord du bouton, fond à celle de son centre éclaircie de moitié, reliefs gardés. Une bulle teintée n'a plus
+   de filet ; les objets et les bulles sans genre gardent le parchemin et leur filet. */
+body.ui-refonte .bulle[data-genre=action]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=action]>.bulles-paliers>.talent-detail,body.ui-refonte .bulle[data-genre=action].bulle-satellite .bulle-satellite-cadre{border-image-source:url(img/ui/kit-bulle-action.webp)!important}
+body.ui-refonte .bulle[data-genre=action]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite)::before,body.ui-refonte .bulle[data-genre=action]>.bulles-paliers>.talent-detail::before,body.ui-refonte .bulle[data-genre=action].bulle-satellite .bulle-satellite-cadre::before{display:none}
+body.ui-refonte .bulle[data-genre=action]::after{background-image:url(img/ui/kit-bulle-pointe-action.webp)}
+body.ui-refonte .bulle[data-genre=maitrise]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=maitrise]>.bulles-paliers>.talent-detail,body.ui-refonte .bulle[data-genre=maitrise].bulle-satellite .bulle-satellite-cadre{border-image-source:url(img/ui/kit-bulle-maitrise.webp)!important}
+body.ui-refonte .bulle[data-genre=maitrise]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite)::before,body.ui-refonte .bulle[data-genre=maitrise]>.bulles-paliers>.talent-detail::before,body.ui-refonte .bulle[data-genre=maitrise].bulle-satellite .bulle-satellite-cadre::before{display:none}
+body.ui-refonte .bulle[data-genre=maitrise]::after{background-image:url(img/ui/kit-bulle-pointe-maitrise.webp)}
+body.ui-refonte .bulle[data-genre=mouvement]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=mouvement]>.bulles-paliers>.talent-detail,body.ui-refonte .bulle[data-genre=mouvement].bulle-satellite .bulle-satellite-cadre{border-image-source:url(img/ui/kit-bulle-mouvement.webp)!important}
+body.ui-refonte .bulle[data-genre=mouvement]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite)::before,body.ui-refonte .bulle[data-genre=mouvement]>.bulles-paliers>.talent-detail::before,body.ui-refonte .bulle[data-genre=mouvement].bulle-satellite .bulle-satellite-cadre::before{display:none}
+body.ui-refonte .bulle[data-genre=mouvement]::after{background-image:url(img/ui/kit-bulle-pointe-mouvement.webp)}
+body.ui-refonte .bulle[data-genre=reaction]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=reaction]>.bulles-paliers>.talent-detail,body.ui-refonte .bulle[data-genre=reaction].bulle-satellite .bulle-satellite-cadre{border-image-source:url(img/ui/kit-bulle-reaction.webp)!important}
+body.ui-refonte .bulle[data-genre=reaction]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite)::before,body.ui-refonte .bulle[data-genre=reaction]>.bulles-paliers>.talent-detail::before,body.ui-refonte .bulle[data-genre=reaction].bulle-satellite .bulle-satellite-cadre::before{display:none}
+body.ui-refonte .bulle[data-genre=reaction]::after{background-image:url(img/ui/kit-bulle-pointe-reaction.webp)}
+body.ui-refonte .bulle[data-genre=bonus]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=bonus]>.bulles-paliers>.talent-detail,body.ui-refonte .bulle[data-genre=bonus].bulle-satellite .bulle-satellite-cadre{border-image-source:url(img/ui/kit-bulle-bonus.webp)!important}
+body.ui-refonte .bulle[data-genre=bonus]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite)::before,body.ui-refonte .bulle[data-genre=bonus]>.bulles-paliers>.talent-detail::before,body.ui-refonte .bulle[data-genre=bonus].bulle-satellite .bulle-satellite-cadre::before{display:none}
+body.ui-refonte .bulle[data-genre=bonus]::after{background-image:url(img/ui/kit-bulle-pointe-bonus.webp)}
+body.ui-refonte .bulle[data-genre=passif]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=passif]>.bulles-paliers>.talent-detail,body.ui-refonte .bulle[data-genre=passif].bulle-satellite .bulle-satellite-cadre{border-image-source:url(img/ui/kit-bulle-passif.webp)!important}
+body.ui-refonte .bulle[data-genre=passif]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite)::before,body.ui-refonte .bulle[data-genre=passif]>.bulles-paliers>.talent-detail::before,body.ui-refonte .bulle[data-genre=passif].bulle-satellite .bulle-satellite-cadre::before{display:none}
+body.ui-refonte .bulle[data-genre=passif]::after{background-image:url(img/ui/kit-bulle-pointe-passif.webp)}

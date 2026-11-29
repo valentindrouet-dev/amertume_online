@@ -2483,6 +2483,9 @@ function ouvrirBulle(ancre,contenu,classe){const suite=!!bulleEl||performance.no
  /* Une vignette dans une fenêtre ouverte — l'arbre de talents — y pose sa bulle : posée
     sur la page, elle passerait sous la fenêtre. */
  bulleEl.append(contenu);(ancre.closest('dialog[open]')||document.body).append(bulleEl);bulleAncre=ancre;
+ /* v1.439 — Le genre de la bulle, pour sa teinte (refonte.css) : celui du bouton survolé dans la barre d'action, sinon le type du talent qu'elle décrit. */
+ {const g=ancre.closest&&ancre.closest('[data-genre]'),m=!g&&/(?:^|\s)t-(act|abon|mvt|reac|pass|mait)(?:\s|$)/.exec([contenu,...contenu.querySelectorAll('[class*="t-"]')].map(e=>e.className).find(c=>/(?:^|\s)t-(act|abon|mvt|reac|pass|mait)(?:\s|$)/.test(c))||'');
+  const genre=g?g.dataset.genre:m?{act:'action',abon:'bonus',mvt:'mouvement',reac:'reaction',pass:'passif',mait:'maitrise'}[m[1]]:'';if(genre)bulleEl.dataset.genre=genre}
  /* v1.400 — Maj tenue compare partout : toute bulle de pièce (Armurerie, magasin, butin, coffre, carte) se compare à ce que
     porte l'aventurier sélectionné, comme le faisaient déjà l'inventaire et le journal. Là où la bulle règle elle-même sa
     comparaison, la sienne l'emporte : elle est posée juste après. */
