@@ -260,6 +260,11 @@ try{
     const c0=localStorage.getItem('amertume-combat-chrono');localStorage.setItem('amertume-combat-chrono',JSON.stringify({cb:numeroCombat,t:1}));triaCombat=null;render();o.autre=etatIA().combatLanceALaMain;
     localStorage.setItem('amertume-combat-chrono',c0);render();o.remis=etatIA().combatLanceALaMain;return o});
    dit(r.repris&&!r.autre&&r.remis,'page rechargée en plein combat lancé à la main : l’IA le retrouve lancé, sans redemander « Débuter le combat »',JSON.stringify(r))}
+  // v1.448 : un état posé joue sa planche sur le socle, une seule fois.
+  {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};setState(e,'Poison',false);vfxRecents.clear();
+    const n=()=>document.querySelectorAll('#floaters .vfx-etat-poison').length,n0=n();o.res=infligeEtat(e,'Poison');o.une=n()-n0;setState(e,'Poison',false);setState(e,'Poison',true);o.double=n()-n0;
+    document.querySelectorAll('#floaters .vfx-planche').forEach(x=>x.remove());setState(e,'Poison',false);render();return o});
+   dit(r.absent||(r.res===true&&r.une===1&&r.double===1),'un état posé (Poison) joue sa planche sur le socle, une seule fois',JSON.stringify(r))}
   // v1.447 : l'indice de performance passe derrière les fenêtres ouvertes (la fiche), qui gardent leur bouton de fermeture.
   {const r=await p.evaluate(()=>{const ip=document.getElementById('indice-perf');if(!ip)return {absent:true};const d=document.createElement('dialog');d.style.cssText='inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0';document.body.append(d);d.showModal();
     const q=ip.getBoundingClientRect(),dessus=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);const o={derriere:dessus===d||d.contains(dessus)};d.close();d.remove();return o});
