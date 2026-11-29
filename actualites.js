@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.457","d":"2026-11-29","t":"Ronds des PA/PM, arbre resserré, boutons des vignettes"},
 {"v":"1.456","d":"2026-11-29","t":"IA sans lancement manuel, flèches, états en icônes"},
 {"v":"1.455","d":"2026-11-29","t":"Trois paliers, joueur toujours actif, bords redimensionnables"},
 {"v":"1.454","d":"2026-11-29","t":"Flèches de visée, infobulles, barre d'action"},

@@ -260,7 +260,7 @@ try{
     T.push({...b,id:'ef-am',name:'Am',type:'ame',couts:[3],chemin:{de:'ef-init',dir:'s',rang:1}});catalog.talents.push(...T);a.classe='Gardien';a.espece='';a.talents=['ef-init','ef-am'];arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,200));
     const R=document.querySelector('#arbres .arbre-roue'),q=id=>{const e=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="'+id+'"] .arbre-rond');return e&&e.getBoundingClientRect()},I=q('ef-init'),G=q('ef-g10'),M=q('ef-m10'),o={};
     o.frise=!!R&&R.classList.contains('arbre-frise');o.gauche=!!(I&&G&&M)&&I.right<G.left&&I.right<M.left;o.dessus=!!(I&&G)&&G.bottom<I.top+I.height/2;o.dessous=!!(I&&M)&&M.top>I.top+I.height/2;
-    o.marque=!!document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="ef-init"] .sat-rangee .sat-marque');o.fleche=!!R&&!!R.querySelector('.frise-fleche')&&R.querySelectorAll('.frise-accolade').length>=4;
+    o.marque=!!document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="ef-init"] .sat-rangee .sat-marque');o.fleche=!!R&&!R.querySelector('.frise-fleche')&&R.querySelectorAll('.frise-accolade').length>=4;
     arbresDialog.close();
     // v1.452 : un adversaire couvert ne frappe pas — un autre du camp du fuyard reste à son contact.
   // v1.451 : chez le MJ, + ajoute une place à la rangée, − retire la dernière vide, ✕ sort un talent de l'arbre.

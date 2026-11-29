@@ -5226,3 +5226,12 @@ body:not(.ui-refonte) .portrait-actif>.pa-billes{display:none}
 /* v1.456 : les états au journal, en icône à la hauteur du texte. */
 #journal .etat-texte{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.3em;margin:0 .05em}
 #journal .etat-texte img{width:100%;height:100%;object-fit:contain}
+/* v1.457 : l'arbre en frise n'a plus de bandeau de colonne (« Tronc commun », nom de spécialisation) ; seules les Marques de l'aventurier restent. */
+.arbre-col-groupes:has(.arbre-frise)>.arbre-titre:not(.a-xp){display:none}
+
+/* v1.457 : chaque bille de PA et de PM autour du médaillon dans son rond du kit (kit-rond), l'icône du point à ras de son bord intérieur ;
+   un point dépensé laisse le rond vide. */
+html body.ui-refonte .portrait-actif>.pa-billes>.pt{width:28px;height:28px;border-radius:50%;box-shadow:none;filter:drop-shadow(0 1px 2px #0005)}
+html body.ui-refonte .portrait-actif>.pa-billes>.pt.action{background:url(img/points/pa.webp) center/83% no-repeat,url(img/ui/kit-rond.webp) center/100% 100% no-repeat}
+html body.ui-refonte .portrait-actif>.pa-billes>.pt.mvt{background:url(img/points/pm.webp) center/83% no-repeat,url(img/ui/kit-rond.webp) center/100% 100% no-repeat}
+html body.ui-refonte .portrait-actif>.pa-billes>.pt.vide{background:url(img/ui/kit-rond.webp) center/100% 100% no-repeat}

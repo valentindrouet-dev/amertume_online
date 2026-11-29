@@ -526,3 +526,6 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-ti
 body.ui-refonte #arbres.fiche-aventurier .dialog-head .sheet-class.avec-extension{overflow:visible}
 /* v1.456 : Analyser, au bleu de la compétence Savoir (kit-btn-savoir). */
 body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond#reveal{background-image:url(img/ui/kit-btn-savoir.webp)}
+/* v1.457 : sur les vignettes de la page Aventuriers, les six boutons de la fiche sur le carré des boutons de la barre d'action (kit-btn-autre). */
+body.ui-refonte #heroes-page #hero-grid .fiche-icones>*{box-sizing:border-box;border:0!important;border-image:none!important;border-radius:11%;background:url(img/ui/kit-btn-autre.webp) center/100% 100% no-repeat!important;box-shadow:none!important}
+body.ui-refonte #heroes-page #hero-grid .fiche-icones>*:hover{filter:brightness(1.06)}
