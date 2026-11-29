@@ -164,7 +164,9 @@ body.ui-refonte .barre-onglets .pa-pilule .pt::before{content:'';position:absolu
  /* v1.436 — Les onglets (img/ui/kit-barre-onglet.webp, bas ouvert) : posés sur le bord haut de la barre, à droite du médaillon, glissés sous son cadre. Un onglet par
     chose à lire : points d'Action, points de Mouvement, états, cases de déplacement, ressource de classe ; un onglet sans rien ne se montre pas. */
  body.ui-refonte main.layout .barre-actions>.barre-onglets{position:absolute;z-index:-1;left:190px;bottom:148px;width:max-content;justify-content:flex-start;align-items:flex-end;gap:3px}
- body.ui-refonte main.layout .barre-onglets>.onglet{box-sizing:border-box;height:36px;padding:5px 12px 8px;gap:8px;border:1px solid transparent;border-image:url(img/ui/kit-barre-onglet.webp) 30 30 2 30 fill/15px 15px 1px 15px stretch}
+ /* v1.442 : planche 797 (épaules, bas ouvert), en trois couches qui se chevauchent — pas de neuf-zones, dont les jointures se voyaient sur la barre mise à l'échelle. */
+ body.ui-refonte main.layout .barre-onglets>.onglet{box-sizing:border-box;height:38px;padding:9px 16px 5px;gap:8px;border:0;
+  background:url(img/ui/kit-barre-onglet-g.webp) left top/auto 100% no-repeat,url(img/ui/kit-barre-onglet-d.webp) right top/auto 100% no-repeat,url(img/ui/kit-barre-onglet.webp) center top/calc(100% - 36px) 100% no-repeat}
  body.ui-refonte main.layout .barre-onglets .targets{display:flex;gap:6px;position:static;transform:none;width:auto;margin:0;color:inherit}
  body.ui-refonte main.layout .barre-onglets .targets .cibles-groupe{display:flex;gap:4px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
  body.ui-refonte main.layout .barre-onglets .targets .etat-tete{width:24px;height:24px}
@@ -246,7 +248,7 @@ body.ui-refonte .barre-onglets .pa-pilule .pt::before{content:'';position:absolu
 }
 
 /* ---------- v1.434 — Journal : chaque ligne dans une vignette (img/ui/kit-j-*.webp). Celles de la troupe et de ses alliés portent leur flèche à gauche
-   (gemme bleue) et laissent un écart à droite ; celles des adversaires, la flèche à droite (gemme rouge) et l'écart à gauche. Une annonce, qui n'est
+   et laissent un écart à droite ; celles des adversaires, la flèche à droite et l'écart à gauche. Une annonce, qui n'est
    de personne, tient dans une barre sans flèche. La variété suit le ton : soin en vert, talent et état en mauve, attaque et dégâts en gris au
    losange rouge, butin, compétence et analyse en or, le reste en simple. Le cadre s'étire en neuf zones ; la flèche, posée au milieu du bord, ne se déforme pas. ---------- */
 body.ui-refonte main.layout #journal{border:1px solid transparent;border-image:var(--k-champ);border-radius:10px;background:none;box-shadow:none}
@@ -258,12 +260,12 @@ body.ui-refonte main.layout #journal>li.j-entry:is(.ton-talent,.ton-etat){--v:ur
 body.ui-refonte main.layout #journal>li.j-entry:is(.ton-attaque,.ton-degats){--v:url(img/ui/kit-j-gris.webp);--v-g:url(img/ui/kit-j-gris-g.webp);--v-d:url(img/ui/kit-j-gris-d.webp)}
 body.ui-refonte main.layout #journal>li.j-entry:is(.ton-butin,.ton-competence,.ton-reveal){--v:url(img/ui/kit-j-or.webp);--v-g:url(img/ui/kit-j-or-g.webp);--v-d:url(img/ui/kit-j-or-d.webp)}
 /* À gauche : une parole de joueur, ou une ligne qui commence par le nom de quelqu'un de la troupe. */
-body.ui-refonte main.layout #journal>li.j-entry:is(.j-chat,:has(>.j-name:first-child)){margin:2px 26px 2px 16px;padding:8px 14px 8px 46px;border-image:var(--v) 40 fill/16px stretch}
-body.ui-refonte main.layout #journal>li.j-entry:is(.j-chat,:has(>.j-name:first-child))::before{content:'';position:absolute;left:-14.6px;top:50%;width:60px;height:38.4px;margin-top:-19.2px;background:var(--v-g) 0 0/100% 100% no-repeat;pointer-events:none;
- -webkit-mask-image:linear-gradient(90deg,#000 62%,transparent);mask-image:linear-gradient(90deg,#000 62%,transparent)}
+/* v1.442 : planche 795 — la flèche entière (80×112 de la planche, à 0,22 comme le cadre), sans fondu : elle dépasse de 7,7 px, son bord droit recouvre celui du cadre. */
+body.ui-refonte main.layout #journal>li.j-entry:is(.j-chat,:has(>.j-name:first-child)){margin:2px 22px 2px 12px;padding:8px 14px;border-image:var(--v) 40 fill/8.8px stretch}
+body.ui-refonte main.layout #journal>li.j-entry:is(.j-chat,:has(>.j-name:first-child))::before{content:'';position:absolute;left:-8.7px;top:50%;width:17.6px;height:24.64px;margin-top:-12.32px;background:var(--v-g) 0 0/100% 100% no-repeat;pointer-events:none}
 /* À droite : une ligne qui commence par le nom d'un adversaire. */
-body.ui-refonte main.layout #journal>li.j-entry:has(>.j-name:first-child[data-camp=adverse]){margin:2px 16px 2px 26px;padding:8px 46px 8px 14px}
-body.ui-refonte main.layout #journal>li.j-entry:has(>.j-name:first-child[data-camp=adverse])::before{left:auto;right:-14.6px;background-image:var(--v-d);-webkit-mask-image:linear-gradient(270deg,#000 62%,transparent);mask-image:linear-gradient(270deg,#000 62%,transparent)}
+body.ui-refonte main.layout #journal>li.j-entry:has(>.j-name:first-child[data-camp=adverse]){margin:2px 12px 2px 22px}
+body.ui-refonte main.layout #journal>li.j-entry:has(>.j-name:first-child[data-camp=adverse])::before{left:auto;right:-8.7px;background-image:var(--v-d)}
 body.ui-refonte main.layout #journal>li.j-chat{align-items:center}
 body.ui-refonte main.layout #journal>li.j-chat .j-avatar{display:none}
 body.ui-refonte main.layout #journal .j-num,body.ui-refonte main.layout #journal .j-degats{font-weight:800}

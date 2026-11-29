@@ -166,7 +166,7 @@ function gearAttacks(actor,items){
   if(tire&&DICE_KEYS.includes(mun.munDe))dice[mun.munDe]=Math.min(12,(dice[mun.munDe]||0)+1);
   const etats=[...new Set([...etatsDArmes(lot),...(tire&&mun.etat?[mun.etat]:[])])];
   return {name:[...groupes].map(([w,n])=>w.name+(n>1?' ×'+n:'')).join(' + ')+(tire?' · '+mun.name:''),dice,range,
-   targets:'one',useOwnDamage:!lot.some(w=>w.sansBonusDegats===true),effects:{},etats,logos:lot.filter(w=>w.logo).map(w=>String(w.logo)).slice(0,2),gear:true,munition:tire?mun.id:null,...(lot.some(w=>w.armeFeu===true)?{armeFeu:true}:{})}};
+   targets:'one',useOwnDamage:!lot.some(w=>w.sansBonusDegats===true),effects:{},etats,typeArme:lot.map(typeArmeDe).find(Boolean)||'',logos:lot.filter(w=>w.logo).map(w=>String(w.logo)).slice(0,2),gear:true,munition:tire?mun.id:null,...(lot.some(w=>w.armeFeu===true)?{armeFeu:true}:{})}};
  /* v0.862 : une Invention du Mécaniste frappe de ses propres dés, seule : elle ne se cumule pas avec les autres armes en main. */
  const inventions=armes.filter(w=>w.invention===true);
  const contact=armes.filter(w=>w.ranged!==true&&w.invention!==true),distance=armes.filter(w=>w.ranged===true&&w.lancer!==true&&w.invention!==true);
