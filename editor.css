@@ -5221,3 +5221,5 @@ body:not(.ui-refonte) .portrait-actif>.pa-billes{display:none}
 :is(.lifebar,#pv-layer .pv) .pv-necrose{border-radius:0}
 .pastilles>.pt.pt-fantome{pointer-events:none}
 .portrait-actif .pa-pv .lifebar-text .pv-ico{width:16px;height:16px;object-fit:contain;vertical-align:middle}
+/* v1.455 : la pastille de l'Extension d'une classe, sur la fiche, n'est plus rognée par son cartouche. */
+#arbres .dialog-head .sheet-class.avec-extension,.hero-identite .sheet-class.avec-extension{overflow:visible}

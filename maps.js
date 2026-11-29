@@ -4393,7 +4393,23 @@ function prendFenetres(){const L=document.querySelector('main.layout');if(!L)ret
    const fin=()=>{coin.removeEventListener('pointermove',bouge);coin.removeEventListener('pointerup',fin);coin.removeEventListener('pointercancel',fin);
     const t=lisFenetres(),z=p.getBoundingClientRect();t[k]={x:Math.round(z.left-r.left),y:Math.round(z.top-r.top),w:Math.round(z.width),h:Math.round(z.height)};gardeFenetres(t);gardeColonnes(ordreColonnes());calerColonnes();rendTailles()};
    coin.addEventListener('pointermove',bouge);coin.addEventListener('pointerup',fin);coin.addEventListener('pointercancel',fin)});
-  coin.addEventListener('dblclick',e=>{e.stopPropagation();const t=lisFenetres();if(t[k]){delete t[k].h;gardeFenetres(t)}placeTablePleine()})})}
+  coin.addEventListener('dblclick',e=>{e.stopPropagation();const t=lisFenetres();if(t[k]){delete t[k].h;gardeFenetres(t)}placeTablePleine()});
+  /* v1.455 — En mode ⇔, n'importe quel bord d'une boîte (à 8 px près) la redimensionne de ce côté-là, coins compris : le pointeur le dit en
+     changeant de forme. Rangée dans une colonne, elle s'en détache là où elle est ; sa place et sa taille sont gardées comme avec le coin. */
+  const bord=e=>{const q=p.getBoundingClientRect(),M=8,s={l:e.clientX-q.left<M,r:q.right-e.clientX<M,t:e.clientY-q.top<M,b:q.bottom-e.clientY<M};return s.l||s.r||s.t||s.b?s:null};
+  p.addEventListener('pointermove',e=>{if(e.buttons)return;const s=document.body.classList.contains('redim')&&cartePleine()?bord(e):null;
+   p.style.cursor=!s?'':(s.l&&s.t)||(s.r&&s.b)?'nwse-resize':(s.r&&s.t)||(s.l&&s.b)?'nesw-resize':s.l||s.r?'ew-resize':'ns-resize'});
+  p.addEventListener('pointerleave',()=>{p.style.cursor=''});
+  p.addEventListener('pointerdown',e=>{if(e.button!==0||!cartePleine()||!document.body.classList.contains('redim')||e.target.closest('.poignee-coin'))return;const s=bord(e);if(!s)return;
+   e.preventDefault();e.stopImmediatePropagation();const r=L.getBoundingClientRect(),q=p.getBoundingClientRect(),x0=e.clientX,y0=e.clientY;try{p.setPointerCapture(e.pointerId)}catch(err){}
+   if(estRangee(p)){poseFenetre(p,{x:q.left-r.left,y:q.top-r.top,w:q.width,h:q.height},L);calerColonnes()}
+   const c=p.parentElement.getBoundingClientRect(),q2=p.getBoundingClientRect(),X=v=>Math.max(r.left,Math.min(r.right,v)),Y=v=>Math.max(r.top,Math.min(r.bottom,v));
+   const bouge=ev=>{const dx=ev.clientX-x0,dy=ev.clientY-y0;let l=q2.left,ri=q2.right,t=q2.top,b=q2.bottom;
+    if(s.l)l=Math.min(X(l+dx),ri-150);if(s.r)ri=Math.max(X(ri+dx),l+150);if(s.t)t=Math.min(Y(t+dy),b-70);if(s.b)b=Math.max(Y(b+dy),t+70);
+    p.style.left=Math.round(l-c.left)+'px';p.style.top=Math.round(t-c.top)+'px';p.style.width=Math.round(ri-l)+'px';p.style.height=Math.round(b-t)+'px'};
+   const fin=()=>{p.removeEventListener('pointermove',bouge);p.removeEventListener('pointerup',fin);p.removeEventListener('pointercancel',fin);
+    const t=lisFenetres(),z=p.getBoundingClientRect();t[k]={x:Math.round(z.left-r.left),y:Math.round(z.top-r.top),w:Math.round(z.width),h:Math.round(z.height)};gardeFenetres(t);gardeColonnes(ordreColonnes());calerColonnes();rendTailles()};
+   p.addEventListener('pointermove',bouge);p.addEventListener('pointerup',fin);p.addEventListener('pointercancel',fin)},true)})}
 prendFenetres();placeTablePleine();
 /* v1.435 — En mode ⇔, la barre d'action se déplace (on la tire, où qu'on la prenne) et se redimensionne par son coin inférieur droit ; sa place et sa taille
    sont gardées sur l'appareil avec celles des panneaux. Double clic sur le coin : elle revient au bas de l'écran, à sa taille d'elle-même. */

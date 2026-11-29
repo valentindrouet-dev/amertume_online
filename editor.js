@@ -789,6 +789,12 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
   if(c.placesFrise){const P={};Object.entries(c.placesFrise).forEach(([k,n])=>{const p=k.split('|');p[2]=String(vers(Number(p[2])));const k2=p.join('|');P[k2]=Math.max(P[k2]||0,n)});c.placesFrise=P}
   if(c.limitesArbres)Object.keys(c.limitesArbres).forEach(k=>{const n=Number(c.limitesArbres[k]);if(n in M)c.limitesArbres[k]=vers(n)});
   c.semisForge.push('paliers-niveaux')}
+ // v1.455 : trois paliers, 1, 10, 20 — ceux du 30 rejoignent le 20 (un second talent central y devient ordinaire). Une fois.
+ if(!c.semisForge.includes('paliers-1-10-20')){const centres=new Set();(c.talents||[]).forEach(t=>{if(t&&t.centreGroupe===true&&Number(t.groupe)===20)centres.add((t.famille||'')+'|'+(t.voie||''))});
+  (c.talents||[]).forEach(t=>{if(!t||Number(t.groupe)!==30)return;t.groupe=20;if(t.centreGroupe===true&&centres.has((t.famille||'')+'|'+(t.voie||'')))delete t.centreGroupe;t.ordreArbre=80+(Number(t.ordreArbre)||0)});
+  if(c.placesFrise){const P={};Object.entries(c.placesFrise).forEach(([k,n])=>{const p=k.split('|');if(p[2]==='30')p[2]='20';const k2=p.join('|');P[k2]=Math.max(P[k2]||0,n)});c.placesFrise=P}
+  if(c.limitesArbres)Object.keys(c.limitesArbres).forEach(k=>{if(Number(c.limitesArbres[k])===30)c.limitesArbres[k]=20});
+  c.semisForge.push('paliers-1-10-20')}
  // v1.294 : la classe Mécaniste vient de l'Extension Nimble (posé une fois : le MJ peut le changer dans les Réglages).
  if(!c.semisForge.includes('mecaniste-nimble')){(c.classes||[]).forEach(k=>{if(k&&/^m[ée]caniste$/i.test(String(k.name||'').trim()))k.extension='nimble'});c.semisForge.push('mecaniste-nimble')}
  // v1.305 : Déluge Gratuit ne retire plus seulement le coût : Déluge devient une Action bonus.
@@ -5110,13 +5116,16 @@ function renderActifs(){const boite=$('accueil-actifs');if(!boite)return;boite.r
   const pp=document.createElement('span');pp.className='accueil-pastilles';const pc=document.createElement('span');pc.className='accueil-pastille-classe';pc.textContent=classeDeA(a)||'Aventurier';
   const pn=document.createElement('span');pn.className='accueil-niv';pn.textContent='Niv. '+niveauAccueil(a);pp.append(pc,pn);
   const lieu=lieuDeA(a),nomL=typeof nomLieu==='function'?nomLieu(lieu):'';
-  const ou=document.createElement('small');ou.className='accueil-lieu';if(nomL){ou.append(iconeLieuAccueil(lieu,nomL),document.createTextNode(nomL))}
+  // v1.455 : sous le niveau, à qui est l'aventurier (son joueur ; « MJ » sans joueur), à la place de où il se trouve.
+  const ou=document.createElement('small');ou.className='accueil-lieu accueil-proprio';ou.textContent=proprioDe(a);void nomL;
   t.append(n,d,pp,ou);const fl=document.createElement('span');fl.className='accueil-fleche';fl.setAttribute('aria-hidden','true');fl.textContent='›';
   const ic=iconesFiche(a),act=document.createElement('span');act.className='accueil-actions';act.append(...[...ic.children].slice(0,3));
   c.append(av,t,act,fl);c.setAttribute('aria-label',a.name);
   const ouvre=()=>{if(typeof showPage!=='function')return;showPage('heroes');requestAnimationFrame(()=>{const f=document.querySelector('#hero-grid>[data-heros="'+a.id+'"]');if(f)f.scrollIntoView({block:'center',behavior:'smooth'})})};
   c.onclick=ouvre;c.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();ouvre()}};
   boite.append(c)})}
+// Le nom du joueur d'un aventurier, tel que la table le connaît ; « MJ » s'il n'en a pas.
+function proprioDe(a){const s=a&&a.joueur&&typeof sieges!=='undefined'&&sieges[a.joueur];return (s&&typeof s.nom==='string'&&s.nom.trim())||(a&&a.joueurNom)||(a&&a.joueur?'Joueur':'MJ')}
 // Les accès rapides : un onglet par tuile, seulement ceux que la vue ouvre.
 const ACCES_RAPIDES=[['heroes','Mes aventuriers','<circle cx="12" cy="8" r="3.2"/><path d="M6 19c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6"/><circle cx="5.5" cy="10" r="2.3"/><circle cx="18.5" cy="10" r="2.3"/>'],
  ['table','Table de jeu','<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="M12 12 20 7.5M12 12 4 7.5M12 12v9"/><circle cx="12" cy="7.5" r=".9"/><circle cx="8" cy="13" r=".9"/><circle cx="16" cy="13" r=".9"/>'],
@@ -6359,8 +6368,8 @@ const ARBRE_V2=true;let arbreDetailId=null;
    Mouvements) sur une première ligne, quatre au plus ; les ronds moyens (Actions bonus, Passifs, Maîtrises, Critiques) dessous,
    six au plus. Le talent initial ouvre l'arbre, seul, en gros rond. Un talent s'apprend dès le niveau de son groupe. */
 // v1.114 : les paliers, tous les cinq niveaux. v1.123 : 1, 5, 10, 20, 40.
-// v1.453 : 1, 10, 20, 30 — le niveau de l'aventurier qui ouvre chaque palier.
-const ARBRE_V3=true,GROUPES_ARBRE=[1,10,20,30],MAX_LIGNE_ARBRE={gros:3,moyen:6};
+// v1.453, v1.455 : 1, 10, 20 — le niveau de l'aventurier qui ouvre chaque palier.
+const ARBRE_V3=true,GROUPES_ARBRE=[1,10,20],MAX_LIGNE_ARBRE={gros:3,moyen:6};
 // v0.9997 : un rond de remplissage garde la place où le MJ l'a posé ; sinon sa couleur la dit.
 const ligneArbreDe=t=>estRemplissage(t)?(['gros','moyen'].includes(t.ligneArbre)?t.ligneArbre:['act','reac','mvt'].includes(t.couleur)?'gros':'moyen'):['act','reac','mvt'].includes(talentType(t)[0])?'gros':'moyen';
 const groupeDeNiveau=n=>GROUPES_ARBRE.filter(g=>g<=n).pop()||1;
@@ -7371,7 +7380,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
     plans.forEach((q,i)=>{const cx=sh(q.c0).x;
      if(i<plans.length-1){const xs=cx+q.F.w/2;ligne(xs,o.y-205,xs,o.y+195,'frise-sep')}
      // L'accolade de chaque rangée, de son premier talent à son dernier, la pointe vers la ligne.
-     [['gros',-1],['moyen',1]].forEach(([l,s])=>{const n=q.F.R[l].length;if(!n)return;const p1=sh(enF(q,l,(e,j)=>j===0)),p2=sh(enF(q,l,(e,j)=>j===Math.min(1,n-1))),xl=p1.x-DF/2+8,xr=p2.x+DF/2-8;
+     [['gros',-1],['moyen',1]].forEach(([l,s])=>{const n=q.F.R[l].length;if(!n)return;const p1=sh(enF(q,l,(e,j)=>j===0)),p2=sh(enF(q,l,(e,j)=>j===Math.min(1,n-1))),xl=p1.x,xr=p2.x; // v1.455 : les bras finissent au milieu des talents
       const ya=o.y+s*(l==='gros'?-Y_F.gros-DF/2-30:Y_F.moyen-DF/2-8),yt=o.y+s*24,ym=(ya+yt)/2,r=Math.min(14,(xr-xl)/4),c=sh(q.c0).x,f=v=>v.toFixed(1);
       const b=document.createElementNS(NS,'path');b.setAttribute('d','M'+f(xl)+' '+f(ya)+' Q'+f(xl)+' '+f(ym)+' '+f(xl+r)+' '+f(ym)+' L'+f(c-r)+' '+f(ym)+' Q'+f(c)+' '+f(ym)+' '+f(c)+' '+f(yt)+' Q'+f(c)+' '+f(ym)+' '+f(c+r)+' '+f(ym)+' L'+f(xr-r)+' '+f(ym)+' Q'+f(xr)+' '+f(ym)+' '+f(xr)+' '+f(ya));
       b.setAttribute('class','frise-accolade');svg.append(b)})});
@@ -10186,10 +10195,12 @@ function vignetteHeros(a,i){const c=document.createElement('div');c.className='a
  if(part){part.onclick=e=>e.stopPropagation();part.addEventListener('change',()=>{if(part.checked&&a.horsCarte)ramenerSurLaTable(a);setTimeout(renderHeroes,0)});c.append(part)}
  if(attente){c.classList.add('en-attente');attente.onclick=e=>e.stopPropagation();c.append(attente)}
  // v1.366 : chez un joueur, à qui est chaque aventurier — le sien en vert, le nom du joueur pour les autres, « MJ » sans joueur.
- if(view!=='mj'){const moi=typeof aMoi==='function'&&aMoi(a),p=document.createElement('small');p.className='vignette-proprio'+(moi?' a-moi':'');
+ // v1.455 : la propriété se lit sur l'Accueil, plus ici (le MJ la choisit sur la fiche). La vignette garde le liseré vert « à moi ».
+ if(view!=='mj'&&typeof aMoi==='function'&&aMoi(a))c.classList.add('a-moi');
+ if(false){const moi=typeof aMoi==='function'&&aMoi(a),p=document.createElement('small');p.className='vignette-proprio'+(moi?' a-moi':'');
   const siege=a.joueur&&typeof sieges!=='undefined'&&sieges[a.joueur];p.textContent=(siege&&typeof siege.nom==='string'&&siege.nom.trim())||a.joueurNom||(a.joueur?'Joueur':'MJ');p.title=moi?'Ton aventurier':'Aventurier de '+p.textContent;t.append(p);if(moi)c.classList.add('a-moi')}
  // v1.363 : le joueur de l'aventurier, choisi d'ici aussi, parmi ceux de la table ; « MJ » le garde au MJ.
- {const qui=fiche.querySelector('select.hero-joueur');if(qui){qui.classList.add('vignette-joueur');qui.onclick=e=>e.stopPropagation();qui.onmousedown=e=>e.stopPropagation();qui.addEventListener('change',()=>setTimeout(renderHeroes,0));t.append(qui)}}
+ if(false){const qui=fiche.querySelector('select.hero-joueur');if(qui){qui.classList.add('vignette-joueur');qui.onclick=e=>e.stopPropagation();qui.onmousedown=e=>e.stopPropagation();qui.addEventListener('change',()=>setTimeout(renderHeroes,0));t.append(qui)}}
  // v1.368 : chez le MJ, « Talents libres » : coché, le joueur rend et rachète ses talents quand il veut, jusqu'à ce que le MJ décoche.
  // v1.453 : la case est générale, en haut de la page (#hero-talents-libres) ; plus une par vignette.
  const ouvre=()=>{if(!peutVoirArbres(a))return;fermerBulle();openArbres(a);if(arbresDialog.open){arbresOnglet='stats';renderArbres()}};

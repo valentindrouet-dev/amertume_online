@@ -274,11 +274,11 @@ try{
     btn()[0].click();o.plus=Object.values(catalog.placesFrise||{}).includes(3);btn()[1].click();o.moins=Object.values(catalog.placesFrise||{}).includes(2)&&!Object.values(catalog.placesFrise||{}).includes(3);
     const x=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="ef-g10"] .frise-retire');if(x)x.click();o.retire=!!(catalog.talents.find(t=>t.id==='ef-g10')||{}).horsArbre;
     // v1.453 : un palier s'ouvre au niveau ; la case générale « Talents libres ».
-    o.niveau=palierOuvert({hero:true,xp:0},[])===1&&GROUPES_ARBRE.join()==='1,10,20,30'&&palierOuvert({hero:true,xp:seuilsXp()[9]||99999},[])===10;
+    o.niveau=palierOuvert({hero:true,xp:0},[])===1&&GROUPES_ARBRE.join()==='1,10,20'&&palierOuvert({hero:true,xp:seuilsXp()[9]||99999},[])===10;
     o.palierX=document.querySelectorAll('#arbres .frise-palier-x').length>=2;
     arbresDialog.close();if(pf0==='{}')delete catalog.placesFrise;else catalog.placesFrise=JSON.parse(pf0);
     catalog.talents=catalog.talents.filter(t=>!(t&&(String(t.id).startsWith('ef-')||(estVide(t)&&t.famille==='Gardien'&&!catalog.talents.slice(0,n0).includes(t)))));Object.assign(a,avant);render();return o});
-   dit(r.absent||(r.frise&&r.gauche&&r.dessus&&r.dessous&&r.marque&&r.fleche&&r.mj&&r.plus&&r.moins&&r.retire&&r.niveau&&r.palierX),'arbre de talents en frise : initial à gauche, gros au-dessus, moyens dessous, Marques sous le talent ; chez le MJ, + / − / ✕, ✕ d’un palier ; paliers aux niveaux 1, 10, 20, 30',JSON.stringify(r))}
+   dit(r.absent||(r.frise&&r.gauche&&r.dessus&&r.dessous&&r.marque&&r.fleche&&r.mj&&r.plus&&r.moins&&r.retire&&r.niveau&&r.palierX),'arbre de talents en frise : initial à gauche, gros au-dessus, moyens dessous, Marques sous le talent ; chez le MJ, + / − / ✕, ✕ d’un palier ; paliers aux niveaux 1, 10, 20',JSON.stringify(r))}
   // v1.450 : le Feu qui brûle, un soin, de l'Armure, un critique jouent leur planche sur le socle.
   {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};const hp0=e.hp,arm0=e.armure,st0=[...(e.states||[])];vfxRecents.clear();
     const vu=n=>document.querySelectorAll('#floaters .vfx-'+n).length;e.hp=Math.max(1,e.hp-2);applyHeal(e,1);o.soin=vu('soin');donneArmure(e,1);o.bouclier=vu('bouclier');subitDegatsEtat(e,'Feu',0);o.brulure=vu('etat-brulure');
@@ -292,6 +292,13 @@ try{
     const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();o.pv=!!document.querySelector('.map-panel>.barre-actions .pa-pv .lifebar-text .pv-ico');
     const v=pointsRestants(h,'action');render();if(v>0&&enCombat()){depensePoint(h,'action');render();o.fantome=document.querySelectorAll('.pt-fantome').length>0}else o.fantome=true;return o});
    dit(r.fleche&&r.rarete&&r.pv&&r.fantome,'flèche de visée au genre du bouton ; bulle d’une pièce à sa rareté ; PV en symbole ; un PA dépensé s’évanouit',JSON.stringify(r))}
+  // v1.455 : chez un joueur (Vue Joueur), son aventurier reste l'actif — rien ne le lâche, un clic sur un autre socle le vise.
+  {const r=await p.evaluate(()=>{const o={},v0=view,ow=owner,s0=selected,h=actors.findIndex(a=>a&&a.hero&&!a.horsCarte&&alive(a)),e=actors.findIndex(a=>a&&!a.hero&&!a.horsCarte&&alive(a)&&a.vu);
+    if(h<0||e<0)return {absent:true};view='player';owner=h;selected=null;render();o.repris=selected===h;o.garde=!leverSelection()&&selected===h;choose(e,false,false);o.toujours=selected===h;
+    view=v0;owner=ow;selected=s0;render();return o});
+   dit(r.absent||(r.repris&&r.garde&&r.toujours),'Vue Joueur : l’aventurier du joueur reste l’actif, un clic ailleurs ne le lâche pas',JSON.stringify(r))}
+  // v1.455 : en mode ⇔, une boîte se redimensionne par n'importe quel bord.
+  {const r=await p.evaluate(()=>({bord:typeof prendFenetres==='function'&&String(prendFenetres).includes('nwse-resize')}));dit(r.bord,'mode ⇔ : chaque bord d’une boîte la redimensionne',JSON.stringify(r))}
   // v1.448 : un état posé joue sa planche sur le socle, une seule fois.
   {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};setState(e,'Poison',false);vfxRecents.clear();
     const n=()=>document.querySelectorAll('#floaters .vfx-etat-poison').length,n0=n();o.res=infligeEtat(e,'Poison');o.une=n()-n0;setState(e,'Poison',false);setState(e,'Poison',true);o.double=n()-n0;

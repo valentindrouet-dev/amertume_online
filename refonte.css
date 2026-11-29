@@ -396,7 +396,10 @@ body.ui-refonte #heroes-page #hero-grid .heros-groupe-titre::after{height:12px;b
 body.ui-refonte #heroes-page #hero-grid .hero-vignette{border:1px solid transparent;border-image:var(--k-carte);border-radius:10px;background:none;box-shadow:0 3px 6px #29251f33}
 /* v1.453 : plus de barre en haut — toute la vignette prend la couleur de la classe, posée en « produit » sur le papier du kit, sous le contenu. */
 body.ui-refonte #heroes-page #hero-grid .hero-vignette{isolation:isolate}
-body.ui-refonte #heroes-page #hero-grid .hero-vignette::before{content:'';position:absolute;inset:3px;z-index:-1;border-radius:9px;background:color-mix(in srgb,var(--teinte) 26%,#fff);mix-blend-mode:multiply;pointer-events:none}
+/* v1.455 : la teinte couvre aussi le bord du cadre (posée par-dessus, en « produit », sous le contenu) : plus de liseré parchemin. */
+body.ui-refonte #heroes-page #hero-grid .hero-vignette::after{content:'';position:absolute;inset:-1px;z-index:0;border-radius:11px;background:color-mix(in srgb,var(--teinte) 26%,#fff);mix-blend-mode:multiply;pointer-events:none}
+body.ui-refonte #heroes-page #hero-grid .hero-vignette>*{z-index:1}
+body.ui-refonte #heroes-page #hero-grid .hero-vignette>:not(.hero-aventure){position:relative}
 body.ui-refonte #heroes-page #hero-grid .hero-vignette:hover{box-shadow:0 5px 12px #29251f47;filter:brightness(1.02)}
 body.ui-refonte #heroes-page #hero-grid .hero-vignette.a-moi{box-shadow:0 3px 6px #29251f33,0 0 0 2px var(--green)}
 body.ui-refonte #heroes-page #hero-grid .hero-vignette.cible-avant{box-shadow:-4px 0 0 var(--accent)}
@@ -520,3 +523,4 @@ body.ui-refonte .portrait-actif>.pa-billes>.pt.pt-fantome{pointer-events:none;z-
 body.ui-refonte .portrait-actif .pa-pv .lifebar-text{display:flex;align-items:center;gap:4px}
 body.ui-refonte .portrait-actif .pa-pv .lifebar-text .pv-ico{flex:none;width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 1px #0008)}
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile.t-dmg strong{word-spacing:4px}
+body.ui-refonte #arbres.fiche-aventurier .dialog-head .sheet-class.avec-extension{overflow:visible}

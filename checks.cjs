@@ -6565,13 +6565,13 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 /* v1.362 — La carte ouverte par le MJ est publiée aussitôt : les joueurs reçoivent exactement la sienne. */
 {const sh=fs.readFileSync('shared.js','utf8');assert.ok(sh.includes("async function publishShared(explicit=false,force=false){")&&sh.includes("if(current!==baseRevision&&!force)throw")&&sh.includes("{const oc=ouvreCarte;ouvreCarte=function(...x){const r=oc(...x);if(admin)setTimeout(()=>{status('Envoi de la carte aux joueurs…');publishShared(true,true)},400);return r}}"),'v1.362');}
 /* v1.363 — Le menu du joueur d'un aventurier, sur sa vignette aussi. */
-{const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("{const qui=fiche.querySelector('select.hero-joueur');if(qui){qui.classList.add('vignette-joueur');"),'v1.363');}
+{const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("function proprioDe(a){"),'v1.363, v1.455 : le joueur se lit sur l’Accueil');}
 /* v1.364 — Un joueur rend librement ses talents, hors combat (seuls les bonus attendent un repos court) ; son nom en haut à droite. */
 {const lv=fs.readFileSync('live.js','utf8');assert.ok(lv.includes("n.textContent=joueur&&connecte?pseudoJoueur():''")&&fs.readFileSync('regles.js','utf8').includes('un bonus ne se rend qu’après un repos court'),'v1.364');}
 /* v1.365 — Le voile de la table se pose dès la première ligne de la page chez un joueur. */
 {const ix=fs.readFileSync('index.html','utf8');assert.ok(ix.includes("Chargement de la partie enregistrée…</div><script>/* v1.365")&&fs.readFileSync('editor.css','utf8').includes('body.table-attendue #map-view{visibility:hidden}'),'v1.365');}
 /* v1.366 — En-tête d'un joueur figé (onglets au centre) ; sur chaque vignette, à qui est l'aventurier. */
-{const ed=fs.readFileSync('editor.js','utf8'),lv=fs.readFileSync('live.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(lv.includes("document.body.classList.toggle('joueur-en-ligne',inv);")&&css.includes('body.joueur-en-ligne>header>nav.tabs{grid-column:2;justify-self:center}')&&ed.includes("p.className='vignette-proprio'+(moi?' a-moi':'');"),'v1.366');}
+{const ed=fs.readFileSync('editor.js','utf8'),lv=fs.readFileSync('live.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(lv.includes("document.body.classList.toggle('joueur-en-ligne',inv);")&&css.includes('body.joueur-en-ligne>header>nav.tabs{grid-column:2;justify-self:center}')&&ed.includes("ou.className='accueil-lieu accueil-proprio';ou.textContent=proprioDe(a);"),'v1.366, v1.455');}
 /* v1.367 — Chacun peut changer son nom à la table, depuis sa ligne des joueurs connectés. */
 {const lv=fs.readFileSync('live.js','utf8');assert.ok(lv.includes("if(boite.id&&j.uid===monUid){const r=document.createElement('button');r.type='button';r.className='renommer';")&&lv.includes("await u.updateProfile({displayName:n});if(siegesRef&&monUid)await siegesRef.doc(monUid).update({nom:n});"),'v1.367');}
 /* v1.368 — Fragment d'Âme donné par le MJ à un joueur : un aventurier de plus ; « Talents libres » coché par le MJ sur une vignette. */
