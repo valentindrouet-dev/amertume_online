@@ -145,11 +145,15 @@ body.ui-refonte .barre-onglets .pa-pilule .pt::before{content:'';position:absolu
  body.ui-refonte.carte-pleine main.layout>.stack.left>.panel:has(#actors)>*{flex:none}
  body.ui-refonte.carte-pleine main.layout>.stack.left>.panel:has(#actors) #actors{flex:0 1 auto;min-height:0;overflow-y:auto;padding:2px}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions{box-sizing:border-box;display:flex;flex-flow:row wrap;align-content:flex-start;align-items:flex-start;justify-content:space-between;gap:2px 4px;
-  left:calc((100% - 790px) / 2);right:auto;margin:0;width:790px;min-width:0;max-width:none;height:192px;translate:var(--barre-dx,0px) var(--barre-dy,0px);transform:scale(var(--ech,1));transform-origin:50% 100%;
+  left:calc((100% - 368px - var(--l,366px)) / 2);right:auto;margin:0;width:calc(368px + var(--l,366px));min-width:0;max-width:none;height:192px;translate:var(--barre-dx,0px) var(--barre-dy,0px);transform:scale(var(--ech,1));transform-origin:50% 100%;
   padding:104px 184px 0 184px;border:0;border-image:none;border-radius:0;background:none;
   box-shadow:none;filter:drop-shadow(0 8px 12px #00000080);color:var(--rf-encre);overflow:visible}
  /* Le dessin de la barre est posé par-dessus le portrait (qui passe dessous, z-index -1) et sous tout le reste : le portrait remplit le médaillon. */
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions::before{content:'';position:absolute;inset:0;background:url(img/ui/kit-barre-action.webp) 0 0/100% 100% no-repeat;pointer-events:none}
+ /* v1.443 : la barre d'un aventurier suit sa ligne de boutons (184 + --l + 184 px, 734 à 366) : le dessin en trois couches
+    qui se chevauchent — le médaillon (kit-barre-action-g, 197 px), le bout droit (-d, 72 px), et entre eux le milieu (-m), étiré en largeur seulement :
+    pas de jointure de neuf-zones sur la barre mise à l'échelle. */
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:url(img/ui/kit-barre-action-g.webp) left top/auto 100% no-repeat,url(img/ui/kit-barre-action-d.webp) right top/auto 100% no-repeat,url(img/ui/kit-barre-action-m.webp) 190px 0/calc(100% - 254px) 100% no-repeat}
  /* Un adversaire : la barre à la largeur de ce qu'il a (--l), sans places libres ni grands boutons ; le médaillon et le bout à pointe gardent leur dessin, seul le milieu s'adapte. */
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.adverse{width:calc(218px + var(--l,230px));left:calc((100% - 218px - var(--l,230px)) / 2);padding-right:34px;justify-content:flex-start;gap:3.5px 10px}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.adverse::before{border:0 solid transparent;border-image:url(img/ui/kit-barre-action.webp) 229 131 229 429 fill/96px 55px 96px 180px stretch;
@@ -226,7 +230,7 @@ body.ui-refonte .barre-onglets .pa-pilule .pt::before{content:'';position:absolu
  body.ui-refonte .portrait-actif .pa-token.enemy{background:color-mix(in srgb,var(--rf-rouge) 24%,#F3E7D3)}
  /* Au bout de la barre, sous le trait : deux grands boutons de 60 px sur le support beige — Inventaire et Talents, ceux de la fiche. L'ancien bouton d'inventaire de la
     rangée ne se montre plus dans la barre dessinée. */
- body.ui-refonte main.layout .barre-actions>.gros-boutons{display:flex;gap:9px;position:absolute;left:622px;top:112px}
+ body.ui-refonte main.layout .barre-actions>.gros-boutons{display:flex;gap:9px;position:absolute;left:calc(100% - 168px);top:112px}
  body.ui-refonte main.layout .barre-actions>.gros-boutons>*{display:grid;place-items:center;box-sizing:border-box;width:60px;height:60px;margin:0;padding:0;border:0;border-radius:11%;
   background:url(img/ui/kit-btn-autre.webp) center/100% 100% no-repeat;box-shadow:none;color:#3a2e22;transform:none}
  body.ui-refonte main.layout .barre-actions>.gros-boutons>.gros-vide{opacity:.5}

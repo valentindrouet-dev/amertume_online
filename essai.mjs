@@ -255,6 +255,11 @@ try{
   {await p.evaluate(async()=>{for(let n=0;n<60&&triaOccupe;n++)await new Promise(ok=>setTimeout(ok,100))});const a0=await vu();await p.click('#next');
    let a1=a0,joue=false;for(let n=0;n<50&&a1.tour===a0.tour;n++){await p.waitForTimeout(300);a1=await vu();if(a1.x!==a0.x||a1.y!==a0.y||a1.adv!=='000')joue=true}
    dit(joue&&a1.tour===a0.tour+1,'« Tour suivant » cliqué par le MJ : les adversaires jouent, puis le tour passe',JSON.stringify([a0,a1]))}
+  // v1.443 : une page rechargée en plein combat lancé à la main le retrouve lancé ; un autre combat (autre date de début), non.
+  {const r=await p.evaluate(async()=>{for(let n=0;n<60&&triaOccupe;n++)await new Promise(ok=>setTimeout(ok,100));const o={};triaCombat=null;render();o.repris=etatIA().combatLanceALaMain;
+    const c0=localStorage.getItem('amertume-combat-chrono');localStorage.setItem('amertume-combat-chrono',JSON.stringify({cb:numeroCombat,t:1}));triaCombat=null;render();o.autre=etatIA().combatLanceALaMain;
+    localStorage.setItem('amertume-combat-chrono',c0);render();o.remis=etatIA().combatLanceALaMain;return o});
+   dit(r.repris&&!r.autre&&r.remis,'page rechargée en plein combat lancé à la main : l’IA le retrouve lancé, sans redemander « Débuter le combat »',JSON.stringify(r))}
   // Les aventuriers menés par l'IA : sauf celui que le MJ a sélectionné.
   {const r=await p.evaluate(async()=>{for(let n=0;n<60&&triaOccupe;n++)await new Promise(ok=>setTimeout(ok,100));triaCombat=null;
     const b=document.getElementById('ia-aventuriers'),h=actors.filter(a=>a.hero&&!a.horsCarte&&alive(a)),out={visible:!b.hidden};
@@ -331,7 +336,7 @@ try{
    gardeFenetres({...f0,[k]:{x:300,y:200,w:333,h:222}});placeTablePleine();const q=P.getBoundingClientRect(),lr=L.getBoundingClientRect();v.boite=P.classList.contains('flottante')&&Math.round(q.width)===333&&Math.round(q.height)===222&&Math.round(q.left-lr.left)===300;
    gardeFenetres(f0);placeTablePleine();v.rangee=!P.classList.contains('flottante');
    const t0=lisTailles(),b0=B.getBoundingClientRect();gardeTailles({...t0,bx:-80,by:-120,be:.8});mesureZoneLibre(B.parentElement);const b1=B.getBoundingClientRect();
-   v.barre=Math.abs(b1.width-790*.8)<2&&b1.bottom<b0.bottom-100;gardeTailles(t0);mesureZoneLibre(B.parentElement);const b2=B.getBoundingClientRect();v.remise=Math.abs(b2.left-b0.left)<2&&Math.abs(b2.width-b0.width)<2;return v});
+   v.barre=Math.abs(b1.width-B.offsetWidth*.8)<2&&b1.bottom<b0.bottom-100;gardeTailles(t0);mesureZoneLibre(B.parentElement);const b2=B.getBoundingClientRect();v.remise=Math.abs(b2.left-b0.left)<2&&Math.abs(b2.width-b0.width)<2;return v});
   dit(r.gris&&r.beige,'barre d’action d’un adversaire standard : le modèle gris',JSON.stringify(r));
   dit(r.jeton&&r.grand&&r.rendu,'journal : le combattant en jeton, son nom au survol ; la taille du texte se règle',JSON.stringify(r));
   dit(r.coin&&r.boite&&r.rangee&&r.barre&&r.remise,'mode ⇔ : boîtes et barre d’action redimensionnables et déplaçables, places gardées',JSON.stringify(r))}

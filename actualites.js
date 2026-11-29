@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.443","d":"2026-11-29","t":"Barre resserrée, IA après rechargement"},
 {"v":"1.442","d":"2026-11-29","t":"VFX de mêlée, languettes du journal, onglets"},
 {"v":"1.441","d":"2026-11-29","t":"Combattants : billes de PA, ordre, cachés en grille"},
 {"v":"1.440","d":"2026-11-29","t":"Focus remonté"},
