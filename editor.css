@@ -5189,3 +5189,7 @@ body:not(.ui-refonte) .portrait-actif>.pa-chiffres{display:none}
 .arbre-roue.arbre-frise>.frise-place-btn:hover{opacity:1;border-color:#c99a3c}
 .arbre-roue.arbre-frise .arbre-rond>.frise-retire{position:absolute;z-index:4;top:-8px;right:-8px;width:22px;height:22px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--red,#b8352f);font:700 12px/20px system-ui;cursor:pointer;opacity:0;pointer-events:auto}
 .arbre-roue.arbre-frise>.arbre-noeud:hover .arbre-rond>.frise-retire,.arbre-roue.arbre-frise .arbre-rond>.frise-retire:focus-visible{opacity:1}
+/* v1.452 : hors habillage, pas d'anneau de billes autour du médaillon (les onglets les portent). */
+body:not(.ui-refonte) .portrait-actif>.pa-billes{display:none}
+.portrait-actif>.pa-billes>.pt.action{background:url(img/points/pa.webp) center/contain no-repeat}
+.portrait-actif>.pa-billes>.pt.mvt{background:url(img/points/pm.webp) center/contain no-repeat}

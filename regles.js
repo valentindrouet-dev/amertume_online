@@ -118,7 +118,7 @@ REGLES_SECTIONS.push(
  ()=>rgSection('degats','Dégâts et défense',RG.crit,'💥','Le bonus de Dégâts s’ajoute à chaque coup qui porte.',
   rgCalcul('Dégâts de la fiche','+','talents et équipement','+','Furie','+','Rage (contact)','=','bonus'),
   rgListe(['<b>Affaibli</b> : aucun bonus de Dégâts.','<b>Meute</b> : le bonus double.','<b>DEF</b> d’un aventurier : la somme des DEF de ses armures et de son bouclier. <b>Au sol</b> : DEF 0 contre les coups.',
-   '<b>Opportunité</b> : quitter la zone de contact d’un adversaire fait subir ses Dégâts, sans dé ni DEF, une fois par adversaire et par tour. Tirer au contact aussi. Un adversaire Gelé, Au sol ou à 0 Dégâts n’en fait pas.'])),
+   '<b>Opportunité</b> : quitter la zone de contact d’un adversaire fait subir ses Dégâts, sans dé ni DEF, une fois par adversaire et par tour — sauf si un autre combattant de votre camp reste à son contact : il vous couvre. Tirer ou lancer un sort au contact la fait toujours subir. Un adversaire Gelé, Au sol ou à 0 Dégâts n’en fait pas.'])),
  // 5. Tests.
  ()=>rgSection('tests','Tests de compétence',RG.vert,'🎯','On lance <b>autant de dés que la valeur</b> de la compétence. <b>Chaque 4+ est une réussite</b> ; <b>chaque 6</b> fait lancer un dé de plus.',
   rgCalcul('Valeur','=','1','+','points','+','classe','+','espèce','+','talents et objets'),

@@ -135,7 +135,12 @@ body.ui-refonte .portrait-actif .pa-pv .lifebar-text{font:700 15px/1 system-ui}
 body.ui-refonte .barre-onglets .pa-pilule{isolation:isolate;gap:9px;padding:0 4px}
 body.ui-refonte .barre-onglets .pa-pilule .pt{position:relative;width:13px;height:13px}
 body.ui-refonte .barre-onglets .pa-pilule .pt.vide{background:#5b5348}
-body.ui-refonte .barre-onglets .pa-pilule .pt::before{content:'';position:absolute;inset:-4px;z-index:-1;background:url(img/ui/kit-rond.webp) center/100% 100% no-repeat}
+/* v1.452 : les PA et PM quittent les onglets pour le cercle du médaillon (.pa-billes) ; plus de rond du gabarit derrière les billes. */
+body.ui-refonte main.layout .barre-onglets>:is(.o-pa,.o-pm){display:none!important}
+body.ui-refonte .portrait-actif>.pa-billes{position:absolute;left:-98.5px;top:55px;width:0;height:0;z-index:2;pointer-events:none}
+body.ui-refonte .portrait-actif>.pa-billes>.pt{position:absolute;width:22px;height:22px;margin:0;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 2px #F3E7D3,0 1px 3px #0006}
+body.ui-refonte .portrait-actif>.pa-billes>.pt.vide{background:#5b5348}
+body.ui-refonte .barre-actions:not(.adverse)>.portrait-actif>.pa-billes{display:block}
 @media(min-width:901px){
  /* La barre a le bas de l'écran pour elle : centrée sur toute la largeur, à l'échelle 1 dès qu'elle y tient. Une colonne qu'elle atteindrait s'arrête au-dessus. */
  body.ui-refonte.carte-pleine main.layout>.stack.left{box-sizing:border-box;padding-bottom:var(--bas-g,0px)}
@@ -180,7 +185,6 @@ body.ui-refonte .barre-onglets .pa-pilule .pt::before{content:'';position:absolu
  body.ui-refonte main.layout .barre-onglets .cellule-plasma .de-plasma{width:20px;height:20px;border-radius:5px}
  body.ui-refonte main.layout .barre-onglets .cellule-plasma .de-plasma::after{inset:6px}
  body.ui-refonte .barre-actions.type-standard .barre-onglets>.onglet{filter:grayscale(1)}
- body.ui-refonte .barre-actions.type-standard .barre-onglets .pa-pilule .pt::before{background-image:url(img/ui/kit-rond-gris.webp)}
  /* Elle se cache toujours quand elle n'a rien à offrir, ou quand ce sont les actions d'un autre. */
  body.ui-refonte.actions-autrui main.layout .map-panel>.attack-card.barre-actions,
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions:not(:has(button:not([hidden]))){display:none}
