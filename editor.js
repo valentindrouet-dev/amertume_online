@@ -7310,7 +7310,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
       nature, puis ce qui dépasse. Le talent initial (palier 1) au bout gauche, sur la ligne. */
    // Deux talents de front par rangée ; au-delà, une rangée de plus, plus loin de la ligne. Tous à la taille des gros.
    // v1.457 : le talent initial s'approche de la première colonne (INIT_F), sur la ligne.
-   const PAS_F=100,DF=84,Y_F={gros:-150,moyen:130},ETAGE_F=118,X0_F=116,INIT_F=58;let finF=X0_F;
+   const PAS_F=100,DF=84,Y_F={gros:-132,moyen:118},ETAGE_F=112,X0_F=116,INIT_F=80;let finF=X0_F;
    if(ARBRE_FRISE){enLibre=false;plans.forEach(q=>{const R={gros:q.P.gros.map((t,k)=>({k})),moyen:q.P.moyen.map((t,k)=>({k}))};
      if(q.g>1){if(q.centre)R[ligneArbreDe(q.centre)].push({centre:true});else if(mj)R.gros.push({centre:true})}
      q.hors.forEach(([l],k)=>R[l].push({hors:k}));
@@ -7321,7 +7321,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
    const centreF=q=>q.g===1?{x:INIT_F,y:0}:enF(q,q.F.R.gros.some(e=>e.centre)?'gros':'moyen',e=>e.centre),ligneCentreF=q=>q.g===1?'centre':q.F.R.gros.some(e=>e.centre)?'gros':'moyen';
    // Le cadre : tout ce qui se pose, arcs des améliorations compris (d'un côté ou de l'autre des ronds).
    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;const tient=(p,r,cote=0)=>{x0=Math.min(x0,p.x-r-cote);y0=Math.min(y0,p.y-r);x1=Math.max(x1,p.x+r+cote);y1=Math.max(y1,p.y+r)};
-   if(ARBRE_FRISE){tient({x:INIT_F,y:0},D.centre/2+6);tient({x:finF+20,y:0},8);plans.forEach(q=>{['gros','moyen'].forEach(l=>q.F.R[l].forEach((e,j)=>{const p=enF(q,l,x=>x===e);tient(p,DF/2+6);tient({x:p.x,y:p.y+DF/2+28},2)}));tient({x:q.F.cx-q.F.w/2,y:-215},1);tient({x:q.F.cx+q.F.w/2,y:200},1)})}
+   if(ARBRE_FRISE){tient({x:INIT_F,y:0},D.centre/2+6);tient({x:finF+20,y:0},8);plans.forEach(q=>{['gros','moyen'].forEach(l=>q.F.R[l].forEach((e,j)=>{const p=enF(q,l,x=>x===e);tient(p,DF/2+6);tient({x:p.x,y:p.y+DF/2+28},2)}));tient({x:q.F.cx-q.F.w/2,y:-182},1);tient({x:q.F.cx+q.F.w/2,y:186},1)})}
    else plans.forEach((q,i)=>{tient(q.c0,D.centre/2+6,30);if(i===dernier&&suivant)tient(fin(q,i),28);
     ['gros','moyen'].forEach(l=>q.G[l].forEach((v,k)=>{const t=q.P[l][k];if(t||mj)tient(lieu(q,t,autour(q.c0,v,l,q.G)),D[l]/2+6,22)}));q.hors.forEach(([l,t],k)=>tient(lieu(q,t,dehors(q,i,k)),D[l]/2+6,22))});
    if(!plans.length){x0=y0=0;x1=y1=D.centre}
@@ -7380,17 +7380,17 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
     if(dore>xa)ligne(xa,o.y,dore,o.y,'frise-axe');if(dore<xb)ligne(dore,o.y,xb,o.y,'frise-axe gris');
     // v1.457 : plus de flèche au bout de la ligne.
     plans.forEach((q,i)=>{const cx=sh(q.c0).x;
-     if(i<plans.length-1){const xs=cx+q.F.w/2;ligne(xs,o.y-205,xs,o.y+195,'frise-sep')}
+     if(i<plans.length-1){const xs=cx+q.F.w/2;ligne(xs,o.y-180,xs,o.y+184,'frise-sep')}
      // L'accolade de chaque rangée, de son premier talent à son dernier, la pointe vers la ligne.
      [['gros',-1],['moyen',1]].forEach(([l,s])=>{const n=q.F.R[l].length;if(!n)return;const p1=sh(enF(q,l,(e,j)=>j===0)),p2=sh(enF(q,l,(e,j)=>j===Math.min(1,n-1))),xl=p1.x,xr=p2.x; // v1.455 : les bras finissent au milieu des talents
-      const ya=o.y+s*(l==='gros'?-Y_F.gros-DF/2-30:Y_F.moyen-DF/2-8),yt=o.y+s*24,ym=(ya+yt)/2,r=Math.min(14,(xr-xl)/4),c=sh(q.c0).x,f=v=>v.toFixed(1);
+      const ya=o.y+s*(l==='gros'?-Y_F.gros-DF/2-34:Y_F.moyen-DF/2-8),yt=o.y+s*24,ym=(ya+yt)/2,r=Math.min(14,(xr-xl)/4),c=sh(q.c0).x,f=v=>v.toFixed(1);
       const b=document.createElementNS(NS,'path');b.setAttribute('d','M'+f(xl)+' '+f(ya)+' Q'+f(xl)+' '+f(ym)+' '+f(xl+r)+' '+f(ym)+' L'+f(c-r)+' '+f(ym)+' Q'+f(c)+' '+f(ym)+' '+f(c)+' '+f(yt)+' Q'+f(c)+' '+f(ym)+' '+f(c+r)+' '+f(ym)+' L'+f(xr-r)+' '+f(ym)+' Q'+f(xr)+' '+f(ym)+' '+f(xr)+' '+f(ya));
       b.setAttribute('class','frise-accolade');svg.append(b)})});
     /* v1.453 — Chez le MJ, ✕ à droite du repère d'un palier : tout le palier quitte l'arbre (ses talents restent au catalogue, ses cases
        vides s'effacent) et ses rangées n'ont plus de place ; + les rouvre. */
     if(mj)plans.forEach(q=>{if(q.masque)return;const cx=sh(q.c0).x,b=document.createElement('button');b.type='button';b.className='frise-palier-x';b.textContent='✕';
      const nom=q.g===1?'le premier palier':'le palier du niveau '+q.g;b.title='Supprimer '+nom+' : ses talents quittent l’arbre, ses places disparaissent';b.setAttribute('aria-label',b.title);
-     b.style.left=(cx+(q.g===1?0:44))+'px';b.style.top=o.y+'px';
+     b.style.left=(cx+(q.g===1?0:44-q.F.w/2))+'px';b.style.top=o.y+'px';
      b.onclick=async e=>{e.stopPropagation();const l=[...(q.centre?[q.centre]:[]),...q.P.gros,...q.P.moyen,...q.hors.map(h=>h[1])].filter(Boolean);
       if(l.some(t=>!estVide(t))&&!(typeof demander==='function'?await demander('Supprimer '+nom+' ? '+l.filter(t=>!estVide(t)).length+' talent(s) quittent l’arbre, sans être effacés du catalogue.'):confirm('Supprimer '+nom+' ?')))return;
       l.forEach(t=>{if(estVide(t)){const k=catalog.talents.indexOf(t);if(k>=0)catalog.talents.splice(k,1)}else retireDeLArbre(t)});posePlaces(q.g,'gros',0);posePlaces(q.g,'moyen',0);arbreChange()};roue.append(b)});
@@ -7403,12 +7403,14 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
       const v=T[k];T.forEach((t,j)=>{if(t&&j>k&&!estVide(t))t.ordreArbre=j-1});posePlaces(q.g,l,T.length-1);if(v&&estVide(v))supprimeRondVide(v);else arbreChange()})})})}
    plans.forEach((x,i)=>{const g=x.g,c0=sh(x.c0);
     // Le chemin : de centre en centre, le niveau à mi-chemin (pas au premier) ; après le dernier, en pointillés vers le niveau suivant.
-    if(ARBRE_FRISE){if(g>1)pastille(g,c0.x,c0.y,niveauA<g)}
+    // v1.459 : le repère d'un palier à l'intersection, sur la séparation qui l'ouvre.
+    if(ARBRE_FRISE){if(g>1)pastille(g,c0.x-x.F.w/2,c0.y,niveauA<g)}
     else if(i){const avant=sh(plans[i-1].c0);lien(avant,c0,plans[i-1].g,g);pastille(g,(avant.x+c0.x)/2,(avant.y+c0.y)/2,niveauA<g)}
     if(!ARBRE_FRISE&&i===dernier&&suivant){const p=sh(fin(x,i));trait(c0.x,c0.y,p.x,p.y,true);if(niveauA<suivant)svg.lastChild.classList.add('gris');pastille(suivant,p.x,p.y,niveauA<suivant)}
     // Le centre : le talent initial du palier.
     const cP=ARBRE_FRISE?sh(centreF(x)):c0,cL=ARBRE_FRISE?ligneCentreF(x):'centre';
-    if(x.masque)pose(repere(x.centre&&!estVide(x.centre)?x.centre:'mait'),cP,cL,x);
+    // v1.459 : en frise, un palier masqué sans talent central n'en montre pas (il tombait au milieu de la ligne).
+    if(x.masque){if(x.centre||!ARBRE_FRISE)pose(repere(x.centre&&!estVide(x.centre)?x.centre:'mait'),cP,cL,x)}
     else if(x.centre){const el=estVide(x.centre)?noeudVide(x.centre,c,false):noeudArbre(x.centre,c,libre);if(!estVide(x.centre))satellites(el,x.centre,'centre',i%2===0);
      else if(mj){const t=x.centre;el.onclick=()=>{if(lienDepuis){lienDepuis=null}ajouterDansArbre({famille:c.famille,voie:c.voie,pos:posDe(t),groupe:g,ordreArbre:ordreArbre(t),type:'act',centreGroupe:true,remplace:t.id})}}if(x.centre===initial)el.classList.add('racine');
      if(mj){surDepot(el,g,'centre',x.centre===initial?null:x.centre);if(ARBRE_FRISE&&!estVide(x.centre))retireFrise(el,x.centre)}pose(el,cP,cL,x)}
@@ -10439,6 +10441,8 @@ const TITRES_ONGLETS_FICHE={classe:'Arbre de Talents',bonus:'Arbre des Bonus',es
 // jour en haut et en bas (et jamais plus de 115 %).
 function ajusteArbreTalents(){if(!arbresDialog.open||!arbresActeur||arbresOnglet!=='classe')return;const zone=arbresDialog.querySelector('.arbres-v2>.arbres-v2-arbre');if(!zone)return;
  zone.querySelectorAll('.arbre-col>.arbre-plan-groupes').forEach(pl=>{const col=pl.closest('.arbre-col');pl.style.transform='';pl.style.marginTop='';pl.style.marginBottom='';
+  // v1.459 : la frise se cadre seule (cadreRoue) — pas de seconde réduction par-dessus.
+  if(pl.querySelector('.arbre-frise'))return;
   const h=pl.offsetHeight,w=pl.offsetWidth;if(!h||!w)return;const cs=getComputedStyle(col),n=v=>parseFloat(v)||0;
   // v1.251 : la place se compte du haut du bloc au bas de la fenêtre (le bloc, lui, suit son contenu) : rien ne défile.
   const Dr=arbresDialog.getBoundingClientRect(),cd=getComputedStyle(arbresDialog),bas=Dr.bottom-n(cd.paddingBottom)-n(cd.borderBottomWidth),zh=bas-zone.getBoundingClientRect().top;

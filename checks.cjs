@@ -5813,7 +5813,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("rose:'#b04a8a',plasma:'#
 /* v0.837 — Journal : icône des dégâts, états et poussée sur la ligne du coup, opportunité à l'icône des dégâts et ⚠ sur la carte ; survol fin et rougeoyant. */
 {const page=fs.readFileSync('index.html','utf8'),css=fs.readFileSync('editor.css','utf8');
  assert.ok(page.includes("function fondsAuCoup(j,text){")&&page.includes("const fondu=meta&&meta.ton==='talent'?fondsAuCoup(j,String(text)):null;")&&page.includes("li._ajouts.push('le repousse'+(m[4]||''))"),'v0.837 : la poussée rejoint la ligne du coup');
- assert.ok(page.includes("if(logo==='*degats'){const im=typeof iconeDegats==='function'?iconeDegats():null;")&&page.includes("encaisse(a,n,e,' ⚠');\n  logAttaque(e,a,'*degats',"),'v0.837 : opportunité à l’icône des dégâts, ⚠ sur la carte');
+ assert.ok(page.includes("if(logo==='*degats'){const im=typeof iconeDegats==='function'?iconeDegats():null;")&&page.includes("encaisse(a,n,e,' ⚠');if(typeof joueVfx==='function')joueVfx('opportunite',e,a);\n  logAttaque(e,a,'*degats',"),'v0.837 : opportunité à l’icône des dégâts, ⚠ sur la carte');
  assert.ok(page.includes("base.split('Dégâts').forEach(")&&css.includes('#map-view .token.vise-survol{box-shadow:0 0 0 1.5px #ff7a4ad9'),'v0.837 : icône des dégâts au journal, survol rougeoyant');}
 /* v0.836 — Bonus du panneau en petits ronds teintés, prix à cheval, bulle au survol. */
 {const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');
