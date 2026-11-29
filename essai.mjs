@@ -297,6 +297,12 @@ try{
   {const r=await p.evaluate(()=>{const o={};log('Essai et Poison.',{ton:'attaque',toujours:true});const li=document.getElementById('journal').lastElementChild;o.icone=!!li.querySelector('.etat-texte img')&&!/Poison/.test(li.textContent);li.remove();
     const rv=document.getElementById('reveal');o.savoir=!rv||rv.hidden||getComputedStyle(rv).backgroundImage.includes('kit-btn-savoir')||!document.body.classList.contains('ui-refonte');return o});
    dit(r.icone&&r.savoir,'un état au journal en icône ; Analyser au bleu de Savoir',JSON.stringify(r))}
+  // v1.458 : vignettes du journal aux 4/5 de la ligne, sans tête de mort ; la Nécrose collée au bout des PV ; bulle d'un état au survol au journal.
+  {const r=await p.evaluate(()=>{const o={},J=document.getElementById('journal');log('Essai et Poison. 💀',{ton:'attaque',toujours:true});const li=J.lastElementChild;
+    o.largeur=li.getBoundingClientRect().width<=J.clientWidth*.8+1;o.crane=!li.textContent.includes('💀');const ic=li.querySelector('.etat-texte');
+    if(ic){ic.dispatchEvent(new PointerEvent('pointerover',{bubbles:true}));const B=document.querySelector('.bulle');o.bulle=!!B&&/Poison/.test(B.textContent);ic.dispatchEvent(new PointerEvent('pointerout',{bubbles:true}));fermerBulle()}else o.bulle=false;li.remove();
+    const s=partsPV({hp:10,max:20,necrose:4,armure:2});o.pv=s.nec.l===s.vert&&Math.abs(s.arm.l-(s.nec.l+s.nec.w))<.02;return o});
+   dit(r.largeur&&r.crane&&r.bulle&&r.pv,'journal : vignettes aux 4/5, pas de tête de mort, bulle d’un état au survol ; PV : Nécrose et Armure au bout des PV',JSON.stringify(r))}
   // v1.448 : un état posé joue sa planche sur le socle, une seule fois.
   {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};setState(e,'Poison',false);vfxRecents.clear();
     const n=()=>document.querySelectorAll('#floaters .vfx-etat-poison').length,n0=n();o.res=infligeEtat(e,'Poison');o.une=n()-n0;setState(e,'Poison',false);setState(e,'Poison',true);o.double=n()-n0;

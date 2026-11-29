@@ -10761,3 +10761,12 @@ async function jetonLeger(url){if(typeof url!=='string'||!url.startsWith('data:i
  const lit=()=>{const l=heros();x.checked=l.length>0&&l.every(a=>a.talentsLibres===true);x.closest('label').hidden=view!=='mj'};
  x.onchange=()=>{heros().forEach(a=>{if(x.checked)a.talentsLibres=true;else delete a.talentsLibres});scheduleSave();if(typeof pousserBientot==='function')pousserBientot();lit()};
  const rh=renderHeroes;renderHeroes=function(...y){const r=rh.apply(this,y);try{lit()}catch(e){}return r}}}
+/* v1.458 — Au journal, le survol d'un état (son icône) ouvre sa bulle — son nom et ce qu'il fait — ; celui d'un jeton, une bulle à son nom. */
+{const J=document.getElementById('journal');if(J){let sur=null;
+ J.addEventListener('pointerover',e=>{const el=e.target.closest&&e.target.closest('.etat-texte,.j-name[data-qui]');if(!el||el===sur||!J.contains(el)||bulleEpinglee)return;sur=el;
+  // La bulle remplace l'infobulle du système : le nom passe dans aria-label.
+  if(el.title){if(!el.getAttribute('aria-label'))el.setAttribute('aria-label',el.title);el.removeAttribute('title')}
+  try{if(el.classList.contains('etat-texte')){const nom=el.getAttribute('aria-label')||'';if(nom)bulleEtat(el,{states:[nom]},nom)}
+   else{const d=document.createElement('div');d.className='talent-detail large bulle-modele-corps';const p=document.createElement('p');p.className='talent-bulle-nom';const b=document.createElement('b');
+    b.textContent=(el.getAttribute('title')||el.getAttribute('aria-label')||el.textContent||'').split(' · ')[0];p.append(b);d.append(p);ouvrirBulle(el,d,'bulle-talent')}}catch(err){}});
+ J.addEventListener('pointerout',e=>{if(!sur||(e.relatedTarget&&sur.contains(e.relatedTarget)))return;sur=null;if(!bulleEpinglee)fermerBulle()})}}

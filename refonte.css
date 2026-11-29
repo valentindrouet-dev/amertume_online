@@ -529,3 +529,14 @@ body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.ron
 /* v1.457 : sur les vignettes de la page Aventuriers, les six boutons de la fiche sur le carré des boutons de la barre d'action (kit-btn-autre). */
 body.ui-refonte #heroes-page #hero-grid .fiche-icones>*{box-sizing:border-box;border:0!important;border-image:none!important;border-radius:11%;background:url(img/ui/kit-btn-autre.webp) center/100% 100% no-repeat!important;box-shadow:none!important}
 body.ui-refonte #heroes-page #hero-grid .fiche-icones>*:hover{filter:brightness(1.06)}
+
+/* ---------- v1.458 — Journal : une vignette ne passe pas les 4/5 de sa ligne (la troupe à gauche, un adversaire à droite, une annonce au
+   milieu) ; un jour constant sous la dernière, avant le bord. ---------- */
+body.ui-refonte main.layout #journal>li.j-entry{width:fit-content;max-width:80%;margin-left:auto;margin-right:auto}
+body.ui-refonte main.layout #journal>li.j-entry:is(.j-chat,:has(>.j-name:first-child)){margin-left:12px;margin-right:auto}
+body.ui-refonte main.layout #journal>li.j-entry:has(>.j-name:first-child[data-camp=adverse]){margin-left:auto;margin-right:12px}
+body.ui-refonte main.layout #journal::after{content:'';display:block;flex:none;height:12px}
+
+/* v1.458 : la bulle d'Analyser au bleu de Savoir, comme son bouton ; plus de jetons des cibles au bout des bulles. */
+body.ui-refonte .bulle[data-genre=savoir]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=savoir]>.bulles-paliers>.talent-detail{border-image-source:url(img/ui/kit-bulle-savoir.webp)!important}
+body.ui-refonte .bulle[data-genre=savoir]::after{background-image:url(img/ui/kit-bulle-pointe-savoir.webp)}

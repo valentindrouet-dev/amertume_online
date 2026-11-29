@@ -5235,3 +5235,6 @@ html body.ui-refonte .portrait-actif>.pa-billes>.pt{width:28px;height:28px;borde
 html body.ui-refonte .portrait-actif>.pa-billes>.pt.action{background:url(img/points/pa.webp) center/83% no-repeat,url(img/ui/kit-rond.webp) center/100% 100% no-repeat}
 html body.ui-refonte .portrait-actif>.pa-billes>.pt.mvt{background:url(img/points/pm.webp) center/83% no-repeat,url(img/ui/kit-rond.webp) center/100% 100% no-repeat}
 html body.ui-refonte .portrait-actif>.pa-billes>.pt.vide{background:url(img/ui/kit-rond.webp) center/100% 100% no-repeat}
+/* v1.458 : plus de jetons des cibles au bout des bulles d'action ; la cible d'un geste bénéfique, cernée de vert. */
+.bulle-cibles{display:none!important}
+#map-view .token.vise-survol.vise-allie{box-shadow:0 0 0 1.5px color-mix(in srgb,#3d7a5b 85%,#fff),0 0 8px 2px color-mix(in srgb,#3d7a5b 55%,transparent),0 0 16px 5px color-mix(in srgb,#3d7a5b 25%,transparent)!important}
