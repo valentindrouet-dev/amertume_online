@@ -260,6 +260,10 @@ try{
     const c0=localStorage.getItem('amertume-combat-chrono');localStorage.setItem('amertume-combat-chrono',JSON.stringify({cb:numeroCombat,t:1}));triaCombat=null;render();o.autre=etatIA().combatLanceALaMain;
     localStorage.setItem('amertume-combat-chrono',c0);render();o.remis=etatIA().combatLanceALaMain;return o});
    dit(r.repris&&!r.autre&&r.remis,'page rechargée en plein combat lancé à la main : l’IA le retrouve lancé, sans redemander « Débuter le combat »',JSON.stringify(r))}
+  // v1.447 : l'indice de performance passe derrière les fenêtres ouvertes (la fiche), qui gardent leur bouton de fermeture.
+  {const r=await p.evaluate(()=>{const ip=document.getElementById('indice-perf');if(!ip)return {absent:true};const d=document.createElement('dialog');d.style.cssText='inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0';document.body.append(d);d.showModal();
+    const q=ip.getBoundingClientRect(),dessus=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);const o={derriere:dessus===d||d.contains(dessus)};d.close();d.remove();return o});
+   dit(r.absent||r.derriere,'l’indice de performance passe derrière une fenêtre ouverte',JSON.stringify(r))}
   // v1.446 : l'onglet Talents en boutons carrés, sur le support du genre.
   {const r=await p.evaluate(()=>{showPage('talents');const c=document.querySelector('#talents-page .talent-carre.t-act'),q=c&&getComputedStyle(c);const o={act:!!q&&q.backgroundImage.includes('kit-btn-action')&&q.borderRadius==='11%'&&q.borderTopWidth==='0px'};showPage('table');return o});
    dit(r.act,'onglet Talents : les talents en boutons carrés, support du genre',JSON.stringify(r))}

@@ -9382,10 +9382,7 @@ function poseIndicePerf(){const mj=typeof mjIci==='function'&&mjIci(),b=$('indic
  x.type='button';x.className='indice-perf-fermer';x.textContent='×';x.setAttribute('aria-label','Masquer l’indice de performance');
  x.onclick=()=>{try{localStorage.setItem(INDICE_PERF_CLE,'0')}catch(err){}poseIndicePerf();if($('bloc-perf')&&!$('bloc-perf').hidden)renderSettings()};
  e.append(pt,ips,max,x);document.body.append(e);placeIndicePerf();
- // Dans la couche du dessus, comme le bandeau de version : au-dessus de l'arbre, des éditeurs, de tout ce qui s'ouvre.
- if(typeof e.showPopover==='function'){e.setAttribute('popover','manual');try{e.showPopover()}catch(err){}
-  new MutationObserver(()=>{if(!e.isConnected||!e.matches(':popover-open'))return;const n=document.querySelectorAll('dialog[open]').length;
-   if(n>(e._ouvertes||0)){try{e.hidePopover();e.showPopover()}catch(err){}}e._ouvertes=n}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']})}
+ // v1.447 : plus dans la couche du dessus — les fenêtres qui s'ouvrent passent devant lui, leur bouton de fermeture reste à portée.
  // Chaque image du navigateur se date ; toutes les 500 ms, le compte de la dernière seconde et le plus long creux des deux dernières.
  const images=[];let affiche=0;
  const pas=t=>{if(!e.isConnected)return;images.push(t);while(images.length&&t-images[0]>2000)images.shift();
