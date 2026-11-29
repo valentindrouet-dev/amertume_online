@@ -285,6 +285,13 @@ try{
     joueVfx('critique',e,e);o.critique=vu('critique');joueVfx('critique',e,e);o.une=vu('critique');joueVfx('inconnue',e,e);o.inconnue=vu('inconnue');
     document.querySelectorAll('#floaters .vfx-planche').forEach(x=>x.remove());e.hp=hp0;e.armure=arm0;e.states=st0;render();return o});
    dit(r.absent||(r.soin===1&&r.bouclier===1&&r.brulure===1&&r.critique===1&&r.une===1&&r.inconnue===0),'soin, Armure, Feu qui brûle, critique : leur planche sur le socle, une fois',JSON.stringify(r))}
+  // v1.454 : flèche de visée au genre du bouton ; bulle d'une pièce à sa rareté, sans filet ; PV en symbole ; un PA dépensé s'évanouit.
+  {const r=await p.evaluate(()=>{const o={},m=document.getElementById('map-view'),t=document.querySelector('#map-view .token:not(.lumiere):not(.objet)');m.dataset.genreVise='reaction';t.classList.add('vise-survol');
+    o.fleche=getComputedStyle(t,'::after').backgroundImage.includes('kit-vise-reaction');t.classList.remove('vise-survol');delete m.dataset.genreVise;
+    const d=document.createElement('div');d.className='gear-detail r-rare';d.textContent='Essai';ouvrirBulle(t,d,'');const B=document.querySelector('.bulle');o.rarete=!!B&&B.dataset.genre==='rare'&&(!document.body.classList.contains('ui-refonte')||getComputedStyle(B.firstElementChild).borderImageSource.includes('kit-bulle-rare'));o.dbg=B?B.dataset.genre+'|'+document.body.className.slice(0,80):'pas de bulle';fermerBulle();
+    const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();o.pv=!!document.querySelector('.map-panel>.barre-actions .pa-pv .lifebar-text .pv-ico');
+    const v=pointsRestants(h,'action');render();if(v>0&&enCombat()){depensePoint(h,'action');render();o.fantome=document.querySelectorAll('.pt-fantome').length>0}else o.fantome=true;return o});
+   dit(r.fleche&&r.rarete&&r.pv&&r.fantome,'flèche de visée au genre du bouton ; bulle d’une pièce à sa rareté ; PV en symbole ; un PA dépensé s’évanouit',JSON.stringify(r))}
   // v1.448 : un état posé joue sa planche sur le socle, une seule fois.
   {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};setState(e,'Poison',false);vfxRecents.clear();
     const n=()=>document.querySelectorAll('#floaters .vfx-etat-poison').length,n0=n();o.res=infligeEtat(e,'Poison');o.une=n()-n0;setState(e,'Poison',false);setState(e,'Poison',true);o.double=n()-n0;

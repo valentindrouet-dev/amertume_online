@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.454","d":"2026-11-29","t":"Flèches de visée, infobulles, barre d'action"},
 {"v":"1.453","d":"2026-11-29","t":"Paliers par niveau, arbre éditable, page Aventuriers"},
 {"v":"1.452","d":"2026-11-29","t":"Opportunité couverte, PA et PM autour du médaillon"},
 {"v":"1.451","d":"2026-11-29","t":"Arbre éditable, barre d'action, journal beige"},

@@ -2496,6 +2496,8 @@ function ouvrirBulle(ancre,contenu,classe){const suite=!!bulleEl||performance.no
  /* v1.439 — Le genre de la bulle, pour sa teinte (refonte.css) : celui du bouton survolé dans la barre d'action, sinon le type du talent qu'elle décrit. */
  /* v1.451 : la bulle d'un combattant ne prend pas la teinte du premier talent qu'elle liste : grise pour un adversaire standard, beige sinon. */
  if(contenu.classList&&contenu.classList.contains('bulle-combattant-corps')){if(contenu.classList.contains('k-standard'))bulleEl.dataset.genre='passif'}
+ // v1.454 : la bulle d'une pièce prend la couleur de sa rareté.
+ else if([contenu,...contenu.querySelectorAll('.gear-detail')].some(x=>x.classList&&x.classList.contains('gear-detail')&&/(?:^|\s)r-(inhabituel|rare|mystique|epique|ressource)(?:\s|$)/.test(x.className))){const x=[contenu,...contenu.querySelectorAll('.gear-detail')].find(x=>x.classList&&x.classList.contains('gear-detail'));bulleEl.dataset.genre=/(?:^|\s)r-(inhabituel|rare|mystique|epique|ressource)(?:\s|$)/.exec(x.className)[1]}
  else{const g=ancre.closest&&ancre.closest('[data-genre]'),m=!g&&/(?:^|\s)t-(act|abon|mvt|reac|pass|mait)(?:\s|$)/.exec([contenu,...contenu.querySelectorAll('[class*="t-"]')].map(e=>e.className).find(c=>/(?:^|\s)t-(act|abon|mvt|reac|pass|mait)(?:\s|$)/.test(c))||'');
   const genre=g?g.dataset.genre:m?{act:'action',abon:'bonus',mvt:'mouvement',reac:'reaction',pass:'passif',mait:'maitrise'}[m[1]]:'';if(genre)bulleEl.dataset.genre=genre}
  /* v1.400 — Maj tenue compare partout : toute bulle de pièce (Armurerie, magasin, butin, coffre, carte) se compare à ce que

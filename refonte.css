@@ -440,7 +440,9 @@ body.ui-refonte :is(.bulle:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulle
  position:relative;box-sizing:border-box;padding:12px 16px 12px 19px;border:1px solid transparent!important;border-image:url(img/ui/kit-bulle.webp) 34 fill/17px stretch!important;border-radius:14px!important;
  background:none!important;box-shadow:none!important;color:#2a2118}
 body.ui-refonte :is(.bulle:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),.bulle>.bulles-paliers>.talent-detail,.bulle.bulle-satellite .bulle-satellite-cadre)::before{
- content:'';position:absolute;left:8px;top:13px;bottom:13px;width:3px;border-radius:2px;background:var(--teinte,var(--rarete,#B8935A));pointer-events:none}
+ content:'';position:absolute;left:8px;top:13px;bottom:13px;width:3px;border-radius:2px;background:var(--teinte,var(--rarete,#B8935A));pointer-events:none;
+ /* v1.454 : plus de filet à gauche — la teinte est celle de toute la bulle (genre du bouton, rareté de l'objet). */
+ display:none}
 body.ui-refonte .bulle.bulle-joueurs>*{background:none;border:0;box-shadow:none}
 body.ui-refonte .bulle>.bulles-paliers>.talent-detail.grisee{filter:grayscale(.6);opacity:.8}
 /* La pointe : le morceau de bord de la planche, posé pour que son trait prolonge celui du cadre (3 px au-dessus du bas de la bulle). */
@@ -494,3 +496,27 @@ body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.dispo .arbre-rond{filter:sa
 body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.verrou .arbre-rond{filter:grayscale(1);opacity:.5}
 body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.remplissage .arbre-rond{background-image:url(img/ui/kit-btn-autre.webp)!important;filter:none;opacity:.5}
 body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.choisi::after{border-radius:14%}
+
+/* v1.454 — Une pièce : sa bulle à la couleur de sa rareté (kit-bulle-<rareté>, kit-bulle-pointe-<rareté>) ; commune, le beige. */
+body.ui-refonte .bulle[data-genre=inhabituel]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=inhabituel]>.bulles-paliers>.talent-detail{border-image-source:url(img/ui/kit-bulle-inhabituel.webp)!important}
+body.ui-refonte .bulle[data-genre=inhabituel]::after{background-image:url(img/ui/kit-bulle-pointe-inhabituel.webp)}
+body.ui-refonte .bulle[data-genre=rare]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=rare]>.bulles-paliers>.talent-detail{border-image-source:url(img/ui/kit-bulle-rare.webp)!important}
+body.ui-refonte .bulle[data-genre=rare]::after{background-image:url(img/ui/kit-bulle-pointe-rare.webp)}
+body.ui-refonte .bulle[data-genre=mystique]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=mystique]>.bulles-paliers>.talent-detail{border-image-source:url(img/ui/kit-bulle-mystique.webp)!important}
+body.ui-refonte .bulle[data-genre=mystique]::after{background-image:url(img/ui/kit-bulle-pointe-mystique.webp)}
+body.ui-refonte .bulle[data-genre=epique]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=epique]>.bulles-paliers>.talent-detail{border-image-source:url(img/ui/kit-bulle-epique.webp)!important}
+body.ui-refonte .bulle[data-genre=epique]::after{background-image:url(img/ui/kit-bulle-pointe-epique.webp)}
+body.ui-refonte .bulle[data-genre=ressource]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=ressource]>.bulles-paliers>.talent-detail{border-image-source:url(img/ui/kit-bulle-ressource.webp)!important}
+body.ui-refonte .bulle[data-genre=ressource]::after{background-image:url(img/ui/kit-bulle-pointe-ressource.webp)}
+
+/* ---------- v1.454 — Barre d'action : les états des onglets sans rien derrière (ni rond, ni fond de groupe, ni halo) ; le compte d'un état en petite
+   pastille nette au coin haut droit de son icône (en bas, la barre la couvrait). ---------- */
+body.ui-refonte main.layout .barre-onglets .targets :is(.cibles-groupe,.etats-tete,.etat-tete,.glyphe-etat){background:none!important;box-shadow:none!important;border:0!important;outline:0!important;padding:0;border-radius:0}
+body.ui-refonte main.layout .barre-onglets .targets .etat-tete img{filter:none}
+body.ui-refonte main.layout .barre-onglets .targets .etat-tete .pastille-etat{right:-5px;top:-4px;bottom:auto;min-width:13px;height:13px;padding:0 2px;border:1px solid #F3E7D3;border-radius:7px;font:800 8.5px/11px system-ui;line-height:11px;display:grid;place-items:center}
+/* v1.454 : les billes se survolent (bulle) ; le symbole des PV après « 12 / 20 », à la hauteur du texte. */
+body.ui-refonte .portrait-actif>.pa-billes>.pt{pointer-events:auto;cursor:help}
+body.ui-refonte .portrait-actif>.pa-billes>.pt.pt-fantome{pointer-events:none;z-index:3}
+body.ui-refonte .portrait-actif .pa-pv .lifebar-text{display:flex;align-items:center;gap:4px}
+body.ui-refonte .portrait-actif .pa-pv .lifebar-text .pv-ico{flex:none;width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 1px #0008)}
+body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile.t-dmg strong{word-spacing:4px}
