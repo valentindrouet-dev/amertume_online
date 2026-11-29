@@ -236,24 +236,23 @@ function deGemme(a,cle,opts={}){if(!a||!a.hero||typeof spectateur==='function'&&
 const pilesSpheres=new Map();
 /* v1.171 : les sphères ont leur propre calque, au-dessus de tout sur la carte — tokens, états, jauges, flottants. */
 function coucheSpheres(){let c=$('couche-spheres');if(!c){const v=$('map-view');if(!v)return null;c=document.createElement('div');c.id='couche-spheres';c.setAttribute('aria-hidden','true');v.append(c)}return c}
-function flotteGemme(a,taille,variete,n){const c=coucheSpheres();if(!c||!a||typeof tokenOf!=='function')return;const tk=tokenOf(a),t=performance.now(),pile=(pilesSpheres.get(a.id)||[]).filter(x=>t-x<1600),rang=pile.length;pile.push(t);pilesSpheres.set(a.id,pile);
- const teinte=(typeof TEINTES_GEMMES!=='undefined'&&TEINTES_GEMMES[variete])||'#c99a3c',calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const bx=Math.round(tk*.62),by=Math.round(rang*tk*.42-tk*.18),retard=calme?0:520;
- const el=document.createElement('span');el.className='flotte-sphere';el.style.left='calc('+a.x+'% + '+bx+'px)';el.style.top='calc('+a.y+'% + '+by+'px)';el.style.setProperty('--t',Math.round(Math.min(Math.max(13,tk*.3),tk*.45))+'px');
+/* v1.444 : plus sur le terrain, où elle prenait trop de place — sur le token du combattant, dans la fenêtre des combattants : la gemme
+   y paraît, brille un instant et s'efface en montant. Plusieurs à la suite s'étagent vers le bas. Pas de token dans la liste (fenêtre
+   repliée, combattant absent) : rien. Posée sur la page, pas dans la liste, qu'un rendu rebâtit. */
+function flotteGemme(a,taille,variete,n){if(!a)return;const i=typeof actors!=='undefined'?actors.indexOf(a):-1,sel='#actors .actor[data-index="'+i+'"] .avatar',av=i<0?null:document.querySelector(sel);
+ if(!av||!av.offsetParent)return;const q=av.getBoundingClientRect(),t=performance.now(),pile=(pilesSpheres.get(a.id)||[]).filter(x=>t-x<1600),rang=pile.length;pile.push(t);pilesSpheres.set(a.id,pile);
+ const calme=matchMedia('(prefers-reduced-motion: reduce)').matches,cote=Math.round(Math.max(16,q.width*.62));
+ const el=document.createElement('span');el.className='flotte-sphere';el.style.cssText='position:fixed;z-index:1000;left:'+(q.left+q.width/2)+'px;top:'+(q.top+q.height/2+rang*cote*.45)+'px';el.style.setProperty('--t',cote+'px');
  const im=document.createElement('img');poseGemme(im,taille,variete);im.alt=nomGemme(taille,variete,false);im.draggable=false;el.append(im);
- // v1.444 : la gemme seule — on n'en gagne qu'une à la fois ; le compte ne s'écrit que s'il passe 1.
- if(n>1){const b=document.createElement('b');b.textContent='+'+n;el.append(b)}el.style.opacity='0';c.append(el);
- if(!calme){const N=8,R=tk*.78,e=Math.max(6,Math.round(tk*.17));
-  for(let k=0;k<N;k++){const ang=(k/N)*Math.PI*2+(Math.random()-.5)*.5,r=R*(.8+Math.random()*.4),ox=Math.cos(ang)*r,oy=Math.sin(ang)*r,d=document.createElement('i');d.className='eclat-sphere';
-   d.style.left=a.x+'%';d.style.top=a.y+'%';d.style.setProperty('--c',teinte);d.style.width=d.style.height=e+'px';c.append(d);const rot=Math.round(Math.random()*90);
-   const f=d.animate([{transform:'translate(-50%,-50%) rotate(45deg) scale(.3)',opacity:0},{transform:'translate(calc(-50% + '+ox+'px),calc(-50% + '+oy+'px)) rotate('+(45+rot)+'deg) scale(1)',opacity:1,offset:.38},
-    {transform:'translate(calc(-50% + '+ox*1.08+'px),calc(-50% + '+oy*1.08+'px)) rotate('+(45+rot*1.4)+'deg) scale(1)',opacity:1,offset:.55},
-    {transform:'translate(calc(-50% + '+(bx+tk*.21)+'px),calc(-50% + '+by+'px)) rotate('+(45+rot*2)+'deg) scale(.35)',opacity:.9}],{duration:retard+60,easing:'cubic-bezier(.25,.8,.35,1)'});
-   f.onfinish=()=>d.remove()}}
- const fin=el.animate(calme?[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.75},{opacity:0}]
-  :[{transform:'translate(0,-50%) scale(.3)',opacity:0,filter:'brightness(1)'},{transform:'translate(0,-50%) scale(1.25)',opacity:1,filter:'brightness(1.9)',offset:.16},
-    {transform:'translate(0,-50%) scale(1)',opacity:1,filter:'brightness(1)',offset:.32},{transform:'translate(0,-50%) scale(1)',opacity:1,offset:.8},{transform:'translate(0,-62%) scale(.92)',opacity:0}],
-  {duration:calme?1600:1300,delay:retard,easing:'ease-out',fill:'backwards'});
+ // La gemme seule — on n'en gagne qu'une à la fois ; le compte ne s'écrit que s'il passe 1.
+ if(n>1){const b=document.createElement('b');b.textContent='+'+n;el.append(b)}
+ document.body.append(el);
+ // Elle suit le token tant qu'elle vit : la liste se recale, défile ou se rebâtit sous elle.
+ const suit=()=>{if(!el.isConnected)return;const v=document.querySelector(sel);if(v&&v.offsetParent){const r=v.getBoundingClientRect();el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.top+r.height/2+rang*cote*.45)+'px'}requestAnimationFrame(suit)};requestAnimationFrame(suit);
+ const fin=el.animate(calme?[{opacity:0,transform:'translate(-50%,-50%)'},{opacity:1,offset:.15},{opacity:1,offset:.75},{opacity:0,transform:'translate(-50%,-50%)'}]
+  :[{transform:'translate(-50%,-50%) scale(.3)',opacity:0,filter:'brightness(1)'},{transform:'translate(-50%,-50%) scale(1.25)',opacity:1,filter:'brightness(1.9)',offset:.16},
+    {transform:'translate(-50%,-50%) scale(1)',opacity:1,filter:'brightness(1)',offset:.32},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.8},{transform:'translate(-50%,-90%) scale(.92)',opacity:0}],
+  {duration:calme?1600:1300,easing:'ease-out',fill:'both'});
  fin.onfinish=()=>el.remove()}
 /* ---------- Ce que le moteur dit au dé de gemme ---------- */
 let bossVaincuCombat=0,dernierInvisible=null;

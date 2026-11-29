@@ -5506,7 +5506,8 @@ assert.ok(fs.readFileSync('live.js','utf8').includes("function majBoutonJoueurs(
 /* v1.172 — La page des talents ne montre plus les améliorations : elles sont dans l'arbre. */
 assert.ok(fs.readFileSync('editor.js','utf8').includes("filter(([t])=>!estBonus(t)&&!estVide(t)&&t.type!=='ame'&&(famille===FAMILLE_METIERS"),'v1.172');
 /* v1.171 — Les sphères au-dessus de tout sur la carte : leur propre calque. */
-assert.ok(fs.readFileSync('gemmes.js','utf8').includes("function flotteGemme(a,taille,variete,n){const c=coucheSpheres();")&&fs.readFileSync('editor.css','utf8').includes("#couche-spheres{position:absolute;inset:0;z-index:40;pointer-events:none}"),'v1.171');
+// v1.444 : la sphère gagnée paraît sur le token de la fenêtre des combattants, plus sur le terrain ; le calque reste défini.
+assert.ok(fs.readFileSync('gemmes.js','utf8').includes("sel='#actors .actor[data-index=\"'+i+'\"] .avatar',av=i<0?null:document.querySelector(sel);")&&fs.readFileSync('editor.css','utf8').includes("#couche-spheres{position:absolute;inset:0;z-index:40;pointer-events:none}"),'v1.171');
 /* v1.170 — Le dé Mystique qui double : le moteur le dit (champ non compté), la Sphère Saphir le lit. */
 {const {resolveAttack}=require('./combat.js');const r1=resolveAttack({dice:[[4,3],[4,0]],def:0,dmg:0,roll:()=>1}),r2=resolveAttack({dice:[[4,3],[5,0]],def:0,dmg:0,roll:()=>1}),r3=resolveAttack({dice:[[4,3],[4,0]],def:4,dmg:0,roll:()=>1});
  assert.equal(r1.mystique,true);assert.equal(r2.mystique,false);assert.equal(r3.mystique,false);assert.ok(!Object.keys(r1).includes('mystique'));assert.ok(fs.readFileSync('index.html','utf8').includes("gemmesApresCoup(a,b,{...r,mystique:r.mystique,orbe:true"));}
@@ -5523,7 +5524,8 @@ assert.ok(fs.readFileSync('gemmes.js','utf8').includes("function flotteGemme(a,t
 /* v1.167 — Un seul dé par déclencheur : plus de colonne Dés, ni de champ Dés au dé du MJ. */
 {const gm=fs.readFileSync('gemmes.js','utf8');assert.ok(gm.includes("['Actif','Déclencheur','Couleur','Seuil','Détection','Fois']")&&!gm.includes('name="des"')&&!gm.includes("g.declencheurs[d.cle].des=n"),'v1.167');}
 /* v1.166 — La sphère gagnée : des éclats qui jaillissent et se rassemblent en une gemme. */
-assert.ok(fs.readFileSync('gemmes.js','utf8').includes("d.className='eclat-sphere';")&&fs.readFileSync('editor.css','utf8').includes(".eclat-sphere{position:absolute;"),'v1.166');
+// v1.444 : plus d'éclats qui jaillissent sur le terrain — la gemme seule, sur le token de la liste.
+assert.ok(!fs.readFileSync('gemmes.js','utf8').includes("d.className='eclat-sphere';"),'v1.166, v1.444');
 /* v1.165 — La case du seuil teintée selon sa valeur. */
 assert.ok(fs.readFileSync('gemmes.js','utf8').includes("ss.classList.add('seuil-'+r.seuil);")&&fs.readFileSync('editor.css','utf8').includes(".gemmes-seuil.seuil-6{background:#f6cfcf}"),'v1.165');
 /* v1.164 — Le plan du sphérier colle aux bonus : décalé de OX, OY, ses bords à une case des ronds extrêmes. */
@@ -6654,4 +6656,4 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 /* v1.391 */ {const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ed.includes("arm.after(sep,b);b.hidden=sep.hidden=!ok;")&&css.includes("#inventaire-table{--fond:#f6e8cf;color:#6b4320}"),'v1.391');}
 /* v1.392 */ {const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8'),pg=fs.readFileSync('index.html','utf8');assert.ok(ed.includes("getPropertyValue('--teinte-bulle')")&&css.includes("#inventaire-table{--teinte-bulle:#8a6440}")&&pg.includes("let rang=0;while(rang<8&&gene(rang))rang++;"),'v1.392');}
 /* v1.393 */ {const mp=fs.readFileSync('maps.js','utf8');assert.ok(mp.includes("const combatEntame=()=>round>1||actors.some(a=>!a.horsCarte&&pointsUses(a,'action')>0);")&&mp.includes("tokensLocked&&(verrouDebutCombat||!combatEntame())"),'v1.393');}
-/* v1.394 */ {const lv=fs.readFileSync('live.js','utf8'),gm=fs.readFileSync('gemmes.js','utf8'),pg=fs.readFileSync('index.html','utf8');assert.ok(lv.includes("if(typeof d.locked==='boolean'&&(!estMJ()||!verrouConnu))tokensLocked=d.locked;verrouConnu=true;")&&gm.includes("Math.round(Math.min(Math.max(13,tk*.3),tk*.45))")&&pg.includes("Math.round(Math.min(2.4,tok*.1)*e)"),'v1.394');}
+/* v1.394 */ {const lv=fs.readFileSync('live.js','utf8'),gm=fs.readFileSync('gemmes.js','utf8'),pg=fs.readFileSync('index.html','utf8');assert.ok(lv.includes("if(typeof d.locked==='boolean'&&(!estMJ()||!verrouConnu))tokensLocked=d.locked;verrouConnu=true;")&&gm.includes("cote=Math.round(Math.max(16,q.width*.62))")&&pg.includes("Math.round(Math.min(2.4,tok*.1)*e)"),'v1.394');}

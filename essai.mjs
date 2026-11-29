@@ -328,8 +328,9 @@ try{
   {const r=await p.evaluate(()=>{const o={},b=document.querySelector('section.attack-card .choix-attaques button.btn-action[data-touche]'),chiffre=()=>b?getComputedStyle(b,'::after').display:'?';
     o.dessus=+getComputedStyle(document.getElementById('floaters')).zIndex>6;o.cache=chiffre()==='none';document.getElementById('raccourcis-chiffres-switch').click();o.montre=chiffre()!=='none';
     document.getElementById('raccourcis-chiffres-switch').click();o.recache=chiffre()==='none'&&!document.body.classList.contains('raccourcis-visibles');
-    const h=actors.find(a=>a.hero&&!a.horsCarte);flotteGemme(h,'eclat','rubis',1);const g=[...document.querySelectorAll('#couche-spheres .flotte-sphere')].pop();o.gemme=!!g&&!!g.querySelector('img')&&!g.querySelector('b');if(g)g.remove();o.touche=!!b;return o});
-   dit(r.dessus&&r.touche&&r.cache&&r.montre&&r.recache&&r.gemme,'VFX au-dessus des socles ; « Afficher les raccourcis claviers » montre ou cache les chiffres ; la sphère gagnée sans « +1 »',JSON.stringify(r))}
+    const h=actors.find(a=>a.hero&&!a.horsCarte),av=document.querySelector('#actors .actor[data-index="'+actors.indexOf(h)+'"] .avatar');flotteGemme(h,'eclat','rubis',1);const g=[...document.querySelectorAll('body>.flotte-sphere')].pop();
+    o.gemme=!!g&&!!g.querySelector('img')&&!g.querySelector('b')&&!!av&&Math.abs(parseFloat(g.style.left)-(av.getBoundingClientRect().left+av.getBoundingClientRect().width/2))<1&&!document.querySelector('#couche-spheres .flotte-sphere');if(g)g.remove();o.touche=!!b;return o});
+   dit(r.dessus&&r.touche&&r.cache&&r.montre&&r.recache&&r.gemme,'VFX au-dessus des socles ; « Afficher les raccourcis claviers » montre ou cache les chiffres ; la sphère gagnée sur le token de la liste, sans « +1 »',JSON.stringify(r))}
   dit(r.titre&&r.haut===260&&r.rendu!==260,'barre de carte sans le nom du lieu ; hauteur du journal réglable',JSON.stringify(r))}
  // v1.435 : barre grise d'un adversaire standard, jetons et taille du texte du journal, boîtes et barre d'action redimensionnables et déplaçables.
  {const r=await p.evaluate(()=>{showPage('table');const h=actors.find(x=>x.hero),e=actors.find(x=>!x.hero&&alive(x)&&(x.type||'standard')==='standard'),B=document.querySelector('.map-panel>.barre-actions'),L=document.querySelector('main.layout'),v={};
