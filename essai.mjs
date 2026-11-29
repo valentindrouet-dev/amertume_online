@@ -269,6 +269,12 @@ try{
     o.marque=!!document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="ef-init"] .sat-rangee .sat-marque');o.fleche=!!R&&!!R.querySelector('.frise-fleche')&&R.querySelectorAll('.frise-accolade').length>=4;
     arbresDialog.close();catalog.talents.splice(n0);Object.assign(a,avant);render();return o});
    dit(r.absent||(r.frise&&r.gauche&&r.dessus&&r.dessous&&r.marque&&r.fleche),'arbre de talents en frise : initial à gauche, gros au-dessus, moyens dessous, Marques sous le talent',JSON.stringify(r))}
+  // v1.450 : le Feu qui brûle, un soin, de l'Armure, un critique jouent leur planche sur le socle.
+  {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};const hp0=e.hp,arm0=e.armure,st0=[...(e.states||[])];vfxRecents.clear();
+    const vu=n=>document.querySelectorAll('#floaters .vfx-'+n).length;e.hp=Math.max(1,e.hp-2);applyHeal(e,1);o.soin=vu('soin');donneArmure(e,1);o.bouclier=vu('bouclier');subitDegatsEtat(e,'Feu',0);o.brulure=vu('etat-brulure');
+    joueVfx('critique',e,e);o.critique=vu('critique');joueVfx('critique',e,e);o.une=vu('critique');joueVfx('inconnue',e,e);o.inconnue=vu('inconnue');
+    document.querySelectorAll('#floaters .vfx-planche').forEach(x=>x.remove());e.hp=hp0;e.armure=arm0;e.states=st0;render();return o});
+   dit(r.absent||(r.soin===1&&r.bouclier===1&&r.brulure===1&&r.critique===1&&r.une===1&&r.inconnue===0),'soin, Armure, Feu qui brûle, critique : leur planche sur le socle, une fois',JSON.stringify(r))}
   // v1.448 : un état posé joue sa planche sur le socle, une seule fois.
   {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};setState(e,'Poison',false);vfxRecents.clear();
     const n=()=>document.querySelectorAll('#floaters .vfx-etat-poison').length,n0=n();o.res=infligeEtat(e,'Poison');o.une=n()-n0;setState(e,'Poison',false);setState(e,'Poison',true);o.double=n()-n0;

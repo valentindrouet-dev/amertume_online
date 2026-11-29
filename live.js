@@ -607,6 +607,8 @@ function poserLigne(rec){if(!rec||typeof rec!=='object')return;
   else if(rec.effet==='plasma'&&typeof billesPlasma==='function')billesPlasma(acteurDuJournal(rec.a),Number(rec.logo)||1,false);
   else if(rec.effet==='fleche'&&typeof volFleche==='function')volFleche(acteurDuJournal(rec.a),acteurDuJournal(rec.b));
   else if(rec.effet==='foudre'&&typeof eclairFoudre==='function')eclairFoudre(acteurDuJournal(rec.a),acteurDuJournal(rec.b),Number(rec.logo)||0);
+  else if(rec.effet==='planche'&&typeof plancheVfx==='function'&&typeof PLANCHES_VFX!=='undefined'&&typeof rec.logo==='string'&&Object.hasOwn(PLANCHES_VFX,rec.logo)){const b=acteurDuJournal(rec.b),a=acteurDuJournal(rec.a);
+   if(b&&typeof b.x==='number'&&!b.horsCarte&&socleVuIci(b))plancheVfx(rec.logo,a&&typeof a.x==='number'?a:b,b,0)}
   else if(rec.effet==='etat'&&typeof vfxEtat==='function')vfxEtat(acteurDuJournal(rec.a),typeof rec.logo==='string'?rec.logo:'');
   else if(rec.effet==='balayage'&&typeof coupDeToken==='function')coupDeToken(acteurDuJournal(rec.a),acteurDuJournal(rec.b));
   else if(rec.effet==='choc'&&typeof chocImpact==='function'){const [x,y]=(typeof rec.logo==='string'?rec.logo:'').split('|').map(Number);
