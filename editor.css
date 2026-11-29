@@ -5027,13 +5027,12 @@ body.journal-translucide #journal .j-degats,body.journal-translucide #journal .j
 body.journal-translucide #journal .j-num.j-tresor{color:#e0c060}body.journal-translucide #journal .j-num.j-pv{color:#8ac96e}
 body.journal-translucide #journal .j-num.j-ok,body.journal-translucide #journal .j-comp .j-reussite.j-ok{color:#7fd38c}
 body.journal-translucide .journal-panel .journal-chat input{background:var(--field);color:var(--ink);border-color:var(--line)}
-/* v1.429 — Combattants : rien que de petits jetons, ceux de la carte (même fond, même liseré, même halo pour la sélection). Ni anneau de PV,
-   ni DEF, ni pastilles ; le nom et les PV au survol, le numéro des doublons sur le bord. */
-#actors{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px 4px;align-content:start}
+/* v1.429, v1.441 — Combattants : rien que de petits jetons, ceux de la carte (même fond, même liseré, même halo pour la sélection), quatre par ligne. Ni anneau de PV,
+   ni DEF ; sous chaque jeton, une bille bleue par point d'Action qui lui reste (elles s'en vont quand il les dépense). Le nom et les PV au survol, le numéro des doublons
+   sur le bord. Hors de vue de la troupe, ou pas encore révélé : le jeton grisé, sans pointillés. */
+#actors,#actors .replie-corps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 4px;align-content:start}
 #actors>:is(.groupe-combattants,details.groupe-replie){grid-column:1/-1}
-#actors details.groupe-replie[open]{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px 4px}
-#actors details.groupe-replie>summary{grid-column:1/-1}
-#actors .actor,#actors .actor.selected,#actors .actor.mien{display:grid;place-items:center;min-width:0;margin:0;padding:3px 0;border:0;border-radius:50%;background:none;box-shadow:none}
+#actors .actor,#actors .actor.selected,#actors .actor.mien{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;margin:0;padding:2px 0;border:0;border-radius:50%;background:none;box-shadow:none;outline:0}
 #actors .actor .vignette{display:block;transform:none;line-height:0}
 #actors .actor .vignette .avatar{transform:none;width:36px;height:36px;overflow:hidden;border:2px solid #9fc8b1;background:#284a40;color:var(--ink);font-size:18px;line-height:1;box-shadow:0 2px 6px #0008}
 #actors .actor.enemy .avatar{border-color:#d29180;background:#633e38}
@@ -5042,9 +5041,16 @@ body.journal-translucide .journal-panel .journal-chat input{background:var(--fie
 #actors .actor.selected .avatar{box-shadow:0 2px 6px #0008,0 0 0 2px #ffffffee,0 0 8px 3px #9fc8b1d9}
 #actors .actor.enemy.selected .avatar{box-shadow:0 2px 6px #0008,0 0 0 2px #ffffffee,0 0 8px 3px #d29180d9}
 #actors .actor .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-#actors .actor .actor-body{height:0;flex:none}
-#actors .actor :is(.actor-nom strong,.vie-ligne,.pastilles,.voile-note){display:none}
-#actors .actor .num{position:absolute;left:0;bottom:0}
+#actors .actor :is(.actor-body,.actor-nom){display:contents}
+#actors .actor :is(.actor-nom strong,.vie-ligne,.voile-note){display:none}
+#actors .actor .pastilles{position:static;display:flex;justify-content:center;gap:2px;min-height:9px}
+#actors .actor .pastilles .pt{width:9px;height:9px;box-shadow:none}
+#actors .actor .pastilles .pt.mvt{display:none}
+#actors .actor .num{position:absolute;left:0;top:26px}
+#actors .actor:is(.veiled,.horsvue,.inconnu,.cachemj){opacity:.55;outline:0}
+#actors .actor:is(.veiled,.horsvue,.inconnu,.cachemj) .avatar{filter:grayscale(1)}
+#actors .groupe-combattants{margin:6px 0 2px;padding-top:6px}
+#actors>.groupe-combattants:first-child{margin-top:0;padding-top:0}
 /* La piste de dés et la fiche du combattant ne s'affichent plus sur la Table : le journal dit les jets, la barre d'action porte le combattant. */
 #piste-des,#sheet{display:none!important}
 /* Le combattant sélectionné en gros token à gauche de la barre d'action ; sa barre de PV et ses états au-dessus des actions. */
