@@ -1336,7 +1336,7 @@ function ouvrirStatsCombat(brut){const b=lisBilan(brut);if(!b)return;const corps
   prix.forEach(p=>{const c=el('div','stats-prix '+p.top.camp+(p.dore?' dore':'')),t=el('div','stats-prix-texte');
    t.append(el('strong','',p.titre),el('span','stats-prix-val',p.val+' '+p.unite));
    // v1.183 : la Brisure que le titre a value, à côté.
-   const tg=b.titres&&b.titres[p.k];if(tg&&typeof iconeDeGemme==='function'){const g=el('span','stats-titre-gemme');g.append(iconeDeGemme('brisure',tg.couleur,false),'+1');g.title='1 '+nomGemme('brisure',tg.couleur,false).replace(/^\S+/,'Brisure');t.append(g)}
+   const tg=b.titres&&b.titres[p.k];if(tg&&typeof iconeDeGemme==='function'){const g=el('span','stats-titre-gemme');g.append(iconeDeGemme('brisure',tg.couleur,false));g.title='1 '+nomGemme('brisure',tg.couleur,false).replace(/^\S+/,'Brisure');t.append(g)}
    const jeton=portraitStats(p.top);jeton.classList.add('stats-jeton');jeton.setAttribute('aria-label',p.top.nom);
    surveille(jeton,()=>{const d=el('div','talent-detail large'),n=el('p','talent-bulle-nom');n.append(el('b','',p.top.nom));d.append(n);ouvrirBulle(jeton,d,'bulle-talent')});
    c.dataset.k=p.k;c.append(jeton,t);rang.get(p.dore).append(c)});corps.append(g)}
@@ -1428,6 +1428,7 @@ settingsPage.innerHTML='<section class="cat-panel panel">'
  +'<button id="theme-switch" class="primary"></button></div>'
  +'<div class="reglage"><div><strong>Nouvel habillage</strong></div><button id="habillage-switch"></button></div>'
  +'<div class="reglage"><div><strong>Journal en transparence</strong></div><button id="journal-translucide-switch"></button></div>'
+ +'<div class="reglage"><div><strong>Afficher les raccourcis claviers</strong></div><button id="raccourcis-chiffres-switch"></button></div>'
  +'<div id="bloc-perf" class="reglage" hidden><div><strong>Indice de performance</strong><p class="muted">En bas à gauche, pour le MJ seul : images par seconde et plus longue image.</p></div><button id="perf-switch"></button></div>'
  +'<div class="divider"></div><h3 class="reglage-titre">Raccourcis de la carte</h3>'
  +'<p class="muted">La touche à maintenir en cliquant sur un combattant. Deux gestes ne peuvent pas partager la même touche.</p>'
@@ -7785,6 +7786,11 @@ const JOURNAL_TRANSLUCIDE_CLE='amertume-journal-translucide';
 const journalTranslucide=()=>{try{return localStorage.getItem(JOURNAL_TRANSLUCIDE_CLE)==='1'}catch(e){return false}};
 function poseJournalTranslucide(){const on=journalTranslucide();document.body.classList.toggle('journal-translucide',on);const b=$('journal-translucide-switch');if(b)b.textContent=on?'Désactiver':'Activer'}
 poseJournalTranslucide();
+/* v1.444 — Les chiffres des raccourcis (1 à 9) dans l'angle des boutons de la barre d'actions : cachés sauf si le MJ les veut. Les touches répondent toujours. Réglage de l'appareil. */
+const RACCOURCIS_CHIFFRES_CLE='amertume-raccourcis-chiffres';
+const raccourcisChiffres=()=>{try{return localStorage.getItem(RACCOURCIS_CHIFFRES_CLE)==='1'}catch(e){return false}};
+function poseRaccourcisChiffres(){const on=raccourcisChiffres();document.body.classList.toggle('raccourcis-visibles',on);const b=$('raccourcis-chiffres-switch');if(b)b.textContent=on?'Désactiver':'Activer'}
+poseRaccourcisChiffres();
 /* v1.420 — Le nouvel habillage de la Table (refonte.css) : allumé par défaut ; « Désactiver » rend l'interface d'avant. Réglage de
    l'appareil. Le mode nuit garde son interface : l'habillage ne vaut qu'en mode clair. */
 const HABILLAGE_CLE='amertume-habillage';
@@ -7796,6 +7802,7 @@ function poseHabillage(){const on=habillageVoulu(),avant=document.body.classList
 poseHabillage();
 {const t=applyTheme;applyTheme=function(...x){const o=t.apply(this,x);poseHabillage();return o}}
 $('habillage-switch').onclick=()=>{try{localStorage.setItem(HABILLAGE_CLE,habillageVoulu()?'0':'1')}catch(e){}poseHabillage()};
+$('raccourcis-chiffres-switch').onclick=()=>{try{localStorage.setItem(RACCOURCIS_CHIFFRES_CLE,raccourcisChiffres()?'0':'1')}catch(e){}poseRaccourcisChiffres()};
 $('journal-translucide-switch').onclick=()=>{try{localStorage.setItem(JOURNAL_TRANSLUCIDE_CLE,journalTranslucide()?'0':'1')}catch(e){}poseJournalTranslucide()};
 $('perf-switch').onclick=()=>{try{localStorage.setItem(INDICE_PERF_CLE,indicePerfVoulu()?'0':'1')}catch(e){}poseIndicePerf();renderSettings()};
 $('raccourcis-reset').onclick=()=>{raccourcis={...RACCOURCIS_DEFAUT};saveShortcuts();renderSettings();
@@ -8982,7 +8989,7 @@ const REGLAGES_APPAREIL=['amertume-aimant','amertume-famille-outils','amertume-r
     des panneaux, fiches et lieux repliés, carte éditée, tri des aventuriers, plis de la forge, thème, vue, onglet ouvert, table en ligne. */
  'amertume-zooms','amertume-tailles','amertume-fenetres','amertume-colonnes','amertume-heros-replies','amertume-lieux-replies','amertume-carte-editee',
  'amertume-tri-heros','amertume-forge-plis','amertume-theme','amertume-vue','amertume-page','amertume-table','amertume-indice-perf'];
-REGLAGES_APPAREIL.push('amertume-journal-translucide','amertume-habillage','amertume-journal-taille');
+REGLAGES_APPAREIL.push('amertume-journal-translucide','amertume-habillage','amertume-journal-taille','amertume-raccourcis-chiffres');
 ANNEXES_SAUVEGARDE.push({nom:'le journal',
  lit:()=>{garderJournal();let j=[];try{j=JSON.parse(localStorage.getItem(JOURNAL_CLE)||'[]')}catch(e){}return {journal:Array.isArray(j)?j:[]}},
  pose:s=>{if(!Array.isArray(s.journal))return;localStorage.setItem(JOURNAL_CLE,JSON.stringify(s.journal));$('journal').replaceChildren();logRound=null;rejouerJournalGarde()}},

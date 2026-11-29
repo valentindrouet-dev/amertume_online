@@ -4989,6 +4989,8 @@ button.btn-inventaire{--fond:#8a6440;color:#fff}
 /* v1.400, v1.401 — Le chiffre de la touche sur chaque rond de la ligne du haut de la barre d'actions, sur les écrans à clavier. Un
    talent déjà joué garde sa coche, sans chiffre. */
 @media (hover:hover) and (pointer:fine){section.attack-card .choix-attaques button.btn-action[data-touche]:not(.pris)::after{content:attr(data-touche);position:absolute;left:-3px;top:-3px;min-width:16px;height:16px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--ink);border:1px solid var(--line);font:700 10px/1 system-ui;text-shadow:none;pointer-events:none}}
+/* v1.444 : les chiffres ne se montrent que si « Afficher les raccourcis claviers » est allumé (Paramètres). */
+body:not(.raccourcis-visibles) section.attack-card .choix-attaques button.btn-action[data-touche]::after{display:none!important}
 /* v1.404 — La recherche globale : un champ, puis une ligne par trouvaille — son icône, son nom, sa sorte en .muted ; la ligne
    choisie au clavier ou sous la souris prend le fond --line. */
 #recherche-globale{width:min(560px,94vw)}#recherche-globale-champ{width:100%;margin:0 0 10px;font-size:16px}

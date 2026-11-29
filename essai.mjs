@@ -317,13 +317,19 @@ try{
    v.droite=cd.borderImageSource.includes('kit-j-mauve')&&parseFloat(cd.marginLeft)>parseFloat(cd.marginRight)&&getComputedStyle(ld,'::before').backgroundImage.includes('kit-j-mauve-d');lg.remove();ld.remove();
    v.titre=getComputedStyle(document.getElementById('carte-titre')).fontSize==='0px';
    // v1.442 : au contact, la planche de l'arme sur la cible — une épée taille, une lance perce, une masse frappe.
-   {const n0=activeAttack(h).name,f=nom=>vfxArme({hero:false,weapons:[],attacks:[{name:nom}]});v.vfx=[vfxArme(h),f('Lance rouillée'),f('Masse'),f('Morsure')];
+   {const n0=activeAttack(h).name,f=nom=>vfxArme({hero:false,weapons:[],attacks:[{name:nom}]});v.vfx=[vfxArme(h),f('Lance rouillée'),f('Masse'),f('Morsure'),f('Griffes')];
     plancheVfx('taillade',h,e,0);const el=document.querySelector('#floaters>.vfx-planche');v.vfxPose=!!el&&getComputedStyle(el).backgroundImage.includes('img/vfx/taillade.webp');if(el)el.remove();v.vfxArme=n0}
    const J=document.querySelector('.journal-panel'),t0=lisTailles();gardeTailles({...t0,j:260});appliqueTailles();v.haut=Math.round(J.getBoundingClientRect().height);gardeTailles(t0);appliqueTailles();v.rendu=Math.round(J.getBoundingClientRect().height);return v});
   dit(r.adverse&&r.heros&&r.lAdv<r.lHeros,'barre d’action d’un adversaire : à la largeur de ce qu’il a, sans places libres ni grands boutons',JSON.stringify(r));
   dit(Math.abs(r.r1[0]-r.r2[0])<=1&&Math.abs(r.r1[1]-r.r2[1])<=1&&r.bas>=9,'barre d’action : les deux rangées commencent et finissent au même endroit, de la marge sous la seconde',JSON.stringify(r));
   dit(r.gauche&&r.droite,'journal : la troupe en vignette à flèche gauche, un adversaire à flèche droite',JSON.stringify(r));
-  dit(r.vfx.join()===(/[ÉE]p[ée]e/.test(r.vfxArme)?'taillade':r.vfx[0])+',estoc,contondant,contondant'&&r.vfxPose,'au contact, la planche VFX de l’arme sur la cible (taillade, estoc, choc)',JSON.stringify(r));
+  dit(r.vfx.join()===(/[ÉE]p[ée]e/.test(r.vfxArme)?'taillade':r.vfx[0])+',estoc,contondant,contondant,griffes'&&r.vfxPose,'au contact, la planche VFX de l’arme sur la cible (taillade, estoc, choc, griffes)',JSON.stringify(r));
+  // v1.444 : les VFX passent au-dessus des socles ; les chiffres des raccourcis, cachés sauf réglage ; la sphère gagnée sans « +1 ».
+  {const r=await p.evaluate(()=>{const o={},b=document.querySelector('section.attack-card .choix-attaques button.btn-action[data-touche]'),chiffre=()=>b?getComputedStyle(b,'::after').display:'?';
+    o.dessus=+getComputedStyle(document.getElementById('floaters')).zIndex>6;o.cache=chiffre()==='none';document.getElementById('raccourcis-chiffres-switch').click();o.montre=chiffre()!=='none';
+    document.getElementById('raccourcis-chiffres-switch').click();o.recache=chiffre()==='none'&&!document.body.classList.contains('raccourcis-visibles');
+    const h=actors.find(a=>a.hero&&!a.horsCarte);flotteGemme(h,'eclat','rubis',1);const g=[...document.querySelectorAll('#couche-spheres .flotte-sphere')].pop();o.gemme=!!g&&!!g.querySelector('img')&&!g.querySelector('b');if(g)g.remove();o.touche=!!b;return o});
+   dit(r.dessus&&r.touche&&r.cache&&r.montre&&r.recache&&r.gemme,'VFX au-dessus des socles ; « Afficher les raccourcis claviers » montre ou cache les chiffres ; la sphère gagnée sans « +1 »',JSON.stringify(r))}
   dit(r.titre&&r.haut===260&&r.rendu!==260,'barre de carte sans le nom du lieu ; hauteur du journal réglable',JSON.stringify(r))}
  // v1.435 : barre grise d'un adversaire standard, jetons et taille du texte du journal, boîtes et barre d'action redimensionnables et déplaçables.
  {const r=await p.evaluate(()=>{showPage('table');const h=actors.find(x=>x.hero),e=actors.find(x=>!x.hero&&alive(x)&&(x.type||'standard')==='standard'),B=document.querySelector('.map-panel>.barre-actions'),L=document.querySelector('main.layout'),v={};

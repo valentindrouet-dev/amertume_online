@@ -1222,7 +1222,7 @@ assert.ok(cartes.includes('function hauteurDispoCarte(')&&cartes.includes('retur
  const coup=page.slice(page.indexOf('function coupDeToken('),page.indexOf('function chocImpact('));
  assert.ok(!/\{[^}]*\bleft:/.test(coup.slice(coup.indexOf('el.animate')))&&!/\{[^}]*\bleft:/.test(orbe.slice(orbe.indexOf('el.animate')))&&!/\{[^}]*\bleft:/.test(fleche.slice(fleche.indexOf('el.animate'))),'pas de left/top animé');
  assert.ok(page.includes('function etincelles(couche,cible,delai){')&&coup.includes("{translate:'0 0'}")&&coup.includes(' return 120}')
-  &&fleche.includes('<path class="pointe" d="M80,2 L100,8 L80,14 L84,8 Z"/>')&&fleche.includes('etincelles(couche,vers,vol);\n return vol+30}')
+  &&fleche.includes("bandeVfx(el,'fleche',530,0,true);")&&fleche.includes("plancheVfx('impact-tir',de,vers,vol);\n return vol+30}")
   &&page.includes('function deplacement(couche,de,vers)')&&orbe.includes("transform:'translate('+arrivee+') scale(1)'")
   &&page.includes('.orbe-vol{position:absolute;will-change:transform,opacity;')&&page.includes('.vfx{position:absolute;pointer-events:none;z-index:5;will-change:transform,opacity;transform:translate(-50%,-50%)}')
   &&!page.includes('function choc(')&&!page.includes('coup-trait')&&!page.includes('souffle-vol')&&!page.includes('balayage-vol'),'coup, flèche et étincelles, portés par le compositeur');}
@@ -1234,7 +1234,7 @@ assert.ok(page.includes('id="portees">◎<')&&page.includes("let porteesOn=local
 assert.ok(page.includes('let inspecteId=null;')&&page.includes("if(!controlled(i)){const a=actors[i];inspecteId=a&&inspecteId!==a.id?a.id:null;render();return}")&&!page.includes('Sélectionne ton aventurier, puis cible')
  &&page.includes("const k0=view!=='mj'&&inspecteIndex()>=0?inspecteIndex():selected;")&&page.includes("  $(id).checked=!!s&&pointsRestants(s,quoi)<=0;")
  &&page.includes('#sheet.secret :is(#sheet-chips,#stats,#hpbar,#bloc-gear,#bloc-talents,#skills,.divider){display:none}')&&page.includes("a.id===inspecteId?'inspecte ':''"),'un joueur inspecte sans contrôler');
-assert.ok(page.includes('duration:calme?1:650')&&page.includes('return calme?0:650}')&&page.includes('Math.max(16,tokenOf(vers)*.7)')&&page.includes("const long=Math.max(34,Math.min(70,tokenOf(vers)*1.15)),haut=long*.16;"),'projectiles plus lents et plus visibles');
+assert.ok(page.includes('duration:calme?1:650')&&page.includes('return calme?0:650}')&&page.includes('Math.max(16,tokenOf(vers)*.7)')&&page.includes("const long=Math.max(34,Math.min(70,tokenOf(vers)*1.15)),cote=long/.9;"),'projectiles plus lents et plus visibles');
 /* Dégâts d'opportunité étendus : traverser une zone de contact pendant un glissement compte comme
    s'y arrêter puis en sortir ; tirer ou lancer un orbe au contact déclenche l'occasion de tous les
    adversaires au contact, après les dégâts du tir — un adversaire tué ou entravé ne frappe pas. */
