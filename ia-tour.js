@@ -5,8 +5,7 @@
    2. quand plus aucun aventurier debout n'a de PA — ou quand le MJ clique « Tour suivant » —, les adversaires révélés
       jouent seuls, l'un après l'autre, chacun jusqu'à ne plus rien pouvoir faire ;
    3. puis « Tour suivant » part de lui-même : tout le monde retrouve ses PA et ses PM.
-   Garde-fous : seulement pour un combat que le MJ a lancé à la main (« ⚔ Début du combat », ou « Débuter le combat »
-   pour un combat parti tout seul — ce bouton reste alors affiché tant qu'il ne l'a pas cliqué) ; seulement chez le MJ,
+   Garde-fous (v1.456 : tout combat, lancé à la main ou parti d'adversaires révélés) : seulement chez le MJ,
    sur la Table, sans fenêtre ouverte devant ni socle en main.
    L'IA n'use que des gestes de la table (attack, les boutons de talents, le déplacement réglé) : mêmes refus, mêmes
    portées, mêmes dégâts d'opportunité qu'à la main. Elle lit sur la fiche d'un adversaire son Focus (« menace ») et sa
@@ -28,7 +27,8 @@ const triaSurTable=()=>typeof PAGES==='undefined'||!PAGES.some(x=>x!=='table'&&d
 let triaGestes={cle:'',n:0};const triaCompte=()=>{const c=triaCleTour();if(triaGestes.cle!==c)triaGestes={cle:c,n:0};triaGestes.n++};
 // Le MJ, sur la Table, l'option allumée, pour un combat qu'il a lancé à la main.
 function triaTourne(){return iaTour&&enCombat()&&view==='mj'&&!(typeof enLigne!=='undefined'&&enLigne&&typeof estMJ==='function'&&!estMJ())
- &&triaCombat!==null&&triaCombat===numeroCombat&&!(typeof loading!=='undefined'&&loading)&&triaSurTable()}
+ /* v1.456 : plus besoin de lancer le combat à la main — tout combat compte, qu'il soit parti d'un clic ou d'adversaires révélés. */
+ &&!(typeof loading!=='undefined'&&loading)&&triaSurTable()}
 // Une fenêtre ouverte devant la table la met en pause ; un panneau simplement posé à côté, non.
 function triaFenetre(){try{return !!document.querySelector('dialog:modal')}catch(e){return !!document.querySelector('dialog[open]')}}
 function triaLibre(){return !window.socleEnMain&&!tirEnVol&&!placementEnCours&&!fermeFormesMur&&!triaFenetre()}
@@ -142,6 +142,8 @@ async function triaActive(a){const j=triaCible(a);if(j===null)return false;
 function triaHerosFinis(){const h=actors.filter(a=>triaDebout(a)&&a.hero===true),cle=triaCleTour();return h.length>0&&h.every(o=>pointsRestants(o,'action')<=0||triaFinis.has(cle+'|'+o.id))}
 // Le tour des adversaires : chacun enchaîne ses gestes jusqu'à ne plus rien pouvoir faire ; puis le tour suivant, de lui-même.
 async function triaTourAdversaires(){if(triaOccupe)return;const cle=triaCleTour(),vaut=()=>triaTourne()&&triaCleTour()===cle;triaOccupe=true;triaFait=cle;
+ // v1.456 : le verrou du début de combat tombe quand les adversaires jouent (ils ne pourraient pas bouger).
+ if(typeof verrouDebutCombat!=='undefined'&&verrouDebutCombat){verrouDebutCombat=false;tokensLocked=false;if(typeof refreshGmBar==='function')refreshGmBar()}
  try{await triaPause(700);
   for(const a of triaAdversaires()){for(let n=0;n<8&&vaut()&&triaDebout(a);n++){
     for(let k=0;k<100&&vaut()&&!triaLibre();k++)await triaPause(300);if(!vaut()||!triaLibre())break;
@@ -170,7 +172,6 @@ setInterval(()=>{triaPasse().catch(e=>{triaOccupe=false;if(typeof signaleErreur=
 function triaOuEnEstElle(){const noms=l=>l.map(a=>a.name).join(', ');
  if(!enCombat())return 'Elle jouera au prochain combat lancé à la main.';
  if(typeof enLigne!=='undefined'&&enLigne&&typeof estMJ==='function'&&!estMJ())return 'Elle ne joue que chez le MJ connecté à la table.';
- if(triaCombat!==numeroCombat)return 'Ce combat est parti tout seul : elle attend ton clic sur « Débuter le combat ».';
  if(!triaAdversaires().length)return 'Aucun adversaire révélé debout : elle n’a personne à jouer.';
  if(triaOccupe)return 'Les adversaires jouent.';
  if(triaFait===triaCleTour())return 'Les adversaires ont joué ce tour ; « Tour suivant » est à toi.';
@@ -204,7 +205,7 @@ if(triaBouton){limiteBtn.after(triaBouton);triaBouton.after(triaBoutonHeros);tex
   // Ce que le MJ a en main : sa sélection, lue hors des gestes de l'IA.
   if(!triaOccupe)triaMain=actors[selected]?actors[selected].id:null;
   if(triaBouton){triaBouton.classList.toggle('on',iaTour);triaBoutonHeros.hidden=!iaTour;triaBoutonHeros.classList.toggle('on',triaHeros)}
-  if(b&&view==='mj'&&enCombat()&&iaTour&&triaCombat!==numeroCombat)b.hidden=false;return o}}
+  return o}}
 /* Pourquoi l'IA tourne ou non, condition par condition : etatIA() dans la console du navigateur. Rien à l'écran. */
 window.etatIA=()=>({tourne:triaTourne(),option:iaTour,enCombat:enCombat(),vueMJ:view==='mj',mjDeLaTable:!(typeof enLigne!=='undefined'&&enLigne&&typeof estMJ==='function'&&!estMJ()),
  combatLanceALaMain:triaCombat!==null&&triaCombat===numeroCombat,surLaTable:triaSurTable(),libre:triaLibre(),fenetreOuverte:triaFenetre(),

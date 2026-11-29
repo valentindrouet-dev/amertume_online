@@ -1261,7 +1261,8 @@ function renderAttackChoices(){const boite=$('attack-choices');if(!boite)return;
   if(t.code&&t.code.cle==='eclatvivant'&&a&&a.eclat)b.classList.add('talent-allume');
   /* Sa bulle : celle du talent, son texte tel que le MJ l'a écrit ; un talent qui frappe y montre
      ses dés et son bonus, sous son nom, comme une attaque. */
-  if(t.cibles&&typeof surbrillanceCibles==='function')surbrillanceCibles(b,()=>t.cibles());
+  // v1.456 : un talent qui ne vise personne s'applique à son porteur — la flèche flotte au-dessus de lui ; une attaque sans cible n'en montre pas.
+  if(typeof surbrillanceCibles==='function')surbrillanceCibles(b,()=>{const l=t.cibles?t.cibles():[],k=t.code&&t.code.cle,att=!!(k&&typeof TALENTS_CODES!=='undefined'&&TALENTS_CODES[k]&&TALENTS_CODES[k].attaque);return l.length||att?l:[actors.indexOf(a)].filter(j=>j>=0)});
   surveille(b,()=>{const ap=t.des&&!orbeux(t)?antiApercu(a,t.cibles?t.cibles():[]):{dice:{},bonus:0};
    return bulleTalentSur(b,t.talent,{a,vu:x=>talentPourElement(x,elementDe(a)),points:t.cout||false,cibles:t.cibles?t.cibles():null,
    des:voit&&t.des?desEtBonus(ajouteDes(t.des,ap.dice),(t.bonus||0)+ap.bonus,false,false,orbeux(t)?etatOrbes:''):null})});

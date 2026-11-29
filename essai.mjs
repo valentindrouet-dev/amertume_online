@@ -108,7 +108,7 @@ try{
    // v1.416 — Le bouton « Filtres » ouvre la liste à cocher ; chaque catégorie décochée cache ses lignes, sans rien retirer.
    const vus=caches=>{const l=document.getElementById('journal-filtres-liste');if(l.hidden)document.querySelector('#journal-filtres [data-filtre="tout"]').click();
     l.querySelectorAll('input[data-cat]').forEach(x=>{const veut=!caches.includes(x.dataset.cat);if(x.checked!==veut)x.click()});
-    return [...document.querySelectorAll('#journal>li')].filter(l=>l.offsetParent).map(l=>l.textContent)};
+    return [...document.querySelectorAll('#journal>li')].filter(l=>l.offsetParent).map(l=>l.textContent+' '+[...l.querySelectorAll('.etat-texte')].map(x=>x.getAttribute('aria-label')).join(' '))};
    const tous=CATEGORIES_JOURNAL.map(([k])=>k),sauf=k=>tous.filter(x=>x!==k);
    const tout=vus([]).length,combat=vus(sauf('attaques')),explo=vus(sauf('exploration')),disc=vus(sauf('discussion'));vus([]);
    const ouverte=!document.getElementById('journal-filtres-liste').hidden;document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
@@ -238,11 +238,10 @@ try{
   {const a0=await vu();await p.waitForTimeout(2200);const a1=await vu(),b=await p.evaluate(()=>[!document.getElementById('ia-adversaires').hidden,document.getElementById('ia-aventuriers').hidden,false,regleMouvement(actors.find(a=>a.hero)).max>=0]);
    dit(g.adv>0&&!a1.on&&!a1.tourne&&a0.x===a1.x&&a1.tour===a0.tour,'option éteinte : les aventuriers sans PA, aucun adversaire ne joue seul, le tour ne passe pas',JSON.stringify([a0,a1]));
    dit(b[0]&&b[1]&&!b[2]&&b[3],'le bouton 🤖 est dans la barre du MJ ; le déplacement garde sa distance',JSON.stringify(b))}
-  // Allumée, mais combat parti tout seul : elle attend le MJ.
-  await p.evaluate(()=>{basculerMode('exploration');basculerMode('combat')});await scene();await p.click('#ia-adversaires');await epuise();
-  {const a0=await vu();await p.waitForTimeout(2200);const a1=await vu(),bouton=await p.evaluate(()=>!document.getElementById('debuter-combat').hidden),bulle=await p.evaluate(()=>BOUTONS_CARTE['ia-adversaires']()[1]);
-   dit(a1.on&&!a1.tourne&&a0.x===a1.x&&a1.tour===a0.tour&&bouton,'option allumée, combat parti tout seul : rien ne joue, « Débuter le combat » attend le MJ',JSON.stringify([a0,a1,bouton]));
-   dit(/parti tout seul/.test(bulle)&&/Débuter le combat/.test(bulle),'la bulle du bouton 🤖 dit ce que l’IA attend',bulle)}
+  // v1.456 : allumée, combat parti tout seul (adversaires révélés) : plus d'attente du MJ — les aventuriers sans PA, l'adversaire joue, le tour passe.
+  await p.evaluate(()=>{basculerMode('exploration');basculerMode('combat')});await scene();await p.click('#ia-adversaires');
+  {const a0=await vu();await epuise();let a1=a0,bouge=false;for(let n=0;n<50&&a1.tour===a0.tour;n++){await p.waitForTimeout(300);a1=await vu();if(a1.x!==a0.x||a1.y!==a0.y||a1.adv!=='000')bouge=true}
+   dit(a1.on&&bouge&&a1.tour===a0.tour+1,'option allumée, combat parti tout seul : les aventuriers sans PA, l’adversaire joue et le tour passe, sans « Débuter le combat »',JSON.stringify([a0,a1]))}
   // Combat lancé à la main : tant qu'un aventurier garde son PA, les adversaires attendent ; le dernier PA dépensé, ils jouent, puis le tour suivant part seul.
   await p.evaluate(()=>{basculerMode('exploration');document.getElementById('start-combat').click()});await scene();
   {const a0=await vu();await p.waitForTimeout(2000);const a1=await vu();
@@ -255,11 +254,6 @@ try{
   {await p.evaluate(async()=>{for(let n=0;n<60&&triaOccupe;n++)await new Promise(ok=>setTimeout(ok,100))});const a0=await vu();await p.click('#next');
    let a1=a0,joue=false;for(let n=0;n<50&&a1.tour===a0.tour;n++){await p.waitForTimeout(300);a1=await vu();if(a1.x!==a0.x||a1.y!==a0.y||a1.adv!=='000')joue=true}
    dit(joue&&a1.tour===a0.tour+1,'« Tour suivant » cliqué par le MJ : les adversaires jouent, puis le tour passe',JSON.stringify([a0,a1]))}
-  // v1.443 : une page rechargée en plein combat lancé à la main le retrouve lancé ; un autre combat (autre date de début), non.
-  {const r=await p.evaluate(async()=>{for(let n=0;n<60&&triaOccupe;n++)await new Promise(ok=>setTimeout(ok,100));const o={};triaCombat=null;render();o.repris=etatIA().combatLanceALaMain;
-    const c0=localStorage.getItem('amertume-combat-chrono');localStorage.setItem('amertume-combat-chrono',JSON.stringify({cb:numeroCombat,t:1}));triaCombat=null;render();o.autre=etatIA().combatLanceALaMain;
-    localStorage.setItem('amertume-combat-chrono',c0);render();o.remis=etatIA().combatLanceALaMain;return o});
-   dit(r.repris&&!r.autre&&r.remis,'page rechargée en plein combat lancé à la main : l’IA le retrouve lancé, sans redemander « Débuter le combat »',JSON.stringify(r))}
   // v1.449 : l'arbre de talents en frise — l'initial au bout gauche de la ligne, les gros au-dessus, les moyens dessous, les améliorations en Marques sous leur talent.
   {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const avant={classe:a.classe,talents:a.talents,espece:a.espece},n0=catalog.talents.length,T=[],b={famille:'Gardien',voie:'',effet:'',params:{},effects:'Essai.',couts:[2],paliers:{},prerequis:'',liens:[]};
     T.push({...b,id:'ef-init',name:'Initial',type:'mait',flottant:true});[1,10].forEach((g,i)=>{for(let k=0;k<2;k++){T.push({...b,id:'ef-g'+g+k,name:'G',type:'act',groupe:g,ordreArbre:k,pos:{x:k,y:i*3}});T.push({...b,id:'ef-m'+g+k,name:'M',type:'pass',groupe:g,ordreArbre:k,pos:{x:k+3,y:i*3}})}});
@@ -299,6 +293,10 @@ try{
    dit(r.absent||(r.repris&&r.garde&&r.toujours),'Vue Joueur : l’aventurier du joueur reste l’actif, un clic ailleurs ne le lâche pas',JSON.stringify(r))}
   // v1.455 : en mode ⇔, une boîte se redimensionne par n'importe quel bord.
   {const r=await p.evaluate(()=>({bord:typeof prendFenetres==='function'&&String(prendFenetres).includes('nwse-resize')}));dit(r.bord,'mode ⇔ : chaque bord d’une boîte la redimensionne',JSON.stringify(r))}
+  // v1.456 : un état au journal en icône ; Analyser au bleu de Savoir.
+  {const r=await p.evaluate(()=>{const o={};log('Essai et Poison.',{ton:'attaque',toujours:true});const li=document.getElementById('journal').lastElementChild;o.icone=!!li.querySelector('.etat-texte img')&&!/Poison/.test(li.textContent);li.remove();
+    const rv=document.getElementById('reveal');o.savoir=!rv||rv.hidden||getComputedStyle(rv).backgroundImage.includes('kit-btn-savoir')||!document.body.classList.contains('ui-refonte');return o});
+   dit(r.icone&&r.savoir,'un état au journal en icône ; Analyser au bleu de Savoir',JSON.stringify(r))}
   // v1.448 : un état posé joue sa planche sur le socle, une seule fois.
   {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};setState(e,'Poison',false);vfxRecents.clear();
     const n=()=>document.querySelectorAll('#floaters .vfx-etat-poison').length,n0=n();o.res=infligeEtat(e,'Poison');o.une=n()-n0;setState(e,'Poison',false);setState(e,'Poison',true);o.double=n()-n0;
