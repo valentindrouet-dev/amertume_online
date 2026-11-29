@@ -260,6 +260,9 @@ try{
     const c0=localStorage.getItem('amertume-combat-chrono');localStorage.setItem('amertume-combat-chrono',JSON.stringify({cb:numeroCombat,t:1}));triaCombat=null;render();o.autre=etatIA().combatLanceALaMain;
     localStorage.setItem('amertume-combat-chrono',c0);render();o.remis=etatIA().combatLanceALaMain;return o});
    dit(r.repris&&!r.autre&&r.remis,'page rechargée en plein combat lancé à la main : l’IA le retrouve lancé, sans redemander « Débuter le combat »',JSON.stringify(r))}
+  // v1.446 : l'onglet Talents en boutons carrés, sur le support du genre.
+  {const r=await p.evaluate(()=>{showPage('talents');const c=document.querySelector('#talents-page .talent-carre.t-act'),q=c&&getComputedStyle(c);const o={act:!!q&&q.backgroundImage.includes('kit-btn-action')&&q.borderRadius==='11%'&&q.borderTopWidth==='0px'};showPage('table');return o});
+   dit(r.act,'onglet Talents : les talents en boutons carrés, support du genre',JSON.stringify(r))}
   // Les aventuriers menés par l'IA : sauf celui que le MJ a sélectionné.
   {const r=await p.evaluate(async()=>{for(let n=0;n<60&&triaOccupe;n++)await new Promise(ok=>setTimeout(ok,100));triaCombat=null;
     const b=document.getElementById('ia-aventuriers'),h=actors.filter(a=>a.hero&&!a.horsCarte&&alive(a)),out={visible:!b.hidden};

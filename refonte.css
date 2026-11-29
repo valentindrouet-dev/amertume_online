@@ -456,3 +456,13 @@ body.ui-refonte .bulle[data-genre=bonus]::after{background-image:url(img/ui/kit-
 body.ui-refonte .bulle[data-genre=passif]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=passif]>.bulles-paliers>.talent-detail,body.ui-refonte .bulle[data-genre=passif].bulle-satellite .bulle-satellite-cadre{border-image-source:url(img/ui/kit-bulle-passif.webp)!important}
 body.ui-refonte .bulle[data-genre=passif]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite)::before,body.ui-refonte .bulle[data-genre=passif]>.bulles-paliers>.talent-detail::before,body.ui-refonte .bulle[data-genre=passif].bulle-satellite .bulle-satellite-cadre::before{display:none}
 body.ui-refonte .bulle[data-genre=passif]::after{background-image:url(img/ui/kit-bulle-pointe-passif.webp)}
+
+/* ---------- v1.446 — Onglet Talents : chaque talent en bouton carré, sur le support de son genre, comme dans la barre d'action
+   (img/ui/kit-btn-*.webp). Pour revenir aux ronds : retirer ce bloc. ---------- */
+body.ui-refonte #talents-page .cat-pill.gear-carre.talent-carre{border:0;border-radius:11%;box-shadow:none;background:url(img/ui/kit-btn-autre.webp) center/100% 100% no-repeat}
+body.ui-refonte #talents-page .cat-pill.gear-carre.talent-carre.t-act{background-image:url(img/ui/kit-btn-action.webp)}
+body.ui-refonte #talents-page .cat-pill.gear-carre.talent-carre.t-mait{background-image:url(img/ui/kit-btn-maitrise.webp)}
+body.ui-refonte #talents-page .cat-pill.gear-carre.talent-carre.t-mvt{background-image:url(img/ui/kit-btn-mouvement.webp)}
+body.ui-refonte #talents-page .cat-pill.gear-carre.talent-carre.t-reac{background-image:url(img/ui/kit-btn-reaction.webp)}
+body.ui-refonte #talents-page .cat-pill.gear-carre.talent-carre.t-abon{background-image:url(img/ui/kit-btn-bonus.webp)}
+body.ui-refonte #talents-page .cat-pill.gear-carre.talent-carre.t-pass{background-image:url(img/ui/kit-btn-passif.webp)}

@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.446","d":"2026-11-29","t":"Talents en boutons carrés"},
 {"v":"1.445","d":"2026-11-29","t":"Sphère gagnée sur le token de la liste"},
 {"v":"1.444","d":"2026-11-29","t":"VFX de tir et de feu, raccourcis, sphères"},
 {"v":"1.443","d":"2026-11-29","t":"Barre resserrée, IA après rechargement"},
