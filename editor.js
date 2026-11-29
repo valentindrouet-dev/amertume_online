@@ -7116,7 +7116,11 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
      ancien) continue en lignes dessous. */
   // v0.9998 : l'arbre s'élargit d'un cinquième pour loger les satellites des ronds.
   // v1.098 : BONUS_SATELLITES à false — plus rien à droite des ronds pour les bonus ; à true, ils reviennent (arcs, ou billes avec ARCS_BONUS à false).
-  let satN=0;const ARBRE_PALIERS=true,ARBRE_COLONNES=true,BONUS_SATELLITES=false,ARCS_BONUS=true,D={centre:102,gros:84,moyen:62},PAS_G=162,PAS_MX=118,PAS_MY=104,ECART=127,MARGE=30;
+  /* v1.449 — ARBRE_FRISE : l'arbre en frise, de gauche à droite. Le talent initial au bout gauche de la ligne ; puis une colonne par palier,
+     ses Actions, Mouvements et Réactions au-dessus de la ligne, ses Passifs et Actions bonus dessous, réunis par une accolade sur le
+     repère de ses Marques (20, 40, 60, 100) ; la ligne finit en flèche. Les améliorations : une rangée de Marques sous chaque talent.
+     Les données ne changent pas (groupe, ordreArbre, centreGroupe) ; à false, l'arbre en paliers d'avant revient. */
+  let satN=0;const ARBRE_FRISE=true,ARBRE_PALIERS=true,ARBRE_COLONNES=true,BONUS_SATELLITES=false,ARCS_BONUS=true,D={centre:102,gros:84,moyen:62},PAS_G=162,PAS_MX=118,PAS_MY=104,ECART=127,MARGE=30;
   /* v0.9998 : les satellites d'un rond. À gauche, un arc segmenté au vert des Améliorations, un segment par amélioration du
      talent (4 au plus au centre et sur les gros ronds, 3 sur les moyens) ; à droite, une bille par bonus de caractéristique
      ou de compétence, à la couleur de ce bonus (4, 3 et 2 au plus). Ce que l'aventurier tient est plein ; le reste, pâle. */
@@ -7167,6 +7171,8 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
    /* v1.222 — Plus d'arc segmenté pour les améliorations : une Marque par amélioration, en file contre le rond, du côté de ses
       arcs ; orange quand l'aventurier la tient, grise sinon. MARQUES_AMELIORATIONS à false rend les arcs. */
    const MARQUES_AMELIORATIONS=true;
+   if(ams.length&&ARBRE_FRISE){const boite=document.createElement('div');boite.className='sat-rangee';
+    ams.forEach(x=>{const on=tenu(x);boite.append(iconeMarque('sat-marque'+(on?' tenu':'')+(gris(x)?' gris':'')))});(el.querySelector('.arbre-rond')||el).append(boite);return}
    if(ams.length&&MARQUES_AMELIORATIONS){const n=ams.length,T=18,rM=Ro+3+T/2,pas=(T+3)/rM*deg,haut=180+(n-1)*pas/2;
     const boite=document.createElement('div');boite.className='arbre-satellites sat-marques';boite.style.width=boite.style.height=S+'px';
     ams.forEach((x,k)=>{let [px,py]=pt(haut-k*pas,rM);if(droite)px=S-px;const on=tenu(x),m=iconeMarque('sat-marque'+(on?' tenu':'')+(gris(x)?' gris':''));
@@ -7268,13 +7274,26 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
    // Chez le MJ, la place se fixe : son rang dans le gabarit s'écrit, la place libre d'avant s'oublie.
    if(mj){let ch=false;plans.forEach(q=>['gros','moyen'].forEach(l=>q.P[l].forEach((t,k)=>{if(!t)return;if(t.ordreArbre!==k){t.ordreArbre=k;ch=true}})));if(ch)scheduleSave()}
    const fin=(q,i)=>({x:q.c0.x+(i%2?DX/2:-DX/2),y:q.c0.y+DY/2});
+   /* La frise : chaque colonne range ses places — celles du gabarit (vides comprises), puis le centre du palier sur la rangée de sa
+      nature, puis ce qui dépasse. Le talent initial (palier 1) au bout gauche, sur la ligne. */
+   // Deux talents de front par rangée ; au-delà, une rangée de plus, plus loin de la ligne. Tous à la taille des gros.
+   const PAS_F=100,DF=84,Y_F={gros:-150,moyen:130},ETAGE_F=118,X0_F=116;let finF=X0_F;
+   if(ARBRE_FRISE){enLibre=false;plans.forEach(q=>{const R={gros:q.P.gros.map((t,k)=>({k})),moyen:q.P.moyen.map((t,k)=>({k}))};
+     if(q.g>1){if(q.centre)R[ligneArbreDe(q.centre)].push({centre:true});else if(mj)R.gros.push({centre:true})}
+     q.hors.forEach(([l],k)=>R[l].push({hors:k}));
+     const w=Math.max(Math.min(2,R.gros.length),Math.min(2,R.moyen.length),1)*PAS_F+40;q.F={cx:finF+w/2,w,R};q.c0={x:finF+w/2,y:0};finF+=w})}
+   const enF=(q,l,f)=>{const n=q.F.R[l].length,j=q.F.R[l].findIndex(f),e=Math.floor(j/2),dans=Math.min(2,n-2*e);
+    return {x:q.F.cx+((j%2)-(dans-1)/2)*PAS_F,y:Y_F[l]+(l==='gros'?-1:1)*e*ETAGE_F}};
+   const slotF=(q,l,k)=>enF(q,l,e=>e.k===k),horsF=(q,k,l)=>enF(q,l,e=>e.hors===k);
+   const centreF=q=>q.g===1?{x:0,y:0}:enF(q,q.F.R.gros.some(e=>e.centre)?'gros':'moyen',e=>e.centre),ligneCentreF=q=>q.g===1?'centre':q.F.R.gros.some(e=>e.centre)?'gros':'moyen';
    // Le cadre : tout ce qui se pose, arcs des améliorations compris (d'un côté ou de l'autre des ronds).
    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;const tient=(p,r,cote=0)=>{x0=Math.min(x0,p.x-r-cote);y0=Math.min(y0,p.y-r);x1=Math.max(x1,p.x+r+cote);y1=Math.max(y1,p.y+r)};
-   plans.forEach((q,i)=>{tient(q.c0,D.centre/2+6,30);if(i===dernier&&suivant)tient(fin(q,i),28);
+   if(ARBRE_FRISE){tient({x:0,y:0},D.centre/2+6);tient({x:finF+60,y:0},20);plans.forEach(q=>{['gros','moyen'].forEach(l=>q.F.R[l].forEach((e,j)=>{const p=enF(q,l,x=>x===e);tient(p,DF/2+6);tient({x:p.x,y:p.y+DF/2+28},2)}));tient({x:q.F.cx-q.F.w/2,y:-215},1);tient({x:q.F.cx+q.F.w/2,y:200},1)})}
+   else plans.forEach((q,i)=>{tient(q.c0,D.centre/2+6,30);if(i===dernier&&suivant)tient(fin(q,i),28);
     ['gros','moyen'].forEach(l=>q.G[l].forEach((v,k)=>{const t=q.P[l][k];if(t||mj)tient(lieu(q,t,autour(q.c0,v,l,q.G)),D[l]/2+6,22)}));q.hors.forEach(([l,t],k)=>tient(lieu(q,t,dehors(q,i,k)),D[l]/2+6,22))});
    if(!plans.length){x0=y0=0;x1=y1=D.centre}
    const sh=p=>({x:p.x-x0+MARGE,y:p.y-y0+MARGE}),W=x1-x0+2*MARGE,H=y1-y0+2*MARGE;
-   const roue=document.createElement('div');roue.className='arbre-roue arbre-paliers';if(mj)ecouteRoue(roue);roue.style.width=W+'px';roue.style.height=H+'px';
+   const roue=document.createElement('div');roue.className='arbre-roue arbre-paliers'+(ARBRE_FRISE?' arbre-frise':'');if(mj)ecouteRoue(roue);roue.style.width=W+'px';roue.style.height=H+'px';
    const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('class','arbre-chemin-paliers');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.style.width=W+'px';svg.style.height=H+'px';roue.append(svg);
    // v1.117 : le chemin va de centre à centre, sous les talents.
    const trait=(x1,y1,x2,y2,pointille,r1=0,r2=0)=>{const d=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/d,uy=(y2-y1)/d;x1+=ux*r1;y1+=uy*r1;x2-=ux*r2;y2-=uy*r2;const l=document.createElementNS(NS,'line');[['x1',x1],['y1',y1],['x2',x2],['y2',y2]].forEach(([k,v])=>l.setAttribute(k,v.toFixed(1)));l.setAttribute('class','chemin-palier'+(pointille?' suite':''));svg.append(l)};
@@ -7307,7 +7326,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
    {const defs=document.createElementNS(NS,'defs'),ids={};svg.append(defs);
     ['','gris-'].forEach(v=>{const gr=document.createElementNS(NS,'radialGradient'),id='aura-palier-'+v+(++satN);gr.id=ids[v]=id;
      [[0,'aura-coeur'],[.72,'aura-milieu'],[1,'aura-bord']].forEach(([o,k])=>{const st=document.createElementNS(NS,'stop');st.setAttribute('offset',String(o));st.setAttribute('class',k+(v?' gris':''));gr.append(st)});defs.append(gr)});
-    plans.forEach(x=>{if(!x.centre)return;const p=sh(x.c0),r=x.G.r.moyen-D.moyen/2+14,ci=document.createElementNS(NS,'circle'),atteint=niveauA>=x.g;
+    plans.forEach(x=>{if(!x.centre||ARBRE_FRISE)return;const p=sh(x.c0),r=x.G.r.moyen-D.moyen/2+14,ci=document.createElementNS(NS,'circle'),atteint=niveauA>=x.g;
      ci.setAttribute('cx',p.x.toFixed(1));ci.setAttribute('cy',p.y.toFixed(1));ci.setAttribute('r',r.toFixed(1));ci.setAttribute('class','aura-palier'+(atteint?'':' gris'));ci.style.fill='url(#'+ids[atteint?'':'gris-']+')';svg.append(ci)})}
    /* v1.122, v1.123 : le lien entre deux paliers, une barre qui se remplit — entre les bords des centres, d'une part par niveau qui
       les sépare ; chaque niveau atteint au-delà du premier palier en dore une de plus, le reste est gris. Sous chaque centre, la couleur de son palier. */
@@ -7315,23 +7334,41 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
     const seg=(a,b,cls)=>{const l=document.createElementNS(NS,'line');[['x1',p1.x+ux*a],['y1',p1.y+uy*a],['x2',p1.x+ux*b],['y2',p1.y+uy*b]].forEach(([k,v])=>l.setAttribute(k,v.toFixed(1)));l.setAttribute('class','chemin-palier '+cls);svg.append(l)};
     const bout=niveauA>=g2?d:niveauA>=g1?RC+(d-2*RC)*fait/N:0;if(bout>0)seg(0,bout,'cran');if(bout<d)seg(bout,d,'cran gris')};
 
+   if(ARBRE_FRISE){const ligne=(x1,y1,x2,y2,cls)=>{const l=document.createElementNS(NS,'line');[['x1',x1],['y1',y1],['x2',x2],['y2',y2]].forEach(([k,v])=>l.setAttribute(k,v.toFixed(1)));l.setAttribute('class',cls);svg.append(l)};
+    const o=sh({x:0,y:0}),xa=o.x+D.centre/2+4,xb=sh({x:finF+30,y:0}).x;
+    // L'or jusqu'au dernier palier ouvert, et une part du suivant à proportion des Marques dépensées ; le reste en gris.
+    let dore=xa;for(let i=0;i<plans.length;i++){const q=plans[i],cx=sh(q.c0).x;if(niveauA>=q.g){dore=cx;continue}
+     if(i)dore+=(cx-dore)*partPalier(plans[i-1].g,q.g);break}
+    if(plans.length&&niveauA>=plans[plans.length-1].g)dore=xb;
+    if(dore>xa)ligne(xa,o.y,dore,o.y,'frise-axe');if(dore<xb)ligne(dore,o.y,xb,o.y,'frise-axe gris');
+    const pt=document.createElementNS(NS,'path');pt.setAttribute('d','M'+(xb-4)+' '+(o.y-15)+' L'+(xb+22)+' '+o.y+' L'+(xb-4)+' '+(o.y+15)+' Z');pt.setAttribute('class','frise-fleche'+(dore<xb?' gris':''));svg.append(pt);
+    plans.forEach((q,i)=>{const cx=sh(q.c0).x;
+     if(i<plans.length-1){const xs=cx+q.F.w/2;ligne(xs,o.y-205,xs,o.y+195,'frise-sep')}
+     // L'accolade de chaque rangée, de son premier talent à son dernier, la pointe vers la ligne.
+     [['gros',-1],['moyen',1]].forEach(([l,s])=>{const n=q.F.R[l].length;if(!n)return;const p1=sh(enF(q,l,(e,j)=>j===0)),p2=sh(enF(q,l,(e,j)=>j===Math.min(1,n-1))),xl=p1.x-DF/2+8,xr=p2.x+DF/2-8;
+      const ya=o.y+s*(l==='gros'?-Y_F.gros-DF/2-30:Y_F.moyen-DF/2-8),yt=o.y+s*24,ym=(ya+yt)/2,r=Math.min(14,(xr-xl)/4),c=sh(q.c0).x,f=v=>v.toFixed(1);
+      const b=document.createElementNS(NS,'path');b.setAttribute('d','M'+f(xl)+' '+f(ya)+' Q'+f(xl)+' '+f(ym)+' '+f(xl+r)+' '+f(ym)+' L'+f(c-r)+' '+f(ym)+' Q'+f(c)+' '+f(ym)+' '+f(c)+' '+f(yt)+' Q'+f(c)+' '+f(ym)+' '+f(c+r)+' '+f(ym)+' L'+f(xr-r)+' '+f(ym)+' Q'+f(xr)+' '+f(ym)+' '+f(xr)+' '+f(ya));
+      b.setAttribute('class','frise-accolade');svg.append(b)})})}
    plans.forEach((x,i)=>{const g=x.g,c0=sh(x.c0);
     // Le chemin : de centre en centre, le niveau à mi-chemin (pas au premier) ; après le dernier, en pointillés vers le niveau suivant.
-    if(i){const avant=sh(plans[i-1].c0);lien(avant,c0,plans[i-1].g,g);pastille(g,(avant.x+c0.x)/2,(avant.y+c0.y)/2,niveauA<g)}
-    if(i===dernier&&suivant){const p=sh(fin(x,i));trait(c0.x,c0.y,p.x,p.y,true);if(niveauA<suivant)svg.lastChild.classList.add('gris');pastille(suivant,p.x,p.y,niveauA<suivant)}
+    if(ARBRE_FRISE){if(g>1)pastille(g,c0.x,c0.y,niveauA<g)}
+    else if(i){const avant=sh(plans[i-1].c0);lien(avant,c0,plans[i-1].g,g);pastille(g,(avant.x+c0.x)/2,(avant.y+c0.y)/2,niveauA<g)}
+    if(!ARBRE_FRISE&&i===dernier&&suivant){const p=sh(fin(x,i));trait(c0.x,c0.y,p.x,p.y,true);if(niveauA<suivant)svg.lastChild.classList.add('gris');pastille(suivant,p.x,p.y,niveauA<suivant)}
     // Le centre : le talent initial du palier.
-    if(x.masque)pose(repere(x.centre&&!estVide(x.centre)?x.centre:'mait'),c0,'centre',x);
+    const cP=ARBRE_FRISE?sh(centreF(x)):c0,cL=ARBRE_FRISE?ligneCentreF(x):'centre';
+    if(x.masque)pose(repere(x.centre&&!estVide(x.centre)?x.centre:'mait'),cP,cL,x);
     else if(x.centre){const el=estVide(x.centre)?noeudVide(x.centre,c,false):noeudArbre(x.centre,c,libre);if(!estVide(x.centre))satellites(el,x.centre,'centre',i%2===0);
      else if(mj){const t=x.centre;el.onclick=()=>{if(lienDepuis){lienDepuis=null}ajouterDansArbre({famille:c.famille,voie:c.voie,pos:posDe(t),groupe:g,ordreArbre:ordreArbre(t),type:'act',centreGroupe:true,remplace:t.id})}}if(x.centre===initial)el.classList.add('racine');
-     if(mj)surDepot(el,g,'centre',x.centre===initial?null:x.centre);pose(el,c0,'centre',x)}
-    else if(mj&&(g>1||!(c.rang>0)))pose(place('centre',g,'centre'),c0,'centre',x);
+     if(mj)surDepot(el,g,'centre',x.centre===initial?null:x.centre);pose(el,cP,cL,x)}
+    else if(mj&&(g>1||!(c.rang>0)))pose(place('centre',g,'centre'),cP,cL,x);
     const rond=(ligne,t,p)=>{let el;if(x.masque){pose(repere(estVide(t)?(ligne==='moyen'?'pass':'act'):t),sh(lieu(x,t,p)),ligne,x);return}if(!estVide(t)){el=noeudArbre(t,c,libre);satellites(el,t,ligne,i%2===0)}else{el=noeudVide(t,c,false);
       if(mj)el.onclick=()=>{if(lienDepuis){lienDepuis=null}ajouterDansArbre({famille:c.famille,voie:c.voie,pos:posDe(t),groupe:g,ordreArbre:ordreArbre(t),type:ligne==='moyen'?'pass':'act',remplace:t.id})}}
      if(mj){surDepot(el,g,ligne,t);if(enLibre)glisseLibre(el,t,ligne,g)}pose(el,sh(lieu(x,t,p)),ligne,x)};
-    ['gros','moyen'].forEach(ligne=>x.G[ligne].forEach((v,k)=>{const t=x.P[ligne][k],p=sh(autour(x.c0,v,ligne,x.G));
+    const ouF=(ligne,v,k)=>ARBRE_FRISE?slotF(x,ligne,k):autour(x.c0,v,ligne,x.G);
+    ['gros','moyen'].forEach(ligne=>x.G[ligne].forEach((v,k)=>{const t=x.P[ligne][k],p=sh(ouF(ligne,v,k));
      // v1.323 : chez un aventurier, une place vide d'un palier visible garde sa bulle « ? », comme dans un palier masqué.
-     if(t)rond(ligne,t,autour(x.c0,v,ligne,x.G));else if(x.masque||!mj)pose(repere(ligne==='moyen'?'pass':'act'),p,ligne,x);else if(mj)pose(place(ligne,g,ligne,k),p,ligne,x)}));
-    x.hors.forEach(([ligne,t],k)=>rond(ligne,t,dehors(x,i,k)))});
+     if(t)rond(ligne,t,ouF(ligne,v,k));else if(x.masque||!mj)pose(repere(ligne==='moyen'?'pass':'act'),p,ligne,x);else if(mj)pose(place(ligne,g,ligne,k),p,ligne,x)}));
+    x.hors.forEach(([ligne,t],k)=>rond(ligne,t,ARBRE_FRISE?horsF(x,k,ligne):dehors(x,i,k)))});
    const sec=document.createElement('section');sec.className='arbre-groupe arbre-groupe-paliers';sec.append(roue);plan.append(sec);
    col.append(plan);return col}
   GROUPES_ARBRE.forEach(g=>{const sec=document.createElement('section');sec.className='arbre-groupe';sec.dataset.niveau=String(g);
@@ -9879,8 +9916,11 @@ function cadreRoue(zone){const roues=[...zone.querySelectorAll('.arbre-roue')],c
  // Le conteneur d'un talent est bien plus large que son rond (son nom caché s'y étale) : seuls ses enfants comptent.
  e.querySelectorAll('*').forEach(n=>{if(n.tagName.toLowerCase()==='svg'||n.classList.contains('arbre-noeud'))return;const q=n.getBoundingClientRect();if(q.width<1||q.height<1||q.width*q.height>W*H*.8)return;
   const c=getComputedStyle(n);if(c.visibility==='hidden'||Number(c.opacity)===0)return;x0=Math.min(x0,q.left);y0=Math.min(y0,q.top);x1=Math.max(x1,q.right);y1=Math.max(y1,q.bottom)});
- if(!(x1>x0&&y1>y0))return false;const bx=x0-R.left,by=y0-R.top,bw=x1-x0,bh=y1-y0,G=14;
- const cc=col.getBoundingClientRect(),ccs=getComputedStyle(col),cl=cc.left+(parseFloat(ccs.paddingLeft)||0)+(parseFloat(ccs.borderLeftWidth)||0),cw=col.clientWidth-(parseFloat(ccs.paddingLeft)||0)-(parseFloat(ccs.paddingRight)||0);
+ if(!(x1>x0&&y1>y0))return false;let bx=x0-R.left,by=y0-R.top,bw=x1-x0,bh=y1-y0;const G=14;
+ // v1.449 : la frise est cadrée au plus juste (ligne, accolades et flèche, dans le svg, comptent) : elle se prend entière.
+ if(e.classList.contains('arbre-frise')){bx=0;by=0;bw=W;bh=H}
+ // La frise, plus large que tout, élargit sa colonne : c'est la zone de l'arbre qui donne la largeur.
+ const cz=e.classList.contains('arbre-frise')?zone:col,cc=cz.getBoundingClientRect(),ccs=getComputedStyle(cz),cl=cc.left+(parseFloat(ccs.paddingLeft)||0)+(parseFloat(ccs.borderLeftWidth)||0),cw=cz.clientWidth-(parseFloat(ccs.paddingLeft)||0)-(parseFloat(ccs.paddingRight)||0);
  let ext=0;for(let n=e.parentElement;n&&n!==zone;n=n.parentElement){const c=getComputedStyle(n);ext+=(parseFloat(c.paddingBottom)||0)+(parseFloat(c.borderBottomWidth)||0)}
  const cs=getComputedStyle(D),haut=R.top-D.getBoundingClientRect().top+D.scrollTop,dispoH=(arbresCible||arbresTaille.h)-(parseFloat(cs.paddingBottom)||0)-8-(parseFloat(cs.borderBottomWidth)||0)-haut-ext-2*G;
  const k=Math.max(.3,Math.min(3,(cw-2*G)/bw,dispoH/bh));
@@ -9889,6 +9929,10 @@ function cadreRoue(zone){const roues=[...zone.querySelectorAll('.arbre-roue')],c
  e.style.transformOrigin='0 0';e.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+k.toFixed(4)+')';return true}
 function reduitArbre(zone){
  const roues=[...zone.querySelectorAll('.arbre-roue')],blocs=roues.length?roues:[...zone.children].filter(e=>e.offsetHeight);if(!blocs.length)return;
+ /* v1.449 : des frises (plusieurs colonnes, chez le MJ) s'empilent ; chacune tient dans la largeur de la zone, la hauteur défile. */
+ if(roues.some(e=>e.classList.contains('arbre-frise'))){zone.querySelectorAll('.arbres-cols>.arbre-col').forEach(c=>c.style.minWidth='0');
+  roues.forEach(e=>{['transform','transform-origin','margin-bottom','margin-left','margin-right'].forEach(k=>e.style.removeProperty(k));const w=e.offsetWidth,h=e.offsetHeight;if(!w)return;
+   const k=Math.max(.3,Math.min(1,(zone.clientWidth-40)/w));e.style.transformOrigin='top center';e.style.transform='scale('+k.toFixed(4)+')';e.style.marginBottom=(-h*(1-k))+'px';e.style.marginLeft=e.style.marginRight=(-w*(1-k)/2)+'px'});return}
  // v1.175 : un arbre d'une seule colonne tient aussi en largeur, sans défiler de côté.
  const cols=[...zone.querySelectorAll('.arbres-cols>.arbre-col')],seul=cols.length<=1;
  blocs.forEach(e=>{['transform','transform-origin','margin-bottom','margin-left','margin-right'].forEach(k=>e.style.removeProperty(k))});cols.forEach(c=>c.style.removeProperty('min-width'));

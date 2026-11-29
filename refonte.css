@@ -466,3 +466,19 @@ body.ui-refonte #talents-page .cat-pill.gear-carre.talent-carre.t-mvt{background
 body.ui-refonte #talents-page .cat-pill.gear-carre.talent-carre.t-reac{background-image:url(img/ui/kit-btn-reaction.webp)}
 body.ui-refonte #talents-page .cat-pill.gear-carre.talent-carre.t-abon{background-image:url(img/ui/kit-btn-bonus.webp)}
 body.ui-refonte #talents-page .cat-pill.gear-carre.talent-carre.t-pass{background-image:url(img/ui/kit-btn-passif.webp)}
+
+/* ---------- v1.449 — L'arbre de talents en frise : chaque talent en bouton carré, sur le support de son genre (img/ui/kit-btn-*.webp),
+   comme dans la barre d'action. Tenu : en couleur ; à prendre : pâli ; hors d'atteinte : gris. ---------- */
+body.ui-refonte .arbre-roue.arbre-frise>:is(.arbre-noeud,.arbre-place-groupe) .arbre-rond,body.ui-refonte .arbre-roue.arbre-frise>.arbre-place-groupe{border-radius:11%}
+body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud .arbre-rond{border:0!important;box-shadow:none!important;background:url(img/ui/kit-btn-autre.webp) center/100% 100% no-repeat!important}
+body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.t-act:not(.bonus) .arbre-rond{background-image:url(img/ui/kit-btn-action.webp)!important}
+body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.t-mait:not(.bonus) .arbre-rond{background-image:url(img/ui/kit-btn-maitrise.webp)!important}
+body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.t-mvt:not(.bonus) .arbre-rond{background-image:url(img/ui/kit-btn-mouvement.webp)!important}
+body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.t-reac:not(.bonus) .arbre-rond{background-image:url(img/ui/kit-btn-reaction.webp)!important}
+body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.t-abon:not(.bonus) .arbre-rond{background-image:url(img/ui/kit-btn-bonus.webp)!important}
+body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.t-pass:not(.bonus) .arbre-rond{background-image:url(img/ui/kit-btn-passif.webp)!important}
+body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.acquis .arbre-rond{filter:drop-shadow(0 2px 4px #0003)}
+body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.dispo .arbre-rond{filter:saturate(.6);opacity:.9}
+body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.verrou .arbre-rond{filter:grayscale(1);opacity:.5}
+body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.remplissage .arbre-rond{background-image:url(img/ui/kit-btn-autre.webp)!important;filter:none;opacity:.5}
+body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.choisi::after{border-radius:14%}

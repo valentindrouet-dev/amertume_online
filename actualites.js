@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.449","d":"2026-11-29","t":"Arbre de talents en frise"},
 {"v":"1.448","d":"2026-11-29","t":"VFX des états posés"},
 {"v":"1.447","d":"2026-11-29","t":"Indice de performance derrière les fenêtres"},
 {"v":"1.446","d":"2026-11-29","t":"Talents en boutons carrés"},

@@ -5159,3 +5159,17 @@ body:not(.ui-refonte) .barre-actions>.poignee-coin{display:none}
 .barre-onglets>.onglet:has(.pa-pilule>.pt,.etat-tete,.cellule-plasma:not([hidden]),#barre-mouvement:not([hidden]),#barre-mvt-bonus:not([hidden])){display:flex}
 .portrait-actif .pa-focus{display:none}
 body.ui-refonte .portrait-actif .pa-focus{display:block}
+/* v1.449 — L'arbre en frise (editor.js, ARBRE_FRISE) : la ligne des paliers, sa flèche, les accolades, les séparations, et la rangée de
+   Marques des améliorations sous chaque talent. */
+.arbre-chemin-paliers .frise-axe{stroke:#c99a3c;stroke-width:12;stroke-linecap:round}
+.arbre-chemin-paliers .frise-axe.gris{stroke:#7d7a74;stroke-opacity:.4}
+.arbre-chemin-paliers .frise-fleche{fill:#c99a3c}.arbre-chemin-paliers .frise-fleche.gris{fill:#7d7a74;fill-opacity:.4}
+.arbre-chemin-paliers .frise-accolade{fill:none;stroke:#c99a3c;stroke-opacity:.75;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.arbre-chemin-paliers .frise-sep{stroke:#c99a3c;stroke-width:1.5;stroke-dasharray:4 6;opacity:.7}
+.arbre-rond>.sat-rangee{position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:3px;width:max-content;max-width:88px;pointer-events:none}
+.arbre-rond>.sat-rangee>.sat-marque{position:static;display:block;width:17px;height:17px;object-fit:contain;filter:grayscale(1);opacity:.55}
+.arbre-rond>.sat-rangee>.sat-marque.tenu{filter:drop-shadow(0 1px 1px color-mix(in srgb,var(--ink) 35%,transparent));opacity:1}
+.arbre-rond>.sat-rangee>.sat-marque.marque-glyphe{display:grid;place-items:center;font-size:14px;line-height:1;color:#c99a3c}
+.arbre-roue.arbre-frise>.roue-moyen .arbre-rond,.arbre-roue.arbre-frise>.arbre-place-groupe.roue-moyen,.arbre-roue.arbre-frise>.arbre-noeud.choisi.roue-moyen::after{width:84px;height:84px}
+.arbres-cols:has(.arbre-roue.arbre-frise){flex-direction:column;flex-wrap:nowrap;align-items:stretch}
+.arbres-cols:has(.arbre-roue.arbre-frise)>.arbre-col{flex:none;min-width:0;width:auto}

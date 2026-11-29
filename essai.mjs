@@ -260,6 +260,15 @@ try{
     const c0=localStorage.getItem('amertume-combat-chrono');localStorage.setItem('amertume-combat-chrono',JSON.stringify({cb:numeroCombat,t:1}));triaCombat=null;render();o.autre=etatIA().combatLanceALaMain;
     localStorage.setItem('amertume-combat-chrono',c0);render();o.remis=etatIA().combatLanceALaMain;return o});
    dit(r.repris&&!r.autre&&r.remis,'page rechargée en plein combat lancé à la main : l’IA le retrouve lancé, sans redemander « Débuter le combat »',JSON.stringify(r))}
+  // v1.449 : l'arbre de talents en frise — l'initial au bout gauche de la ligne, les gros au-dessus, les moyens dessous, les améliorations en Marques sous leur talent.
+  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const avant={classe:a.classe,talents:a.talents,espece:a.espece},n0=catalog.talents.length,T=[],b={famille:'Gardien',voie:'',effet:'',params:{},effects:'Essai.',couts:[2],paliers:{},prerequis:'',liens:[]};
+    T.push({...b,id:'ef-init',name:'Initial',type:'mait',flottant:true});[1,5].forEach((g,i)=>{for(let k=0;k<2;k++){T.push({...b,id:'ef-g'+g+k,name:'G',type:'act',groupe:g,ordreArbre:k,pos:{x:k,y:i*3}});T.push({...b,id:'ef-m'+g+k,name:'M',type:'pass',groupe:g,ordreArbre:k,pos:{x:k+3,y:i*3}})}});
+    T.push({...b,id:'ef-am',name:'Am',type:'ame',couts:[3],chemin:{de:'ef-init',dir:'s',rang:1}});catalog.talents.push(...T);a.classe='Gardien';a.espece='';a.talents=['ef-init','ef-am'];arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,200));
+    const R=document.querySelector('#arbres .arbre-roue'),q=id=>{const e=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="'+id+'"] .arbre-rond');return e&&e.getBoundingClientRect()},I=q('ef-init'),G=q('ef-g10'),M=q('ef-m10'),o={};
+    o.frise=!!R&&R.classList.contains('arbre-frise');o.gauche=!!(I&&G&&M)&&I.right<G.left&&I.right<M.left;o.dessus=!!(I&&G)&&G.bottom<I.top+I.height/2;o.dessous=!!(I&&M)&&M.top>I.top+I.height/2;
+    o.marque=!!document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="ef-init"] .sat-rangee .sat-marque');o.fleche=!!R&&!!R.querySelector('.frise-fleche')&&R.querySelectorAll('.frise-accolade').length>=4;
+    arbresDialog.close();catalog.talents.splice(n0);Object.assign(a,avant);render();return o});
+   dit(r.absent||(r.frise&&r.gauche&&r.dessus&&r.dessous&&r.marque&&r.fleche),'arbre de talents en frise : initial à gauche, gros au-dessus, moyens dessous, Marques sous le talent',JSON.stringify(r))}
   // v1.448 : un état posé joue sa planche sur le socle, une seule fois.
   {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};setState(e,'Poison',false);vfxRecents.clear();
     const n=()=>document.querySelectorAll('#floaters .vfx-etat-poison').length,n0=n();o.res=infligeEtat(e,'Poison');o.une=n()-n0;setState(e,'Poison',false);setState(e,'Poison',true);o.double=n()-n0;
