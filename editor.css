@@ -5187,9 +5187,24 @@ body:not(.ui-refonte) .portrait-actif>.pa-chiffres{display:none}
 /* v1.451 — L'arbre en frise, chez le MJ : + et − au bout des rangées, ✕ au coin d'un talent (au survol). */
 .arbre-roue.arbre-frise>.frise-place-btn{position:absolute;z-index:3;transform:translate(-50%,-50%);width:22px;height:22px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:700 14px/20px system-ui;cursor:pointer;opacity:.7}
 .arbre-roue.arbre-frise>.frise-place-btn:hover{opacity:1;border-color:#c99a3c}
-.arbre-roue.arbre-frise .arbre-rond>.frise-retire{position:absolute;z-index:4;top:-8px;right:-8px;width:22px;height:22px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--red,#b8352f);font:700 12px/20px system-ui;cursor:pointer;opacity:0;pointer-events:auto}
+.arbre-roue.arbre-frise .arbre-rond>.frise-retire{position:absolute;z-index:4;top:-8px;right:-8px;width:22px;height:22px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--red,#b8352f);font:700 12px/20px system-ui;cursor:pointer;opacity:.8;pointer-events:auto}
 .arbre-roue.arbre-frise>.arbre-noeud:hover .arbre-rond>.frise-retire,.arbre-roue.arbre-frise .arbre-rond>.frise-retire:focus-visible{opacity:1}
 /* v1.452 : hors habillage, pas d'anneau de billes autour du médaillon (les onglets les portent). */
 body:not(.ui-refonte) .portrait-actif>.pa-billes{display:none}
 .portrait-actif>.pa-billes>.pt.action{background:url(img/points/pa.webp) center/contain no-repeat}
 .portrait-actif>.pa-billes>.pt.mvt{background:url(img/points/pm.webp) center/contain no-repeat}
+/* v1.453 — Vignettes de la page Aventuriers : portrait et nom centrés en hauteur, même jour à droite qu'à gauche ; le symbole de la classe devant son nom ;
+   la case « Talents libres » générale, dans la barre du haut. */
+#hero-grid.en-vignettes .accueil-heros{align-items:center;padding-top:26px;padding-right:16px}
+#hero-grid.en-vignettes .accueil-heros-texte>b{margin-top:4px}
+#hero-grid .vignette-classe.avec-logo{flex-direction:row;justify-content:center;gap:5px}
+#hero-grid .vignette-classe .vignette-classe-logo{flex:none;width:18px;height:18px;object-fit:contain}
+#heroes-page .hero-talents-libres{display:inline-flex;align-items:center;gap:6px;font:600 13px system-ui;cursor:pointer;white-space:nowrap}
+#heroes-page .hero-talents-libres input{margin:0;width:15px;height:15px;accent-color:var(--accent)}
+/* v1.453 : le repère d'un palier, sur la ligne de la frise : le niveau qui l'ouvre. */
+.arbre-roue>.pastille-palier.palier-niveau{display:inline-flex;align-items:baseline;gap:3px;padding:3px 10px;border:2px solid #c99a3c;border-radius:999px;background:#F3E7D3;color:var(--ink);box-shadow:0 1px 3px #0003}
+.arbre-roue>.pastille-palier.palier-niveau small{font:700 11px/1 system-ui;letter-spacing:.3px}
+.arbre-roue>.pastille-palier.palier-niveau b{margin:0;font:900 19px/1 'Killam',system-ui}
+/* v1.453 : ✕ toujours visible chez le MJ ; ✕ du palier entier, sur la ligne, à droite de son repère. */
+.arbre-roue.arbre-frise>.frise-palier-x{position:absolute;z-index:3;transform:translate(-50%,-50%);width:24px;height:24px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--red,#b8352f);font:700 13px/22px system-ui;cursor:pointer;opacity:.85}
+.arbre-roue.arbre-frise>.frise-palier-x:hover{opacity:1;border-color:var(--red,#b8352f)}

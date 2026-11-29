@@ -394,8 +394,9 @@ body.ui-refonte #heroes-page #hero-grid .heros-groupe-titre::before{content:'';f
 body.ui-refonte #heroes-page #hero-grid .heros-groupe-titre::after{height:12px;background:url(img/ui/kit-losange.webp) center/11px no-repeat,linear-gradient(90deg,var(--k-filet),var(--k-filet) 46%,transparent 47%,transparent 53%,var(--k-filet) 54%,transparent) center/100% 1.5px no-repeat}
 /* Cartes : parchemin à bord bronze biseauté, liseré du haut à la couleur de la classe, ombre douce. */
 body.ui-refonte #heroes-page #hero-grid .hero-vignette{border:1px solid transparent;border-image:var(--k-carte);border-radius:10px;background:none;box-shadow:0 3px 6px #29251f33}
-body.ui-refonte #heroes-page #hero-grid .hero-vignette::before{content:'';position:absolute;top:2px;left:11px;right:11px;height:4px;border-radius:0 0 3px 3px;
- background:linear-gradient(var(--teinte),color-mix(in srgb,var(--teinte) 70%,#000));box-shadow:0 1px 0 #ffffff59 inset;pointer-events:none}
+/* v1.453 : plus de barre en haut — toute la vignette prend la couleur de la classe, posée en « produit » sur le papier du kit, sous le contenu. */
+body.ui-refonte #heroes-page #hero-grid .hero-vignette{isolation:isolate}
+body.ui-refonte #heroes-page #hero-grid .hero-vignette::before{content:'';position:absolute;inset:3px;z-index:-1;border-radius:9px;background:color-mix(in srgb,var(--teinte) 26%,#fff);mix-blend-mode:multiply;pointer-events:none}
 body.ui-refonte #heroes-page #hero-grid .hero-vignette:hover{box-shadow:0 5px 12px #29251f47;filter:brightness(1.02)}
 body.ui-refonte #heroes-page #hero-grid .hero-vignette.a-moi{box-shadow:0 3px 6px #29251f33,0 0 0 2px var(--green)}
 body.ui-refonte #heroes-page #hero-grid .hero-vignette.cible-avant{box-shadow:-4px 0 0 var(--accent)}

@@ -781,6 +781,14 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
  if(!c.semisForge.includes('paliers-5')){const M={4:5,7:10,10:15};(c.talents||[]).forEach(t=>{if(t&&M[Number(t.groupe)])t.groupe=M[Number(t.groupe)]});
   if(c.limitesArbres)Object.keys(c.limitesArbres).forEach(k=>{const n=M[c.limitesArbres[k]];if(n)c.limitesArbres[k]=n});c.semisForge.push('paliers-5')}
  // v1.123 : les paliers passent à 1, 5, 10, 20, 40 — ceux du 15 vont au 20, ceux du 20 au 40.
+ /* v1.453 : les paliers passent à 1, 10, 20, 30, d'après le niveau de l'aventurier — ceux du 5 vont au 10, du 10 au 20, du 20 au 30, et ceux du 40
+    rejoignent le 30 (un second talent central y devient un talent ordinaire). Les places de la frise et les limites d'arbre suivent. Une fois. */
+ if(!c.semisForge.includes('paliers-niveaux')){const M={5:10,10:20,20:30,40:30},vers=g=>M[g]||g;
+  const centres=new Set();(c.talents||[]).forEach(t=>{if(t&&t.centreGroupe===true&&Number(t.groupe)!==40)centres.add((t.famille||'')+'|'+(t.voie||'')+'|'+vers(Number(t.groupe)))});
+  (c.talents||[]).forEach(t=>{if(!t||!(Number(t.groupe) in M))return;const g=Number(t.groupe),k=(t.famille||'')+'|'+(t.voie||'')+'|30';t.groupe=vers(g);if(g===40){if(t.centreGroupe===true&&centres.has(k))delete t.centreGroupe;t.ordreArbre=50+(Number(t.ordreArbre)||0)}});
+  if(c.placesFrise){const P={};Object.entries(c.placesFrise).forEach(([k,n])=>{const p=k.split('|');p[2]=String(vers(Number(p[2])));const k2=p.join('|');P[k2]=Math.max(P[k2]||0,n)});c.placesFrise=P}
+  if(c.limitesArbres)Object.keys(c.limitesArbres).forEach(k=>{const n=Number(c.limitesArbres[k]);if(n in M)c.limitesArbres[k]=vers(n)});
+  c.semisForge.push('paliers-niveaux')}
  // v1.294 : la classe Mécaniste vient de l'Extension Nimble (posé une fois : le MJ peut le changer dans les Réglages).
  if(!c.semisForge.includes('mecaniste-nimble')){(c.classes||[]).forEach(k=>{if(k&&/^m[ée]caniste$/i.test(String(k.name||'').trim()))k.extension='nimble'});c.semisForge.push('mecaniste-nimble')}
  // v1.305 : Déluge Gratuit ne retire plus seulement le coût : Déluge devient une Action bonus.
@@ -1411,8 +1419,9 @@ const heroesPage=document.createElement('main');heroesPage.id='heroes-page';
 heroesPage.innerHTML='<section class="cat-panel panel">'
  +'<header class="cat-head"><h2>Aventuriers</h2><div class="cat-actions">'
  +'<select id="hero-tri" aria-label="Ordre des aventuriers"><option value="libre">Tri : libre</option><option value="nom">Tri : nom</option><option value="niveau">Tri : Marques</option><option value="classe">Tri : classe</option><option value="xp">Tri : XP</option></select>'
+ +'<label class="hero-talents-libres" title="Coché : chaque joueur rend et rachète ses talents quand il veut, jusqu’à ce que le MJ décoche"><input type="checkbox" id="hero-talents-libres"> Talents libres</label>'
  +'<button id="hero-repos-long" type="button" title="VIE et PV au maximum, repos courts et charges rendus, états levés sauf le Blindage ; ceux retournés au domaine reviennent">🌙 Repos long</button>'
- +'<button id="hero-icones-comp" type="button" title="Choisir l’icône de chaque caractéristique et de chaque compétence, la même sur toutes les fiches">🖼 Icônes des caracs et compétences</button>'
+ +'<button id="hero-icones-comp" type="button" title="Choisir l’icône de chaque caractéristique et de chaque compétence, la même sur toutes les fiches">🖼 Icônes</button>'
  +'<button id="hero-extensions" type="button" title="Les icônes des Extensions, et l’Extension de chaque classe et de chaque espèce">🖼 Extensions</button>'
  +'<button id="hero-add" class="primary">+ Nouvel aventurier</button></div></header>'
  // Le mode d'emploi n'a plus à occuper le haut de la page : les infobulles le disent
@@ -6065,7 +6074,7 @@ function verrouArbre(portes,liste,t,niveau=Infinity){const tous=portes||[];
  return (haut.length?haut:v).map(x=>x.name).filter(Boolean).join(' ou ')||'—'}
 // v0.972 : sans lignes, un talent s'ouvre au niveau de son groupe ; un petit rond attend toujours son talent.
 {const v0=verrouArbre;verrouArbre=function(portes,liste,t,niveau=Infinity){if(!(typeof ARBRE_V3!=='undefined'&&ARBRE_V3)||!t||lisChemin(t))return v0(portes,liste,t,niveau);
- const g=groupeArbre(t,liste);return niveau>=g?'':(MARQUES_PALIER[g]||0)+' Marques dépensées au palier précédent'}}
+ const g=groupeArbre(t,liste);return niveau>=g?'':'Niveau '+g}}
 /* v1.111 — Les paliers : les ronds d'un palier ne s'ouvrent qu'une fois son talent initial (le centre) acquis ; le centre d'un palier,
    une fois celui du palier d'avant acquis — le talent de classe du premier palier compte toujours pour acquis. */
 {const v1=verrouArbre;verrouArbre=function(portes,liste,t,niveau=Infinity){const r=v1(portes,liste,t,niveau);
@@ -6348,7 +6357,8 @@ const ARBRE_V2=true;let arbreDetailId=null;
    Mouvements) sur une première ligne, quatre au plus ; les ronds moyens (Actions bonus, Passifs, Maîtrises, Critiques) dessous,
    six au plus. Le talent initial ouvre l'arbre, seul, en gros rond. Un talent s'apprend dès le niveau de son groupe. */
 // v1.114 : les paliers, tous les cinq niveaux. v1.123 : 1, 5, 10, 20, 40.
-const ARBRE_V3=true,GROUPES_ARBRE=[1,5,10,20,40],MAX_LIGNE_ARBRE={gros:3,moyen:6};
+// v1.453 : 1, 10, 20, 30 — le niveau de l'aventurier qui ouvre chaque palier.
+const ARBRE_V3=true,GROUPES_ARBRE=[1,10,20,30],MAX_LIGNE_ARBRE={gros:3,moyen:6};
 // v0.9997 : un rond de remplissage garde la place où le MJ l'a posé ; sinon sa couleur la dit.
 const ligneArbreDe=t=>estRemplissage(t)?(['gros','moyen'].includes(t.ligneArbre)?t.ligneArbre:['act','reac','mvt'].includes(t.couleur)?'gros':'moyen'):['act','reac','mvt'].includes(talentType(t)[0])?'gros':'moyen';
 const groupeDeNiveau=n=>GROUPES_ARBRE.filter(g=>g<=n).pop()||1;
@@ -6362,7 +6372,10 @@ function niveauxParLignes(liste){const L=(liste||[]).filter(Boolean),out=new Map
 function groupeArbre(t,liste){if(GROUPES_ARBRE.includes(Number(t&&t.groupe)))return Number(t.groupe);const n=niveauxParLignes(liste).get(t&&t.id);return groupeDeNiveau(n||1)}
 /* v1.256 : plus de niveau pour les aventuriers. Un palier s'ouvre une fois dépensées, dans le palier d'avant, assez de Marques :
    talents, améliorations et bonus de ce palier (le talent initial, offert, n'en coûte pas). */
-const MARQUES_PALIER={5:20,10:40,20:60,40:100};
+// v1.453 : plus de Marques par palier — un palier s'ouvre au niveau qui le nomme. (Gardé vide : plus rien ne s'y lit.)
+const MARQUES_PALIER={};
+// Le niveau de l'aventurier, d'après son XP (celui de sa fiche, à défaut).
+const niveauPaliers=a=>a&&a.hero&&typeof niveauDeXp==='function'?niveauDeXp(a.xp):Math.max(1,Math.trunc(Number(a&&a.level))||1);
 function groupeElement(t,liste){const b=t&&lisChemin(t)?departChemin(t)||t:t;return b?groupeArbre(b,liste):GROUPES_ARBRE[0]}
 function marquesDuPalier(a,liste,g){const ids=new Set((liste||[]).filter(Boolean).map(t=>t.id)),base=t=>lisChemin(t)?departChemin(t)||t:t;
  return talentsTenus(a&&a.talents,catalog.talents).filter(t=>t&&t.flottant!==true&&ids.has(base(t).id)&&groupeElement(t,liste)===g)
@@ -6371,7 +6384,8 @@ function marquesDuPalier(a,liste,g){const ids=new Set((liste||[]).filter(Boolean
 const NOTE_PALIER='Rendre ce talent refermerait un palier entamé.';
 function fermeraitPalier(a,liste,t){if(!a||!Array.isArray(liste)||!t)return false;const sans={...a,talents:(a.talents||[]).filter(id=>id!==t.id)},o=palierOuvert(sans,liste),ids=new Set(liste.filter(Boolean).map(x=>x.id));
  return talentsTenus(sans.talents,catalog.talents).some(x=>x&&x.flottant!==true&&ids.has((lisChemin(x)?departChemin(x)||x:x).id)&&groupeElement(x,liste)>o)}
-function palierOuvert(a,liste){let o=GROUPES_ARBRE[0];for(let i=1;i<GROUPES_ARBRE.length;i++){const g=GROUPES_ARBRE[i];if(marquesDuPalier(a,liste,GROUPES_ARBRE[i-1])>=MARQUES_PALIER[g])o=g;else break}return o}
+// v1.453 : le palier le plus haut que le niveau de l'aventurier atteint.
+function palierOuvert(a,liste){const n=niveauPaliers(a);return GROUPES_ARBRE.filter(g=>g<=n).pop()||GROUPES_ARBRE[0]}
 const ordreArbre=t=>Number.isFinite(Number(t&&t.ordreArbre))?Number(t.ordreArbre):(()=>{const p=posDe(t);return p?p.x*100+p.y:0})();
 // Le talent d'où part la ligne que le MJ est en train de tracer.
 let lienDepuis=null;
@@ -6801,7 +6815,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
        dessin de l'arbre, ceux qui n'y ont pas de rond sont signalés. */
     const racines=new Map();liste.forEach(t=>{const g=groupeElement(t,liste),r=lisChemin(t)?departChemin(t)||t:t;let c=0;for(let k=1;k<=paliersDe(t);k++)c+=Number(coutPalier(t,k))||0;
      if(!racines.has(g))racines.set(g,new Map());const m=racines.get(g),x=m.get(r.id)||{id:r.id,nom:estBonus(r)?libelleBonus(paramsTalent(r)):nomEnClair(r.name||'')||'(sans nom'+(nomEffet(r.effet)?' — '+nomEffet(r.effet):'')+(r.voie?', voie '+r.voie:'')+')',c:0};x.c+=c;m.set(r.id,x)});
-    GROUPES_ARBRE.forEach(g=>{const e=document.createElement('span');e.textContent='Palier '+(MARQUES_PALIER[g]||0)+' : '+texteMarques(parG.get(g)||0);e._racines=[...(racines.get(g)||new Map()).values()].filter(x=>x.c>0);l.append(e)});
+    GROUPES_ARBRE.forEach(g=>{const e=document.createElement('span');e.textContent='Niveau '+g+' : '+texteMarques(parG.get(g)||0);e._racines=[...(racines.get(g)||new Map()).values()].filter(x=>x.c>0);l.append(e)});
     arbresTotal.append(l)}
    else if(seuils.length>1){const l=document.createElement('span');l.className='arbres-tranches';
     seuils.forEach((s,i)=>{const fin=seuils[i+1],e=document.createElement('span');
@@ -7306,13 +7320,14 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
    const pastille=(g,x,y,ferme)=>{const b=document.createElement('span');b.className='arbre-niveau-pastille pastille-palier'+(ferme?' fermee':'');
     // v1.117 : le seul nombre du niveau.
     // v1.260 : les Marques demandées, écrites sur l'icône de la Marque, comme le coût des talents.
-    const n=document.createElement('b');n.textContent=String(MARQUES_PALIER[g]||g);b.classList.add('palier-marques');b.append(iconeMarque('marque-ico'),n);b.style.left=x+'px';b.style.top=y+'px';roue.append(b)};
+    // v1.453 : le niveau qui ouvre le palier.
+    const n=document.createElement('b');n.textContent=String(g);b.classList.add('palier-niveau');b.append(Object.assign(document.createElement('small'),{textContent:'Niv.'}),n);b.style.left=x+'px';b.style.top=y+'px';roue.append(b)};
    const niveauA=a?palierOuvert(a,c.liste):Infinity;
    // v1.256 : le lien se dore à proportion des Marques dépensées dans le palier d'avant, sur celles qu'il demande.
-   const partPalier=(g1,g2)=>a?Math.max(0,Math.min(1,marquesDuPalier(a,c.liste,g1)/(MARQUES_PALIER[g2]||1))):1;
-   // v1.451 : ✕ — le talent quitte l'arbre (il reste au catalogue), sa place reste, vide.
+   const partPalier=(g1,g2)=>a?Math.max(0,Math.min(1,(niveauPaliers(a)-g1)/((g2-g1)||1))):1;
+   // v1.451 : ✕ — le talent quitte l'arbre (il reste au catalogue), sa place reste, vide. v1.453 : sans case vide posée ailleurs ; le talent initial aussi.
    const retireFrise=(el,t)=>{const b=document.createElement('button');b.type='button';b.className='frise-retire';b.textContent='✕';b.title='Retirer « '+(t.name||'ce talent')+' » de l’arbre (il reste au catalogue)';b.setAttribute('aria-label',b.title);
-    b.draggable=false;b.onclick=e=>{e.stopPropagation();e.preventDefault();if(videDeLArbre(t))arbreChange()};(el.querySelector('.arbre-rond')||el).append(b)};
+    b.draggable=false;b.onclick=e=>{e.stopPropagation();e.preventDefault();if(retireDeLArbre(t))arbreChange()};(el.querySelector('.arbre-rond')||el).append(b)};
    const pose=(el,p,cls,x)=>{el.classList.add('roue-'+cls);if(x.cache)el.classList.add('hors-limite-mj');el.style.left=p.x+'px';el.style.top=p.y+'px';roue.append(el)};
    /* En placement libre, chez le MJ : un rond se prend et se pose où l'on veut ; près d'un autre centre, il change de palier ;
       lâché sur un centre, il reprend sa place du gabarit. Un clic sans bouger l'ouvre, comme avant. */
@@ -7358,6 +7373,14 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
       const ya=o.y+s*(l==='gros'?-Y_F.gros-DF/2-30:Y_F.moyen-DF/2-8),yt=o.y+s*24,ym=(ya+yt)/2,r=Math.min(14,(xr-xl)/4),c=sh(q.c0).x,f=v=>v.toFixed(1);
       const b=document.createElementNS(NS,'path');b.setAttribute('d','M'+f(xl)+' '+f(ya)+' Q'+f(xl)+' '+f(ym)+' '+f(xl+r)+' '+f(ym)+' L'+f(c-r)+' '+f(ym)+' Q'+f(c)+' '+f(ym)+' '+f(c)+' '+f(yt)+' Q'+f(c)+' '+f(ym)+' '+f(c+r)+' '+f(ym)+' L'+f(xr-r)+' '+f(ym)+' Q'+f(xr)+' '+f(ym)+' '+f(xr)+' '+f(ya));
       b.setAttribute('class','frise-accolade');svg.append(b)})});
+    /* v1.453 — Chez le MJ, ✕ à droite du repère d'un palier : tout le palier quitte l'arbre (ses talents restent au catalogue, ses cases
+       vides s'effacent) et ses rangées n'ont plus de place ; + les rouvre. */
+    if(mj)plans.forEach(q=>{if(q.masque)return;const cx=sh(q.c0).x,b=document.createElement('button');b.type='button';b.className='frise-palier-x';b.textContent='✕';
+     const nom=q.g===1?'le premier palier':'le palier du niveau '+q.g;b.title='Supprimer '+nom+' : ses talents quittent l’arbre, ses places disparaissent';b.setAttribute('aria-label',b.title);
+     b.style.left=(cx+(q.g===1?0:44))+'px';b.style.top=o.y+'px';
+     b.onclick=async e=>{e.stopPropagation();const l=[...(q.centre?[q.centre]:[]),...q.P.gros,...q.P.moyen,...q.hors.map(h=>h[1])].filter(Boolean);
+      if(l.some(t=>!estVide(t))&&!(typeof demander==='function'?await demander('Supprimer '+nom+' ? '+l.filter(t=>!estVide(t)).length+' talent(s) quittent l’arbre, sans être effacés du catalogue.'):confirm('Supprimer '+nom+' ?')))return;
+      l.forEach(t=>{if(estVide(t)){const k=catalog.talents.indexOf(t);if(k>=0)catalog.talents.splice(k,1)}else retireDeLArbre(t)});posePlaces(q.g,'gros',0);posePlaces(q.g,'moyen',0);arbreChange()};roue.append(b)});
     // Chez le MJ : + et − au bout de chaque rangée, pour ajouter une place ou retirer la dernière vide.
     if(mj)plans.forEach(q=>{if(q.masque)return;[['gros',-1],['moyen',1]].forEach(([l])=>{const n=q.F.R[l].length,cx=sh(q.c0).x,y=sh({x:0,y:Y_F[l]}).y,x0=n?sh(enF(q,l,(e,j)=>j===Math.min(1,n-1))).x+DF/2+16:cx;
      const bouton=(txt,dy,titre,agir)=>{const b=document.createElement('button');b.type='button';b.className='frise-place-btn';b.textContent=txt;b.title=titre;b.setAttribute('aria-label',titre);b.style.left=x0+'px';b.style.top=(y+dy)+'px';b.onclick=e=>{e.stopPropagation();agir()};roue.append(b)};
@@ -7375,7 +7398,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
     if(x.masque)pose(repere(x.centre&&!estVide(x.centre)?x.centre:'mait'),cP,cL,x);
     else if(x.centre){const el=estVide(x.centre)?noeudVide(x.centre,c,false):noeudArbre(x.centre,c,libre);if(!estVide(x.centre))satellites(el,x.centre,'centre',i%2===0);
      else if(mj){const t=x.centre;el.onclick=()=>{if(lienDepuis){lienDepuis=null}ajouterDansArbre({famille:c.famille,voie:c.voie,pos:posDe(t),groupe:g,ordreArbre:ordreArbre(t),type:'act',centreGroupe:true,remplace:t.id})}}if(x.centre===initial)el.classList.add('racine');
-     if(mj){surDepot(el,g,'centre',x.centre===initial?null:x.centre);if(ARBRE_FRISE&&x.centre!==initial&&!estVide(x.centre))retireFrise(el,x.centre)}pose(el,cP,cL,x)}
+     if(mj){surDepot(el,g,'centre',x.centre===initial?null:x.centre);if(ARBRE_FRISE&&!estVide(x.centre))retireFrise(el,x.centre)}pose(el,cP,cL,x)}
     else if(mj&&(g>1||!(c.rang>0)))pose(place('centre',g,'centre'),cP,cL,x);
     const rond=(ligne,t,p)=>{let el;if(x.masque){pose(repere(estVide(t)?(ligne==='moyen'?'pass':'act'):t),sh(lieu(x,t,p)),ligne,x);return}if(!estVide(t)){el=noeudArbre(t,c,libre);satellites(el,t,ligne,i%2===0)}else{el=noeudVide(t,c,false);
       if(mj)el.onclick=()=>{if(lienDepuis){lienDepuis=null}ajouterDansArbre({famille:c.famille,voie:c.voie,pos:posDe(t),groupe:g,ordreArbre:ordreArbre(t),type:ligne==='moyen'?'pass':'act',remplace:t.id})}}
@@ -10148,7 +10171,9 @@ function vignetteHeros(a,i){const c=document.createElement('div');c.className='a
  t.append(n,iconesFiche(a));
  // v1.211 : sous le portrait, remonté, une pastille sur deux lignes : la classe, son niveau.
  const gauche=document.createElement('span');gauche.className='vignette-gauche';const pc=document.createElement('span');pc.className='vignette-classe';if(teinte)pc.style.setProperty('--teinte',teinte);
- const pn=document.createElement('b');pn.textContent=String((a.role||'Aventurier').split('·')[0].trim());pc.append(pn);{const n=Math.max(...pn.textContent.split(/\s+/).map(m=>m.length));if(n>9)pn.style.fontSize=Math.max(7,Math.min(10.5,(90-n*.7)/(n*.74))).toFixed(1)+'px'}
+ const pn=document.createElement('b');pn.textContent=String((a.role||'Aventurier').split('·')[0].trim());pc.append(pn);
+ // v1.453 : devant le nom de la classe, son symbole — l'icône de son talent de classe.
+ {const ini=(catalog.talents||[]).find(x=>x&&x.flottant===true&&!x.horsArbre&&typeof talentFamily==='function'&&talentFamily(x)===a.classe),lg=ini&&typeof logoTalent==='function'?logoTalent(ini,'vignette-classe-logo'):null;if(lg){pc.prepend(lg);pc.classList.add('avec-logo')}}{const n=Math.max(...pn.textContent.split(/\s+/).map(m=>m.length));if(n>9)pn.style.fontSize=Math.max(7,Math.min(10.5,(90-n*.7)/(n*.74))).toFixed(1)+'px'}
  gauche.append(av,pc);c.append(gauche,t);
  // v1.203 : retiré de la table, son portrait pâlit ; chez le MJ, un clic dessus le ramène sur la carte, comme sur l'ancienne fiche.
  if(av.classList.contains('hors-table')){av.setAttribute('role','button');av.tabIndex=0;av.setAttribute('aria-label','Ramener '+a.name+' sur la table');av.onclick=e=>{e.stopPropagation();ramenerSurLaTable(a);renderHeroes()};av.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();ramenerSurLaTable(a);renderHeroes()}}}
@@ -10164,9 +10189,7 @@ function vignetteHeros(a,i){const c=document.createElement('div');c.className='a
  // v1.363 : le joueur de l'aventurier, choisi d'ici aussi, parmi ceux de la table ; « MJ » le garde au MJ.
  {const qui=fiche.querySelector('select.hero-joueur');if(qui){qui.classList.add('vignette-joueur');qui.onclick=e=>e.stopPropagation();qui.onmousedown=e=>e.stopPropagation();qui.addEventListener('change',()=>setTimeout(renderHeroes,0));t.append(qui)}}
  // v1.368 : chez le MJ, « Talents libres » : coché, le joueur rend et rachète ses talents quand il veut, jusqu'à ce que le MJ décoche.
- if(view==='mj'&&a.hero){const l=document.createElement('label'),x=document.createElement('input');l.className='vignette-talents-libres';x.type='checkbox';x.checked=a.talentsLibres===true;
-  l.onclick=e=>e.stopPropagation();x.onchange=()=>{if(x.checked)a.talentsLibres=true;else delete a.talentsLibres;scheduleSave();if(typeof pousserBientot==='function')pousserBientot()};
-  l.append(x,'Talents libres');t.append(l)}
+ // v1.453 : la case est générale, en haut de la page (#hero-talents-libres) ; plus une par vignette.
  const ouvre=()=>{if(!peutVoirArbres(a))return;fermerBulle();openArbres(a);if(arbresDialog.open){arbresOnglet='stats';renderArbres()}};
  c.onclick=e=>{if(e.target.closest('input,button'))return;ouvre()};c.onkeydown=e=>{if(e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ouvre()}};
  // En tri libre, la vignette se glisse avant ou après une autre.
@@ -10714,3 +10737,10 @@ async function jetonLeger(url){if(typeof url!=='string'||!url.startsWith('data:i
 {const vus=new Set();setInterval(()=>{if(typeof estMJ!=='function'||!estMJ()||typeof enLigne==='undefined'||!enLigne)return;
  actors.forEach(a=>{if(!a||typeof a.imageJeton!=='string'||a.imageJeton.length<=JETON_LEGER_MAX||vus.has(a.id))return;vus.add(a.id);
   jetonLeger(a.imageJeton).then(u=>{if(u&&u.length<a.imageJeton.length){a.imageJeton=u;if(typeof pousserBientot==='function')pousserBientot()}})})},5000)}
+
+/* v1.453 — « Talents libres », pour toute la troupe : la case en haut de la page Aventuriers coche ou décoche chaque aventurier ; elle se lit
+   cochée quand tous le sont. Le champ reste celui de chaque aventurier (talentsLibres), que la table en ligne fait déjà voyager. */
+{const x=document.getElementById('hero-talents-libres');if(x){const heros=()=>actors.filter(a=>a&&a.hero===true);
+ const lit=()=>{const l=heros();x.checked=l.length>0&&l.every(a=>a.talentsLibres===true);x.closest('label').hidden=view!=='mj'};
+ x.onchange=()=>{heros().forEach(a=>{if(x.checked)a.talentsLibres=true;else delete a.talentsLibres});scheduleSave();if(typeof pousserBientot==='function')pousserBientot();lit()};
+ const rh=renderHeroes;renderHeroes=function(...y){const r=rh.apply(this,y);try{lit()}catch(e){}return r}}}
