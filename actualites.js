@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.440","d":"2026-11-29","t":"Focus remonté"},
 {"v":"1.439","d":"2026-11-29","t":"Infobulles teintées, focus agrandi"},
 {"v":"1.438","d":"2026-11-29","t":"Infobulles au cadre de la planche"},
 {"v":"1.437","d":"2026-11-28","t":"Boutons déplaçables, huit places, focus, compteur dans le menu"},

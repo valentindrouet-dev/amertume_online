@@ -235,8 +235,9 @@ body.ui-refonte .barre-onglets .pa-pilule .pt::before{content:'';position:absolu
  body.ui-refonte main.layout .map-panel .barre-actions button#inventaire-table{display:none}
  /* v1.437 — Le focus : une sphère (img/ui/kit-focus.webp) au coin inférieur droit du médaillon, le jeton de la cible dans son anneau.
     Désignée : pleine ; prise d'elle-même par la prochaine attaque : un peu estompée. */
- /* v1.439 : plus grande (72 × 82 px), descendue et poussée à droite, dans la place libre entre le médaillon, les boutons et le bas de la barre. */
- body.ui-refonte .portrait-actif .pa-focus{position:absolute;left:-72px;top:63px;width:72px;height:82px;background:url(img/ui/kit-focus.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 2px 4px #00000073)}
+ /* v1.439 : plus grande (72 × 82 px), dans la place libre entre le médaillon, les boutons et le bas de la barre ; v1.440 : remontée et ramenée à gauche de 9 px,
+    à 12 px des boutons et du bas. */
+ body.ui-refonte .portrait-actif .pa-focus{position:absolute;left:-81px;top:54px;width:72px;height:82px;background:url(img/ui/kit-focus.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 2px 4px #00000073)}
  body.ui-refonte .portrait-actif .pa-focus-image{position:absolute;z-index:-1;left:5px;top:14.8px;width:62px;height:62px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
   background:color-mix(in srgb,var(--teinte,var(--rf-vert)) 24%,#F3E7D3);color:var(--teinte,var(--rf-vert));font:700 30px/1 'Killam',Georgia,serif}
  body.ui-refonte .portrait-actif .pa-focus-image.enemy{background:color-mix(in srgb,var(--rf-rouge) 24%,#F3E7D3);color:var(--rf-rouge)}
