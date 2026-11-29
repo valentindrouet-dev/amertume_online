@@ -409,3 +409,20 @@ body.ui-refonte #accueil-page #accueil-actifs .accueil-heros::before{content:'';
 /* v1.437 — L'indice de performance dans la bande du menu (placé par placeIndicePerf, editor.js) : plus fin, sans ombre. */
 body.ui-refonte .indice-perf{padding:2px 4px 2px 9px;gap:7px;border-color:#B8935A8c;background:#1919178c;box-shadow:none;font-size:12.5px}
 body.ui-refonte .indice-perf .indice-perf-fermer{width:17px;height:17px;font:700 12px/17px system-ui}
+
+/* ---------- v1.438 — Infobulles : toutes dans le cadre de la planche (img/ui/kit-bulle.webp, neuf zones 34 → 17 px), sa pointe prise sur une bulle de la
+   même planche (kit-bulle-pointe.webp, 40 × 23 px, le morceau de bord compris), posée sur le bord bas — retournée sur le bord haut quand la bulle passe sous ce
+   qu'elle décrit — et toujours face au centre de ce qu'on survole. Le cadre habille la carte de la bulle : la bulle elle-même pour la liste des joueurs, chacune
+   des deux bulles d'un palier, le cadre d'un satellite. La teinte de la bulle (type du talent, rareté de l'objet, nature de l'action) se lit dans un filet de
+   3 px le long du bord gauche, à l'intérieur du cadre. Les bulles de comparaison (Maj) gardent le même cadre, sans pointe. ---------- */
+body.ui-refonte .bulle{filter:drop-shadow(0 5px 12px #29251f59)}
+body.ui-refonte :is(.bulle:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),.bulle>.bulles-paliers>.talent-detail,.bulle.bulle-joueurs,.bulle.bulle-satellite .bulle-satellite-cadre){
+ position:relative;box-sizing:border-box;padding:12px 16px 12px 19px;border:1px solid transparent!important;border-image:url(img/ui/kit-bulle.webp) 34 fill/17px stretch!important;border-radius:14px!important;
+ background:none!important;box-shadow:none!important;color:#2a2118}
+body.ui-refonte :is(.bulle:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),.bulle>.bulles-paliers>.talent-detail,.bulle.bulle-satellite .bulle-satellite-cadre)::before{
+ content:'';position:absolute;left:8px;top:13px;bottom:13px;width:3px;border-radius:2px;background:var(--teinte,var(--rarete,#B8935A));pointer-events:none}
+body.ui-refonte .bulle.bulle-joueurs>*{background:none;border:0;box-shadow:none}
+body.ui-refonte .bulle>.bulles-paliers>.talent-detail.grisee{filter:grayscale(.6);opacity:.8}
+/* La pointe : le morceau de bord de la planche, posé pour que son trait prolonge celui du cadre (3 px au-dessus du bas de la bulle). */
+body.ui-refonte .bulle::after{width:40px;height:23px;margin-left:-20px;top:calc(100% - 14.5px);border:0;background:url(img/ui/kit-bulle-pointe.webp) 0 0/100% 100% no-repeat}
+body.ui-refonte .bulle.dessous::after{top:auto;bottom:calc(100% - 14.5px);transform:scaleY(-1)}

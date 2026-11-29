@@ -341,6 +341,11 @@ try{
    const ip=document.getElementById('indice-perf');if(ip){placeIndicePerf();const q=ip.getBoundingClientRect(),n=document.querySelector('header>nav.tabs').getBoundingClientRect();v.indice=q.top>=n.top&&q.bottom<=n.bottom&&q.right>n.right-60}else v.indice=true;return v});
   dit(r.huit&&r.place&&r.bas&&r.rendu,'barre d’action : huit places principales, deux grands boutons ; un bouton déplacé garde sa place, son raccourci suit',JSON.stringify(r));
   dit(r.focus&&r.indice,'le focus dans sa sphère, sur le médaillon ; l’indice de performance dans la bande du menu',JSON.stringify(r))}
+ // v1.438 : toutes les infobulles dans le cadre de la planche, la pointe raccordée ; la teinte en filet ; sans l'habillage, la bulle d'avant.
+ {const r=await p.evaluate(()=>{showPage('table');const b=document.getElementById('crier')||document.querySelector('#attack-row button');const lit=()=>{const d=document.createElement('div');d.className='talent-detail large bulle-action';d.textContent='Essai';
+    ouvrirBulle(b,d,'bulle-talent');const B=document.querySelector('.bulle'),c=B&&B.firstElementChild,v={cadre:!!c&&getComputedStyle(c).borderImageSource.includes('kit-bulle.webp'),pointe:!!B&&getComputedStyle(B,'::after').backgroundImage.includes('kit-bulle-pointe'),filet:!!c&&getComputedStyle(c,'::before').width==='3px'};fermerBulle();return v};
+   const on=lit();document.getElementById('habillage-switch').click();const off=lit();document.getElementById('habillage-switch').click();return {on,off}});
+  dit(r.on.cadre&&r.on.pointe&&r.on.filet&&!r.off.cadre&&!r.off.pointe,'infobulles : le cadre et la pointe de la planche, la teinte en filet ; le réglage rend celles d’avant',JSON.stringify(r))}
  // v1.427 : une seule famille de boîtes — toute image de l'habillage vient du kit (ou est le casque), et chaque fichier cité existe.
  {const r=await p.evaluate(async()=>{const css=await (await fetch('./refonte.css')).text(),urls=[...new Set([...css.matchAll(/url\(([^)]+)\)/g)].map(m=>m[1]))];
    const hors=urls.filter(u=>!/img\/ui\/(kit-[a-z-]+|casque)\.webp$/.test(u)),manque=[];for(const u of urls){const q=await fetch('./'+u,{method:'HEAD'});if(!q.ok)manque.push(u)}

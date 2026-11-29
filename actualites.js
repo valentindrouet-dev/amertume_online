@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.438","d":"2026-11-29","t":"Infobulles au cadre de la planche"},
 {"v":"1.437","d":"2026-11-28","t":"Boutons déplaçables, huit places, focus, compteur dans le menu"},
 {"v":"1.436","d":"2026-11-25","t":"Onglets au-dessus de la barre d'action : PA, PM, états, déplacement, ressource"},
 {"v":"1.435","d":"2026-11-25","t":"Boîtes et barre d'action libres, barre grise des adversaires, jetons dans le journal"},
