@@ -5144,10 +5144,7 @@ body.carte-pleine main.layout>.stack>.journal-panel{max-height:100%;height:var(-
 body.redim .poignee-coin{right:2px;bottom:2px;width:20px;height:20px;border-radius:5px;cursor:nwse-resize}
 body.redim.carte-pleine main.layout>.stack>.panel{cursor:grab}
 body.carte-pleine main.layout>.stack>.panel.flottante:not(.panneau-journal){overflow:auto}
-/* Dans le journal, un combattant se montre par son jeton : son image (posée par #jetons-journal), cerclée de sa couleur ; sans image, son initiale. Le nom se lit au survol. */
-#journal .j-name[data-qui]{position:relative;display:inline-block;width:1.7em;height:1.7em;margin:-.35em 1px;vertical-align:middle;overflow:hidden;white-space:nowrap;text-indent:-99em;
- border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box;background:color-mix(in srgb,currentColor 18%,var(--panel)) center/cover no-repeat;cursor:default}
-#journal .j-name[data-qui].sans-image::before{content:attr(data-initiale);position:absolute;inset:0;display:grid;place-items:center;text-indent:0;font:700 .95em/1 'Killam',Georgia,serif}
+/* v1.468 : dans le journal, un combattant se lit de nouveau par son nom, en texte (plus de jeton). */
 /* La taille du texte du journal (ses options, sous les filtres) : chaque ligne grandit ou rétrécit d'un bloc, vignette comprise. */
 #journal>li{zoom:var(--j-taille,1)}
 .journal-taille{display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
@@ -5234,7 +5231,8 @@ body:not(.ui-refonte) .portrait-actif>.pa-billes{display:none}
 html body.ui-refonte .portrait-actif>.pa-billes>.pt{width:28px;height:28px;border-radius:50%;box-shadow:none;filter:drop-shadow(0 1px 2px #0005)}
 html body.ui-refonte .portrait-actif>.pa-billes>.pt.action{background:url(img/points/pa.webp) center/83% no-repeat,url(img/ui/kit-rond.webp) center/100% 100% no-repeat}
 html body.ui-refonte .portrait-actif>.pa-billes>.pt.mvt{background:url(img/points/pm.webp) center/83% no-repeat,url(img/ui/kit-rond.webp) center/100% 100% no-repeat}
-html body.ui-refonte .portrait-actif>.pa-billes>.pt.vide{background:url(img/ui/kit-rond.webp) center/100% 100% no-repeat}
+/* v1.468 : un PA ou PM dépensé laisse un vide noir dans son rond. */
+html body.ui-refonte .portrait-actif>.pa-billes>.pt.vide{background:radial-gradient(closest-side,#000 92%,transparent 100%) center/74% 74% no-repeat,url(img/ui/kit-rond.webp) center/100% 100% no-repeat}
 /* v1.458 : plus de jetons des cibles au bout des bulles d'action ; la cible d'un geste bénéfique, cernée de vert. */
 .bulle-cibles{display:none!important}
 #map-view .token.vise-survol.vise-allie{box-shadow:0 0 0 1.5px color-mix(in srgb,#3d7a5b 85%,#fff),0 0 8px 2px color-mix(in srgb,#3d7a5b 55%,transparent),0 0 16px 5px color-mix(in srgb,#3d7a5b 25%,transparent)!important}
@@ -5249,3 +5247,7 @@ html body.ui-refonte .portrait-actif>.pa-billes>.pt.vide{background:url(img/ui/k
 .arbre-roue.arbre-frise .arbre-outils{display:none!important}
 .arbre-roue.arbre-frise>.frise-niveau-a{position:absolute;z-index:4;transform:translate(-50%,-50%);display:inline-flex;align-items:baseline;gap:4px;padding:5px 14px;border:3px solid #fff;border-radius:999px;background:#c99a3c;color:#fff;box-shadow:0 1px 4px #0005}
 .arbre-roue.arbre-frise>.frise-niveau-a small{font:700 15px/1 system-ui}.arbre-roue.arbre-frise>.frise-niveau-a b{font:900 28px/1 'Killam',system-ui}
+/* v1.468 — Vue des joueurs : les fenêtres Tour de combat et Combattants sont au MJ ; les joueurs gardent le journal. */
+body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){display:none!important}
+/* v1.468 — Onglets au-dessus de la barre d'action : la ressource de classe (Plasma) toujours à gauche, les états au milieu, le mouvement à droite. */
+.barre-onglets>.o-ressource{order:-1}.barre-onglets>.o-etats{order:0}.barre-onglets>.o-mvt{order:1}

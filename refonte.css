@@ -261,29 +261,16 @@ body.ui-refonte .barre-actions:not(.adverse)>.portrait-actif>.pa-billes{display:
  body.ui-refonte .portrait-actif .pa-focus.standard{background-image:url(img/ui/kit-focus-gris.webp)}
 }
 
-/* ---------- v1.434 — Journal : chaque ligne dans une vignette (img/ui/kit-j-*.webp). Celles de la troupe et de ses alliés portent leur flèche à gauche
-   et laissent un écart à droite ; celles des adversaires, la flèche à droite et l'écart à gauche. Une annonce, qui n'est
-   de personne, tient dans une barre sans flèche. La variété suit le ton : soin en vert, talent et état en mauve, attaque et dégâts en gris au
-   losange rouge, butin, compétence et analyse en or, le reste en simple. Le cadre s'étire en neuf zones ; la flèche, posée au milieu du bord, ne se déforme pas. ---------- */
+/* v1.468 : retour au journal d'avant les vignettes (v1.433) — le texte, le ton en filet à gauche. */
+/* ---------- Journal : une surface de lecture claire et presque unie dans le cadre, des lignes éditoriales, le ton en filet à gauche ---------- */
 body.ui-refonte main.layout #journal{border:1px solid transparent;border-image:var(--k-champ);border-radius:10px;background:none;box-shadow:none}
-/* v1.451 : un jour sous la dernière vignette, avant le bord. */
-body.ui-refonte main.layout #journal>li:last-child{margin-bottom:8px}
-/* v1.451 : une seule vignette, le beige de la planche, quel que soit le ton de la ligne. */
-body.ui-refonte main.layout #journal>li.j-entry{--v:url(img/ui/kit-j-simple.webp);--v-g:url(img/ui/kit-j-simple-g.webp);--v-d:url(img/ui/kit-j-simple-d.webp);
- position:relative;flex:none;box-sizing:border-box;min-height:40px;margin:2px 14px;padding:8px 14px;border:1px solid transparent;border-image:var(--v) 40 fill/8.8px stretch;border-radius:0;background:none;
- font:13.5px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--rf-encre)}
-/* À gauche : une parole de joueur, ou une ligne qui commence par le nom de quelqu'un de la troupe. */
-/* v1.442 : planche 795 — la flèche entière (80×112 de la planche, à 0,22 comme le cadre), sans fondu : elle dépasse de 7,7 px, son bord droit recouvre celui du cadre. */
-body.ui-refonte main.layout #journal>li.j-entry:is(.j-chat,:has(>.j-name:first-child)){margin:2px 22px 2px 12px;padding:8px 14px;border-image:var(--v) 40 fill/8.8px stretch}
-body.ui-refonte main.layout #journal>li.j-entry:is(.j-chat,:has(>.j-name:first-child))::before{content:'';position:absolute;left:-8.7px;top:50%;width:17.6px;height:24.64px;margin-top:-12.32px;background:var(--v-g) 0 0/100% 100% no-repeat;pointer-events:none}
-/* À droite : une ligne qui commence par le nom d'un adversaire. */
-body.ui-refonte main.layout #journal>li.j-entry:has(>.j-name:first-child[data-camp=adverse]){margin:2px 12px 2px 22px}
-body.ui-refonte main.layout #journal>li.j-entry:has(>.j-name:first-child[data-camp=adverse])::before{left:auto;right:-8.7px;background-image:var(--v-d)}
-body.ui-refonte main.layout #journal>li.j-chat{align-items:center}
-body.ui-refonte main.layout #journal>li.j-chat .j-avatar{display:none}
+body.ui-refonte main.layout #journal>li{font:13.5px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--rf-encre)}
+body.ui-refonte main.layout #journal li.j-entry.ton,body.ui-refonte main.layout #journal li.j-chat{background:transparent;border:0;border-left:2px solid var(--ton,var(--rf-filet));
+ border-bottom:1px solid #AA81461f;border-radius:0;padding:3px 8px;margin:0}
+body.ui-refonte main.layout #journal li.j-chat{border-left-color:var(--rf-bleu)}
+body.ui-refonte main.layout #journal li.j-entry:not(.ton):not(.j-chat):not(.j-turn){color:var(--rf-encre-2);font-style:italic;padding:3px 8px;border-bottom:1px solid #AA81461f}
 body.ui-refonte main.layout #journal .j-num,body.ui-refonte main.layout #journal .j-degats{font-weight:800}
-body.ui-refonte main.layout #journal .j-turn{color:var(--rf-brun);font:700 11px 'Killam',Georgia,serif;letter-spacing:2px;margin:8px 14px 4px}
-body.ui-refonte main.layout #journal .j-turn>span{padding:4px 18px;border:1px solid transparent;border-image:url(img/ui/kit-j-tour.webp) 44 fill/13px stretch}
+body.ui-refonte main.layout #journal .j-turn{color:var(--rf-bronze);font:700 11px 'Killam',Georgia,serif;letter-spacing:2px;margin:8px 0 4px}
 body.ui-refonte main.layout #journal .j-turn::before,body.ui-refonte main.layout #journal .j-turn::after{background:var(--rf-filet)}
 body.ui-refonte main.layout .journal-filtres button{border:1px solid transparent;border-image:var(--k-bouton);background:none;box-shadow:none}
 body.ui-refonte main.layout .journal-filtres button:hover{filter:brightness(1.05)}
@@ -293,7 +280,7 @@ body.ui-refonte main.layout .journal-chat button{border:1px solid transparent;bo
 @media(prefers-reduced-motion:reduce){body.ui-refonte *{transition:none!important}}
 /* Le journal en transparence (Paramètres) l'emporte sur le cadre de parchemin : son fond sombre translucide, la carte derrière. */
 body.ui-refonte.journal-translucide main.layout>.stack>.panel.journal-panel{border:1px solid #ffffff1f;border-image:none;background:#0c0a08a6;box-shadow:none}
-body.ui-refonte.journal-translucide main.layout #journal>li.j-entry{color:var(--rf-encre)}
+body.ui-refonte.journal-translucide main.layout #journal li.j-entry:not(.ton):not(.j-chat):not(.j-turn){color:#a4b1b5}
 
 /* ---------- v1.422 — Phase 3 : la fiche Aventurier (#arbres), ses six onglets. Même habillage, palette resserrée :
    ivoire F5F0E5, parchemin E9DEC8, sable D8CBB2, bronze A58A5D, brun 514333, charbon 29251F, vert 608354, or C79A3B.
@@ -528,12 +515,6 @@ body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.ron
 body.ui-refonte #heroes-page #hero-grid .fiche-icones>*{box-sizing:border-box;border:0!important;border-image:none!important;border-radius:11%;background:url(img/ui/kit-btn-autre.webp) center/100% 100% no-repeat!important;box-shadow:none!important}
 body.ui-refonte #heroes-page #hero-grid .fiche-icones>*:hover{filter:brightness(1.06)}
 
-/* ---------- v1.458 — Journal : une vignette ne passe pas les 4/5 de sa ligne (la troupe à gauche, un adversaire à droite, une annonce au
-   milieu) ; un jour constant sous la dernière, avant le bord. ---------- */
-body.ui-refonte main.layout #journal>li.j-entry{width:fit-content;max-width:80%;margin-left:auto;margin-right:auto}
-body.ui-refonte main.layout #journal>li.j-entry:is(.j-chat,:has(>.j-name:first-child)){margin-left:12px;margin-right:auto}
-body.ui-refonte main.layout #journal>li.j-entry:has(>.j-name:first-child[data-camp=adverse]){margin-left:auto;margin-right:12px}
-body.ui-refonte main.layout #journal::after{content:'';display:block;flex:none;height:12px}
 
 /* v1.458 : la bulle d'Analyser au bleu de Savoir, comme son bouton ; plus de jetons des cibles au bout des bulles. */
 body.ui-refonte .bulle[data-genre=savoir]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=savoir]>.bulles-paliers>.talent-detail{border-image-source:url(img/ui/kit-bulle-savoir.webp)!important}
