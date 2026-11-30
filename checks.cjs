@@ -2504,8 +2504,8 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  assert.equal(el.k.join(''),'Un [Allié] gagne [+2] [Dégâts] et [Feu] : [1d6+2] [PV], une [Action] ; [enfin], la vie.');
  assert.ok(src.includes("if(effet&&t.effects)texteEnrichi(effet,t.effects);")&&src.includes('<button id="talent-mots"')
   &&src.includes("c.motsCles=[...new Set((Array.isArray(c.motsCles)?c.motsCles:[])")&&feuille.includes('.mot-cle{font-weight:700}'),'les mots clés des talents');
- assert.ok(page.includes("function reveleAttaquant(a){if(!a||a.hero||!a.id||!actors.includes(a)||hasState(a,'Invisible')||(a.vu&&!a.hidden))return;")&&page.includes("log(reveles.map(nomNum).join(', ')")
-  &&page.includes(" // Les numéros se lisent après la révélation : ceux qui viennent de paraître en ont un.\n const numeros=nameNumbers();"),'le journal numérote ceux qui viennent de paraître');
+ assert.ok(page.includes("function reveleAttaquant(a){if(!a||a.hero||!a.id||!actors.includes(a)||hasState(a,'Invisible')||(a.vu&&!a.hidden))return;")&&!page.includes("log(reveles.map(nomNum).join(', ')")
+  &&page.includes(" // Les numéros se lisent après la révélation : ceux qui viennent de paraître en ont un.\n const numeros=nameNumbers();"),'le journal numérote ceux qui viennent de paraître (v1.464 : plus de ligne de révélation)');
 }
 /* v0.271 — Le coma d'un aventurier coûte une VIE et se relève à la fin du combat ; l'onglet Aventuriers
    montre les PV max et leur calcul ; un objet s'utilise d'un clic ; les niveaux de talent se cachent ;
@@ -5984,13 +5984,13 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
  assert.ok(src.includes("{cle:'bourse',nom:'Or et gemmes',type:'panneau',tri:m=>normaliseBourse(m.bourse).length},")&&src.includes("else if(quoi==='bourse')corps.append(editeurBourse(m,fini));")
   &&src.includes("else if(quoi==='bourse'){const l=ligneBourse(m.bourse);if(l)b.append(l)}")&&src.includes("bourse:'Or et gemmes'"),'la colonne Or et gemmes');
  assert.ok(page.includes("()=>{a.alignementJeu=k;basculeAdverse(a);render();scheduleSave()}")&&page.includes("function basculeAdverse(a){if(campDe(a)!=='adverse'||!alive(a)||a.hidden||")
-  &&page.includes("floatNumber(a,'Révélé !','nul');log(nomNum(a)+' est révélé.',{ton:'reveal'});\n if(!enCombat())queueMicrotask(()=>{if(!enCombat())basculerMode('combat',true)})}"),'adverse en vue : révélé, et le combat');
+  &&page.includes("floatNumber(a,'Révélé !','nul');\n if(!enCombat())queueMicrotask(()=>{if(!enCombat())basculerMode('combat',true)})}"),'adverse en vue : révélé, et le combat');
  // Le basculement, joué : en vue il révèle et lance le combat ; hors de vue, rien.
  const ctx={alive:a=>a.hp>0,hasState:()=>false,prochainNumero:()=>1,nomNum:a=>a.name,flots:[],floatNumber:(a,t)=>ctx.flots.push(t),journal:[],log:t=>ctx.journal.push(t),
   combat:false,enCombat:()=>ctx.combat,basculerMode:m=>{ctx.combat=m==='combat'},setTimeout:f=>f(),queueMicrotask:f=>f(),vue:true,troupeVoit:()=>ctx.vue};vm.createContext(ctx);
  vm.runInContext(page.slice(page.indexOf('function basculeAdverse(a){'),page.indexOf('\n',page.indexOf('if(!enCombat())queueMicrotask(()=>{if(!enCombat())basculerMode(\'combat\',true)})}',page.indexOf('function basculeAdverse(a){'))))+';this.basculeAdverse=basculeAdverse;',ctx);
  const pnj={name:'Orvel',pnj:true,alignement:'neutre',alignementJeu:'adverse',hp:5};ctx.basculeAdverse(pnj);
- assert.ok(pnj.vu===true&&ctx.flots[0]==='Révélé !'&&ctx.journal[0]==='Orvel est révélé.'&&ctx.combat,'en vue : Révélé !, et le combat');
+ assert.ok(pnj.vu===true&&ctx.flots[0]==='Révélé !'&&!ctx.journal.length&&ctx.combat,'en vue : Révélé !, et le combat');
  ctx.flots.length=0;ctx.combat=false;ctx.vue=false;ctx.basculeAdverse({name:'Ysol',pnj:true,alignementJeu:'adverse',hp:5});
  ctx.basculeAdverse({name:'Mira',pnj:true,alignementJeu:'allie',hp:5});ctx.vue=true;ctx.basculeAdverse({name:'Mira',pnj:true,alignementJeu:'allie',hp:5});
  assert.ok(!ctx.flots.length&&!ctx.combat,'hors de vue, ou allié : rien');
