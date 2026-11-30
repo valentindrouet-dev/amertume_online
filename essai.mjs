@@ -259,7 +259,7 @@ try{
     T.push({...b,id:'ef-init',name:'Initial',type:'mait',flottant:true});[1,10].forEach((g,i)=>{for(let k=0;k<2;k++){T.push({...b,id:'ef-g'+g+k,name:'G',type:'act',groupe:g,ordreArbre:k,pos:{x:k,y:i*3}});T.push({...b,id:'ef-m'+g+k,name:'M',type:'pass',groupe:g,ordreArbre:k,pos:{x:k+3,y:i*3}})}});
     T.push({...b,id:'ef-am',name:'Am',type:'ame',couts:[3],chemin:{de:'ef-init',dir:'s',rang:1}});catalog.talents.push(...T);a.classe='Gardien';a.espece='';a.talents=['ef-init','ef-am'];arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,200));
     const R=document.querySelector('#arbres .arbre-roue'),q=id=>{const e=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="'+id+'"] .arbre-rond');return e&&e.getBoundingClientRect()},I=q('ef-init'),G=q('ef-g10'),M=q('ef-m10'),o={};
-    o.frise=!!R&&R.classList.contains('arbre-frise');o.gauche=!!(I&&G&&M)&&I.right<G.left&&I.right<M.left;o.dessus=!!(I&&G)&&G.bottom<I.top+I.height/2;o.dessous=!!(I&&M)&&M.top>I.top+I.height/2;
+    o.frise=!!R&&R.classList.contains('arbre-frise')&&R.classList.contains('frise-verticale');o.gauche=!!(I&&G&&M)&&I.bottom<G.top&&I.bottom<M.top;o.dessus=!!(I&&G)&&G.right<I.left+I.width/2;o.dessous=!!(I&&M)&&M.left>I.left+I.width/2;
     o.marque=!!document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="ef-init"] .sat-rangee .sat-marque');o.fleche=!!R&&!R.querySelector('.frise-fleche')&&R.querySelectorAll('.frise-accolade').length>=4;
     arbresDialog.close();
     // v1.452 : un adversaire couvert ne frappe pas — un autre du camp du fuyard reste à son contact.
@@ -272,7 +272,7 @@ try{
     o.palierX=document.querySelectorAll('#arbres .frise-palier-x').length>=2;
     arbresDialog.close();if(pf0==='{}')delete catalog.placesFrise;else catalog.placesFrise=JSON.parse(pf0);
     catalog.talents=catalog.talents.filter(t=>!(t&&(String(t.id).startsWith('ef-')||(estVide(t)&&t.famille==='Gardien'&&!catalog.talents.slice(0,n0).includes(t)))));Object.assign(a,avant);render();return o});
-   dit(r.absent||(r.frise&&r.gauche&&r.dessus&&r.dessous&&r.marque&&r.fleche&&r.mj&&r.plus&&r.moins&&r.retire&&r.niveau&&r.palierX),'arbre de talents en frise : initial à gauche, gros au-dessus, moyens dessous, Marques sous le talent ; chez le MJ, + / − / ✕, ✕ d’un palier ; paliers aux niveaux 1, 10, 20',JSON.stringify(r))}
+   dit(r.absent||(r.frise&&r.gauche&&r.dessus&&r.dessous&&r.marque&&r.fleche&&r.mj&&r.plus&&r.moins&&r.retire&&r.niveau&&r.palierX),'arbre de talents en frise, de haut en bas : initial en haut, gros à gauche, moyens à droite, Marques sous le talent ; chez le MJ, + / − / ✕, ✕ d’un palier ; paliers aux niveaux 1, 10, 20',JSON.stringify(r))}
   // v1.450 : le Feu qui brûle, un soin, de l'Armure, un critique jouent leur planche sur le socle.
   {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};const hp0=e.hp,arm0=e.armure,st0=[...(e.states||[])];vfxRecents.clear();
     const vu=n=>document.querySelectorAll('#floaters .vfx-'+n).length;e.hp=Math.max(1,e.hp-2);applyHeal(e,1);o.soin=vu('soin');donneArmure(e,1);o.bouclier=vu('bouclier');subitDegatsEtat(e,'Feu',0);o.brulure=vu('etat-brulure');

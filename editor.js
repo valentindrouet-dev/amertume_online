@@ -7148,7 +7148,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
      ses Actions, Mouvements et Réactions au-dessus de la ligne, ses Passifs et Actions bonus dessous, réunis par une accolade sur le
      repère de ses Marques (20, 40, 60, 100) ; la ligne finit en flèche. Les améliorations : une rangée de Marques sous chaque talent.
      Les données ne changent pas (groupe, ordreArbre, centreGroupe) ; à false, l'arbre en paliers d'avant revient. */
-  let satN=0;const ARBRE_FRISE=true,ARBRE_PALIERS=true,ARBRE_COLONNES=true,BONUS_SATELLITES=false,ARCS_BONUS=true,D={centre:102,gros:84,moyen:62},PAS_G=162,PAS_MX=118,PAS_MY=104,ECART=127,MARGE=30;
+  let satN=0;const FRISE_VERTICALE=true,ARBRE_FRISE=true,ARBRE_PALIERS=true,ARBRE_COLONNES=true,BONUS_SATELLITES=false,ARCS_BONUS=true,D={centre:102,gros:84,moyen:62},PAS_G=162,PAS_MX=118,PAS_MY=104,ECART=127,MARGE=30;
   /* v0.9998 : les satellites d'un rond. À gauche, un arc segmenté au vert des Améliorations, un segment par amélioration du
      talent (4 au plus au centre et sur les gros ronds, 3 sur les moyens) ; à droite, une bille par bonus de caractéristique
      ou de compétence, à la couleur de ce bonus (4, 3 et 2 au plus). Ce que l'aventurier tient est plein ; le reste, pâle. */
@@ -7310,7 +7310,8 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
       nature, puis ce qui dépasse. Le talent initial (palier 1) au bout gauche, sur la ligne. */
    // Deux talents de front par rangée ; au-delà, une rangée de plus, plus loin de la ligne. Tous à la taille des gros.
    // v1.457 : le talent initial s'approche de la première colonne (INIT_F), sur la ligne.
-   const PAS_F=100,DF=84,Y_F={gros:-132,moyen:118},ETAGE_F=112,X0_F=116,INIT_F=80;let finF=X0_F;
+   // v1.461 : debout, les talents d'une rangée sont l'un sous l'autre — plus d'écart, pour leurs Marques.
+   const PAS_F=FRISE_VERTICALE?124:100,DF=84,Y_F={gros:-132,moyen:118},ETAGE_F=112,X0_F=116,INIT_F=80;let finF=X0_F;
    if(ARBRE_FRISE){enLibre=false;plans.forEach(q=>{const R={gros:q.P.gros.map((t,k)=>({k})),moyen:q.P.moyen.map((t,k)=>({k}))};
      if(q.g>1){if(q.centre)R[ligneArbreDe(q.centre)].push({centre:true});else if(mj)R.gros.push({centre:true})}
      q.hors.forEach(([l],k)=>R[l].push({hors:k}));
@@ -7423,6 +7424,12 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
      // v1.323 : chez un aventurier, une place vide d'un palier visible garde sa bulle « ? », comme dans un palier masqué.
      if(t)rond(ligne,t,ouF(ligne,v,k));else if(x.masque||!mj)pose(repere(ligne==='moyen'?'pass':'act'),p,ligne,x);else if(mj)pose(place(ligne,g,ligne,k),p,ligne,x)}));
     x.hors.forEach(([ligne,t],k)=>rond(ligne,t,ARBRE_FRISE?horsF(x,k,ligne):dehors(x,i,k)))});
+   /* v1.461 — La frise, de haut en bas : tout ce qui vient d'être posé de gauche à droite est transposé (x ↔ y) — le talent initial en haut,
+      la ligne qui descend, les Actions, Mouvements et Réactions à gauche, les Passifs et Actions bonus à droite. Le contenu de chaque
+      pièce ne tourne pas ; le dessin (ligne, accolades, séparations) est transposé d'un bloc. FRISE_VERTICALE à false rend la frise couchée. */
+   if(ARBRE_FRISE&&FRISE_VERTICALE){[...roue.children].forEach(el=>{if(el===svg)return;const l=el.style.left,t=el.style.top;if(l||t){el.style.left=t;el.style.top=l}});
+    roue.style.width=H+'px';roue.style.height=W+'px';svg.setAttribute('viewBox','0 0 '+H+' '+W);svg.style.width=H+'px';svg.style.height=W+'px';
+    const g=document.createElementNS(NS,'g');g.setAttribute('transform','matrix(0 1 1 0 0 0)');[...svg.childNodes].filter(n=>n.nodeName!=='defs').forEach(n=>g.append(n));svg.append(g);roue.classList.add('frise-verticale')}
    const sec=document.createElement('section');sec.className='arbre-groupe arbre-groupe-paliers';sec.append(roue);plan.append(sec);
    col.append(plan);return col}
   GROUPES_ARBRE.forEach(g=>{const sec=document.createElement('section');sec.className='arbre-groupe';sec.dataset.niveau=String(g);
