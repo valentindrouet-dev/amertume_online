@@ -523,3 +523,8 @@ body.ui-refonte .bulle[data-genre=savoir]::after{background-image:url(img/ui/kit
 body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.remplissage.masque-limite .arbre-rond::before{border-radius:11%;background:none}
 /* v1.467 : le bandeau dessiné a son intérieur de 47,5 à 94,5 px (milieu 71) ; la bande du portrait (41 + 54, milieu 68) le centrait sur son cadre : Dégâts, DEF et PV descendent de 3 px. */
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres,body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-pv{translate:0 3px}
+/* v1.469 — Fenêtres de la Table : le cadre à fleuron (planche 868, img/ui/kit-fenetre.webp), à 0,5. Le fleuron, les ailettes des côtés et le
+   liseré dépassent de la boîte (outset) : le bord du cadre tombe sur le bord de la fenêtre, quelle que soit sa taille. */
+body.ui-refonte main.layout>.stack.left>.panel,body.ui-refonte main.layout>.stack.right>.panel{border-image:url(img/ui/kit-fenetre.webp) 125 50 45 100 fill/62.5px 25px 22.5px 50px/6.5px 8px .5px 8px stretch}
+/* Le titre d'une fenêtre laisse le fleuron à gauche. */
+body.ui-refonte main.layout>.stack:is(.left,.right)>.panel>:is(.turn-head,h2,.eyebrow){padding-left:22px}

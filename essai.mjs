@@ -319,6 +319,11 @@ try{
     const ia=P.querySelector('.t-dmg .stat-ico').getBoundingClientRect(),ib=P.querySelector('.t-def .stat-ico').getBoundingClientRect();
     return {meme:!!a&&!!b&&st(a)===st(b),sansEcu:!P.querySelector('.t-def .ecu'),icones:Math.abs(ia.height-ib.height)<1,a:a&&st(a),b:b&&st(b)}});
    dit(r.absent||(r.meme&&r.sansEcu&&r.icones),'barre d’action : Dégâts et DEF à la même police, taille, graisse et contour, icônes de même hauteur',JSON.stringify(r))}
+  // v1.469 : les fenêtres de la Table portent le cadre à fleuron (kit-fenetre) ; leur titre laisse le fleuron à gauche.
+  {const r=await p.evaluate(()=>{showPage('table');const P=[...document.querySelectorAll('main.layout>.stack:is(.left,.right)>.panel')].filter(x=>x.offsetWidth&&!document.body.classList.contains('journal-translucide'));
+    return P.map(x=>{const t=x.querySelector(':scope>:is(.turn-head,h2,.eyebrow)'),r=x.getBoundingClientRect(),c=t&&(t.querySelector('.eyebrow')||t);let g=null;if(c){const rg=document.createRange();rg.selectNodeContents(c);g=Math.round(rg.getBoundingClientRect().left-r.left)}
+     return {cadre:getComputedStyle(x).borderImageSource.includes('kit-fenetre'),titre:g}})});
+   dit(r.length>=3&&r.every(x=>x.cadre&&(x.titre===null||x.titre>=40)),'Table : fenêtres au cadre à fleuron, titre à droite du fleuron',JSON.stringify(r))}
   // v1.468 : onglets de la barre d'action — Plasma à gauche, états au milieu, mouvement à droite ; un PA/PM dépensé laisse un vide noir ; vue des joueurs sans Tour de combat ni Combattants.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();const og=document.querySelector('.map-panel>.barre-actions>.barre-onglets');if(!og)return {absent:true};
     const k=['ressource','etats','mvt'].map(c=>og.querySelector(':scope>.o-'+c));k.forEach(o=>o.style.display='flex');const x=k.map(o=>o.getBoundingClientRect().left);k.forEach(o=>o.style.display='');
@@ -371,7 +376,7 @@ try{
  /* ---------- v1.420 — Le nouvel habillage : allumé par défaut, un réglage le retire, le mode nuit garde son interface ---------- */
  etape='Habillage';console.log(etape);
  {const r=await p.evaluate(()=>{showPage('table');const lit=()=>({on:document.body.classList.contains('ui-refonte'),haut:Math.round(document.querySelector('header').getBoundingClientRect().height),
-    cadre:getComputedStyle(document.querySelector('main.layout>.stack.left>.panel')).borderImageSource.includes('kit-panneau'),bouton:document.getElementById('habillage-switch').textContent});
+    cadre:getComputedStyle(document.querySelector('main.layout>.stack.left>.panel')).borderImageSource.includes('kit-fenetre'),bouton:document.getElementById('habillage-switch').textContent});
    const a=lit();document.getElementById('habillage-switch').click();const b=lit();document.getElementById('habillage-switch').click();const c=lit();
    document.body.classList.add('sombre');poseHabillage();const nuit=document.body.classList.contains('ui-refonte');document.body.classList.remove('sombre');poseHabillage();return {a,b,c,nuit}});
   dit(r.a.on&&r.a.cadre&&r.a.bouton==='Désactiver','le nouvel habillage est là par défaut',JSON.stringify(r.a));

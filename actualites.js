@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.469","d":"2026-11-30","t":"Fenêtres de la Table au cadre à fleuron"},
 {"v":"1.468","d":"2026-11-30","t":"Journal en texte, vue des joueurs, onglets"},
 {"v":"1.467","d":"2026-11-30","t":"Arbre en grille, Attaque unique, Soin complet"},
 {"v":"1.466","d":"2026-11-30","t":"Dégâts et DEF à la même taille"},
