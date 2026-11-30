@@ -5275,7 +5275,7 @@ body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){displa
 #arbres .arbres-v2 .arbres-detail>.detail-defile>:not(.detail-amelioration){grid-column:1/-1}
 /* v1.476 — Bloc d'espèce : un cadre bas, son titre, et ses quatre talents en carrés de 52 px, deux par deux, centrés. */
 #arbres .arbres-v2>.especes-detail>.especes-place{padding:10px 14px 14px;gap:8px}
-#arbres .especes-detail .arbre-plan{position:relative;display:grid!important;grid-template-columns:repeat(2,var(--taille-talent,52px));gap:12px;justify-content:center;width:auto!important;height:auto!important;min-height:0!important;margin:0 auto}
+#arbres .especes-detail .arbre-plan{position:relative;display:grid!important;grid-template-columns:repeat(2,var(--taille-talent,52px));gap:calc(var(--taille-talent,52px)*.31);justify-content:center;width:auto!important;height:auto!important;min-height:0!important;margin:0 auto}
 #arbres .especes-detail .arbre-plan>.arbre-noeud{position:relative!important;left:auto!important;top:auto!important;margin:0!important;transform:none!important;width:var(--taille-talent,52px)!important;height:var(--taille-talent,52px)!important}
 #arbres .especes-detail .arbre-plan>.arbre-noeud>.arbre-rond{width:var(--taille-talent,52px)!important;height:var(--taille-talent,52px)!important}
 #arbres .arbres-v2 .arbres-detail .detail-amelioration{position:relative}
@@ -5285,3 +5285,7 @@ body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){displa
    les talents d'espèce ont la taille de ceux de la frise (--taille-talent, posée par cadreRoue). */
 #arbres.fiche-aventurier .arbres-v2-arbre:has(.arbre-frise){overflow:hidden}
 #arbres.fiche-aventurier .arbres-v2>.arbres-detail{min-height:0}
+/* v1.478 — Le cadre de l'arbre ne dépasse jamais sa zone (son bord bas reste visible) ; le bloc d'espèce respire : titre moins serré, talents
+   écartés comme ceux d'un palier de l'arbre (26 px pour 84). */
+#arbres.fiche-aventurier .arbres-v2-arbre:has(.arbre-frise) :is(.arbres-cols,.arbre-col-groupes){max-height:100%;box-sizing:border-box;overflow:hidden}
+#arbres .arbres-v2>.especes-detail>.especes-place{padding:16px 14px 20px;gap:12px}

@@ -10064,6 +10064,10 @@ function reduitArbre(zone){
  if(k<1)arbresDialog.scrollTop=0}
 {const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);try{arbreSansDefilement()}catch(e){}return r}}
 addEventListener('resize',()=>{try{arbreSansDefilement()}catch(e){}});
+/* v1.478 : un dernier cadrage, une fois tout posé — à l'ouverture comme au redimensionnement, la taille commune de la fiche se recalcule
+   après le premier cadrage, qui restait calé sur l'ancienne : le bas du cadre de l'arbre sortait de la fenêtre. */
+{let t=0;const plusTard=()=>{clearTimeout(t);t=setTimeout(()=>{try{arbreSansDefilement()}catch(e){}},90)};addEventListener('resize',plusTard);
+ const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);if(!arbresMesure&&!arbresHBcalcul)plusTard();return r}}
 
 /* v1.168 — Le coût en sphères sous les ronds du sphérier se montre ou se cache, d'un bouton ; le choix se garde sur l'appareil. */
 const coutsSphereVus=()=>{try{return localStorage.getItem('amertume-couts-sphere')!=='0'}catch(e){return true}};
