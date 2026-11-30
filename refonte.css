@@ -528,3 +528,10 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres,body.ui-
 body.ui-refonte main.layout>.stack.left>.panel,body.ui-refonte main.layout>.stack.right>.panel{border-image:url(img/ui/kit-fenetre.webp) 125 50 45 100 fill/62.5px 25px 22.5px 50px/6.5px 8px .5px 8px stretch}
 /* Le titre d'une fenêtre laisse le fleuron à gauche. */
 body.ui-refonte main.layout>.stack:is(.left,.right)>.panel>:is(.turn-head,h2,.eyebrow){padding-left:22px}
+/* v1.470 — Le bouton des filtres du journal, à droite de la flèche d'envoi ; la ligne des boutons du MJ disparaît quand il n'y reste rien. */
+body.ui-refonte main.layout .journal-chat .journal-filtre{flex:none;display:inline-grid;place-items:center;padding:0 10px;font-size:14px;line-height:1}
+body.ui-refonte main.layout .journal-chat .journal-filtre.on{border-image:var(--k-bouton-on)}
+body.ui-refonte main.layout .journal-chat .journal-filtre img{width:18px;height:18px;object-fit:contain;display:block}
+body.ui-refonte main.layout #journal-filtres:not(:has(>button:not([hidden]))){display:none}
+/* v1.470 — Vue des joueurs : les outils de la carte quittent la barre brune pour la barre noire des menus (placeBarreCarte). */
+body.ui-refonte.vue-joueurs main.layout .map-panel>.mapbar{position:fixed;z-index:300;left:auto;right:var(--bc-r,180px);top:var(--bc-t,62px);bottom:auto;width:auto;max-width:none;margin:0;padding:0;border:0;border-image:none;background:none;filter:none;transform:none;translate:none}

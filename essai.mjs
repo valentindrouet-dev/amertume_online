@@ -106,21 +106,23 @@ try{
  etape='Journal, touches, comparaison';console.log(etape);
  {const r=await p.evaluate(async()=>{logChat({name:'Jasnah',hero:true},'On y va ?');log('Éla fouille la salle.',{ton:'carte'});log('Kaël · Feu : 3 PV perdus.',{ton:'degats'});
    // v1.416 — Le bouton « Filtres » ouvre la liste à cocher ; chaque catégorie décochée cache ses lignes, sans rien retirer.
-   const vus=caches=>{const l=document.getElementById('journal-filtres-liste');if(l.hidden)document.querySelector('#journal-filtres [data-filtre="tout"]').click();
+   const vus=caches=>{const l=document.getElementById('journal-filtres-liste');if(l.hidden)document.querySelector('#journal-chat [data-filtre="tout"]').click();
     l.querySelectorAll('input[data-cat]').forEach(x=>{const veut=!caches.includes(x.dataset.cat);if(x.checked!==veut)x.click()});
     return [...document.querySelectorAll('#journal>li')].filter(l=>l.offsetParent).map(l=>l.textContent+' '+[...l.querySelectorAll('.etat-texte')].map(x=>x.getAttribute('aria-label')).join(' '))};
    const tous=CATEGORIES_JOURNAL.map(([k])=>k),sauf=k=>tous.filter(x=>x!==k);
    const tout=vus([]).length,combat=vus(sauf('attaques')),explo=vus(sauf('exploration')),disc=vus(sauf('discussion'));vus([]);
    const ouverte=!document.getElementById('journal-filtres-liste').hidden;document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
    return {tout,combat,explo,disc,ouverte,fermee:document.getElementById('journal-filtres-liste').hidden,cases:document.querySelectorAll('#journal-filtres-liste input[data-cat]').length,
-    total:document.querySelectorAll('#journal>li').length,champ:!!document.getElementById('journal-recherche'),puces:[...document.querySelectorAll('#journal-filtres button')].map(b=>b.getAttribute('aria-label')).join(',')}});
+    total:document.querySelectorAll('#journal>li').length,champ:!!document.getElementById('journal-recherche'),puces:[...document.querySelectorAll('#journal-chat .journal-filtre')].map(b=>b.getAttribute('aria-label')).join(',')}});
   dit(r.combat.some(t=>t.includes('Feu'))&&!r.combat.some(t=>t.includes('fouille')||t.includes('On y va')),'seule « Attaques et dégâts » cochée : le combat seul',JSON.stringify(r.combat));
   dit(r.explo.length>=1&&r.explo.every(t=>!t.includes('Feu')&&!t.includes('On y va')),'seule « Exploration » cochée : l’exploration seule');
   dit(r.disc.length>=1&&r.disc.every(t=>t.includes('On y va')),'seule « Discussion » cochée : les paroles seules');
   dit(!r.champ&&r.puces.startsWith('Filtres')&&r.cases===10&&r.ouverte&&r.fermee,'un bouton « Filtres » ouvre dix catégories à cocher ; un clic dehors la ferme',JSON.stringify({puces:r.puces,cases:r.cases,ouverte:r.ouverte,fermee:r.fermee}));
+  // v1.470 : Nouvelle session et Vider sur la ligne du haut ; Filtres à droite de la flèche d'envoi, sur la ligne d'écriture.
   {const l=await p.evaluate(()=>{const bs=[...document.querySelectorAll('#journal-filtres button')].filter(b=>!b.hidden),tops=new Set(bs.map(b=>Math.round(b.getBoundingClientRect().top)));
-    return {n:bs.length,lignes:tops.size,noms:bs.map(b=>b.getAttribute('aria-label')).join(','),texte:bs.map(b=>b.textContent).join('')}});
-   dit(l.n===3&&l.lignes===1&&l.noms==='Filtres,Nouvelle session,Vider'&&!/[A-Za-z]/.test(l.texte),'Filtres, Nouvelle session et Vider tiennent sur une ligne, en icônes',JSON.stringify(l))}
+    const f=document.querySelector('#journal-chat .journal-filtre'),e=document.querySelector('#journal-chat button[type=submit]'),rf=f&&f.getBoundingClientRect(),re=e.getBoundingClientRect();
+    return {n:bs.length,lignes:tops.size,noms:bs.map(b=>b.getAttribute('aria-label')).join(','),texte:bs.map(b=>b.textContent).join('')+(f?f.textContent:''),filtre:!!f&&rf.left>=re.right&&Math.abs(rf.top+rf.height/2-re.top-re.height/2)<3}});
+   dit(l.n===2&&l.lignes===1&&l.noms==='Nouvelle session,Vider'&&l.filtre&&!/[A-Za-z]/.test(l.texte),'Nouvelle session et Vider sur une ligne, Filtres à droite de la flèche d’envoi, en icônes',JSON.stringify(l))}
   dit(r.tout>=3&&r.total>=r.tout,'tout coché, le journal entier revient : rien n’en est retiré')}
   // v1.416 — Le journal en transparence : un réglage de l'appareil, dans Paramètres.
   {const t=await p.evaluate(()=>{showPage('settings');const b=document.getElementById('journal-translucide-switch'),av=[b.textContent,document.body.classList.contains('journal-translucide')];b.click();
@@ -145,7 +147,7 @@ try{
   const rebatie=await p.evaluate(()=>new Promise(ok=>{renderAttackChoices();setTimeout(()=>ok(rondsDeLaBarre().map(b=>b.dataset.touche||'-').join('')),30)}));
   dit(/^1/.test(rebatie)&&!rebatie.includes('-'),'rebâtie hors du rendu, la ligne du haut garde ses chiffres',rebatie);
   // L'icône d'un filtre se choisit parmi celles du site ; sans choix, l'emoji.
-  {const r=await p.evaluate(()=>{catalog.logosFiltres={tout:'weapon_cotte.png'};render();const b=document.querySelector('#journal-filtres [data-filtre="tout"]');
+  {const r=await p.evaluate(()=>{catalog.logosFiltres={tout:'weapon_cotte.png'};render();const b=document.querySelector('#journal-chat [data-filtre="tout"]');
     const avec=!!b.querySelector('img');catalog.logosFiltres={};render();return {avec,emoji:b.textContent,sans:!b.querySelector('img')&&b.textContent==='📜'}});
    dit(r.avec&&r.emoji==='📜'&&r.sans,'l’icône choisie remplace l’emoji d’un filtre, et l’emoji revient sans choix',JSON.stringify(r))}
   dit(/^1\d*\|0$/.test(barre),'seuls les ronds de la ligne du haut portent leur chiffre',barre);
@@ -328,8 +330,9 @@ try{
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();const og=document.querySelector('.map-panel>.barre-actions>.barre-onglets');if(!og)return {absent:true};
     const k=['ressource','etats','mvt'].map(c=>og.querySelector(':scope>.o-'+c));k.forEach(o=>o.style.display='flex');const x=k.map(o=>o.getBoundingClientRect().left);k.forEach(o=>o.style.display='');
     const o={ordre:x[0]<x[1]&&x[1]<x[2]},b=document.querySelector('.map-panel>.barre-actions .pa-billes>.pt.vide');o.vide=!b||/rgb\(0, 0, 0\)/.test(getComputedStyle(b).backgroundImage);
-    const v0=view;view='player';render();const vis=q=>{const e=document.querySelector(q);const pn=e&&e.closest('.panel');return !!pn&&getComputedStyle(pn).display!=='none'};o.joueur=[vis('#round'),vis('#actors'),vis('#journal')];view=v0;render();o.mj=[vis('#round'),vis('#actors')];return o});
-   dit(r.absent||(r.ordre&&r.vide&&r.joueur.join()==='false,false,true'&&r.mj.join()==='true,true'),'barre d’action : onglets Plasma, états, mouvement de gauche à droite ; PA/PM dépensé en vide noir ; vue des joueurs : journal seul',JSON.stringify(r))}
+    const v0=view;view='player';render();{const m=document.querySelector('.map-panel>.mapbar').getBoundingClientRect(),n=document.querySelector('header>nav.tabs'),rn=n.getBoundingClientRect(),dern=[...n.children].filter(x=>x.offsetWidth).pop(),ip=document.getElementById('indice-perf');
+     o.barre=m.top>=rn.top&&m.bottom<=rn.bottom&&(!dern||m.left>dern.getBoundingClientRect().right)&&(!ip||!ip.getClientRects().length||m.right<=ip.getBoundingClientRect().left)}const vis=q=>{const e=document.querySelector(q);const pn=e&&e.closest('.panel');return !!pn&&getComputedStyle(pn).display!=='none'};o.joueur=[vis('#round'),vis('#actors'),vis('#journal')];view=v0;render();o.mj=[vis('#round'),vis('#actors')];return o});
+   dit(r.absent||(r.ordre&&r.vide&&r.barre&&r.joueur.join()==='false,false,true'&&r.mj.join()==='true,true'),'barre d’action : onglets Plasma, états, mouvement de gauche à droite ; PA/PM dépensé en vide noir ; vue des joueurs : journal seul, outils de la carte dans la barre des menus',JSON.stringify(r))}
   // v1.467 : Dégâts, DEF et PV centrés sur l'intérieur dessiné du bandeau (milieu à 71 px des 192 de la barre) ; Soin et camp à 100 % lèvent Armure et Nécrose.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();const B=document.querySelector('.map-panel>.barre-actions'),P=B&&B.querySelector('.portrait-actif');if(!P||!P.querySelector('.pa-chiffres'))return {absent:true};
     const rb=B.getBoundingClientRect(),e=rb.height/192,m=rb.top+71*e,ec=s=>{const x=P.querySelector(s).getBoundingClientRect();return Math.round((x.top+x.height/2-m)*10)/10};

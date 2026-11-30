@@ -9487,6 +9487,12 @@ function placeIndicePerf(){const e=$('indice-perf');if(!e)return;const n=documen
  if(!r){['left','right','top','bottom'].forEach(k=>e.style[k]='');return}
  e.style.left='auto';e.style.bottom='auto';e.style.right=Math.max(8,Math.round(innerWidth-r.right+16))+'px';e.style.top=Math.round(r.top+(r.height-e.offsetHeight)/2)+'px'}
 addEventListener('resize',placeIndicePerf);addEventListener('scroll',placeIndicePerf,{passive:true});
+/* v1.470 — Vue des joueurs : plus de barre brune au-dessus de la carte ; ses outils se posent dans la barre noire des menus, à gauche de l'indice
+   de performance (ou au bout de la barre sans lui). refonte.css (body.vue-joueurs) la fixe là ; ici, sa place. */
+function placeBarreCarte(){const m=document.querySelector('main.layout .map-panel>.mapbar');if(!m)return;const n=document.querySelector('body.ui-refonte.vue-joueurs>header>nav.tabs'),r=n&&n.offsetParent?n.getBoundingClientRect():null;
+ if(!r){m.style.removeProperty('--bc-r');m.style.removeProperty('--bc-t');return}
+ const ip=$('indice-perf'),fin=ip&&ip.getClientRects().length?ip.getBoundingClientRect().left-12:r.right-16;m.style.setProperty('--bc-r',Math.round(innerWidth-fin)+'px');m.style.setProperty('--bc-t',Math.round(r.top+(r.height-m.offsetHeight)/2)+'px')}
+addEventListener('resize',placeBarreCarte);addEventListener('scroll',placeBarreCarte,{passive:true});
 function poseIndicePerf(){const mj=typeof mjIci==='function'&&mjIci(),b=$('indice-perf');
  if(!mj||!indicePerfVoulu()){if(b)b.remove();return}
  if(b)return;const e=document.createElement('div');e.id='indice-perf';e.className='indice-perf';e.setAttribute('role','status');
@@ -10637,7 +10643,7 @@ const BOUTONS_JOURNAL=[['session','🆕','Nouvelle session','journal-session'],[
    [['A−',-.1,'Réduire le texte'],['A+',.1,'Agrandir le texte']].forEach(([txt,d,nom])=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.setAttribute('aria-label',nom);
     b.onclick=()=>{try{localStorage.setItem(CT,String(Math.round(Math.max(.7,Math.min(1.6,lit()+d))*10)/10))}catch(e){}applique();j.scrollTop=j.scrollHeight};t.append(b)});liste.append(t);applique()}
   let masques=[];try{const v=JSON.parse(localStorage.getItem(CLE)||'[]');if(Array.isArray(v))masques=v.filter(k=>CATEGORIES_JOURNAL.some(([x])=>x===k))}catch(e){}
-  const bouton=()=>boite.querySelector('button[data-filtre="tout"]');
+  const bouton=()=>(panneau||boite).querySelector('button[data-filtre="tout"]');
   // Chaque ligne reçoit sa catégorie à son arrivée — écrite ici, reçue de la table ou rejouée au chargement ; et, au plus tard, quand le filtre change.
   const range=li=>{if(li&&li.nodeType===1&&li.tagName==='LI'&&!li.dataset.cat)li.dataset.cat=categorieJournal(li)};
   const pose=()=>{[...j.children].forEach(range);if(masques.length)j.dataset.masque=masques.join(' ');else delete j.dataset.masque;
@@ -10647,13 +10653,17 @@ const BOUTONS_JOURNAL=[['session','🆕','Nouvelle session','journal-session'],[
   liste.addEventListener('change',e=>{const x=e.target.closest('input[data-cat]');if(!x)return;const k=x.dataset.cat;masques=masques.filter(m=>m!==k);if(!x.checked)masques.push(k);pose()});
   const ferme=()=>{if(liste.hidden)return;liste.hidden=true;pose()};
   // Ouverte sous la ligne des boutons ; plus haute que la place qui reste à l'écran, elle défile.
-  const ouvre=()=>{liste.hidden=false;liste.style.top=(boite.offsetTop+boite.offsetHeight+4)+'px';liste.style.maxHeight=Math.max(160,innerHeight-liste.getBoundingClientRect().top-12)+'px';pose()};
+  // v1.470 : le bouton est au bout de la ligne d'écriture, en bas : la liste s'ouvre au-dessus d'elle.
+  const ouvre=()=>{liste.hidden=false;const f=$('journal-chat');if(f&&f.contains(bouton())){liste.style.maxHeight=Math.max(160,f.getBoundingClientRect().top-12)+'px';liste.style.top=Math.max(0,f.offsetTop-liste.offsetHeight-4)+'px'}
+   else{liste.style.top=(boite.offsetTop+boite.offsetHeight+4)+'px';liste.style.maxHeight=Math.max(160,innerHeight-liste.getBoundingClientRect().top-12)+'px'}pose()};
   document.addEventListener('pointerdown',e=>{if(!liste.hidden&&!liste.contains(e.target)&&!(bouton()&&bouton().contains(e.target)))ferme()},true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!liste.hidden)ferme()});
   FILTRES.forEach(([k,icone,nom])=>{const b=document.createElement('button');b.type='button';b.className='journal-vider journal-filtre';b.dataset.filtre=k;b.setAttribute('aria-label',nom);
    b.onclick=()=>{liste.hidden?ouvre():ferme()};if(typeof surveille==='function'&&typeof bulleAction==='function')surveille(b,()=>bulleAction(b,{nom}));boite.append(b)});
   [...j.children].forEach(range);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(range))).observe(j,{childList:true});
   titre.after(boite);boite.after(liste);
+  // v1.470 : le bouton des filtres passe à droite de la flèche d'envoi, au bout de la ligne d'écriture.
+  {const f=$('journal-chat');if(f)boite.querySelectorAll('.journal-filtre').forEach(b=>f.append(b))}
   /* v1.403 — « Nouvelle session » et « Vider » quittent le titre pour le bout de cette ligne, en icônes : tout tient sur une ligne.
      Mêmes boutons, mêmes clics ; leur nom passe dans leur bulle. */
   BOUTONS_JOURNAL.forEach(([k,,nom,id],i)=>{const b=$(id);if(!b)return;b.removeAttribute('title');b.setAttribute('aria-label',nom);b.dataset.bouton=k;b.classList.add('journal-icone');if(!i)b.classList.add('premier');boite.append(b);
@@ -10661,7 +10671,7 @@ const BOUTONS_JOURNAL=[['session','🆕','Nouvelle session','journal-session'],[
   /* v1.402 — L'icône de chaque filtre : celle que le MJ a choisie parmi les icônes du site (fenêtre des icônes), sinon son emoji.
      Elle ne se repose que si elle a changé. */
   majIconesFiltres=()=>{const l=(typeof catalog!=='undefined'&&catalog&&catalog.logosFiltres)||{};
-   boite.querySelectorAll('button[data-filtre],button[data-bouton]').forEach(b=>{const k=b.dataset.filtre||b.dataset.bouton,v=l[k]||'';if(b.dataset.icone===v&&b.childNodes.length&&b.dataset.pose)return;b.dataset.icone=v;b.dataset.pose='1';
+   (panneau||boite).querySelectorAll('button[data-filtre],button[data-bouton]').forEach(b=>{const k=b.dataset.filtre||b.dataset.bouton,v=l[k]||'';if(b.dataset.icone===v&&b.childNodes.length&&b.dataset.pose)return;b.dataset.icone=v;b.dataset.pose='1';
     if(v&&typeof poseLogo==='function'){const im=document.createElement('img');im.alt='';im.draggable=false;poseLogo(im,v);b.replaceChildren(im)}
     else b.textContent=([...FILTRES,...BOUTONS_JOURNAL].find(([x])=>x===k)||[])[1]||''})};
   majIconesFiltres();
