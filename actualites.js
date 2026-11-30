@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.465","d":"2026-11-30","t":"Arbre : files régulières, plus de chevauchements"},
 {"v":"1.464","d":"2026-11-30","t":"Plus de révélations au journal, Dégâts et DEF uniformes"},
 {"v":"1.463","d":"2026-11-30","t":"Arbre : ✕ sous Safari, places + et ✕"},
 {"v":"1.462","d":"2026-11-30","t":"Repère « ? » carré dans l'arbre"},

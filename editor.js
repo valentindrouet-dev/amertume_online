@@ -7315,10 +7315,13 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
    // v1.461 : debout, les talents d'une rangée sont l'un sous l'autre — plus d'écart, pour leurs Marques.
    const PAS_F=FRISE_VERTICALE?124:100,DF=84,Y_F={gros:-132,moyen:118},ETAGE_F=112,X0_F=116,INIT_F=80;let finF=X0_F;
    if(ARBRE_FRISE){enLibre=false;plans.forEach(q=>{const R={gros:q.P.gros.map((t,k)=>({k})),moyen:q.P.moyen.map((t,k)=>({k}))};
-     if(q.g>1){if(q.centre)R[ligneArbreDe(q.centre)].push({centre:true});else if(mj)R.gros.push({centre:true})}
+     if(q.g>1&&q.centre)R[ligneArbreDe(q.centre)].push({centre:true}); // v1.465 : plus de place « centre » vide, incomprise, dans la frise
      q.hors.forEach(([l],k)=>R[l].push({hors:k}));
-     const w=Math.max(Math.min(2,R.gros.length),Math.min(2,R.moyen.length),1)*PAS_F+40;q.F={cx:finF+w/2,w,R};q.c0={x:finF+w/2,y:0};finF+=w})}
-   const enF=(q,l,f)=>{const n=q.F.R[l].length,j=q.F.R[l].findIndex(f),e=Math.floor(j/2),dans=Math.min(2,n-2*e);
+     // v1.465 : chez le MJ, la place « + » est la dernière de sa rangée, posée comme les autres (plus de chevauchement).
+     if(mj&&!q.masque)['gros','moyen'].forEach(l=>{if(q.P[l].length<8)R[l].push({ajout:true})});
+     // Debout, chaque rangée est une seule file, l'une sous l'autre ; couchée, deux de front.
+     const w=FRISE_VERTICALE?Math.max(R.gros.length,R.moyen.length,1)*PAS_F+40:Math.max(Math.min(2,R.gros.length),Math.min(2,R.moyen.length),1)*PAS_F+40;q.F={cx:finF+w/2,w,R};q.c0={x:finF+w/2,y:0};finF+=w})}
+   const enF=(q,l,f)=>{const n=q.F.R[l].length,j=q.F.R[l].findIndex(f);if(FRISE_VERTICALE)return {x:q.F.cx+(j-(n-1)/2)*PAS_F,y:Y_F[l]};const e=Math.floor(j/2),dans=Math.min(2,n-2*e);
     return {x:q.F.cx+((j%2)-(dans-1)/2)*PAS_F,y:Y_F[l]+(l==='gros'?-1:1)*e*ETAGE_F}};
    const slotF=(q,l,k)=>enF(q,l,e=>e.k===k),horsF=(q,k,l)=>enF(q,l,e=>e.hors===k);
    const centreF=q=>q.g===1?{x:INIT_F,y:0}:enF(q,q.F.R.gros.some(e=>e.centre)?'gros':'moyen',e=>e.centre),ligneCentreF=q=>q.g===1?'centre':q.F.R.gros.some(e=>e.centre)?'gros':'moyen';
@@ -7385,23 +7388,15 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
     plans.forEach((q,i)=>{const cx=sh(q.c0).x;
      if(i<plans.length-1){const xs=cx+q.F.w/2;ligne(xs,o.y-180,xs,o.y+184,'frise-sep')}
      // L'accolade de chaque rangée, de son premier talent à son dernier, la pointe vers la ligne.
-     [['gros',-1],['moyen',1]].forEach(([l,s])=>{const n=q.F.R[l].length;if(!n)return;const p1=sh(enF(q,l,(e,j)=>j===0)),p2=sh(enF(q,l,(e,j)=>j===Math.min(1,n-1))),xl=p1.x,xr=p2.x; // v1.455 : les bras finissent au milieu des talents
-      const ya=o.y+s*(l==='gros'?-Y_F.gros-DF/2-34:Y_F.moyen-DF/2-8),yt=o.y+s*24,ym=(ya+yt)/2,r=Math.min(14,(xr-xl)/4),c=sh(q.c0).x,f=v=>v.toFixed(1);
+     [['gros',-1],['moyen',1]].forEach(([l,s])=>{const n=q.F.R[l].filter(e=>!e.ajout).length;if(!n)return;const p1=sh(enF(q,l,(e,j)=>j===0)),p2=sh(enF(q,l,(e,j)=>j===(FRISE_VERTICALE?n-1:Math.min(1,n-1))));let xl=p1.x,xr=p2.x;if(xr-xl<DF*.6){xl-=DF*.3;xr+=DF*.3} // v1.455 : les bras finissent au milieu des talents
+      const ya=o.y+s*(l==='gros'?-Y_F.gros-DF/2-34:Y_F.moyen-DF/2-8),yt=o.y+s*24,ym=(ya+yt)/2,r=Math.min(14,(xr-xl)/4),c=(xl+xr)/2,f=v=>v.toFixed(1); // v1.465 : la pointe au milieu de ses talents
       const b=document.createElementNS(NS,'path');b.setAttribute('d','M'+f(xl)+' '+f(ya)+' Q'+f(xl)+' '+f(ym)+' '+f(xl+r)+' '+f(ym)+' L'+f(c-r)+' '+f(ym)+' Q'+f(c)+' '+f(ym)+' '+f(c)+' '+f(yt)+' Q'+f(c)+' '+f(ym)+' '+f(c+r)+' '+f(ym)+' L'+f(xr-r)+' '+f(ym)+' Q'+f(xr)+' '+f(ym)+' '+f(xr)+' '+f(ya));
       b.setAttribute('class','frise-accolade');svg.append(b)})});
-    /* v1.453 — Chez le MJ, ✕ à droite du repère d'un palier : tout le palier quitte l'arbre (ses talents restent au catalogue, ses cases
-       vides s'effacent) et ses rangées n'ont plus de place ; + les rouvre. */
-    if(mj)plans.forEach(q=>{if(q.masque)return;const cx=sh(q.c0).x,b=document.createElement('button');b.type='button';b.className='frise-palier-x';b.textContent='✕';
-     const nom=q.g===1?'le premier palier':'le palier du niveau '+q.g;b.title='Supprimer '+nom+' : ses talents quittent l’arbre, ses places disparaissent';b.setAttribute('aria-label',b.title);
-     b.style.left=(cx+(q.g===1?0:44-q.F.w/2))+'px';b.style.top=o.y+'px';
-     b.onclick=async e=>{e.stopPropagation();const l=[...(q.centre?[q.centre]:[]),...q.P.gros,...q.P.moyen,...q.hors.map(h=>h[1])].filter(Boolean);
-      if(l.some(t=>!estVide(t))&&!(typeof demander==='function'?await demander('Supprimer '+nom+' ? '+l.filter(t=>!estVide(t)).length+' talent(s) quittent l’arbre, sans être effacés du catalogue.'):confirm('Supprimer '+nom+' ?')))return;
-      l.forEach(t=>{if(estVide(t)){const k=catalog.talents.indexOf(t);if(k>=0)catalog.talents.splice(k,1)}else retireDeLArbre(t)});posePlaces(q.g,'gros',0);posePlaces(q.g,'moyen',0);arbreChange()};roue.append(b)});
+    // v1.465 : plus de suppression d'un palier entier.
     /* v1.463 — Chez le MJ, au bout de chaque rangée, une place en pointillés « + » : un clic ajoute une place (8 au plus). Une place vide
        porte un ✕ : un clic la retire, les talents d'après remontent d'un cran. (Plus de boutons + et − qu'on ne comprenait pas.) */
-    if(mj)plans.forEach(q=>{if(q.masque)return;[['gros',-1],['moyen',1]].forEach(([l])=>{const n=q.F.R[l].length;if(q.P[l].length>=8)return;
-     // La place qui viendrait après la dernière de la rangée (comme si elle en comptait une de plus).
-     const e=Math.floor(n/2),dans=Math.min(2,n+1-2*e),pp=sh({x:q.F.cx+((n%2)-(dans-1)/2)*PAS_F,y:Y_F[l]+(l==='gros'?-1:1)*e*ETAGE_F});
+    if(mj)plans.forEach(q=>{if(q.masque)return;[['gros',-1],['moyen',1]].forEach(([l])=>{const n=0;if(!q.F.R[l].some(e=>e.ajout))return;
+     const pp=sh(enF(q,l,e=>e.ajout));void n;
      const b=document.createElement('button');b.type='button';b.className='frise-ajout';b.textContent='+';b.title='Ajouter une place '+(l==='gros'?'(Action, Mouvement, Réaction)':'(Passif, Action bonus)');b.setAttribute('aria-label',b.title);
      b.style.left=pp.x+'px';b.style.top=pp.y+'px';b.onclick=e2=>{e2.stopPropagation();posePlaces(q.g,l,q.P[l].length+1);arbreChange()};roue.append(b)})})}
     // Le ✕ d'une place vide : la place s'en va.
@@ -7421,7 +7416,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
     else if(x.centre){const el=estVide(x.centre)?noeudVide(x.centre,c,false):noeudArbre(x.centre,c,libre);if(!estVide(x.centre))satellites(el,x.centre,'centre',i%2===0);
      else if(mj){const t=x.centre;el.onclick=()=>{if(lienDepuis){lienDepuis=null}ajouterDansArbre({famille:c.famille,voie:c.voie,pos:posDe(t),groupe:g,ordreArbre:ordreArbre(t),type:'act',centreGroupe:true,remplace:t.id})}}if(x.centre===initial)el.classList.add('racine');
      if(mj){surDepot(el,g,'centre',x.centre===initial?null:x.centre);if(ARBRE_FRISE&&!estVide(x.centre))retireFrise(el,x.centre)}pose(el,cP,cL,x)}
-    else if(mj&&(g>1||!(c.rang>0)))pose(place('centre',g,'centre'),cP,cL,x);
+    else if(mj&&!ARBRE_FRISE&&(g>1||!(c.rang>0)))pose(place('centre',g,'centre'),cP,cL,x);
     const rond=(ligne,t,p)=>{let el;if(x.masque){pose(repere(estVide(t)?(ligne==='moyen'?'pass':'act'):t),sh(lieu(x,t,p)),ligne,x);return}if(!estVide(t)){el=noeudArbre(t,c,libre);satellites(el,t,ligne,i%2===0)}else{el=noeudVide(t,c,false);
       if(mj)el.onclick=()=>{if(lienDepuis){lienDepuis=null}ajouterDansArbre({famille:c.famille,voie:c.voie,pos:posDe(t),groupe:g,ordreArbre:ordreArbre(t),type:ligne==='moyen'?'pass':'act',remplace:t.id})}}
      if(mj){surDepot(el,g,ligne,t);if(enLibre)glisseLibre(el,t,ligne,g);if(ARBRE_FRISE&&!estVide(t))retireFrise(el,t)}pose(el,sh(lieu(x,t,p)),ligne,x)};

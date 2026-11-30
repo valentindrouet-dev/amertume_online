@@ -269,10 +269,10 @@ try{
     const x=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="ef-g10"] .frise-retire');if(x)x.click();o.retire=!!(catalog.talents.find(t=>t.id==='ef-g10')||{}).horsArbre;
     // v1.453 : un palier s'ouvre au niveau ; la case générale « Talents libres ».
     o.niveau=palierOuvert({hero:true,xp:0},[])===1&&GROUPES_ARBRE.join()==='1,10,20'&&palierOuvert({hero:true,xp:seuilsXp()[9]||99999},[])===10;
-    o.palierX=document.querySelectorAll('#arbres .frise-palier-x').length>=2;
+    o.palierX=!document.querySelector('#arbres .frise-palier-x');
     arbresDialog.close();if(pf0==='{}')delete catalog.placesFrise;else catalog.placesFrise=JSON.parse(pf0);
     catalog.talents=catalog.talents.filter(t=>!(t&&(String(t.id).startsWith('ef-')||(estVide(t)&&t.famille==='Gardien'&&!catalog.talents.slice(0,n0).includes(t)))));Object.assign(a,avant);render();return o});
-   dit(r.absent||(r.frise&&r.gauche&&r.dessus&&r.dessous&&r.marque&&r.fleche&&r.mj&&r.plus&&r.moins&&r.retire&&r.niveau&&r.palierX),'arbre de talents en frise, de haut en bas : initial en haut, gros à gauche, moyens à droite, Marques sous le talent ; chez le MJ, + / − / ✕, ✕ d’un palier ; paliers aux niveaux 1, 10, 20',JSON.stringify(r))}
+   dit(r.absent||(r.frise&&r.gauche&&r.dessus&&r.dessous&&r.marque&&r.fleche&&r.mj&&r.plus&&r.moins&&r.retire&&r.niveau&&r.palierX),'arbre de talents en frise, de haut en bas : initial en haut, gros à gauche, moyens à droite, Marques sous le talent ; chez le MJ, place +, ✕ d’une place et d’un talent, plus de ✕ de palier ; paliers aux niveaux 1, 10, 20',JSON.stringify(r))}
   // v1.450 : le Feu qui brûle, un soin, de l'Armure, un critique jouent leur planche sur le socle.
   {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};const hp0=e.hp,arm0=e.armure,st0=[...(e.states||[])];vfxRecents.clear();
     const vu=n=>document.querySelectorAll('#floaters .vfx-'+n).length;e.hp=Math.max(1,e.hp-2);applyHeal(e,1);o.soin=vu('soin');donneArmure(e,1);o.bouclier=vu('bouclier');subitDegatsEtat(e,'Feu',0);o.brulure=vu('etat-brulure');
