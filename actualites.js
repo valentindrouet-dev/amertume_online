@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.481","d":"2026-11-30","t":"Améliorations mineures et majeures, Marques de prix, arbre stable"},
 {"v":"1.480","d":"2026-11-30","t":"Cercle de la cible à la couleur du type, Plasma en bas à gauche"},
 {"v":"1.479","d":"2026-11-30","t":"Nouveau barème des Marques"},
 {"v":"1.478","d":"2026-11-30","t":"Cadre de l'arbre entier, talents d'espèce écartés"},

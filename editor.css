@@ -5245,8 +5245,9 @@ html body.ui-refonte .portrait-actif>.pa-billes>.pt.vide{background:radial-gradi
 .arbre-roue.arbre-frise>.frise-retire{position:absolute;z-index:5;transform:translate(-50%,-50%);width:24px;height:24px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--red,#b8352f);font:700 12px/22px system-ui;cursor:pointer;box-shadow:0 1px 3px #0003}
 .arbre-roue.arbre-frise>.frise-retire:hover{border-color:var(--red,#b8352f)}
 .arbre-roue.arbre-frise .arbre-outils{display:none!important}
-.arbre-roue.arbre-frise>.frise-niveau-a{position:absolute;z-index:4;transform:translate(-50%,-50%);display:inline-flex;align-items:baseline;gap:4px;padding:5px 14px;border:3px solid #fff;border-radius:999px;background:#c99a3c;color:#fff;box-shadow:0 1px 4px #0005}
-.arbre-roue.arbre-frise>.frise-niveau-a small{font:700 15px/1 system-ui}.arbre-roue.arbre-frise>.frise-niveau-a b{font:900 28px/1 'Killam',system-ui}
+/* v1.481 : à la taille des cartouches des paliers (Niv. 10, Niv. 20), en doré orangé — la couleur des Marques. */
+.arbre-roue.arbre-frise>.frise-niveau-a{position:absolute;z-index:4;transform:translate(-50%,-50%);display:inline-flex;align-items:baseline;gap:3px;padding:3px 10px;border:2px solid #fff;border-radius:999px;background:linear-gradient(#f2a53a,#e07b1c);color:#fff;box-shadow:0 1px 3px #0005;text-transform:uppercase;letter-spacing:0}
+.arbre-roue.arbre-frise>.frise-niveau-a small{font:700 11px/1 system-ui;letter-spacing:.3px}.arbre-roue.arbre-frise>.frise-niveau-a b{margin:0;font:900 19px/1 'Killam',system-ui;color:#fff}
 /* v1.468 — Vue des joueurs : les fenêtres Tour de combat et Combattants sont au MJ ; les joueurs gardent le journal. */
 body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){display:none!important}
 /* v1.468 — Onglets au-dessus de la barre d'action : la ressource de classe (Plasma) toujours à gauche, les états au milieu, le mouvement à droite. */
@@ -5291,3 +5292,16 @@ body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){displa
 #arbres .arbres-v2>.especes-detail>.especes-place{padding:16px 14px 20px;gap:12px}
 /* v1.479 — Chez le MJ qui édite une classe, les améliorations restent une par ligne (nom, bascule mineure / majeure, ✕). */
 #arbres:not(.fiche-aventurier) .arbres-v2 .arbres-detail>.detail-defile{grid-template-columns:minmax(0,1fr)}
+/* v1.481 — Le prix d'un talent ou d'une amélioration de classe, en Marques : une, ou deux pour une majeure. Dans la fiche du talent, au coin ;
+   sur une amélioration, en haut à droite de sa carte ; sur un bouton de la frise, à sa droite. Grisées quand l'aventurier n'en a pas assez. */
+#arbres .detail-prix.cout-pieces{display:inline-flex;align-items:center;gap:2px;padding:0!important;border:0!important;border-radius:0;background:none!important;box-shadow:none;zoom:1}
+#arbres .detail-prix.cout-pieces .marque-ico{width:22px;height:22px}
+#arbres .detail-prix.cout-pieces.trop-cher,#arbres .frise-cout.trop-cher{filter:grayscale(1);opacity:.5}
+#arbres .detail-prix.cout-pieces.cout-editable{cursor:pointer}
+#arbres .arbres-v2 .arbres-detail .detail-amelioration>.detail-am-nom:has(>.cout-pieces){padding-right:30px}
+#arbres .arbres-v2 .arbres-detail .detail-amelioration>.detail-am-nom:has(>.cout-pieces>:nth-child(2)){padding-right:54px}
+#arbres .arbres-v2 .arbres-detail .detail-amelioration>.detail-am-nom:not(:has(>.detail-prix)){padding-right:0}
+#arbres .arbres-detail .detail-tete>.detail-prix-rond.cout-pieces.cout-coin{position:absolute;top:10px;right:12px;margin:0}
+#arbres .arbres-detail .detail-am-genre{margin:0 0 2px;font:400 13px/1.2 system-ui;color:var(--muted)}
+.arbre-roue.arbre-frise .arbre-rond>.frise-cout{position:absolute;left:100%;top:50%;transform:translate(3px,-50%);display:flex;flex-direction:column;gap:1px;pointer-events:none}
+.arbre-roue.arbre-frise .arbre-rond>.frise-cout .marque-ico{width:20px;height:20px}

@@ -4486,7 +4486,7 @@ function lireReglagesTalent(prefixe='p_'){const f=$('talent-form').elements,out=
 // Ce que le formulaire tient des paliers, relu avant de le redessiner : rien de tapé ne se perd.
 function lisBrouillonTalent(){const f=$('talent-form').elements;if(!f.c_1)return;
  talentDraft.effects=f.effects?f.effects.value:talentDraft.effects;
- talentDraft.couts=[1,2,3].map(n=>num(f['c_'+n].value,0,999999));
+ talentDraft.couts=[1,2,3].map(n=>num(f['c_'+n].value,0,999999));if(f.majeure){if(f.majeure.value)talentDraft.majeure=true;else delete talentDraft.majeure}
  talentDraft.params=lireReglagesTalent('p_');
  [2,3].forEach(n=>{const q=lireReglagesTalent('p'+n+'_');talentDraft.paliers[n]={effects:f['pe_'+n]?f['pe_'+n].value:'',params:Object.keys(q).length?{...talentDraft.params,...q}:{}}})}
 /* Les réglages communs d'un talent (l'état, le chiffre d'un volet), tels qu'écrits au palier 1. */
@@ -4535,7 +4535,10 @@ function dessineReglagesTalent(){const boite=$('talent-reglages');if(!boite)retu
  // Une amélioration à paliers en montre deux : la troisième reste au formulaire, cachée.
  const trois=PALIERS.actifs,deux=!trois&&!!(f.type&&f.type.value==='ame'&&f.paliersActifs&&f.paliersActifs.checked);
  let html='<table class="paliers-table'+(trois?'':deux?' deux-paliers':' un-palier')+'"><thead><tr><td></td>'+[1,2,3].map(n=>'<th scope="col" class="p'+n+'">Palier '+n+'</th>').join('')+'</tr></thead><tbody>'
-  +ligne('Coût (Marques)',[1,2,3].map(n=>'<td><input type="number" name="c_'+n+'" min="0" max="999999" step="1" value="'+(d.couts[n-1]||0)+'" aria-label="Coût en Marques — palier '+n+'"></td>').join(''))
+  /* v1.481 : une amélioration de l'arbre d'une classe est mineure (1 Marque) ou majeure (2) — au choix, ici ; son prix écrit reste au formulaire, caché. */
+  +(f.type&&f.type.value==='ame'&&talentDeClasse({famille:f.famille?f.famille.value:d.famille})
+   ?ligne('Coût (Marques)','<td><select name="majeure" aria-label="Amélioration mineure ou majeure"><option value="">Mineure — 1 Marque</option><option value="1"'+(d.majeure===true?' selected':'')+'>Majeure — 2 Marques</option></select><input type="hidden" name="c_1" value="'+(d.couts[0]||0)+'"></td>'+[2,3].map(n=>'<td><input type="hidden" name="c_'+n+'" value="'+(d.couts[n-1]||0)+'"></td>').join(''))
+   :ligne('Coût (Marques)',[1,2,3].map(n=>'<td><input type="number" name="c_'+n+'" min="0" max="999999" step="1" value="'+(d.couts[n-1]||0)+'" aria-label="Coût en Marques — palier '+n+'"></td>').join('')))
   +ligne('Texte de l’effet',[1,2,3].map(n=>'<td>'+texte(n)+'</td>').join(''));
  if(code){const params=code.params||[],volets=Array.isArray(code.volets)?code.volets:[],ouverts=voletsDe({effet:code.cle,volets:d.volets});
   html+='<tr class="paliers-sep"><th colspan="4" scope="rowgroup">Effets câblés : '+esc(code.nom)+'</th></tr>';
@@ -4573,7 +4576,7 @@ function openTalent(i=null,apres=null,defauts=null){if(view!=='mj')return;talent
  const premiere=[...(catalog.classes||[])].map(c=>c&&c.name).filter(Boolean).sort((x,y)=>x.localeCompare(y,'fr'))[0]||'';
  const t=i===null?{name:'Nouveau talent',famille:premiere,type:'act',level:1,effect:'',effets:'',effects:'',notes:'',effet:'',params:{},...(defauts||{})}:catalog.talents[i];
  if(i!==null&&!t)return;
- talentDraft={effet:t.effet||'',params:{...(t.params||{})},journal:{...(t.journal||{})},effects:t.effects||'',couts:[1,2,3].map(n=>coutPalier(t,n)),paliers:structuredClone(t.paliers||{}),volets:{...(t.volets||{})}};
+ talentDraft={effet:t.effet||'',params:{...(t.params||{})},journal:{...(t.journal||{})},effects:t.effects||'',couts:[1,2,3].map(n=>coutPalier(t,n)),paliers:structuredClone(t.paliers||{}),volets:{...(t.volets||{})},...(t.majeure===true?{majeure:true}:{})};
  // Ce que l'arbre sait d'un talent qu'on y crée : sa voie, son prérequis, sa place.
  talentDefauts=i===null?(defauts||{}):null;
  /* Les classes offertes : celles du jeu, celles déjà portées par un talent, et celles que
@@ -4786,6 +4789,7 @@ $('talent-form').onsubmit=e=>{e.preventDefault();if(view!=='mj')return;
  /* Les paliers : leur coût ; pour le 2 et le 3, leur texte s'il en a un, leurs réglages s'ils
     diffèrent de ceux d'en dessous — sinon ils en héritent, et suivront s'ils changent. */
  t.couts=[1,2,3].map(n=>f['c_'+n]?num(f['c_'+n].value,0,999999):0);
+ if(f.majeure){if(f.majeure.value&&t.type==='ame')t.majeure=true;else delete t.majeure}
  t.paliers={};{let avant=t.params;
   [2,3].forEach(n=>{const e=f['pe_'+n]?f['pe_'+n].value.trim().slice(0,600):'';
    // Les réglages communs ne s'écrivent qu'au palier 1 : les paliers suivants les reprennent.
@@ -7208,8 +7212,9 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
      cd.className='detail-amelioration'+(bonus?' detail-bonus':'')+(k>=n?' acquise':'')+(suivante?' achetable':'')+(!a?' editable':'');
      const l=document.createElement('p');l.className='detail-am-nom';const b=document.createElement('b');
      if(bonus){const xp=talentAuPalier(x,n);b.append(libelleBonusEl(paramsTalent(xp),{talent:xp}))}else{nomAccolades(b,xv.name);if(max>1)b.append(' '+CHIFFRES_PALIER[n])}
-     l.append(b);if(talentDeClasse(x)?!a&&view==='mj'&&!arbresVueJoueur:prix||view==='mj')l.append(pastilleCout(x,n,'detail-prix'+(k>=n?' paye':a&&prix>dispo?' trop-cher':'')))
-     cd.append(l);const tx=bonus?'':talentAuPalier(xv,n).effects||'';if(tx){const e=document.createElement('p');texteEnrichi(e,tx,nomsDeLArbre(x),a);cd.append(e)}
+     l.append(b);if(talentDeClasse(x)?prix>0&&(!a||k<n):prix||view==='mj')l.append(pastilleCout(x,n,'detail-prix'+(k>=n?' paye':a&&prix>dispo?' trop-cher':'')))
+     cd.append(l);if(!bonus&&talentDeClasse(x)&&estAmelioration(x)){const g=document.createElement('p');g.className='talent-sous detail-am-genre';g.textContent=x.majeure===true?'Majeure':'Mineure';cd.append(g)}
+     const tx=bonus?'':talentAuPalier(xv,n).effects||'';if(tx){const e=document.createElement('p');texteEnrichi(e,tx,nomsDeLArbre(x),a);cd.append(e)}
      // Un bonus : sa seule vignette, telle que le panneau la montre au survol de son rond.
      if(bonus){const xp=talentAuPalier(x,n),pb=paramsTalent(xp)||{},carac=pb.carac||'pv';
       const bl=document.createElement('div');bl.className='talent-detail large bulle-bonus bonus-'+carac;const t2=document.createElement('p');t2.className='talent-bulle-nom';const b2=document.createElement('b');b2.append(libelleBonusEl(pb,{talent:xp}));t2.append(b2);bl.append(t2);
@@ -7627,7 +7632,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
   if(t.flottant!==true){const prix=coutPalier(t,1),dispoT=a?xpDisponible(a,catalog.talents):Infinity;
    // Le prix sous le grand rond : le nom garde toute sa ligne, et le cartouche ne sort jamais du cadre.
    // Pris, son prix reste, en vert : de l'XP dépensée.
-   if(talentDeClasse(t)?false:prix||view==='mj'){const pr=pastilleCout(t,1,'detail-prix detail-prix-rond'+(acquis?' paye':prix>dispoT?' trop-cher':''));rond.after(pr);const pile=document.createElement('span');pile.className='detail-gauche';pr.before(pile);pile.append(rond,pr)}
+   if(talentDeClasse(t)?prix>0&&(!a||!acquis):prix||view==='mj'){const pr=pastilleCout(t,1,'detail-prix detail-prix-rond'+(acquis?' paye':prix>dispoT?' trop-cher':''));rond.after(pr);const pile=document.createElement('span');pile.className='detail-gauche';pr.before(pile);pile.append(rond,pr)}
    if(a){const ok=acquis||(!verrou&&!!el&&prix<=dispoT);tete.classList.add('cliquable',acquis?'acquise':ok?'achetable':'fermee');
    if(ok&&el&&el.agir){tete.tabIndex=0;tete.setAttribute('role','button');tete.onclick=()=>el.agir();
     tete.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tete.click()}}}}}
@@ -7666,11 +7671,13 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
       // Un nom long rapetisse, pour tenir sur sa ligne à côté de son prix.
       const L=String(b.textContent||'').length;if(L>18)b.style.fontSize=(L>26?14:L>22?15.5:16.5)+'px'}
      l.append(b);
-     // v1.479 : le prix d'une amélioration de classe ne s'affiche plus ; le MJ qui édite la classe y choisit mineure (1) ou majeure (2).
-     if(talentDeClasse(x)?!a&&view==='mj'&&!arbresVueJoueur:prix||view==='mj')l.append(pastilleCout(x,n,'detail-prix'+(k>=n?' paye':a&&prix>dispo?' trop-cher':'')))
+     // v1.481 : le prix d'une amélioration de classe — 1 ou 2 Marques — se montre tant qu'elle reste à acheter ; le MJ qui édite la classe le bascule d'un clic.
+     if(talentDeClasse(x)?prix>0&&(!a||k<n):prix||view==='mj')l.append(pastilleCout(x,n,'detail-prix'+(k>=n?' paye':a&&prix>dispo?' trop-cher':'')))
      if(mj&&n===1){const x2=document.createElement('button');x2.type='button';x2.className='detail-oter';x2.textContent='✕';x2.setAttribute('aria-label','Ôter');
       x2.onclick=e=>{e.stopPropagation();if(bonus){laisseCaseVide(x);const i=catalog.talents.indexOf(x);if(i>=0)catalog.talents.splice(i,1);actors.forEach(y=>{if(y.talents)y.talents=y.talents.filter(id=>id!==x.id)})}else videDeLArbre(x);arbreChange()};l.append(x2)}
      c.append(l);
+     // v1.481 : sous son nom, sa nature — Mineure ou Majeure —, comme « Action » ou « Passif » sous celui d'un talent.
+     if(!bonus&&talentDeClasse(x)&&estAmelioration(x)){const g=document.createElement('p');g.className='talent-sous detail-am-genre';g.textContent=x.majeure===true?'Majeure':'Mineure';c.append(g)}
      const tx=bonus?'':talentAuPalier(xv,n).effects||'';if(tx){const e=document.createElement('p');texteEnrichi(e,tx,nomsDeLArbre(x),a);c.append(e)}
      if(suivante){c.tabIndex=0;c.setAttribute('role','button');
       c.onclick=()=>{if(n===1)a.talents=[...a.talents,x.id];else poserPalier(x,n);note('');majTable()};
@@ -10349,8 +10356,10 @@ function iconesFiche(a){const g=document.createElement('span');g.className='fich
 let coutEdite='';
 function pastilleCout(t,n,cls){const cle=t.id+'|'+n,prix=coutPalier(t,n);
  /* v1.479 : dans l'arbre d'une classe, le prix suit le barème ; la pastille d'une amélioration, chez le MJ, bascule mineure (1) / majeure (2). */
- if(talentDeClasse(t)){const pr=document.createElement('span');pr.className=cls+' cout-marque';remplitMarques(pr,prix);const b=document.createElement('b');b.textContent=String(prix);[...pr.childNodes].forEach(x=>{if(x.nodeType===3)x.remove()});pr.append(b);
-  if(view==='mj'&&estAmelioration(t)){pr.classList.add('cout-editable');pr.setAttribute('role','button');pr.tabIndex=0;pr.title=t.majeure===true?'Amélioration majeure : 2 Marques':'Amélioration mineure : 1 Marque';pr.setAttribute('aria-label',pr.title);pr.setAttribute('aria-pressed',String(t.majeure===true));
+ if(talentDeClasse(t)){const pr=document.createElement('span');pr.className=cls+' cout-pieces';pr.title=texteMarques(prix);pr.setAttribute('aria-label',pr.title);
+  // v1.481 : le prix se montre en Marques — une, ou deux pour une amélioration majeure.
+  for(let i=0;i<prix;i++)pr.append(iconeMarque('marque-ico'));
+  if(view==='mj'&&estAmelioration(t)&&!arbresActeur&&!arbresVueJoueur){pr.classList.add('cout-editable');pr.setAttribute('role','button');pr.tabIndex=0;pr.title=t.majeure===true?'Amélioration majeure : 2 Marques':'Amélioration mineure : 1 Marque';pr.setAttribute('aria-label',pr.title);pr.setAttribute('aria-pressed',String(t.majeure===true));
    const bascule=e=>{e.stopPropagation();e.preventDefault();if(t.majeure===true)delete t.majeure;else t.majeure=true;arbreChange()};pr.onclick=bascule;pr.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')bascule(e)}}
   return pr}
  if(view==='mj'&&coutEdite===cle){const d=document.createElement('div');d.className='die-pick cout-pick';d.style.setProperty('--teinte','#c99a3c');
@@ -10539,7 +10548,7 @@ if(typeof ResizeObserver==='function'){let tailleVue='';new ResizeObserver(()=>{
 addEventListener('resize',()=>{try{ajusteArbreTalents()}catch(e){}});
 // v1.236 : le coût en Marques d'un talent quitte le dessous de son rond : il se pose en haut à droite du bloc du talent.
 // v1.239 : le panneau se redessine aussi au clic sur un talent, sans redessiner la fenêtre : un observateur suit chaque changement.
-function coutsAuCoin(){arbresDialog.querySelectorAll('.arbres-detail .detail-tete .detail-prix-rond.cout-marque').forEach(pr=>{const tete=pr.closest('.detail-tete');if(!tete||pr.parentElement===tete)return;pr.classList.add('cout-coin');tete.append(pr)})}
+function coutsAuCoin(){arbresDialog.querySelectorAll('.arbres-detail .detail-tete .detail-prix-rond:is(.cout-marque,.cout-pieces)').forEach(pr=>{const tete=pr.closest('.detail-tete');if(!tete||pr.parentElement===tete)return;pr.classList.add('cout-coin');tete.append(pr)})}
 {const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);coutsAuCoin();return r}}
 new MutationObserver(()=>{if(arbresDialog.open)coutsAuCoin()}).observe(arbresDialog,{childList:true,subtree:true});
 
@@ -10862,3 +10871,14 @@ async function jetonLeger(url){if(typeof url!=='string'||!url.startsWith('data:i
    else{const d=document.createElement('div');d.className='talent-detail large bulle-modele-corps';const p=document.createElement('p');p.className='talent-bulle-nom';const b=document.createElement('b');
     b.textContent=(el.getAttribute('title')||el.getAttribute('aria-label')||el.textContent||'').split(' · ')[0];p.append(b);d.append(p);ouvrirBulle(el,d,'bulle-talent')}}catch(err){}});
  J.addEventListener('pointerout',e=>{if(!sur||(e.relatedTarget&&sur.contains(e.relatedTarget)))return;sur=null;if(!bulleEpinglee)fermerBulle()})}}
+
+/* v1.481 — Sur la fiche d'un aventurier, à droite de chaque talent de la frise qui reste à acheter : son prix, en Marques (grisées s'il n'en
+   a pas assez). Rien sur un talent tenu, gratuit, ou encore masqué. */
+{const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);try{const a=arbresActeur&&acteurCourant(arbresActeur);
+  if(a&&a.hero&&arbresOnglet==='classe'){const dispo=xpDisponible(a,catalog.talents);
+   arbresDialog.querySelectorAll('.arbre-roue.arbre-frise>.arbre-noeud[data-id]:not(.remplissage)').forEach(n=>{const t=talent(n.dataset.id),rd=n.querySelector('.arbre-rond');if(!t||!rd||rd.querySelector('.frise-cout')||(a.talents||[]).includes(t.id))return;
+    const prix=coutPalier(t,1);if(!(prix>0))return;const s=document.createElement('span');s.className='frise-cout'+(prix>dispo?' trop-cher':'');s.title=texteMarques(prix);for(let i=0;i<prix;i++)s.append(iconeMarque('marque-ico'));rd.append(s)})}}catch(e){}return r}}
+
+/* v1.481 — Le cadrage de la fiche se refait une dernière fois, tout de suite, après tout ce qui s'ajoute au rendu de l'arbre (en-tête de
+   la fiche, bloc d'espèce…) : sans quoi l'arbre s'affichait d'abord trop grand, puis se recalait un instant plus tard — il tressautait. */
+{const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);if(!arbresMesure&&!arbresHBcalcul){try{arbreSansDefilement()}catch(e){}}return r}}
