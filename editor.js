@@ -7338,7 +7338,8 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
    // Deux talents de front par rangée ; au-delà, une rangée de plus, plus loin de la ligne. Tous à la taille des gros.
    // v1.457 : le talent initial s'approche de la première colonne (INIT_F), sur la ligne.
    // v1.461 : debout, les talents d'une rangée sont l'un sous l'autre — plus d'écart, pour leurs Marques.
-   const PAS_F=FRISE_VERTICALE?124:100,DF=84,Y_F={gros:-132,moyen:118},ETAGE_F=112,X0_F=116,INIT_F=80;let finF=X0_F;
+   // v1.475 : debout, les places se suivent de 110 px (84 + les Marques dessous) : la frise, moins haute, grandit dans son onglet.
+   const PAS_F=FRISE_VERTICALE?110:100,DF=84,Y_F={gros:-132,moyen:118},ETAGE_F=112,X0_F=116,INIT_F=80;let finF=X0_F;
    if(ARBRE_FRISE){enLibre=false;plans.forEach(q=>{const R={gros:q.P.gros.map((t,k)=>({k})),moyen:q.P.moyen.map((t,k)=>({k}))};
      if(q.g>1&&q.centre)R[ligneArbreDe(q.centre)].push({centre:true}); // v1.465 : plus de place « centre » vide, incomprise, dans la frise
      q.hors.forEach(([l],k)=>R[l].push({hors:k}));
@@ -10024,7 +10025,8 @@ function cadreRoue(zone){const roues=[...zone.querySelectorAll('.arbre-roue')],c
   const c=getComputedStyle(n);if(c.visibility==='hidden'||Number(c.opacity)===0)return;x0=Math.min(x0,q.left);y0=Math.min(y0,q.top);x1=Math.max(x1,q.right);y1=Math.max(y1,q.bottom)});
  if(!(x1>x0&&y1>y0))return false;let bx=x0-R.left,by=y0-R.top,bw=x1-x0,bh=y1-y0;const G=14;
  // v1.449 : la frise est cadrée au plus juste (ligne, accolades et flèche, dans le svg, comptent) : elle se prend entière.
- if(e.classList.contains('arbre-frise')){bx=0;by=0;bw=W;bh=H}
+ /* v1.475 : la frise aussi se cadre sur ce qu'elle montre (pièces, ligne et accolades du svg comprises), plus sur sa boîte et ses marges vides :
+    elle grandit d'autant dans son onglet. */
  // La frise, plus large que tout, élargit sa colonne : c'est la zone de l'arbre qui donne la largeur.
  const cz=e.classList.contains('arbre-frise')?zone:col,cc=cz.getBoundingClientRect(),ccs=getComputedStyle(cz),cl=cc.left+(parseFloat(ccs.paddingLeft)||0)+(parseFloat(ccs.borderLeftWidth)||0),cw=cz.clientWidth-(parseFloat(ccs.paddingLeft)||0)-(parseFloat(ccs.paddingRight)||0);
  let ext=0;for(let n=e.parentElement;n&&n!==zone;n=n.parentElement){const c=getComputedStyle(n);ext+=(parseFloat(c.paddingBottom)||0)+(parseFloat(c.borderBottomWidth)||0)}

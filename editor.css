@@ -5276,3 +5276,7 @@ body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){displa
 #arbres .arbres-v2 .arbres-detail .detail-rond{width:68px;height:68px}
 #arbres .arbres-v2 .arbres-detail .detail-amelioration .detail-prix{zoom:.7}
 #arbres .arbres-v2>.especes-detail>.especes-place{align-items:center}
+/* v1.475 — Hors de la fiche d'un aventurier (« Vue joueur » du MJ), plus de bandeau coloré ni de barre d'XP au-dessus de la frise. */
+#arbres:not(.fiche-aventurier) .arbre-col-groupes:has(.arbre-frise)>.arbre-titre{display:none}
+/* La frise, cadrée au plus juste, peut déborder de sa boîte : son fond (celui de sa colonne) ne recouvre plus le bord du cadre. */
+#arbres .arbre-roue.arbre-frise{background:transparent}

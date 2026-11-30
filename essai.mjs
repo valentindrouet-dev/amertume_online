@@ -321,6 +321,16 @@ try{
     const ia=P.querySelector('.t-dmg .stat-ico').getBoundingClientRect(),ib=P.querySelector('.t-def .stat-ico').getBoundingClientRect();
     return {meme:!!a&&!!b&&st(a)===st(b),sansEcu:!P.querySelector('.t-def .ecu'),icones:Math.abs(ia.height-ib.height)<1,a:a&&st(a),b:b&&st(b)}});
    dit(r.absent||(r.meme&&r.sansEcu&&r.icones),'barre d’action : Dégâts et DEF à la même police, taille, graisse et contour, icônes de même hauteur',JSON.stringify(r))}
+  // v1.475 : la Cellule à Plasma sur le quart bas droit du médaillon, ses dés centrés sur 45° ; « Vue joueur » sans bandeau au-dessus de la frise.
+  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));if(!a)return {absent:true};const pm=plasmaMax,role=a.role,o={};
+    const mesure=n=>{plasmaMax=x=>x===a?n:pm(x);a.plasma=n;pick(actors.indexOf(a));render();const c=document.getElementById('cellule-plasma'),b=document.querySelector('.map-panel>.barre-actions>.portrait-actif>.pa-billes');
+     if(!c||!b||c.parentElement!==b.parentElement)return null;const o0=b.getBoundingClientRect(),e=(o0.left+o0.right)/2,f=(o0.top+o0.bottom)/2;
+     return [...c.children].map(d=>{const q=d.getBoundingClientRect(),x=(q.left+q.right)/2-e,y=(q.top+q.bottom)/2-f,t=document.elementFromPoint((q.left+q.right)/2,(q.top+q.bottom)/2);return [Math.round(Math.atan2(y,x)*180/Math.PI),t===d]})};
+    o.deux=mesure(2);o.trois=mesure(3);plasmaMax=pm;a.role=role;render();
+    showPage('table');openArbresClasse((catalog.classes||[])[0]&&catalog.classes[0].name||'Gardien');await new Promise(ok=>setTimeout(ok,150));const v=[...document.querySelectorAll('#arbres button')].find(b=>/Vue joueur/.test(b.textContent));
+    if(v){v.click();await new Promise(ok=>setTimeout(ok,200));o.bandeau=[...document.querySelectorAll('#arbres .arbre-col-groupes:has(.arbre-frise)>.arbre-titre')].every(t=>getComputedStyle(t).display==='none');v.click()}else o.bandeau=true;arbresDialog.close();return o});
+   const ok=a=>!!a&&a.every(([g,dessus])=>g>=15&&g<=75&&dessus)&&Math.abs(a.reduce((s,[g])=>s+g,0)/a.length-45)<=3;
+   dit(r.absent||(ok(r.deux)&&ok(r.trois)&&r.bandeau),'Plasma sur le quart bas droit du médaillon, centré ; pas de bandeau au-dessus de la frise en vue joueur',JSON.stringify(r))}
   // v1.474 : bulle d'un objet commun au gris de son bouton ; appui long sur une pièce forgée : la forge, qui la retouche sur place ; frise à deux colonnes au plus.
   {const r=await p.evaluate(async()=>{const o={},h=actors.find(x=>x.hero);showPage('table');
     const base=items().find(x=>x&&!x.forge&&x.category==='armor'&&rareteDe(x)==='commun'),ax=base&&normaliseAffixes(catalog.affixes).filter(x=>!x.classe&&affixeVaSur(x,base,0));if(!base||!ax||ax.length<2)return {absent:true};
