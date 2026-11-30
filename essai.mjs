@@ -321,6 +321,12 @@ try{
     const ia=P.querySelector('.t-dmg .stat-ico').getBoundingClientRect(),ib=P.querySelector('.t-def .stat-ico').getBoundingClientRect();
     return {meme:!!a&&!!b&&st(a)===st(b),sansEcu:!P.querySelector('.t-def .ecu'),icones:Math.abs(ia.height-ib.height)<1,a:a&&st(a),b:b&&st(b)}});
    dit(r.absent||(r.meme&&r.sansEcu&&r.icones),'barre d’action : Dégâts et DEF à la même police, taille, graisse et contour, icônes de même hauteur',JSON.stringify(r))}
+  // v1.476 : onglet Talents d'un aventurier qui a un Bonus et une espèce : la fenêtre ne défile pas ; améliorations deux par ligne ; talents d'espèce en carrés deux par deux.
+  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const esp=a.espece;a.espece='humain';showPage('table');arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,400));
+    const D=arbresDialog,o={defile:D.scrollHeight-D.clientHeight};const am=[...D.querySelectorAll('.detail-amelioration')].map(x=>x.getBoundingClientRect());
+    o.deuxParLigne=am.length<2||Math.abs(am[0].top-am[1].top)<2;const sq=[...D.querySelectorAll('.especes-detail .arbre-plan>.arbre-noeud .arbre-rond')].map(x=>x.getBoundingClientRect());
+    o.carres=sq.every(q=>Math.abs(q.width-q.height)<1)&&(sq.length<4||Math.abs(sq[0].top-sq[1].top)<2&&sq[2].top>sq[0].bottom);o.n=sq.length;arbresDialog.close();if(esp===undefined)delete a.espece;else a.espece=esp;return o});
+   dit(r.absent||(r.defile<=1&&r.deuxParLigne&&r.carres&&r.n===4),'onglet Talents : la fenêtre ne défile pas ; améliorations deux par ligne ; espèce en carrés deux par deux',JSON.stringify(r))}
   // v1.475 : la Cellule à Plasma sur le quart bas droit du médaillon, ses dés centrés sur 45° ; « Vue joueur » sans bandeau au-dessus de la frise.
   {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));if(!a)return {absent:true};const pm=plasmaMax,role=a.role,o={};
     const mesure=n=>{plasmaMax=x=>x===a?n:pm(x);a.plasma=n;pick(actors.indexOf(a));render();const c=document.getElementById('cellule-plasma'),b=document.querySelector('.map-panel>.barre-actions>.portrait-actif>.pa-billes');

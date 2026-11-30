@@ -562,3 +562,12 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif>.cellule-plasma{posit
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.cellule-plasma[hidden]{display:none}
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.cellule-plasma>.de-plasma{position:absolute;width:22px;height:22px;margin:0;border-radius:6px;transform:translate(-50%,-50%);box-sizing:border-box}
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.cellule-plasma>.de-plasma::after{inset:6px}
+/* v1.476 — Talents d'espèce en carrés, au bouton de leur type (comme la frise). */
+body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud .arbre-rond{border:0!important;border-radius:11%!important;box-shadow:none!important;background:url(img/ui/kit-btn-autre.webp) center/100% 100% no-repeat!important}
+body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud.t-act .arbre-rond{background-image:url(img/ui/kit-btn-action.webp)!important}
+body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud.t-mait .arbre-rond{background-image:url(img/ui/kit-btn-maitrise.webp)!important}
+body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud.t-mvt .arbre-rond{background-image:url(img/ui/kit-btn-mouvement.webp)!important}
+body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud.t-reac .arbre-rond{background-image:url(img/ui/kit-btn-reaction.webp)!important}
+body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud.t-abon .arbre-rond{background-image:url(img/ui/kit-btn-bonus.webp)!important}
+body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud.t-pass .arbre-rond{background-image:url(img/ui/kit-btn-passif.webp)!important}
+body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud.verrou .arbre-rond{filter:grayscale(1);opacity:.55}

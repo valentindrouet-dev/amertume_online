@@ -7405,7 +7405,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
     const bout=niveauA>=g2?d:niveauA>=g1?RC+(d-2*RC)*fait/N:0;if(bout>0)seg(0,bout,'cran');if(bout<d)seg(bout,d,'cran gris')};
 
    if(ARBRE_FRISE){const ligne=(x1,y1,x2,y2,cls)=>{const l=document.createElementNS(NS,'line');[['x1',x1],['y1',y1],['x2',x2],['y2',y2]].forEach(([k,v])=>l.setAttribute(k,v.toFixed(1)));l.setAttribute('class',cls);svg.append(l)};
-    const o=sh({x:INIT_F,y:0}),xa=o.x+D.centre/2+4,xb=sh({x:finF+10,y:0}).x;
+    const o=sh({x:INIT_F,y:0}),xa=o.x+D.centre/2+4,xb=sh({x:(plans.length&&plans[plans.length-1].F?plans[plans.length-1].F.cx+PAS_F/2+DF/2+16:finF+10),y:0}).x; // v1.476 : la ligne s'arrête juste après les dernières places
     // L'or jusqu'au dernier palier ouvert, et une part du suivant à proportion des Marques dépensées ; le reste en gris.
     let dore=xa;for(let i=0;i<plans.length;i++){const q=plans[i],cx=sh(q.c0).x;if(niveauA>=q.g){dore=cx;continue}
      if(i)dore+=(cx-dore)*partPalier(plans[i-1].g,q.g);break}
@@ -10007,6 +10007,8 @@ function arbreSansDefilement(){const D=arbresDialog;if(!D.open||!arbresTaille||a
  if(zone&&(arbresOnglet==='inventaire'||arbresOnglet==='statistiques'||arbresOnglet==='stats')){const cs=getComputedStyle(D),bas=fixe-(parseFloat(cs.paddingBottom)||0)-8-(parseFloat(cs.borderBottomWidth)||0),h=bas-(zone.getBoundingClientRect().top-D.getBoundingClientRect().top+D.scrollTop);
   zone.style.height=Math.max(200,Math.floor(h))+'px';if(arbresOnglet==='inventaire')cadreInventaire();else cadreStatsVie(zone,arbresOnglet==='stats'?'.fiche-onglet':'.vie-stats')}
  else if(zone&&arbresOnglet!=='bonus'){try{if(!cadreRoue(zone))reduitArbre(zone)}catch(e){}
+  // v1.476 : si la fenêtre défile encore (une police chargée après coup, un en-tête plus haut), la frise se recadre d'autant plus petite.
+  try{const trop=D.scrollHeight-D.clientHeight;if(trop>1&&zone.querySelector('.arbre-frise')){arbresCible=fixe-trop;cadreRoue(zone);arbresCible=fixe}}catch(e){arbresCible=fixe}
   // Le bloc de l'arbre et son panneau descendent jusqu'au bas de la fenêtre, comme le sphérier.
   if(v2){const cs=getComputedStyle(D),bas=fixe-(parseFloat(cs.paddingBottom)||0)-8-(parseFloat(cs.borderBottomWidth)||0),h=bas-(v2.getBoundingClientRect().top-D.getBoundingClientRect().top+D.scrollTop);
    if(h>v2.offsetHeight)v2.style.minHeight=Math.floor(h)+'px'}}
