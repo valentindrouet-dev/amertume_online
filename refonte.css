@@ -192,9 +192,7 @@ body.ui-refonte .barre-actions:not(.adverse)>.portrait-actif>.pa-billes{display:
  /* v1.451 : Dégâts et DEF à gauche de la jauge, icônes de 40 px, chiffre cerné comme sur la fiche. */
  body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres{flex:none;display:flex;gap:2px;margin:0;align-items:center}
  body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-ico{width:40px;height:40px}
- body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile .ecu{width:30px;height:36px}
- body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile.avec-icone strong{font-size:27px}
- body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile .ecu b{font-size:20px}
+ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile.avec-icone strong{font-size:24px}
  body.ui-refonte .portrait-actif .pa-pv{min-width:90px}
  /* Les deux rangées (voir tailleRondsBarre, index.html) : les boutons des deux groupes deviennent ceux de la barre ; un retour à la ligne (::after)
     sépare la première de la seconde. 7 px sous le trait, 7 px entre les rangées, 12 px au-dessus du bord : rien ne se touche. Les deux rangées, réparties, commencent et finissent au même endroit. */
