@@ -321,6 +321,11 @@ try{
     const ia=P.querySelector('.t-dmg .stat-ico').getBoundingClientRect(),ib=P.querySelector('.t-def .stat-ico').getBoundingClientRect();
     return {meme:!!a&&!!b&&st(a)===st(b),sansEcu:!P.querySelector('.t-def .ecu'),icones:Math.abs(ia.height-ib.height)<1,a:a&&st(a),b:b&&st(b)}});
    dit(r.absent||(r.meme&&r.sansEcu&&r.icones),'barre d’action : Dégâts et DEF à la même police, taille, graisse et contour, icônes de même hauteur',JSON.stringify(r))}
+  // v1.473 : compteur de PV — la barre « / » à part, entière dans la jauge ; la boîte du texte ne rogne plus.
+  {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();const t=document.querySelector('.map-panel>.barre-actions .pa-pv .lifebar-text');if(!t)return {absent:true};
+    const s=t.querySelector('.pv-sep'),l=t.closest('.lifebar').getBoundingClientRect(),b=s&&s.getBoundingClientRect();
+    return {sep:!!s&&s.textContent==='/',dedans:!!b&&b.top>=l.top&&b.bottom<=l.bottom,visible:getComputedStyle(t).overflow==='visible',texte:t.textContent}});
+   dit(r.absent||(r.sep&&r.dedans&&r.visible),'compteur de PV : la barre « / » entière dans la jauge, rien de rogné',JSON.stringify(r))}
   // v1.472 : inventaire aux boutons de rareté ; plus de titres Tour de combat / Combattants / Points de vie ; « Tour ennemi » lance l'IA, même éteinte ; appui long = éditeur de l'objet.
   {const r=await p.evaluate(async()=>{const o={},h=actors.find(x=>x.hero);showPage('table');if(!enCombat())document.getElementById('start-combat').click();render();
     o.titres=['#titre-tour','main.layout>.stack>.panel:has(>#actors)>h2','#pv-panel>.eyebrow'].every(q=>{const x=document.querySelector(q);return !x||getComputedStyle(x).display==='none'});

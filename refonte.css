@@ -548,3 +548,9 @@ body.ui-refonte #arbres.fiche-aventurier :is(.sac-carte,.place)>.gear-carre.r-in
 body.ui-refonte #arbres.fiche-aventurier :is(.sac-carte,.place)>.gear-carre.r-rare{background-image:url(img/ui/kit-objet-bleu.webp)}
 body.ui-refonte #arbres.fiche-aventurier :is(.sac-carte,.place)>.gear-carre.r-mystique{background-image:url(img/ui/kit-objet-violet.webp)}
 body.ui-refonte #arbres.fiche-aventurier :is(.sac-carte,.place)>.gear-carre.r-epique{background-image:url(img/ui/kit-objet-orange.webp)}
+/* v1.473 — Compteur de PV : en Killam, les chiffres s'impriment 2 px au-dessus du milieu de leur boîte (encre 0 à 16 sur 20) et la barre « / »
+   déborde de 3 px en haut et 5 en bas : les chiffres descendent de 2 px (le cœur ne bouge pas), la barre passe aux 3/4, relevée de 2 px, et
+   rien n'est plus rogné par la boîte du texte. */
+body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv .lifebar-text{overflow:visible;translate:0 2px}
+body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv .lifebar-text .pv-ico{translate:0 -2px}
+body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv .lifebar-text .pv-sep{font-size:.75em;translate:0 -2px;margin:0 2px}
