@@ -5243,3 +5243,9 @@ html body.ui-refonte .portrait-actif>.pa-billes>.pt.vide{background:url(img/ui/k
 .arbre-roue.arbre-frise>.frise-ajout:hover{opacity:1;background:color-mix(in srgb,#c99a3c 10%,transparent)}
 .arbre-roue.arbre-frise>.arbre-place-groupe{position:absolute}
 .arbre-roue.arbre-frise>.arbre-place-groupe>.frise-retire{position:absolute;z-index:4;top:-8px;right:-8px;width:22px;height:22px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--red,#b8352f);font:700 12px/20px system-ui;cursor:pointer;opacity:.8}
+/* v1.466 — Frise : le ✕ d'une pièce posé sur la roue, au coin de la pièce ; plus de barre d'outils ; la pastille du niveau de l'aventurier. */
+.arbre-roue.arbre-frise>.frise-retire{position:absolute;z-index:5;transform:translate(-50%,-50%);width:24px;height:24px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--red,#b8352f);font:700 12px/22px system-ui;cursor:pointer;box-shadow:0 1px 3px #0003}
+.arbre-roue.arbre-frise>.frise-retire:hover{border-color:var(--red,#b8352f)}
+.arbre-roue.arbre-frise .arbre-outils{display:none!important}
+.arbre-roue.arbre-frise>.frise-niveau-a{position:absolute;z-index:4;transform:translate(-50%,-50%);display:inline-flex;align-items:baseline;gap:4px;padding:5px 14px;border:3px solid #fff;border-radius:999px;background:#c99a3c;color:#fff;box-shadow:0 1px 4px #0005}
+.arbre-roue.arbre-frise>.frise-niveau-a small{font:700 15px/1 system-ui}.arbre-roue.arbre-frise>.frise-niveau-a b{font:900 28px/1 'Killam',system-ui}

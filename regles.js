@@ -94,7 +94,7 @@ REGLES_SECTIONS.push(
  // 2. Les dés.
  ()=>rgSection('des','Les dés',RG.act,'🎲','Tous les dés sont des d6. Leur <b>couleur</b> dit ce qu’ils font. Une arme compte au plus <b>12 dés</b> de chaque couleur.',rgDes()),
  // 3. L'attaque.
- ()=>rgSection('attaque','Résoudre une attaque',RG.rouge,'⚔','On lance la réserve de l’arme, puis on lit les dés dans cet ordre.',
+ ()=>rgSection('attaque','Résoudre une attaque',RG.rouge,'⚔','On lance la réserve des armes — un aventurier frappe de <b>toutes ses armes équipées</b> à la fois, un seul bouton d’Attaque, tous leurs dés : au contact s’il tient une arme de contact, sinon à distance —, puis on lit les dés dans cet ordre.',
   rgEl('div','rg-grille',
    rgCarte(RG.pass,'1. Les dés Légers doublés',rgEl('p','','Un dé Léger qui a la face d’un autre dé s’en va.')),
    rgCarte(RG.rouge,'2. Échec',rgEl('p','',rgHtml('<b>Deux 1</b> ou plus (hors dés Mortels et violets) : <b>échec</b>, rien ne porte.')),rgCalcul(rgDe(0,1),rgDe(2,1),'→','Échec')),
@@ -167,7 +167,7 @@ REGLES_SECTIONS.push(
   rgEtats(),
   rgEl('div','rg-grille',
    // v1.099 : l'Armure avec son icône, celle de {armure}.
-   (c=>{const h=c.querySelector('.rg-carte-titre'),ic=typeof iconeArmure==='function'?iconeArmure():null;if(h&&ic){ic.classList.add('rg-armure-ic');h.prepend(ic,' ')}return c})(rgCarte(RG.pass,'Armure',rgEl('p','','Des points pris après le Blindage et avant les PV. Tombe à la fin du combat.'))),
+   (c=>{const h=c.querySelector('.rg-carte-titre'),ic=typeof iconeArmure==='function'?iconeArmure():null;if(h&&ic){ic.classList.add('rg-armure-ic');h.prepend(ic,' ')}return c})(rgCarte(RG.pass,'Armure',rgEl('p','','Des points pris après le Blindage et avant les PV. Tombe à la fin du combat, et au Soin du MJ, avec la Nécrose.'))),
    rgCarte(RG.mait,'Radiance',rgEl('p','','Le surplus d’un soin radiant monte les PV max. Perdue à la Nécrose, au Poison et au repos.')))),
  // 8. Les aventuriers.
  ()=>rgSection('aventuriers','Les aventuriers',RG.vert,'🧝','Un aventurier a sa VIE, son Endurance, ses Dégâts, ses PV et ses compétences.',

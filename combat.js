@@ -184,9 +184,11 @@ function gearAttacks(actor,items){
   const uneMain=seules.filter(w=>weaponHands(w)===1).flatMap(w=>Array(exemplaires(w)).fill(w)),paire=uneMain.length>=2?uneMain.slice(0,2):null;
   const variantes=[];seules.forEach(w=>{if(!paire||!paire.includes(w))variantes.push(attaque([w],'contact'));else if(w===paire[0])variantes.push(attaque(paire,'contact'))});
   return variantes.concat([...new Set(distance)].map(w=>attaque([w],'distance')),lancers.map(lance))}
- const sorties=[];if(contact.length)sorties.push(attaque(contact,'contact'));if(distance.length)sorties.push(attaque(distance,'distance'));
+ /* v1.467 : un aventurier frappe de toutes ses armes à la fois — un seul bouton, tous les dés : au contact s'il tient une arme de
+    contact (l'arme de lancer s'y manie), sinon à distance. Seule, une arme de lancer garde son lancer. */
+ const lot=[...contact,...distance,...armes.filter(w=>w.ranged===true&&w.lancer===true&&w.invention!==true)],sorties=[];
+ if(lot.length)sorties.push(!contact.length&&!distance.length&&lancers.length===1?lance(lancers[0]):attaque(lot,contact.length?'contact':'distance'));
  if(inventions.length)sorties.push({...attaque(inventions,inventions.some(w=>w.ranged===true)?'distance':'contact',true),invention:true});
- lancers.forEach(w=>sorties.push(lance(w)));
  return sorties}
 /* Une attaque de fiche — l'attaque spéciale d'un adversaire — peut poser une affliction,
    tout comme une arme. On lui donne la même forme qu'à une attaque d'équipement, « etats »,

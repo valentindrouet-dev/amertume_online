@@ -7318,11 +7318,12 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
      if(q.g>1&&q.centre)R[ligneArbreDe(q.centre)].push({centre:true}); // v1.465 : plus de place « centre » vide, incomprise, dans la frise
      q.hors.forEach(([l],k)=>R[l].push({hors:k}));
      // v1.465 : chez le MJ, la place « + » est la dernière de sa rangée, posée comme les autres (plus de chevauchement).
-     if(mj&&!q.masque)['gros','moyen'].forEach(l=>{if(q.P[l].length<8)R[l].push({ajout:true})});
-     // Debout, chaque rangée est une seule file, l'une sous l'autre ; couchée, deux de front.
-     const w=FRISE_VERTICALE?Math.max(R.gros.length,R.moyen.length,1)*PAS_F+40:Math.max(Math.min(2,R.gros.length),Math.min(2,R.moyen.length),1)*PAS_F+40;q.F={cx:finF+w/2,w,R};q.c0={x:finF+w/2,y:0};finF+=w})}
-   const enF=(q,l,f)=>{const n=q.F.R[l].length,j=q.F.R[l].findIndex(f);if(FRISE_VERTICALE)return {x:q.F.cx+(j-(n-1)/2)*PAS_F,y:Y_F[l]};const e=Math.floor(j/2),dans=Math.min(2,n-2*e);
-    return {x:q.F.cx+((j%2)-(dans-1)/2)*PAS_F,y:Y_F[l]+(l==='gros'?-1:1)*e*ETAGE_F}};
+     /* v1.466 — Chaque rangée est une grille à deux places de front le long de la ligne, qui gagne une colonne vers l'extérieur toutes
+        les deux places. Chez le MJ, la place libre de la colonne entamée et la colonne suivante portent les « + » : à gauche et à droite des talents, jamais dessous. */
+     if(mj&&!q.masque)['gros','moyen'].forEach(l=>{const n=R[l].length;for(let at=n;at<2*Math.ceil(n/2)+2&&at<8;at++)R[l].push({ajout:true,at})});
+     const w=2*PAS_F+40;q.F={cx:finF+w/2,w,R};q.c0={x:finF+w/2,y:0};finF+=w})}
+   const enF=(q,l,f)=>{const R=q.F.R[l],i=R.findIndex(f),j=i>=0&&Number.isInteger(R[i].at)?R[i].at:i,e=Math.floor(j/2);
+    return {x:q.F.cx+((j%2)-.5)*PAS_F,y:Y_F[l]+(l==='gros'?-1:1)*e*ETAGE_F}};
    const slotF=(q,l,k)=>enF(q,l,e=>e.k===k),horsF=(q,k,l)=>enF(q,l,e=>e.hors===k);
    const centreF=q=>q.g===1?{x:INIT_F,y:0}:enF(q,q.F.R.gros.some(e=>e.centre)?'gros':'moyen',e=>e.centre),ligneCentreF=q=>q.g===1?'centre':q.F.R.gros.some(e=>e.centre)?'gros':'moyen';
    // Le cadre : tout ce qui se pose, arcs des améliorations compris (d'un côté ou de l'autre des ronds).
@@ -7346,7 +7347,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
    const partPalier=(g1,g2)=>a?Math.max(0,Math.min(1,(niveauPaliers(a)-g1)/((g2-g1)||1))):1;
    // v1.451 : ✕ — le talent quitte l'arbre (il reste au catalogue), sa place reste, vide. v1.453 : sans case vide posée ailleurs ; le talent initial aussi.
    const retireFrise=(el,t)=>{const b=document.createElement('button');b.type='button';b.className='frise-retire';b.textContent='✕';b.title='Retirer « '+(t.name||'ce talent')+' » de l’arbre (il reste au catalogue)';b.setAttribute('aria-label',b.title);
-    b.draggable=false;b.onclick=e=>{e.stopPropagation();e.preventDefault();if(retireDeLArbre(t))arbreChange()};(el.querySelector('.arbre-rond')||el).append(b)};
+    void b;el._retire=()=>{if(retireDeLArbre(t))arbreChange()};el._retireTitre='Retirer « '+(t.name||'ce talent')+' » de l’arbre (il reste au catalogue)'};
    const pose=(el,p,cls,x)=>{el.classList.add('roue-'+cls);if(x.cache)el.classList.add('hors-limite-mj');el.style.left=p.x+'px';el.style.top=p.y+'px';roue.append(el)};
    /* En placement libre, chez le MJ : un rond se prend et se pose où l'on veut ; près d'un autre centre, il change de palier ;
       lâché sur un centre, il reprend sa place du gabarit. Un clic sans bouger l'ouvre, comme avant. */
@@ -7383,25 +7384,30 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
     let dore=xa;for(let i=0;i<plans.length;i++){const q=plans[i],cx=sh(q.c0).x;if(niveauA>=q.g){dore=cx;continue}
      if(i)dore+=(cx-dore)*partPalier(plans[i-1].g,q.g);break}
     if(plans.length&&niveauA>=plans[plans.length-1].g)dore=xb;
+    /* v1.466 : la ligne se dore jusqu'au niveau de l'aventurier, marqué d'une pastille pleine : entre deux paliers, à proportion des niveaux ;
+       au-delà du dernier, dans sa colonne (dix niveaux pour la traverser). */
+    if(a&&plans.length){const n=niveauPaliers(a),deb=q=>q.g===1?xa:sh(q.c0).x-q.F.w/2,fin=sh({x:finF,y:0}).x;let x=xa;
+     for(let i=0;i<plans.length;i++){const q=plans[i],s=plans[i+1];if(n<q.g)break;x=s?deb(q)+(deb(s)-deb(q))*Math.min(1,(n-q.g)/(s.g-q.g)):deb(q)+(fin-deb(q))*Math.min(1,(n-q.g)/10)}
+     dore=Math.max(xa,Math.min(xb,x));const pn=document.createElement('span');pn.className='arbre-niveau-pastille frise-niveau-a';pn.innerHTML='<small>Niv.</small><b>'+n+'</b>';pn.title='Niveau actuel de '+a.name;pn.style.left=dore+'px';pn.style.top=o.y+'px';roue.append(pn)}
     if(dore>xa)ligne(xa,o.y,dore,o.y,'frise-axe');if(dore<xb)ligne(dore,o.y,xb,o.y,'frise-axe gris');
     // v1.457 : plus de flèche au bout de la ligne.
     plans.forEach((q,i)=>{const cx=sh(q.c0).x;
      if(i<plans.length-1){const xs=cx+q.F.w/2;ligne(xs,o.y-180,xs,o.y+184,'frise-sep')}
      // L'accolade de chaque rangée, de son premier talent à son dernier, la pointe vers la ligne.
-     [['gros',-1],['moyen',1]].forEach(([l,s])=>{const n=q.F.R[l].filter(e=>!e.ajout).length;if(!n)return;const p1=sh(enF(q,l,(e,j)=>j===0)),p2=sh(enF(q,l,(e,j)=>j===(FRISE_VERTICALE?n-1:Math.min(1,n-1))));let xl=p1.x,xr=p2.x;if(xr-xl<DF*.6){xl-=DF*.3;xr+=DF*.3} // v1.455 : les bras finissent au milieu des talents
+     [['gros',-1],['moyen',1]].forEach(([l,s])=>{const n=q.F.R[l].filter(e=>!e.ajout).length;if(!n)return;const p1=sh(enF(q,l,(e,j)=>j===0)),p2=sh(enF(q,l,(e,j)=>j===Math.min(1,n-1)));let xl=p1.x,xr=p2.x;if(xr-xl<DF*.6){xl-=DF*.3;xr+=DF*.3} // v1.455 : les bras finissent au milieu des talents
       const ya=o.y+s*(l==='gros'?-Y_F.gros-DF/2-34:Y_F.moyen-DF/2-8),yt=o.y+s*24,ym=(ya+yt)/2,r=Math.min(14,(xr-xl)/4),c=(xl+xr)/2,f=v=>v.toFixed(1); // v1.465 : la pointe au milieu de ses talents
       const b=document.createElementNS(NS,'path');b.setAttribute('d','M'+f(xl)+' '+f(ya)+' Q'+f(xl)+' '+f(ym)+' '+f(xl+r)+' '+f(ym)+' L'+f(c-r)+' '+f(ym)+' Q'+f(c)+' '+f(ym)+' '+f(c)+' '+f(yt)+' Q'+f(c)+' '+f(ym)+' '+f(c+r)+' '+f(ym)+' L'+f(xr-r)+' '+f(ym)+' Q'+f(xr)+' '+f(ym)+' '+f(xr)+' '+f(ya));
       b.setAttribute('class','frise-accolade');svg.append(b)})});
     // v1.465 : plus de suppression d'un palier entier.
     /* v1.463 — Chez le MJ, au bout de chaque rangée, une place en pointillés « + » : un clic ajoute une place (8 au plus). Une place vide
        porte un ✕ : un clic la retire, les talents d'après remontent d'un cran. (Plus de boutons + et − qu'on ne comprenait pas.) */
-    if(mj)plans.forEach(q=>{if(q.masque)return;[['gros',-1],['moyen',1]].forEach(([l])=>{const n=0;if(!q.F.R[l].some(e=>e.ajout))return;
-     const pp=sh(enF(q,l,e=>e.ajout));void n;
+    if(mj)plans.forEach(q=>{if(q.masque)return;[['gros',-1],['moyen',1]].forEach(([l])=>q.F.R[l].filter(e=>e.ajout).forEach(A=>{
+     const pp=sh(enF(q,l,e=>e===A)),autres=q.F.R[l].filter(e=>!e.ajout&&!Number.isInteger(e.k)).length;
      const b=document.createElement('button');b.type='button';b.className='frise-ajout';b.textContent='+';b.title='Ajouter une place '+(l==='gros'?'(Action, Mouvement, Réaction)':'(Passif, Action bonus)');b.setAttribute('aria-label',b.title);
-     b.style.left=pp.x+'px';b.style.top=pp.y+'px';b.onclick=e2=>{e2.stopPropagation();posePlaces(q.g,l,q.P[l].length+1);arbreChange()};roue.append(b)})})}
+     b.style.left=pp.x+'px';b.style.top=pp.y+'px';b.onclick=e2=>{e2.stopPropagation();posePlaces(q.g,l,Math.max(q.P[l].length+1,A.at+1-autres));arbreChange()};roue.append(b)}))})}
     // Le ✕ d'une place vide : la place s'en va.
     const retireVide=(el,q,l,k)=>{const b=document.createElement('button');b.type='button';b.className='frise-retire frise-retire-place';b.textContent='✕';b.title='Retirer cette place';b.setAttribute('aria-label',b.title);
-     b.onclick=e=>{e.stopPropagation();e.preventDefault();retirePlace(q,l,k)};(el.querySelector('.arbre-rond')||el).append(b)};
+     void b;el._retire=()=>retirePlace(q,l,k);el._retireTitre='Retirer cette place';el._retireCls=' frise-retire-place'};
     const retirePlace=(q,l,k)=>{const T=q.P[l],v=T[k];T.forEach((t,j)=>{if(t&&j>k&&!estVide(t))t.ordreArbre=j-1});posePlaces(q.g,l,T.length-1);if(v&&estVide(v))supprimeRondVide(v);else arbreChange()};
    plans.forEach((x,i)=>{const g=x.g,c0=sh(x.c0);
     // Le chemin : de centre en centre, le niveau à mi-chemin (pas au premier) ; après le dernier, en pointillés vers le niveau suivant.
@@ -7429,6 +7435,12 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
    /* v1.461 — La frise, de haut en bas : tout ce qui vient d'être posé de gauche à droite est transposé (x ↔ y) — le talent initial en haut,
       la ligne qui descend, les Actions, Mouvements et Réactions à gauche, les Passifs et Actions bonus à droite. Le contenu de chaque
       pièce ne tourne pas ; le dessin (ligne, accolades, séparations) est transposé d'un bloc. FRISE_VERTICALE à false rend la frise couchée. */
+   /* v1.466 : le ✕ d'un talent ou d'une place est posé sur la roue, au coin haut droit de sa pièce — hors de la pièce glissable, son clic
+      ne se perd plus (Safari) ; et plus de petite barre d'outils décalée. */
+   if(ARBRE_FRISE&&mj)[...roue.children].filter(el=>el._retire).forEach(el=>{const g=el.classList.contains('roue-centre')?D.centre:DF,d=g/2-4,x=parseFloat(el.style.left),y=parseFloat(el.style.top);
+    const b=document.createElement('button');b.type='button';b.className='frise-retire'+(el._retireCls||'');b.textContent='✕';b.title=el._retireTitre;b.setAttribute('aria-label',b.title);
+    // Debout, la frise se transpose ensuite : le décalage est donné transposé, pour finir en haut à droite.
+    b.style.left=(x+(FRISE_VERTICALE?-d:d))+'px';b.style.top=(y+(FRISE_VERTICALE?d:-d))+'px';b.onclick=e=>{e.stopPropagation();e.preventDefault();el._retire()};roue.append(b)});
    if(ARBRE_FRISE&&FRISE_VERTICALE){[...roue.children].forEach(el=>{if(el===svg)return;const l=el.style.left,t=el.style.top;if(l||t){el.style.left=t;el.style.top=l}});
     roue.style.width=H+'px';roue.style.height=W+'px';svg.setAttribute('viewBox','0 0 '+H+' '+W);svg.style.width=H+'px';svg.style.height=W+'px';
     const g=document.createElementNS(NS,'g');g.setAttribute('transform','matrix(0 1 1 0 0 0)');[...svg.childNodes].filter(n=>n.nodeName!=='defs').forEach(n=>g.append(n));svg.append(g);roue.classList.add('frise-verticale')}

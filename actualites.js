@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.467","d":"2026-11-30","t":"Arbre en grille, Attaque unique, Soin complet"},
 {"v":"1.466","d":"2026-11-30","t":"Dégâts et DEF à la même taille"},
 {"v":"1.465","d":"2026-11-30","t":"Arbre : files régulières, plus de chevauchements"},
 {"v":"1.464","d":"2026-11-30","t":"Plus de révélations au journal, Dégâts et DEF uniformes"},

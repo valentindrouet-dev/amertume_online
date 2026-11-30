@@ -49,18 +49,16 @@ const bete={hero:false,def:4,weapons:['e','e'],armures:['ar'],attacks:[{name:'Gr
 assert.deepEqual(gearApi.attackChoices(bete,ARSENAL).map(x=>x.name),['Épée ×2','Griffes','Souffle']);   // Un adversaire : deux armes à une main frappent ensemble (v0.611).
 assert.deepEqual(gearApi.attackChoices({...bete,weapons:['e','d']},ARSENAL).map(x=>x.name),['Épée + Dague','Griffes','Souffle']);   // Deux armes différentes aussi.
 assert.deepEqual(gearApi.attackChoices({...bete,hero:true,weapons:['e','d']},ARSENAL).map(x=>x.name),['Épée + Dague','Griffes','Souffle']);   // Un aventurier les tient ensemble.
-// Les armes d'une même portée font une seule attaque, dés cumulés ; contact et distance
-// ne se cumulent pas — la rapière et l'arc font deux boutons, le contact d'abord.
+// v1.467 : un aventurier frappe de toutes ses armes, dés cumulés, un seul bouton ; au contact s'il en tient une de contact.
 const PANOPLIE=[{id:'rap',name:'Rapière',category:'weapon',hands:1,dice:{white:2}},
  {id:'arc',name:'Arc court',category:'weapon',ranged:true,dice:{red:2}},
  {id:'dag',name:'Dague',category:'weapon',hands:1,dice:{bone:1}},
  {id:'hache',name:'Hache lourde',category:'weapon',hands:2,dice:{black:3}}];
 assert.deepEqual(gearApi.attackChoices({weapons:['rap','arc'],attacks:[]},PANOPLIE)
- .map(x=>x.name+'/'+x.range),['Rapière/contact','Arc court/distance']);
-assert.deepEqual(gearApi.attackChoices({weapons:['arc','rap'],attacks:[]},PANOPLIE).map(x=>x.name),['Rapière','Arc court']);
+ .map(x=>x.name+'/'+x.range),['Rapière + Arc court/contact']);
+assert.deepEqual(gearApi.attackChoices({weapons:['arc','rap'],attacks:[]},PANOPLIE).map(x=>x.name),['Rapière + Arc court']);
 assert.deepEqual(gearApi.attackChoices({weapons:['arc'],attacks:[]},PANOPLIE).map(x=>x.name+'/'+x.range),['Arc court/distance']);
-assert.deepEqual(gearApi.gearAttacks({weapons:['rap','arc']},PANOPLIE)[0].dice,{white:2,red:0,bone:0,blue:0,green:0,black:0,yellow:0,purple:0});
-assert.deepEqual(gearApi.gearAttacks({weapons:['rap','arc']},PANOPLIE)[1].dice.red,2);
+assert.deepEqual(gearApi.gearAttacks({weapons:['rap','arc']},PANOPLIE)[0].dice,{white:2,red:2,bone:0,blue:0,green:0,black:0,yellow:0,purple:0});
 assert.deepEqual(gearApi.attackChoices({weapons:['rap','dag'],attacks:[]},PANOPLIE)
  .map(x=>x.name),['Rapière + Dague']);                       // Deux mains libres : une seule attaque.
 assert.equal(gearApi.gearAttacks({weapons:['hache','hache']},PANOPLIE)[0].dice.black,6); // Deux exemplaires cumulent.
@@ -263,9 +261,9 @@ assert.equal(gearApi.defenseOf({hero:false,def:4},ARSENAL),4);
  const {gearAttacks}=require('./combat.js');
  const items=[{id:'e',name:'Épée',category:'weapon',hands:1,dice:{white:1},logo:'weapon_epee'},{id:'d',name:'Dague',category:'weapon',hands:1,dice:{white:1}},{id:'a',name:'Arc',category:'weapon',hands:2,ranged:true,dice:{white:1},logo:'weapon_arc'}];
  const att=gearAttacks({weapons:['e','e','d','a']},items);
- assert.equal(att.length,2);assert.deepEqual(att[0].logos,['weapon_epee','weapon_epee']);   // Deux épées : deux logos, croisés.assert.equal(att[0].dice.white,3);
- assert.deepEqual(att[1].logos,['weapon_arc']);assert.equal(att[1].range,'distance');
- assert.deepEqual(gearAttacks({weapons:['a','e']},items).map(x=>x.logos),[['weapon_epee'],['weapon_arc']]);
+ assert.equal(att.length,1);assert.deepEqual(att[0].logos,['weapon_epee','weapon_epee']);   // Deux épées : deux logos, croisés.assert.equal(att[0].dice.white,3);
+ assert.equal(att[0].range,'contact');
+ assert.deepEqual(gearAttacks({weapons:['a','e']},items).map(x=>x.logos),[['weapon_epee','weapon_arc']]);
  assert.deepEqual(gearAttacks({weapons:['d','e']},items)[0].logos,['weapon_epee']);
  assert.deepEqual(gearAttacks({weapons:['d']},items)[0].logos,[]);
  // Deux armes à logo : les deux logos, dans l'ordre d'équipement, pour que le bouton les croise.
@@ -1688,8 +1686,8 @@ assert.ok(src.includes("const libelle=at.gear&&a.hero?'Attaque':(at.name||'Attaq
  &&!C.TALENTS_CODES.orbes.attaque,'le bouton d’attaque dit « Attaque », le talent qui frappe montre ses dés');
 /* L'Onde d'un camp lève les états avec les blessures, et prend aussi celui qui n'a rien perdu
    mais porte une affliction — empoisonné au complet, il restait sur le carreau. */
-assert.ok(page.includes("const soignes=actors.filter(a=>(hero?duCoteTroupe(a):campDe(a)==='adverse')&&!estMort(a)&&(a.hp<a.max||statesOf(a).length));")
- &&page.includes("soignes.forEach(a=>{if(a.hp<a.max)rendus++;a.hp=a.max;setState(a,'Coma',false);")&&page.includes("if(typeof reposer==='function')reposer(a,'long');else a.usages={};   // l'Onde vaut un repos long")
+assert.ok(page.includes("const soignes=actors.filter(a=>(hero?duCoteTroupe(a):campDe(a)==='adverse')&&!estMort(a)&&(a.hp<a.max||statesOf(a).length||armureDe(a)||necroseDe(a)));")
+ &&page.includes("soignes.forEach(a=>{leveArmureNecrose(a);if(a.hp<a.max)rendus++;a.hp=a.max;setState(a,'Coma',false);")&&page.includes("if(typeof reposer==='function')reposer(a,'long');else a.usages={};   // l'Onde vaut un repos long")
  &&page.includes("' remis d’aplomb'+(rendus?' : PV au complet':'')+(leves?(rendus?', ':' : ')+'états levés':'')+'.'")
  &&!page.includes('const blesses=actors.filter'),'l’Onde du camp lève les états, même sans blessure');
 /* La jauge de PV est un fil, et le même pour tous les socles — l'actif n'y fait rien. */
@@ -6106,8 +6104,9 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
 {const C=require('./combat.js'),page=fs.readFileSync('index.html','utf8'),src=fs.readFileSync('editor.js','utf8');
  const items=[{id:'jav',name:'Javelot',category:'weapon',ranged:true,lancer:true,hands:1,dice:{white:1,red:1}},{id:'epee',name:'Épée',category:'weapon',ranged:false,hands:1,dice:{white:1}},
   {id:'arc',name:'Arc',category:'weapon',ranged:true,hands:2,dice:{white:2}},{id:'fl',name:'Flèches',category:'ammo',munDe:'red'}];
- const ch=C.attackChoices({hero:true,weapons:['epee','jav'],munitionId:'fl'},items),j=ch.find(x=>x.lancer==='jav');
- assert.ok(j&&j.range==='distance'&&j.munition===null&&j.dice.red===1&&ch.find(x=>x.range==='contact').name==='Épée','le javelot : son bouton, à distance, sans munition');
+ const ch=C.attackChoices({hero:true,weapons:['epee','jav'],munitionId:'fl'},items),j=C.attackChoices({hero:true,weapons:['jav'],munitionId:'fl'},items)[0];
+ assert.ok(j&&j.lancer==='jav'&&j.range==='distance'&&j.munition===null&&j.dice.red===1,'le javelot seul : lancé, à distance, sans munition');
+ assert.ok(ch.length===1&&ch[0].name==='Épée + Javelot'&&ch[0].range==='contact'&&!ch[0].lancer&&ch[0].dice.white===2&&ch[0].dice.red===1,'v1.467 : épée et javelot, un seul bouton au contact, tous les dés');
  assert.ok(C.attackChoices({hero:false,weapons:['jav']},items).some(x=>x.lancer==='jav'),'un adversaire lance aussi');
  assert.ok(page.includes("const lancer=activeAttack(a).lancer||null,lanceAuContact=!!lancer&&vises.every(j=>contactsDe(a).includes(actors[j]));")
   &&page.includes("if(o){retirerInventaire(a,o);if(b)ajouterInventaire(b,o)}")&&page.includes("porteeForcee=null;"),'lancée, elle passe à la cible ; au contact, elle reste');
@@ -6173,7 +6172,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
  assert.ok(src.includes("function profilDuModele(m){return {template:m.id,")&&src.includes("gouverne.forEach(k=>{a[k]=neuf[k]});"),'le modèle ne gouverne que son profil');
  // v1.010 : la fin du combat se juge sur toutes les pages de l'appareil qui tient la partie.
  assert.ok(!page.includes("if([...document.body.classList].some(c=>c.startsWith('page-')))return;\n if(adversairesDebout()>0)")&&page.includes('setInterval(veilleCombat,1000);'),'la fin de combat se juge partout');
- assert.ok(page.includes("function hpDe(a,delta){if(delta>0&&estMort(a))return;")&&page.includes("&&!estMort(a)&&(a.hp<a.max||statesOf(a).length))")
+ assert.ok(page.includes("function hpDe(a,delta){if(delta>0&&estMort(a))return;")&&page.includes("&&!estMort(a)&&(a.hp<a.max||statesOf(a).length||armureDe(a)||necroseDe(a)))")
   &&page.includes("function reposCourt(a){if(estMort(a))return;")&&page.includes(":estMort(a)?a.name+' est mort : seul le MJ le ressuscite.'"),'un mort : ni soin, ni repos');}
 /* v0.504 — En combat, un test de compétence et l'ouverture d'un coffre coûtent l'Action ; coffres fins, ronds ou tournés,
    dupliqués, piège signalé au MJ, contenu au survol du MJ, invisibles hors de la vue de la troupe ; fiche à cases ; Clés. */

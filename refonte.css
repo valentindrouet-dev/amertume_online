@@ -540,3 +540,5 @@ body.ui-refonte .bulle[data-genre=savoir]:not(.bulle-joueurs):not(.bulle-satelli
 body.ui-refonte .bulle[data-genre=savoir]::after{background-image:url(img/ui/kit-bulle-pointe-savoir.webp)}
 /* v1.462 : dans la frise, le repère « ? » d'une place masquée garde le carré — plus de disque rond derrière. */
 body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.remplissage.masque-limite .arbre-rond::before{border-radius:11%;background:none}
+/* v1.467 : le bandeau dessiné a son intérieur de 47,5 à 94,5 px (milieu 71) ; la bande du portrait (41 + 54, milieu 68) le centrait sur son cadre : Dégâts, DEF et PV descendent de 3 px. */
+body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres,body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-pv{translate:0 3px}

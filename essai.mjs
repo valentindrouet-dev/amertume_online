@@ -261,12 +261,22 @@ try{
     const R=document.querySelector('#arbres .arbre-roue'),q=id=>{const e=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="'+id+'"] .arbre-rond');return e&&e.getBoundingClientRect()},I=q('ef-init'),G=q('ef-g10'),M=q('ef-m10'),o={};
     o.frise=!!R&&R.classList.contains('arbre-frise')&&R.classList.contains('frise-verticale');o.gauche=!!(I&&G&&M)&&I.bottom<G.top&&I.bottom<M.top;o.dessus=!!(I&&G)&&G.right<I.left+I.width/2;o.dessous=!!(I&&M)&&M.left>I.left+I.width/2;
     o.marque=!!document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="ef-init"] .sat-rangee .sat-marque');o.fleche=!!R&&!R.querySelector('.frise-fleche')&&R.querySelectorAll('.frise-accolade').length>=4;
+    // v1.467 : la pastille du niveau de l'aventurier, sur la ligne (entre l'initial et le palier 10 pour un niveau 1 à 9).
+    {const pn=R&&R.querySelector(':scope>.frise-niveau-a'),r=pn&&pn.getBoundingClientRect(),n=niveauPaliers(a);o.pastille=!!pn&&pn.textContent.includes(String(n))&&(n>=10||(r.top+r.height/2>I.bottom&&r.top<G.top))}
     arbresDialog.close();
     // v1.452 : un adversaire couvert ne frappe pas — un autre du camp du fuyard reste à son contact.
   // v1.451 : chez le MJ, + ajoute une place à la rangée, − retire la dernière vide, ✕ sort un talent de l'arbre.
     openArbresClasse('Gardien');await new Promise(ok=>setTimeout(ok,150));const pf0=JSON.stringify(catalog.placesFrise||{}),btn=()=>[...document.querySelectorAll('#arbres .frise-ajout')];o.mj=btn().length>=4&&!!document.querySelector('#arbres .frise-retire');
-    btn()[0].click();o.plus=Object.values(catalog.placesFrise||{}).includes(3);const xv=document.querySelector('#arbres .frise-retire-place');if(xv)xv.click();o.moins=!!xv&&Object.values(catalog.placesFrise||{}).includes(2)&&!Object.values(catalog.placesFrise||{}).includes(3);
-    const x=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="ef-g10"] .frise-retire');if(x)x.click();o.retire=!!(catalog.talents.find(t=>t.id==='ef-g10')||{}).horsArbre;
+    // v1.467 : ni chevauchement entre talents, places et « + » ; un « + » à côté d'une pièce, sur sa rangée ; les ✕ sont sur la frise, cliquables (rien dessus).
+    {const rr=[...document.querySelectorAll('#arbres .arbre-roue>.arbre-noeud .arbre-rond,#arbres .arbre-roue>.arbre-place-groupe,#arbres .arbre-roue>.frise-ajout')].map(x=>x.getBoundingClientRect()).filter(r=>r.width);
+     o.chevauche=rr.some((a,i)=>rr.some((b,j)=>j>i&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1));
+     const pl=[...document.querySelectorAll('#arbres .arbre-roue>.frise-ajout')].map(x=>x.getBoundingClientRect()),pi=[...document.querySelectorAll('#arbres .arbre-roue>.arbre-noeud .arbre-rond')].map(x=>x.getBoundingClientRect());
+     o.aCote=pl.some(p=>pi.some(r=>Math.abs(r.top+r.height/2-p.top-p.height/2)<2&&Math.abs(r.left-p.left)>p.width));
+     const X=[...document.querySelectorAll('#arbres .arbre-roue>.frise-retire')];o.xHors=X.length>0&&!document.querySelector('#arbres .arbre-noeud .frise-retire');
+     o.xDessus=X.every(b=>{b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return t===b});if(o.chevauche||!o.aCote||!o.xHors||!o.xDessus||!o.pastille)o.plus=false}
+    btn()[0].click();o.plus=o.plus!==false&&Object.values(catalog.placesFrise||{}).includes(3);const xv=document.querySelector('#arbres .arbre-roue>.frise-retire-place');if(xv)xv.click();o.moins=!!xv&&Object.values(catalog.placesFrise||{}).includes(2)&&!Object.values(catalog.placesFrise||{}).includes(3);
+    const x=(()=>{const n=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="ef-g10"] .arbre-rond');if(!n)return null;const c=n.getBoundingClientRect();let m=null,d=1e9;
+     n.closest('.arbre-roue').querySelectorAll(':scope>.frise-retire').forEach(b=>{const r=b.getBoundingClientRect(),dd=Math.hypot(r.left+r.width/2-c.right,r.top+r.height/2-c.top);if(dd<d){d=dd;m=b}});return d<c.width/3?m:null})();if(x)x.click();o.retire=!!(catalog.talents.find(t=>t.id==='ef-g10')||{}).horsArbre;
     // v1.453 : un palier s'ouvre au niveau ; la case générale « Talents libres ».
     o.niveau=palierOuvert({hero:true,xp:0},[])===1&&GROUPES_ARBRE.join()==='1,10,20'&&palierOuvert({hero:true,xp:seuilsXp()[9]||99999},[])===10;
     o.palierX=!document.querySelector('#arbres .frise-palier-x');
@@ -309,6 +319,13 @@ try{
     const ia=P.querySelector('.t-dmg .stat-ico').getBoundingClientRect(),ib=P.querySelector('.t-def .stat-ico').getBoundingClientRect();
     return {meme:!!a&&!!b&&st(a)===st(b),sansEcu:!P.querySelector('.t-def .ecu'),icones:Math.abs(ia.height-ib.height)<1,a:a&&st(a),b:b&&st(b)}});
    dit(r.absent||(r.meme&&r.sansEcu&&r.icones),'barre d’action : Dégâts et DEF à la même police, taille, graisse et contour, icônes de même hauteur',JSON.stringify(r))}
+  // v1.467 : Dégâts, DEF et PV centrés sur l'intérieur dessiné du bandeau (milieu à 71 px des 192 de la barre) ; Soin et camp à 100 % lèvent Armure et Nécrose.
+  {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();const B=document.querySelector('.map-panel>.barre-actions'),P=B&&B.querySelector('.portrait-actif');if(!P||!P.querySelector('.pa-chiffres'))return {absent:true};
+    const rb=B.getBoundingClientRect(),e=rb.height/192,m=rb.top+71*e,ec=s=>{const x=P.querySelector(s).getBoundingClientRect();return Math.round((x.top+x.height/2-m)*10)/10};
+    const o={dmg:ec('.t-dmg'),def:ec('.t-def'),pv:ec('.pa-pv')};h.armure=3;h.necrose=0;appliqueNecrose(h,2);h.hp=1;
+    const b=[...document.querySelectorAll('#hp-buttons button')].find(x=>x.textContent==='Soin');markOnly(actors.indexOf(h));b.click();o.soin=[armureDe(h),necroseDe(h),h.hp===h.max];
+    h.armure=2;appliqueNecrose(h,2);remettreCamp(true);o.camp=[armureDe(h),necroseDe(h),h.hp===h.max];return o});
+   dit(r.absent||([r.dmg,r.def,r.pv].every(v=>Math.abs(v)<=1.5)&&r.soin.join()==='0,0,true'&&r.camp.join()==='0,0,true'),'barre d’action : Dégâts, DEF et PV centrés dans le bandeau ; Soin et 100 % lèvent Armure et Nécrose',JSON.stringify(r))}
   // v1.448 : un état posé joue sa planche sur le socle, une seule fois.
   {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};setState(e,'Poison',false);vfxRecents.clear();
     const n=()=>document.querySelectorAll('#floaters .vfx-etat-poison').length,n0=n();o.res=infligeEtat(e,'Poison');o.une=n()-n0;setState(e,'Poison',false);setState(e,'Poison',true);o.double=n()-n0;
