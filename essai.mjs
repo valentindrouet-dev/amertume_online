@@ -327,6 +327,11 @@ try{
     o.deuxParLigne=am.length<2||Math.abs(am[0].top-am[1].top)<2;const sq=[...D.querySelectorAll('.especes-detail .arbre-plan>.arbre-noeud .arbre-rond')].map(x=>x.getBoundingClientRect());
     o.carres=sq.every(q=>Math.abs(q.width-q.height)<1)&&(sq.length<4||Math.abs(sq[0].top-sq[1].top)<2&&sq[2].top>sq[0].bottom);o.n=sq.length;arbresDialog.close();if(esp===undefined)delete a.espece;else a.espece=esp;return o});
    dit(r.absent||(r.defile<=1&&r.deuxParLigne&&r.carres&&r.n===4),'onglet Talents : la fenêtre ne défile pas ; améliorations deux par ligne ; espèce en carrés deux par deux',JSON.stringify(r))}
+  // v1.480 : le cercle de l'adversaire ciblé, dans la barre d'action, à la couleur de son type.
+  {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x));if(!h||!e)return {absent:true};const t0=e.type,v0=e.vu,c0=h.cibles,o={};showPage('table');e.vu=true;
+    ['solitaire','boss','alpha','standard'].forEach(t=>{e.type=t;h.cibles=[e.id];pick(actors.indexOf(h));render();const f=document.querySelector('.map-panel>.barre-actions .pa-focus');o[t]=f?getComputedStyle(f).backgroundImage.replace(/.*kit-focus-?/,'').replace(/\.webp.*/,''):'absent'});
+    if(t0===undefined)delete e.type;else e.type=t0;e.vu=v0;h.cibles=c0;render();return o});
+   dit(r.absent||Object.values(r).includes('absent')||(r.solitaire==='solitaire'&&r.boss==='boss'&&r.alpha==='alpha'&&r.standard==='gris'),'barre d’action : le cercle de l’adversaire ciblé à la couleur de son type',JSON.stringify(r))}
   // v1.479 : barème des Marques — 1 par niveau ; talent 1, amélioration 1 ou 2 (au choix du MJ), maîtrise et premier talent d'Action gratuits ; remboursement une fois ; prix cachés au joueur.
   {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero),cl=(catalog.classes||[])[0];if(!a||!cl)return {absent:true};const o={},garde={role:a.role,talents:a.talents,pal:a.paliersTalents,xp:a.xp,b:a.baremeMarques},n0=catalog.talents.length;
     const b={famille:cl.name,voie:'',effet:'',params:{},effects:'Essai.',couts:[7],paliers:{},prerequis:'',liens:[]},autres=catalog.talents.filter(t=>t&&cleClasse(t.famille||'')===cleClasse(cl.name));autres.forEach(t=>{t._hors=t.horsArbre;t.horsArbre=true});
@@ -357,8 +362,8 @@ try{
     o.deux=mesure(2);o.trois=mesure(3);plasmaMax=pm;a.role=role;render();
     showPage('table');openArbresClasse((catalog.classes||[])[0]&&catalog.classes[0].name||'Gardien');await new Promise(ok=>setTimeout(ok,150));const v=[...document.querySelectorAll('#arbres button')].find(b=>/Vue joueur/.test(b.textContent));
     if(v){v.click();await new Promise(ok=>setTimeout(ok,200));o.bandeau=[...document.querySelectorAll('#arbres .arbre-col-groupes:has(.arbre-frise)>.arbre-titre')].every(t=>getComputedStyle(t).display==='none');v.click()}else o.bandeau=true;arbresDialog.close();return o});
-   const ok=a=>!!a&&a.every(([g,dessus])=>g>=15&&g<=75&&dessus)&&Math.abs(a.reduce((s,[g])=>s+g,0)/a.length-45)<=3;
-   dit(r.absent||(ok(r.deux)&&ok(r.trois)&&r.bandeau),'Plasma sur le quart bas droit du médaillon, centré ; pas de bandeau au-dessus de la frise en vue joueur',JSON.stringify(r))}
+   const ok=a=>!!a&&a.every(([g,dessus])=>g>=105&&g<=165&&dessus)&&Math.abs(a.reduce((s,[g])=>s+g,0)/a.length-135)<=3; // v1.480 : quart bas gauche
+   dit(r.absent||(ok(r.deux)&&ok(r.trois)&&r.bandeau),'Plasma sur le quart bas gauche du médaillon, centré ; pas de bandeau au-dessus de la frise en vue joueur',JSON.stringify(r))}
   // v1.474 : bulle d'un objet commun au gris de son bouton ; appui long sur une pièce forgée : la forge, qui la retouche sur place ; frise à deux colonnes au plus.
   {const r=await p.evaluate(async()=>{const o={},h=actors.find(x=>x.hero);showPage('table');
     const base=items().find(x=>x&&!x.forge&&x.category==='armor'&&rareteDe(x)==='commun'),ax=base&&normaliseAffixes(catalog.affixes).filter(x=>!x.classe&&affixeVaSur(x,base,0));if(!base||!ax||ax.length<2)return {absent:true};

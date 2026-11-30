@@ -557,7 +557,7 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv .lifebar-text 
 /* v1.474 — La bulle d'une pièce à la couleur exacte de son bouton (kit-objet-*) : fond et bord pris au bouton, commune comprise, en gris. */
 body.ui-refonte .bulle[data-genre=commun]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=commun]>.bulles-paliers>.talent-detail{border-image-source:url(img/ui/kit-bulle-commun.webp)!important}
 body.ui-refonte .bulle[data-genre=commun]::after{background-image:url(img/ui/kit-bulle-pointe-commun.webp)}
-/* v1.475 — La Cellule à Plasma sur le quart bas droit du médaillon (placeCellule), centrée sur le même point que les billes des PA/PM. */
+/* v1.475 — La Cellule à Plasma sur le quart bas gauche du médaillon (placeCellule), centrée sur le même point que les billes des PA/PM. */
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.cellule-plasma{position:absolute;left:-98.5px;top:55px;width:0;height:0;display:block;padding:0;margin:0;border:0;background:none;box-shadow:none;z-index:2}
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.cellule-plasma[hidden]{display:none}
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.cellule-plasma>.de-plasma{position:absolute;width:22px;height:22px;margin:0;border-radius:6px;transform:translate(-50%,-50%);box-sizing:border-box}
@@ -571,3 +571,8 @@ body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud.t-reac .arbre-r
 body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud.t-abon .arbre-rond{background-image:url(img/ui/kit-btn-bonus.webp)!important}
 body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud.t-pass .arbre-rond{background-image:url(img/ui/kit-btn-passif.webp)!important}
 body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud.verrou .arbre-rond{filter:grayscale(1);opacity:.55}
+/* v1.480 — Le cercle de l'adversaire ciblé (ou à portée), dans la barre d'action, à la couleur de son type : solitaire rouge, boss violet,
+   élite (alpha) doré ; standard, gris (déjà là). */
+body.ui-refonte .portrait-actif .pa-focus.type-solitaire{background-image:url(img/ui/kit-focus-solitaire.webp)}
+body.ui-refonte .portrait-actif .pa-focus.type-boss{background-image:url(img/ui/kit-focus-boss.webp)}
+body.ui-refonte .portrait-actif .pa-focus.type-alpha{background-image:url(img/ui/kit-focus-alpha.webp)}
