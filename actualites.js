@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.471","d":"2026-11-30","t":"Chiffres affinés, journal sans titre, dégâts cumulés"},
 {"v":"1.470","d":"2026-11-30","t":"Outils de la carte dans les menus, filtres du journal"},
 {"v":"1.469","d":"2026-11-30","t":"Fenêtres de la Table au cadre à fleuron"},
 {"v":"1.468","d":"2026-11-30","t":"Journal en texte, vue des joueurs, onglets"},

@@ -5251,3 +5251,5 @@ html body.ui-refonte .portrait-actif>.pa-billes>.pt.vide{background:radial-gradi
 body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){display:none!important}
 /* v1.468 — Onglets au-dessus de la barre d'action : la ressource de classe (Plasma) toujours à gauche, les états au milieu, le mouvement à droite. */
 .barre-onglets>.o-ressource{order:-1}.barre-onglets>.o-etats{order:0}.barre-onglets>.o-mvt{order:1}
+/* v1.471 — Plus de titre « Journal de combat » au-dessus du journal. */
+.journal-panel>.journal-title{display:none}

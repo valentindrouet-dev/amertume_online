@@ -535,3 +535,9 @@ body.ui-refonte main.layout .journal-chat .journal-filtre img{width:18px;height:
 body.ui-refonte main.layout #journal-filtres:not(:has(>button:not([hidden]))){display:none}
 /* v1.470 — Vue des joueurs : les outils de la carte quittent la barre brune pour la barre noire des menus (placeBarreCarte). */
 body.ui-refonte.vue-joueurs main.layout .map-panel>.mapbar{position:fixed;z-index:300;left:auto;right:var(--bc-r,180px);top:var(--bc-t,62px);bottom:auto;width:auto;max-width:none;margin:0;padding:0;border:0;border-image:none;background:none;filter:none;transform:none;translate:none}
+/* v1.471 — Barre d'action : le contour des chiffres des Dégâts et de la DEF s'affine (5 → 3,5 px, moitié visible), et le compteur de PV prend
+   la même police (Killam 900, blanc) et le même contour. */
+body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile.avec-icone strong{-webkit-text-stroke-width:3.5px}
+body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv .lifebar-text{font:900 20px/1 'Killam',system-ui;letter-spacing:0;color:#fff;-webkit-text-stroke:3.5px #1d1a16;paint-order:stroke fill;text-shadow:none}
+/* Sans titre, le journal descend sous le fleuron. */
+body.ui-refonte main.layout>.stack>.panel.journal-panel{padding-top:14px}

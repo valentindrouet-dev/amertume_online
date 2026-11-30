@@ -321,9 +321,17 @@ try{
     const ia=P.querySelector('.t-dmg .stat-ico').getBoundingClientRect(),ib=P.querySelector('.t-def .stat-ico').getBoundingClientRect();
     return {meme:!!a&&!!b&&st(a)===st(b),sansEcu:!P.querySelector('.t-def .ecu'),icones:Math.abs(ia.height-ib.height)<1,a:a&&st(a),b:b&&st(b)}});
    dit(r.absent||(r.meme&&r.sansEcu&&r.icones),'barre d’action : Dégâts et DEF à la même police, taille, graisse et contour, icônes de même hauteur',JSON.stringify(r))}
+  // v1.471 : dégâts identiques coup sur coup sur un même combattant cumulés ; pas de titre au journal ; PV à la police et au contour des Dégâts.
+  {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero),J=document.getElementById('journal'),n0=J.children.length,o={};
+    log('⁅Ronces⁆ blesse '+h.name+' : 2 dégâts + ⸢Saignée⸣.',{ton:'degats'});log('⁅Ronces⁆ blesse '+h.name+' : 1 dégât + ⸢Saignée⸣.',{ton:'degats'});const l=J.lastElementChild;
+    o.cumul=l._brut==='⁅Ronces⁆ blesse '+h.name+' : 3 dégâts + ⸢Saignée⸣.'&&J.children.length===n0+1;log('⁅Ronces⁆ blesse '+h.name+' : 1 dégât.',{ton:'degats'});o.autre=J.children.length===n0+2;
+    J.lastElementChild.remove();J.lastElementChild.remove();const t=document.querySelector('.journal-panel>.journal-title');o.titre=!t||getComputedStyle(t).display==='none';
+    pick(actors.indexOf(h));render();const a=document.querySelector('.map-panel>.barre-actions .pa-chiffres .t-dmg strong'),b=document.querySelector('.map-panel>.barre-actions .pa-pv .lifebar-text');
+    const st=e=>{const c=getComputedStyle(e);return [c.fontFamily,c.fontWeight,c.webkitTextStrokeWidth,c.webkitTextStrokeColor,c.color].join('|')};o.pv=!a||!b||st(a)===st(b);o.trait=a?getComputedStyle(a).webkitTextStrokeWidth:null;return o});
+   dit(r.cumul&&r.autre&&r.titre&&r.pv&&r.trait==='3.5px','journal : dégâts identiques cumulés, autres à part, sans titre ; barre : PV à la police et au contour (3,5 px) des Dégâts',JSON.stringify(r))}
   // v1.469 : les fenêtres de la Table portent le cadre à fleuron (kit-fenetre) ; leur titre laisse le fleuron à gauche.
   {const r=await p.evaluate(()=>{showPage('table');const P=[...document.querySelectorAll('main.layout>.stack:is(.left,.right)>.panel')].filter(x=>x.offsetWidth&&!document.body.classList.contains('journal-translucide'));
-    return P.map(x=>{const t=x.querySelector(':scope>:is(.turn-head,h2,.eyebrow)'),r=x.getBoundingClientRect(),c=t&&(t.querySelector('.eyebrow')||t);let g=null;if(c){const rg=document.createRange();rg.selectNodeContents(c);g=Math.round(rg.getBoundingClientRect().left-r.left)}
+    return P.map(x=>{const t=x.querySelector(':scope>:is(.turn-head,h2,.eyebrow)'),r=x.getBoundingClientRect(),c=t&&t.offsetParent&&(t.querySelector('.eyebrow')||t);let g=null;if(c){const rg=document.createRange();rg.selectNodeContents(c);g=Math.round(rg.getBoundingClientRect().left-r.left)}
      return {cadre:getComputedStyle(x).borderImageSource.includes('kit-fenetre'),titre:g}})});
    dit(r.length>=3&&r.every(x=>x.cadre&&(x.titre===null||x.titre>=40)),'Table : fenêtres au cadre à fleuron, titre à droite du fleuron',JSON.stringify(r))}
   // v1.468 : onglets de la barre d'action — Plasma à gauche, états au milieu, mouvement à droite ; un PA/PM dépensé laisse un vide noir ; vue des joueurs sans Tour de combat ni Combattants.
