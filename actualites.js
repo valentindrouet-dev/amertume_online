@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.463","d":"2026-11-30","t":"Arbre : ✕ sous Safari, places + et ✕"},
 {"v":"1.462","d":"2026-11-30","t":"Repère « ? » carré dans l'arbre"},
 {"v":"1.461","d":"2026-11-30","t":"Arbre de talents de haut en bas"},
 {"v":"1.460","d":"2026-11-30","t":"Coût en PM sous Analyser"},

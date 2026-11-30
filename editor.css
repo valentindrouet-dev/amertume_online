@@ -5238,3 +5238,8 @@ html body.ui-refonte .portrait-actif>.pa-billes>.pt.vide{background:url(img/ui/k
 /* v1.458 : plus de jetons des cibles au bout des bulles d'action ; la cible d'un geste bénéfique, cernée de vert. */
 .bulle-cibles{display:none!important}
 #map-view .token.vise-survol.vise-allie{box-shadow:0 0 0 1.5px color-mix(in srgb,#3d7a5b 85%,#fff),0 0 8px 2px color-mix(in srgb,#3d7a5b 55%,transparent),0 0 16px 5px color-mix(in srgb,#3d7a5b 25%,transparent)!important}
+/* v1.463 : la place « + » au bout d'une rangée de la frise, et le ✕ d'une place vide (aussi sur la place elle-même, hors d'un talent). */
+.arbre-roue.arbre-frise>.frise-ajout{position:absolute;z-index:2;transform:translate(-50%,-50%);width:84px;height:84px;padding:0;border:2px dashed color-mix(in srgb,#c99a3c 55%,transparent);border-radius:11%;background:none;color:#c99a3c;font:300 34px/1 system-ui;cursor:pointer;opacity:.55}
+.arbre-roue.arbre-frise>.frise-ajout:hover{opacity:1;background:color-mix(in srgb,#c99a3c 10%,transparent)}
+.arbre-roue.arbre-frise>.arbre-place-groupe{position:absolute}
+.arbre-roue.arbre-frise>.arbre-place-groupe>.frise-retire{position:absolute;z-index:4;top:-8px;right:-8px;width:22px;height:22px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--red,#b8352f);font:700 12px/20px system-ui;cursor:pointer;opacity:.8}

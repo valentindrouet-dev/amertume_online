@@ -6896,6 +6896,8 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
  /* Le glisser-déposer du MJ : la source est le talent tiré, la cible dit où il va — une case vide, la
     case d'un autre talent (ils échangent), ou le bandeau d'une colonne. Ses lignes le suivent. */
  const glissable=(el,t)=>{if(!mj)return;el.draggable=true;
+  // v1.463 : un bouton dans un talent (✕) garde son clic — Safari lançait un glisser du talent à la place.
+  el.addEventListener('pointerdown',e=>{el.draggable=!(e.target.closest&&e.target.closest('button'))},true);el.addEventListener('pointerup',()=>{setTimeout(()=>{el.draggable=true},0)},true);
   el.addEventListener('dragstart',e=>{arbreGlisse=t.id;el.classList.add('tire');corps.classList.add('glisse');fermerBulle();
    try{e.dataTransfer.setData('text/plain',t.id);e.dataTransfer.effectAllowed='move'}catch(_){}});
   el.addEventListener('dragend',()=>{arbreGlisse=null;el.classList.remove('tire');corps.classList.remove('glisse')})};
@@ -7395,13 +7397,17 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
      b.onclick=async e=>{e.stopPropagation();const l=[...(q.centre?[q.centre]:[]),...q.P.gros,...q.P.moyen,...q.hors.map(h=>h[1])].filter(Boolean);
       if(l.some(t=>!estVide(t))&&!(typeof demander==='function'?await demander('Supprimer '+nom+' ? '+l.filter(t=>!estVide(t)).length+' talent(s) quittent l’arbre, sans être effacés du catalogue.'):confirm('Supprimer '+nom+' ?')))return;
       l.forEach(t=>{if(estVide(t)){const k=catalog.talents.indexOf(t);if(k>=0)catalog.talents.splice(k,1)}else retireDeLArbre(t)});posePlaces(q.g,'gros',0);posePlaces(q.g,'moyen',0);arbreChange()};roue.append(b)});
-    // Chez le MJ : + et − au bout de chaque rangée, pour ajouter une place ou retirer la dernière vide.
-    if(mj)plans.forEach(q=>{if(q.masque)return;[['gros',-1],['moyen',1]].forEach(([l])=>{const n=q.F.R[l].length,cx=sh(q.c0).x,y=sh({x:0,y:Y_F[l]}).y,x0=n?sh(enF(q,l,(e,j)=>j===Math.min(1,n-1))).x+DF/2+16:cx;
-     const bouton=(txt,dy,titre,agir)=>{const b=document.createElement('button');b.type='button';b.className='frise-place-btn';b.textContent=txt;b.title=titre;b.setAttribute('aria-label',titre);b.style.left=x0+'px';b.style.top=(y+dy)+'px';b.onclick=e=>{e.stopPropagation();agir()};roue.append(b)};
-     bouton('+',-13,'Ajouter une place '+(l==='gros'?'au-dessus':'en dessous')+' de la ligne',()=>{if(q.P[l].length>=8){note('Huit places au plus par rangée.');return}posePlaces(q.g,l,q.P[l].length+1);arbreChange()});
-     bouton('−',13,'Retirer la dernière place vide de cette rangée',()=>{const T=q.P[l];let k=-1;for(let j=T.length-1;j>=0;j--)if(!T[j]||estVide(T[j])){k=j;break}
-      if(k<0){note(T.length?'Toutes ces places sont prises : retire d’abord un talent (✕) pour libérer la sienne.':'Cette rangée n’a plus de place.');return}
-      const v=T[k];T.forEach((t,j)=>{if(t&&j>k&&!estVide(t))t.ordreArbre=j-1});posePlaces(q.g,l,T.length-1);if(v&&estVide(v))supprimeRondVide(v);else arbreChange()})})})}
+    /* v1.463 — Chez le MJ, au bout de chaque rangée, une place en pointillés « + » : un clic ajoute une place (8 au plus). Une place vide
+       porte un ✕ : un clic la retire, les talents d'après remontent d'un cran. (Plus de boutons + et − qu'on ne comprenait pas.) */
+    if(mj)plans.forEach(q=>{if(q.masque)return;[['gros',-1],['moyen',1]].forEach(([l])=>{const n=q.F.R[l].length;if(q.P[l].length>=8)return;
+     // La place qui viendrait après la dernière de la rangée (comme si elle en comptait une de plus).
+     const e=Math.floor(n/2),dans=Math.min(2,n+1-2*e),pp=sh({x:q.F.cx+((n%2)-(dans-1)/2)*PAS_F,y:Y_F[l]+(l==='gros'?-1:1)*e*ETAGE_F});
+     const b=document.createElement('button');b.type='button';b.className='frise-ajout';b.textContent='+';b.title='Ajouter une place '+(l==='gros'?'(Action, Mouvement, Réaction)':'(Passif, Action bonus)');b.setAttribute('aria-label',b.title);
+     b.style.left=pp.x+'px';b.style.top=pp.y+'px';b.onclick=e2=>{e2.stopPropagation();posePlaces(q.g,l,q.P[l].length+1);arbreChange()};roue.append(b)})})}
+    // Le ✕ d'une place vide : la place s'en va.
+    const retireVide=(el,q,l,k)=>{const b=document.createElement('button');b.type='button';b.className='frise-retire frise-retire-place';b.textContent='✕';b.title='Retirer cette place';b.setAttribute('aria-label',b.title);
+     b.onclick=e=>{e.stopPropagation();e.preventDefault();retirePlace(q,l,k)};(el.querySelector('.arbre-rond')||el).append(b)};
+    const retirePlace=(q,l,k)=>{const T=q.P[l],v=T[k];T.forEach((t,j)=>{if(t&&j>k&&!estVide(t))t.ordreArbre=j-1});posePlaces(q.g,l,T.length-1);if(v&&estVide(v))supprimeRondVide(v);else arbreChange()};
    plans.forEach((x,i)=>{const g=x.g,c0=sh(x.c0);
     // Le chemin : de centre en centre, le niveau à mi-chemin (pas au premier) ; après le dernier, en pointillés vers le niveau suivant.
     // v1.459 : le repère d'un palier à l'intersection, sur la séparation qui l'ouvre.
@@ -7422,7 +7428,8 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
     const ouF=(ligne,v,k)=>ARBRE_FRISE?slotF(x,ligne,k):autour(x.c0,v,ligne,x.G);
     ['gros','moyen'].forEach(ligne=>x.G[ligne].forEach((v,k)=>{const t=x.P[ligne][k],p=sh(ouF(ligne,v,k));
      // v1.323 : chez un aventurier, une place vide d'un palier visible garde sa bulle « ? », comme dans un palier masqué.
-     if(t)rond(ligne,t,ouF(ligne,v,k));else if(x.masque||!mj)pose(repere(ligne==='moyen'?'pass':'act'),p,ligne,x);else if(mj)pose(place(ligne,g,ligne,k),p,ligne,x)}));
+     if(t)rond(ligne,t,ouF(ligne,v,k));else if(x.masque||!mj)pose(repere(ligne==='moyen'?'pass':'act'),p,ligne,x);else if(mj){const pl=place(ligne,g,ligne,k);if(ARBRE_FRISE)retireVide(pl,x,ligne,k);pose(pl,p,ligne,x)}
+     if(t&&estVide(t)&&mj&&ARBRE_FRISE&&!x.masque){const el=roue.lastElementChild;if(el&&el.classList.contains('arbre-noeud'))retireVide(el,x,ligne,k)}}));
     x.hors.forEach(([ligne,t],k)=>rond(ligne,t,ARBRE_FRISE?horsF(x,k,ligne):dehors(x,i,k)))});
    /* v1.461 — La frise, de haut en bas : tout ce qui vient d'être posé de gauche à droite est transposé (x ↔ y) — le talent initial en haut,
       la ligne qui descend, les Actions, Mouvements et Réactions à gauche, les Passifs et Actions bonus à droite. Le contenu de chaque

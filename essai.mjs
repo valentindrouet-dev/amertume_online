@@ -264,8 +264,8 @@ try{
     arbresDialog.close();
     // v1.452 : un adversaire couvert ne frappe pas — un autre du camp du fuyard reste à son contact.
   // v1.451 : chez le MJ, + ajoute une place à la rangée, − retire la dernière vide, ✕ sort un talent de l'arbre.
-    openArbresClasse('Gardien');await new Promise(ok=>setTimeout(ok,150));const pf0=JSON.stringify(catalog.placesFrise||{}),btn=()=>[...document.querySelectorAll('#arbres .frise-place-btn')];o.mj=btn().length>=4&&!!document.querySelector('#arbres .frise-retire');
-    btn()[0].click();o.plus=Object.values(catalog.placesFrise||{}).includes(3);btn()[1].click();o.moins=Object.values(catalog.placesFrise||{}).includes(2)&&!Object.values(catalog.placesFrise||{}).includes(3);
+    openArbresClasse('Gardien');await new Promise(ok=>setTimeout(ok,150));const pf0=JSON.stringify(catalog.placesFrise||{}),btn=()=>[...document.querySelectorAll('#arbres .frise-ajout')];o.mj=btn().length>=4&&!!document.querySelector('#arbres .frise-retire');
+    btn()[0].click();o.plus=Object.values(catalog.placesFrise||{}).includes(3);const xv=document.querySelector('#arbres .frise-retire-place');if(xv)xv.click();o.moins=!!xv&&Object.values(catalog.placesFrise||{}).includes(2)&&!Object.values(catalog.placesFrise||{}).includes(3);
     const x=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="ef-g10"] .frise-retire');if(x)x.click();o.retire=!!(catalog.talents.find(t=>t.id==='ef-g10')||{}).horsArbre;
     // v1.453 : un palier s'ouvre au niveau ; la case générale « Talents libres ».
     o.niveau=palierOuvert({hero:true,xp:0},[])===1&&GROUPES_ARBRE.join()==='1,10,20'&&palierOuvert({hero:true,xp:seuilsXp()[9]||99999},[])===10;
