@@ -1751,7 +1751,7 @@ function bullesChiffres(a,tuiles){const quoi={vie:detailVie,endu:detailEndu,pv:d
 // v1.124 : l'XP du niveau en cours sur ce qu'il demande, puis ce qu'il reste avant le suivant.
 // v1.256 : plus de niveau — les Marques gagnées, et ce qu'il reste à gagner avant la suivante.
 function detailXp(a){const xp=Math.max(0,Math.trunc(Number(a&&a.xp))||0),f=n=>n.toLocaleString('fr-FR')+' XP';
- return [['Marques gagnées',String(marquesGagnees(a))],['Reste à gagner',f(XP_PAR_MARQUE-xp%XP_PAR_MARQUE)]]}
+ const d=xpDuNiveau(a);return [['Marques gagnées',String(marquesGagnees(a))],...(d.pour?[['Reste à gagner',f(d.pour-d.dans)]]:[])]}
 function calculAuSurvol(tuile,lignes){if(!tuile)return;
  const montre=()=>{const d=document.createElement('div');d.className='calcul-bulle';
   lignes().forEach(([k,v],i,t)=>{const r=document.createElement('div');r.className='calcul-ligne'+(i===0?' tete':i===t.length-1?' total':'');
@@ -7208,7 +7208,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
      cd.className='detail-amelioration'+(bonus?' detail-bonus':'')+(k>=n?' acquise':'')+(suivante?' achetable':'')+(!a?' editable':'');
      const l=document.createElement('p');l.className='detail-am-nom';const b=document.createElement('b');
      if(bonus){const xp=talentAuPalier(x,n);b.append(libelleBonusEl(paramsTalent(xp),{talent:xp}))}else{nomAccolades(b,xv.name);if(max>1)b.append(' '+CHIFFRES_PALIER[n])}
-     l.append(b);if(prix||view==='mj')l.append(pastilleCout(x,n,'detail-prix'+(k>=n?' paye':a&&prix>dispo?' trop-cher':'')))
+     l.append(b);if(talentDeClasse(x)?!a&&view==='mj'&&!arbresVueJoueur:prix||view==='mj')l.append(pastilleCout(x,n,'detail-prix'+(k>=n?' paye':a&&prix>dispo?' trop-cher':'')))
      cd.append(l);const tx=bonus?'':talentAuPalier(xv,n).effects||'';if(tx){const e=document.createElement('p');texteEnrichi(e,tx,nomsDeLArbre(x),a);cd.append(e)}
      // Un bonus : sa seule vignette, telle que le panneau la montre au survol de son rond.
      if(bonus){const xp=talentAuPalier(x,n),pb=paramsTalent(xp)||{},carac=pb.carac||'pv';
@@ -7225,8 +7225,8 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
    /* v1.222 — Plus d'arc segmenté pour les améliorations : une Marque par amélioration, en file contre le rond, du côté de ses
       arcs ; orange quand l'aventurier la tient, grise sinon. MARQUES_AMELIORATIONS à false rend les arcs. */
    const MARQUES_AMELIORATIONS=true;
-   if(ams.length&&ARBRE_FRISE){const boite=document.createElement('div');boite.className='sat-rangee';
-    ams.forEach(x=>{const on=tenu(x);boite.append(iconeMarque('sat-marque'+(on?' tenu':'')+(gris(x)?' gris':'')))});(el.querySelector('.arbre-rond')||el).append(boite);return}
+   // v1.479 : plus de Marques sous les talents de la frise.
+   if(ams.length&&ARBRE_FRISE)return;
    if(ams.length&&MARQUES_AMELIORATIONS){const n=ams.length,T=18,rM=Ro+3+T/2,pas=(T+3)/rM*deg,haut=180+(n-1)*pas/2;
     const boite=document.createElement('div');boite.className='arbre-satellites sat-marques';boite.style.width=boite.style.height=S+'px';
     ams.forEach((x,k)=>{let [px,py]=pt(haut-k*pas,rM);if(droite)px=S-px;const on=tenu(x),m=iconeMarque('sat-marque'+(on?' tenu':'')+(gris(x)?' gris':''));
@@ -7627,7 +7627,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
   if(t.flottant!==true){const prix=coutPalier(t,1),dispoT=a?xpDisponible(a,catalog.talents):Infinity;
    // Le prix sous le grand rond : le nom garde toute sa ligne, et le cartouche ne sort jamais du cadre.
    // Pris, son prix reste, en vert : de l'XP dépensée.
-   if(prix||view==='mj'){const pr=pastilleCout(t,1,'detail-prix detail-prix-rond'+(acquis?' paye':prix>dispoT?' trop-cher':''));rond.after(pr);const pile=document.createElement('span');pile.className='detail-gauche';pr.before(pile);pile.append(rond,pr)}
+   if(talentDeClasse(t)?false:prix||view==='mj'){const pr=pastilleCout(t,1,'detail-prix detail-prix-rond'+(acquis?' paye':prix>dispoT?' trop-cher':''));rond.after(pr);const pile=document.createElement('span');pile.className='detail-gauche';pr.before(pile);pile.append(rond,pr)}
    if(a){const ok=acquis||(!verrou&&!!el&&prix<=dispoT);tete.classList.add('cliquable',acquis?'acquise':ok?'achetable':'fermee');
    if(ok&&el&&el.agir){tete.tabIndex=0;tete.setAttribute('role','button');tete.onclick=()=>el.agir();
     tete.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tete.click()}}}}}
@@ -7666,7 +7666,8 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
       // Un nom long rapetisse, pour tenir sur sa ligne à côté de son prix.
       const L=String(b.textContent||'').length;if(L>18)b.style.fontSize=(L>26?14:L>22?15.5:16.5)+'px'}
      l.append(b);
-     if(prix||view==='mj')l.append(pastilleCout(x,n,'detail-prix'+(k>=n?' paye':a&&prix>dispo?' trop-cher':'')))
+     // v1.479 : le prix d'une amélioration de classe ne s'affiche plus ; le MJ qui édite la classe y choisit mineure (1) ou majeure (2).
+     if(talentDeClasse(x)?!a&&view==='mj'&&!arbresVueJoueur:prix||view==='mj')l.append(pastilleCout(x,n,'detail-prix'+(k>=n?' paye':a&&prix>dispo?' trop-cher':'')))
      if(mj&&n===1){const x2=document.createElement('button');x2.type='button';x2.className='detail-oter';x2.textContent='✕';x2.setAttribute('aria-label','Ôter');
       x2.onclick=e=>{e.stopPropagation();if(bonus){laisseCaseVide(x);const i=catalog.talents.indexOf(x);if(i>=0)catalog.talents.splice(i,1);actors.forEach(y=>{if(y.talents)y.talents=y.talents.filter(id=>id!==x.id)})}else videDeLArbre(x);arbreChange()};l.append(x2)}
      c.append(l);
@@ -9088,6 +9089,16 @@ const originalRender=render;render=function(){if(!loading&&synchronisePV())sched
  renderAttackChoices();scheduleSave()};
 // Les entrées éditées restent du texte, y compris dans les boutons de sélection.
 const rawLog=log;log=function(...args){rawLog(...args);scheduleSave()};
+/* v1.479 — Nouveau barème des Marques (1 par niveau ; talent 1, amélioration 1 ou 2) : chaque aventurier est remboursé une fois. Son arbre de
+   classe se vide — talents et améliorations —, sauf ce qui est gratuit : la maîtrise initiale et le premier talent d'Action, qu'il tient d'office.
+   Ses sphères du Bonus, ses talents d'espèce et de métier ne bougent pas. « baremeMarques » retient que c'est fait. */
+function rembourseArbres(){if(typeof actors==='undefined'||!catalog||!Array.isArray(catalog.talents)||!catalog.talents.length)return false;let fait=false;
+ actors.forEach(a=>{if(!a||a.hero!==true||a.baremeMarques===2)return;const classe=classeDuHeros(a);a.baremeMarques=2;fait=true;if(!classe)return;
+  const cle=cleClasse(classe),deLaClasse=t=>!!t&&t.spherier!==true&&cleClasse(t.famille||'')===cle;
+  const gratuits=catalog.talents.filter(t=>deLaClasse(t)&&!t.horsArbre&&(t.flottant===true||premierActeDeClasse(t))).map(t=>t.id);
+  a.talents=[...new Set([...(a.talents||[]).filter(id=>!deLaClasse(talent(id))),...gratuits])];a.paliersTalents=normalisePaliersActeur(a)});
+ if(fait&&typeof scheduleSave==='function')scheduleSave();return fait}
+{const r0=render;render=function(...x){try{rembourseArbres()}catch(e){}return r0(...x)}}
 // v1.125 : un socle en main, la sauvegarde locale attend le lâcher — le brouillard exploré l'appelait à chaque pas, et elle copie tout.
 let sauvegardeApresGeste=false;
 function finDeGesteSauve(){if(!sauvegardeApresGeste)return;sauvegardeApresGeste=false;scheduleSave()}
@@ -10006,7 +10017,7 @@ function arbreSansDefilement(){const D=arbresDialog;if(!D.open||!arbresTaille||a
  /* v1.477 : la hauteur réellement obtenue — une fenêtre du navigateur plus basse que la hauteur voulue la plafonne (max-height) ; c'est sur
     elle que tout se cale, sans quoi le contenu, calé sur la hauteur voulue, dépassait et la fenêtre défilait. */
  const vrai=Math.min(fixe,Math.round(D.getBoundingClientRect().height)||fixe);arbresCible=vrai;
- const zone=D.querySelector('.arbres-v2-arbre'),v2=zone&&zone.closest('.arbres-v2');if(v2)['min-height','height','grid-template-rows'].forEach(k=>v2.style.removeProperty(k));
+ const zone=D.querySelector('.arbres-v2-arbre'),v2=zone&&zone.closest('.arbres-v2');if(v2)['min-height','height','grid-template-rows'].forEach(k=>v2.style.removeProperty(k));D.style.removeProperty('--taille-talent');
  if(zone&&(arbresOnglet==='inventaire'||arbresOnglet==='statistiques'||arbresOnglet==='stats')){const cs=getComputedStyle(D),bas=vrai-(parseFloat(cs.paddingBottom)||0)-8-(parseFloat(cs.borderBottomWidth)||0),h=bas-(zone.getBoundingClientRect().top-D.getBoundingClientRect().top+D.scrollTop);
   zone.style.height=Math.max(200,Math.floor(h))+'px';if(arbresOnglet==='inventaire')cadreInventaire();else cadreStatsVie(zone,arbresOnglet==='stats'?'.fiche-onglet':'.vie-stats')}
  else if(zone&&arbresOnglet!=='bonus'){try{if(!cadreRoue(zone))reduitArbre(zone)}catch(e){}
@@ -10337,6 +10348,11 @@ function iconesFiche(a){const g=document.createElement('span');g.className='fich
    par l'éditeur : chez le MJ, un clic sur sa pastille l'ouvre en − / +, comme le prix d'un bonus ; un clic sur le chiffre la referme. */
 let coutEdite='';
 function pastilleCout(t,n,cls){const cle=t.id+'|'+n,prix=coutPalier(t,n);
+ /* v1.479 : dans l'arbre d'une classe, le prix suit le barème ; la pastille d'une amélioration, chez le MJ, bascule mineure (1) / majeure (2). */
+ if(talentDeClasse(t)){const pr=document.createElement('span');pr.className=cls+' cout-marque';remplitMarques(pr,prix);const b=document.createElement('b');b.textContent=String(prix);[...pr.childNodes].forEach(x=>{if(x.nodeType===3)x.remove()});pr.append(b);
+  if(view==='mj'&&estAmelioration(t)){pr.classList.add('cout-editable');pr.setAttribute('role','button');pr.tabIndex=0;pr.title=t.majeure===true?'Amélioration majeure : 2 Marques':'Amélioration mineure : 1 Marque';pr.setAttribute('aria-label',pr.title);pr.setAttribute('aria-pressed',String(t.majeure===true));
+   const bascule=e=>{e.stopPropagation();e.preventDefault();if(t.majeure===true)delete t.majeure;else t.majeure=true;arbreChange()};pr.onclick=bascule;pr.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')bascule(e)}}
+  return pr}
  if(view==='mj'&&coutEdite===cle){const d=document.createElement('div');d.className='die-pick cout-pick';d.style.setProperty('--teinte','#c99a3c');
   const i=document.createElement('i');i.className='die-sq';i.setAttribute('aria-hidden','true');i.append(iconeMarque('marque-ico'));
   const pose=v=>{const c=Array.isArray(t.couts)?[...t.couts]:[];while(c.length<n)c.push(0);c[n-1]=Math.max(0,Math.min(99,v));t.couts=c;arbreChange()};
@@ -10379,8 +10395,8 @@ const TEXTES_PUCES={vie:['Nombre de fois où vous pouvez tomber à 0 PV','À 0 P
  pa:['Points d’Action disponibles à chaque tour','Une Attaque ou un talent Action coûte 1 ou 2 PA','Rendus au début de votre tour, ceux non dépensés sont perdus'],
  pm:['Points de Mouvement disponibles à chaque tour','1 PM = 1 mouvement jusqu’à votre distance de Mouvement','Les talents de Mouvement coûtent aussi 1 PM','Rendus au début de votre tour, ceux non dépensés sont perdus'],
  metres:['Distance parcourue pour chaque PM dépensé','Quitter le contact d’un adversaire déclenche ses Dégâts d’Opportunité'],
- marques:['Achètent les talents de votre arbre','1 Marque tous les '+XP_PAR_MARQUE+' XP'],
- xp:['Tous les '+XP_PAR_MARQUE+' XP vous gagnez 1 Marque pour acheter vos talents'],
+ marques:['Achètent les talents de votre arbre','1 Marque par niveau'],
+ xp:['À chaque niveau vous gagnez 1 Marque pour acheter vos talents'],
  'Agilité':['Esquiver un piège','Sauter, grimper, garder l’équilibre','Se dégager d’une mêlée'],
  'Force':['Enfoncer une porte, soulever, pousser','Se libérer d’une prise','Retenir un allié qui tombe'],
  'Mysticisme':['Résister à un sort ou à un charme','Sentir le surnaturel','Utiliser un objet ou un rituel mystique'],

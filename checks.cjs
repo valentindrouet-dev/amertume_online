@@ -926,8 +926,22 @@ assert.equal(readStat('endu','3.9',1),3);                      // Une endurance 
 assert.equal(readStat('level','9',1),9);assert.equal(readStat('level','25',1),20);
 // L'XP paie les talents : il reste l'XP gagnée moins le prix de ce qu'on tient ; le niveau suit toute l'XP.
 {const {xpDisponible,marquesGagnees}=require('./combat.js');const T=[{id:'a',couts:[1,0,0]},{id:'b',couts:[3,0,0]}];
- // v1.184 : en Marques — une par 100 XP gagnés.
- assert.equal(marquesGagnees({xp:550}),5);assert.equal(xpDisponible({xp:500,talents:['a']},T),4);assert.equal(xpDisponible({xp:300,talents:['a','b']},T),0);assert.equal(xpDisponible({xp:0,talents:[]},T),0);}
+ // v1.479 : en Marques — une par niveau (niveau 1 : 1 Marque ; 550 XP : niveau 3).
+ assert.equal(marquesGagnees({xp:550}),3);assert.equal(xpDisponible({xp:500,talents:['a']},T),2);assert.equal(xpDisponible({xp:300,talents:['a','b']},T),0);assert.equal(xpDisponible({xp:0,talents:[]},T),1);}
+/* v1.479 — Le barème des Marques, dans l'arbre d'une classe : talent 1, amélioration mineure 1, majeure 2 ; la maîtrise initiale et le
+   premier talent d'Action du premier palier gratuits ; hors classe, le prix écrit. Le catalogue est global sur la page : on le pose ici. */
+{const C=require('./combat.js');const T=[{id:'ini',famille:'Gardien',type:'mait',flottant:true,couts:[9]},{id:'a1',famille:'Gardien',type:'act',groupe:1,ordreArbre:1,couts:[5]},
+  {id:'a0',famille:'Gardien',type:'act',groupe:1,ordreArbre:0,couts:[5]},{id:'p',famille:'Gardien',type:'pass',groupe:1,couts:[4]},{id:'a10',famille:'Gardien',type:'act',groupe:10,ordreArbre:0,couts:[4]},
+  {id:'am',famille:'Gardien',type:'ame',chemin:{de:'a1',dir:'s',rang:1},couts:[3]},{id:'aM',famille:'Gardien',type:'ame',majeure:true,chemin:{de:'a1',dir:'s',rang:2},couts:[3]},
+  {id:'esp',famille:'Espèces',type:'pass',couts:[0]},{id:'met',famille:'Métier · Forgeron',type:'pass',couts:[4]},{id:'sph',famille:'Gardien',spherier:true,couts:[0,0,0]}];
+ global.catalog={classes:[{name:'Gardien'}],talents:T};
+ try{const c=id=>C.coutPalier(T.find(t=>t.id===id),1);
+  assert.deepEqual(['ini','a0','a1','p','a10','am','aM','esp','met','sph'].map(c),[0,0,1,1,1,1,2,0,4,0],'barème : gratuits, talent 1, mineure 1, majeure 2 ; hors classe, le prix écrit');
+  assert.equal(C.coutPalier(T[1],2),0,'pas de second palier, pas de prix');
+  assert.equal(C.ptDepenses({talents:['ini','a0','a1','am','aM','met']},T),1+1+2+4,'ce que coûte l’arbre');
+  assert.equal(C.xpDisponible({xp:650,talents:['ini','a0','a1','am']},T),4-2,'niveau 4 : 4 Marques, moins un talent et une amélioration mineure');
+  assert.deepEqual([C.xpDuNiveau({xp:0}).pour,C.xpDuNiveau({xp:350}).dans,C.xpDuNiveau({xp:350}).pour,C.xpDuNiveau({xp:350}).niveau],[100,50,350,3],'l’XP du niveau en cours');}
+ finally{delete global.catalog}}
 /* Un aventurier dont le centre mord sur la matière ne voit pas à travers elle : un donjon d'un seul
    tenant, ses salles en creux, ne s'ouvre pas d'un coup. Il regarde depuis le point libre le plus proche. */
 {const {visionPolygon,pointInPolygon}=require('./combat.js');const r=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];

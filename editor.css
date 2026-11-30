@@ -5289,3 +5289,5 @@ body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){displa
    écartés comme ceux d'un palier de l'arbre (26 px pour 84). */
 #arbres.fiche-aventurier .arbres-v2-arbre:has(.arbre-frise) :is(.arbres-cols,.arbre-col-groupes){max-height:100%;box-sizing:border-box;overflow:hidden}
 #arbres .arbres-v2>.especes-detail>.especes-place{padding:16px 14px 20px;gap:12px}
+/* v1.479 — Chez le MJ qui édite une classe, les améliorations restent une par ligne (nom, bascule mineure / majeure, ✕). */
+#arbres:not(.fiche-aventurier) .arbres-v2 .arbres-detail>.detail-defile{grid-template-columns:minmax(0,1fr)}

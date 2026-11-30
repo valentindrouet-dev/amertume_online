@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.479","d":"2026-11-30","t":"Nouveau barème des Marques"},
 {"v":"1.478","d":"2026-11-30","t":"Cadre de l'arbre entier, talents d'espèce écartés"},
 {"v":"1.477","d":"2026-11-30","t":"Onglet Talents sans ascenseur, talents d'espèce à la taille de l'arbre"},
 {"v":"1.476","d":"2026-11-30","t":"Onglet Talents : espèce en carrés, améliorations deux par ligne, sans défiler"},

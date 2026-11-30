@@ -262,7 +262,7 @@ try{
     T.push({...b,id:'ef-am',name:'Am',type:'ame',couts:[3],chemin:{de:'ef-init',dir:'s',rang:1}});catalog.talents.push(...T);a.classe='Gardien';a.espece='';a.talents=['ef-init','ef-am'];arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,200));
     const R=document.querySelector('#arbres .arbre-roue'),q=id=>{const e=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="'+id+'"] .arbre-rond');return e&&e.getBoundingClientRect()},I=q('ef-init'),G=q('ef-g10'),M=q('ef-m10'),o={};
     o.frise=!!R&&R.classList.contains('arbre-frise')&&R.classList.contains('frise-verticale');o.gauche=!!(I&&G&&M)&&I.bottom<G.top&&I.bottom<M.top;o.dessus=!!(I&&G)&&G.right<I.left+I.width/2;o.dessous=!!(I&&M)&&M.left>I.left+I.width/2;
-    o.marque=!!document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="ef-init"] .sat-rangee .sat-marque');o.fleche=!!R&&!R.querySelector('.frise-fleche')&&R.querySelectorAll('.frise-accolade').length>=4;
+    o.marque=!document.querySelector('#arbres .arbre-roue .sat-rangee');o.fleche=!!R&&!R.querySelector('.frise-fleche')&&R.querySelectorAll('.frise-accolade').length>=4;
     // v1.467 : la pastille du niveau de l'aventurier, sur la ligne (entre l'initial et le palier 10 pour un niveau 1 à 9).
     {const pn=R&&R.querySelector(':scope>.frise-niveau-a'),r=pn&&pn.getBoundingClientRect(),n=niveauPaliers(a);o.pastille=!!pn&&pn.textContent.includes(String(n))&&(n>=10||(r.top+r.height/2>I.bottom&&r.top<G.top))}
     arbresDialog.close();
@@ -284,7 +284,7 @@ try{
     o.palierX=!document.querySelector('#arbres .frise-palier-x');
     arbresDialog.close();if(pf0==='{}')delete catalog.placesFrise;else catalog.placesFrise=JSON.parse(pf0);
     catalog.talents=catalog.talents.filter(t=>!(t&&(String(t.id).startsWith('ef-')||(estVide(t)&&t.famille==='Gardien'&&!catalog.talents.slice(0,n0).includes(t)))));Object.assign(a,avant);render();return o});
-   dit(r.absent||(r.frise&&r.gauche&&r.dessus&&r.dessous&&r.marque&&r.fleche&&r.mj&&r.plus&&r.moins&&r.retire&&r.niveau&&r.palierX),'arbre de talents en frise, de haut en bas : initial en haut, gros à gauche, moyens à droite, Marques sous le talent ; chez le MJ, place +, ✕ d’une place et d’un talent, plus de ✕ de palier ; paliers aux niveaux 1, 10, 20',JSON.stringify(r))}
+   dit(r.absent||(r.frise&&r.gauche&&r.dessus&&r.dessous&&r.marque&&r.fleche&&r.mj&&r.plus&&r.moins&&r.retire&&r.niveau&&r.palierX),'arbre de talents en frise, de haut en bas : initial en haut, gros à gauche, moyens à droite, plus de Marques sous les talents ; chez le MJ, place +, ✕ d’une place et d’un talent, plus de ✕ de palier ; paliers aux niveaux 1, 10, 20',JSON.stringify(r))}
   // v1.450 : le Feu qui brûle, un soin, de l'Armure, un critique jouent leur planche sur le socle.
   {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};const hp0=e.hp,arm0=e.armure,st0=[...(e.states||[])];vfxRecents.clear();
     const vu=n=>document.querySelectorAll('#floaters .vfx-'+n).length;e.hp=Math.max(1,e.hp-2);applyHeal(e,1);o.soin=vu('soin');donneArmure(e,1);o.bouclier=vu('bouclier');subitDegatsEtat(e,'Feu',0);o.brulure=vu('etat-brulure');
@@ -327,6 +327,20 @@ try{
     o.deuxParLigne=am.length<2||Math.abs(am[0].top-am[1].top)<2;const sq=[...D.querySelectorAll('.especes-detail .arbre-plan>.arbre-noeud .arbre-rond')].map(x=>x.getBoundingClientRect());
     o.carres=sq.every(q=>Math.abs(q.width-q.height)<1)&&(sq.length<4||Math.abs(sq[0].top-sq[1].top)<2&&sq[2].top>sq[0].bottom);o.n=sq.length;arbresDialog.close();if(esp===undefined)delete a.espece;else a.espece=esp;return o});
    dit(r.absent||(r.defile<=1&&r.deuxParLigne&&r.carres&&r.n===4),'onglet Talents : la fenêtre ne défile pas ; améliorations deux par ligne ; espèce en carrés deux par deux',JSON.stringify(r))}
+  // v1.479 : barème des Marques — 1 par niveau ; talent 1, amélioration 1 ou 2 (au choix du MJ), maîtrise et premier talent d'Action gratuits ; remboursement une fois ; prix cachés au joueur.
+  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero),cl=(catalog.classes||[])[0];if(!a||!cl)return {absent:true};const o={},garde={role:a.role,talents:a.talents,pal:a.paliersTalents,xp:a.xp,b:a.baremeMarques},n0=catalog.talents.length;
+    const b={famille:cl.name,voie:'',effet:'',params:{},effects:'Essai.',couts:[7],paliers:{},prerequis:'',liens:[]},autres=catalog.talents.filter(t=>t&&cleClasse(t.famille||'')===cleClasse(cl.name));autres.forEach(t=>{t._hors=t.horsArbre;t.horsArbre=true});
+    const T=[{...b,id:'bm-ini',name:'Ini',type:'mait',flottant:true},{...b,id:'bm-a0',name:'A0',type:'act',groupe:1,ordreArbre:0},{...b,id:'bm-a1',name:'A1',type:'act',groupe:1,ordreArbre:1},{...b,id:'bm-p',name:'P',type:'pass',groupe:1,ordreArbre:0},
+     {...b,id:'bm-am',name:'Am',type:'ame',chemin:{de:'bm-a1',dir:'s',rang:1}}];catalog.talents.push(...T);
+    o.prix=['bm-ini','bm-a0','bm-a1','bm-p','bm-am'].map(id=>coutPalier(talent(id),1)).join();
+    a.role=cl.name;a.xp=seuilsXp()[3];a.talents=['bm-ini','bm-a0','bm-a1','bm-p','bm-am','inconnu-garde'];delete a.baremeMarques;render();
+    o.rembourse=[...a.talents].sort().join()+'|'+a.baremeMarques;o.marques=marquesGagnees(a)+'/'+xpDisponible(a,catalog.talents);
+    a.talents=[...a.talents,'bm-a1','bm-am'];render();o.unefois=a.talents.includes('bm-am')&&xpDisponible(a,catalog.talents)===2;
+    showPage('table');openArbresClasse(cl.name);arbreDetailId='bm-a1';renderArbres();await new Promise(ok=>setTimeout(ok,150));const pa=document.querySelector('#arbres .detail-amelioration .detail-prix');o.bascule=!!pa;if(pa){pa.click();await new Promise(ok=>setTimeout(ok,100))}
+    o.majeure=talent('bm-am').majeure===true&&coutPalier(talent('bm-am'),1)===2&&xpDisponible(a,catalog.talents)===1;arbresDialog.close();
+    arbresOnglet='classe';openArbres(a);arbreDetailId='bm-a1';renderArbres();await new Promise(ok=>setTimeout(ok,200));o.cache=!document.querySelector('#arbres .detail-amelioration .detail-prix')&&!document.querySelector('#arbres .sat-rangee')&&!!document.querySelector('#arbres .detail-amelioration');arbresDialog.close();
+    catalog.talents.length=n0;autres.forEach(t=>{if(t._hors===undefined)delete t.horsArbre;else t.horsArbre=t._hors;delete t._hors});a.role=garde.role;a.talents=garde.talents;a.paliersTalents=garde.pal;a.xp=garde.xp;if(garde.b===undefined)delete a.baremeMarques;else a.baremeMarques=garde.b;a.baremeMarques=2;render();return o});
+   dit(r.absent||(r.prix==='0,0,1,1,1'&&r.rembourse==='bm-a0,bm-ini,inconnu-garde|2'&&r.marques==='4/4'&&r.unefois&&r.bascule&&r.majeure&&r.cache),'Marques : 1 par niveau ; talent 1, amélioration 1 ou 2 (bascule du MJ), gratuits ; remboursement une seule fois ; prix cachés sur la fiche',JSON.stringify(r))}
   // v1.477 : fenêtre du navigateur rétrécie après l'ouverture de la fiche : l'onglet Talents ne défile toujours pas ; les talents d'espèce ont la taille de ceux de la frise.
   {const vp=p.viewportSize();await p.evaluate(async()=>{const a=actors.find(x=>x.hero);window.__esp=a.espece;a.espece='humain';showPage('table');arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,400))});
    await p.setViewportSize({width:vp.width,height:Math.max(560,vp.height-220)});await p.waitForTimeout(700);
