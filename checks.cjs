@@ -5483,7 +5483,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("if(n.tagName.toLowerCase
 /* v1.177 — Les ronds de l'arbre grandissent jusqu'à remplir leur bloc, sans jamais faire défiler. */
 assert.ok(fs.readFileSync('editor.js','utf8').includes("function cadreRoue(zone){")&&fs.readFileSync('editor.js','utf8').includes("try{if(!cadreRoue(zone))reduitArbre(zone)}catch(e){}"),'v1.177');
 /* v1.176 — Le bloc de l'arbre et son panneau descendent jusqu'au bas de la fenêtre, comme le sphérier. */
-assert.ok(fs.readFileSync('editor.js','utf8').includes("if(h>v2.offsetHeight)v2.style.minHeight=Math.floor(h)+'px'}}"),'v1.176');
+assert.ok(fs.readFileSync('editor.js','utf8').includes("if(h>v2.offsetHeight)v2.style.minHeight=Math.floor(h)+'px';"),'v1.176');
 /* v1.175 — La partie des talents s'étend jusqu'au panneau de droite, sans vide, dans tous les onglets. */
 {const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');
  assert.ok(css.includes("#arbres .arbres-v2,#arbres.taille-mj .arbres-v2{column-gap:0}")&&css.includes("#arbres .arbres-v2 .arbres-v2-arbre>.arbres-cols>.arbre-col{flex:1 0 auto}")

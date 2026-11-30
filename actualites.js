@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.477","d":"2026-11-30","t":"Onglet Talents sans ascenseur, talents d'espèce à la taille de l'arbre"},
 {"v":"1.476","d":"2026-11-30","t":"Onglet Talents : espèce en carrés, améliorations deux par ligne, sans défiler"},
 {"v":"1.475","d":"2026-11-30","t":"Plasma sur le médaillon, frise sans bandeau et agrandie"},
 {"v":"1.474","d":"2026-11-30","t":"Bulles aux couleurs des boutons, retouche des pièces forgées, Talents sans défiler"},

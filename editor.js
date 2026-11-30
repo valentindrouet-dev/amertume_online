@@ -10002,16 +10002,22 @@ function arbreSansDefilement(){const D=arbresDialog;if(!D.open||!arbresTaille||a
   try{arbresOnglet='bonus';renderArbres()}finally{arbresOnglet=garde.onglet;sphereSel=garde.sel;sphereSels=garde.sels;sphereLier=garde.lier;arbresHBcalcul=false}
   renderArbres();return}
  const fixe=arbresOnglet!=='bonus'?(aBonus&&arbresHB?arbresHB.h:arbresTaille.h):arbresTaille.h;
- const pose=h=>{D.style.height=h+'px';D.style.minHeight=h+'px'};pose(fixe);arbresCible=fixe;
- const zone=D.querySelector('.arbres-v2-arbre'),v2=zone&&zone.closest('.arbres-v2');if(v2)v2.style.removeProperty('min-height');
- if(zone&&(arbresOnglet==='inventaire'||arbresOnglet==='statistiques'||arbresOnglet==='stats')){const cs=getComputedStyle(D),bas=fixe-(parseFloat(cs.paddingBottom)||0)-8-(parseFloat(cs.borderBottomWidth)||0),h=bas-(zone.getBoundingClientRect().top-D.getBoundingClientRect().top+D.scrollTop);
+ const pose=h=>{D.style.height=h+'px';D.style.minHeight=h+'px'};pose(fixe);
+ /* v1.477 : la hauteur réellement obtenue — une fenêtre du navigateur plus basse que la hauteur voulue la plafonne (max-height) ; c'est sur
+    elle que tout se cale, sans quoi le contenu, calé sur la hauteur voulue, dépassait et la fenêtre défilait. */
+ const vrai=Math.min(fixe,Math.round(D.getBoundingClientRect().height)||fixe);arbresCible=vrai;
+ const zone=D.querySelector('.arbres-v2-arbre'),v2=zone&&zone.closest('.arbres-v2');if(v2)['min-height','height','grid-template-rows'].forEach(k=>v2.style.removeProperty(k));
+ if(zone&&(arbresOnglet==='inventaire'||arbresOnglet==='statistiques'||arbresOnglet==='stats')){const cs=getComputedStyle(D),bas=vrai-(parseFloat(cs.paddingBottom)||0)-8-(parseFloat(cs.borderBottomWidth)||0),h=bas-(zone.getBoundingClientRect().top-D.getBoundingClientRect().top+D.scrollTop);
   zone.style.height=Math.max(200,Math.floor(h))+'px';if(arbresOnglet==='inventaire')cadreInventaire();else cadreStatsVie(zone,arbresOnglet==='stats'?'.fiche-onglet':'.vie-stats')}
  else if(zone&&arbresOnglet!=='bonus'){try{if(!cadreRoue(zone))reduitArbre(zone)}catch(e){}
   // v1.476 : si la fenêtre défile encore (une police chargée après coup, un en-tête plus haut), la frise se recadre d'autant plus petite.
-  try{const trop=D.scrollHeight-D.clientHeight;if(trop>1&&zone.querySelector('.arbre-frise')){arbresCible=fixe-trop;cadreRoue(zone);arbresCible=fixe}}catch(e){arbresCible=fixe}
+  try{const trop=D.scrollHeight-D.clientHeight;if(trop>1&&zone.querySelector('.arbre-frise')){arbresCible=vrai-trop;cadreRoue(zone);arbresCible=vrai}}catch(e){arbresCible=vrai}
   // Le bloc de l'arbre et son panneau descendent jusqu'au bas de la fenêtre, comme le sphérier.
-  if(v2){const cs=getComputedStyle(D),bas=fixe-(parseFloat(cs.paddingBottom)||0)-8-(parseFloat(cs.borderBottomWidth)||0),h=bas-(v2.getBoundingClientRect().top-D.getBoundingClientRect().top+D.scrollTop);
-   if(h>v2.offsetHeight)v2.style.minHeight=Math.floor(h)+'px'}}
+  if(v2){const cs=getComputedStyle(D),bas=vrai-(parseFloat(cs.paddingBottom)||0)-8-(parseFloat(cs.borderBottomWidth)||0),h=bas-(v2.getBoundingClientRect().top-D.getBoundingClientRect().top+D.scrollTop);
+   if(h>v2.offsetHeight)v2.style.minHeight=Math.floor(h)+'px';
+   /* v1.477 : sur la fiche d'un aventurier, le bloc de l'arbre a exactement la hauteur qui reste — ni plus ni moins : la fiche du talent prend
+      ce que l'espèce lui laisse, rien ne peut plus faire défiler la fenêtre. */
+   if(arbresActeur&&zone.querySelector('.arbre-frise')){v2.style.removeProperty('min-height');v2.style.height=Math.floor(h)+'px';v2.style.gridTemplateRows='auto minmax(0,1fr) auto';D.scrollTop=0}}}
  if(arbresOnglet==='bonus'&&v2){const cs=getComputedStyle(D),bas=v2.getBoundingClientRect().bottom-D.getBoundingClientRect().top+D.scrollTop+(parseFloat(cs.paddingBottom)||0)+8+(parseFloat(cs.borderBottomWidth)||0);
   const h=Math.ceil(Math.min(arbresTaille.h,bas));arbresHB={h,cle};pose(h)}
  D.scrollTop=0}
@@ -10038,7 +10044,9 @@ function cadreRoue(zone){const roues=[...zone.querySelectorAll('.arbre-roue')],c
  const libreH=e.classList.contains('arbre-frise')?Math.max(0,dispoH-bh*k):0;
  e.style.alignSelf='flex-start';e.style.marginLeft='0px';e.style.marginRight=(-W)+'px';e.style.marginBottom=(2*G+bh*k+libreH-H)+'px';
  const R2=e.getBoundingClientRect(),tx=cl+(cw-bw*k)/2-R2.left-bx*k,ty=G+libreH/2-by*k;
- e.style.transformOrigin='0 0';e.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+k.toFixed(4)+')';return true}
+ e.style.transformOrigin='0 0';e.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+k.toFixed(4)+')';
+ // v1.477 : la taille à l'écran d'un talent de la frise (84 px × l'échelle), pour que ceux de l'espèce aient la même.
+ if(e.classList.contains('arbre-frise'))D.style.setProperty('--taille-talent',(84*k).toFixed(1)+'px');return true}
 function reduitArbre(zone){
  const roues=[...zone.querySelectorAll('.arbre-roue')],blocs=roues.length?roues:[...zone.children].filter(e=>e.offsetHeight);if(!blocs.length)return;
  /* v1.449 : des frises (plusieurs colonnes, chez le MJ) s'empilent ; chacune tient dans la largeur de la zone, la hauteur défile. */

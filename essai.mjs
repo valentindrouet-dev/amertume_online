@@ -327,6 +327,14 @@ try{
     o.deuxParLigne=am.length<2||Math.abs(am[0].top-am[1].top)<2;const sq=[...D.querySelectorAll('.especes-detail .arbre-plan>.arbre-noeud .arbre-rond')].map(x=>x.getBoundingClientRect());
     o.carres=sq.every(q=>Math.abs(q.width-q.height)<1)&&(sq.length<4||Math.abs(sq[0].top-sq[1].top)<2&&sq[2].top>sq[0].bottom);o.n=sq.length;arbresDialog.close();if(esp===undefined)delete a.espece;else a.espece=esp;return o});
    dit(r.absent||(r.defile<=1&&r.deuxParLigne&&r.carres&&r.n===4),'onglet Talents : la fenêtre ne défile pas ; améliorations deux par ligne ; espèce en carrés deux par deux',JSON.stringify(r))}
+  // v1.477 : fenêtre du navigateur rétrécie après l'ouverture de la fiche : l'onglet Talents ne défile toujours pas ; les talents d'espèce ont la taille de ceux de la frise.
+  {const vp=p.viewportSize();await p.evaluate(async()=>{const a=actors.find(x=>x.hero);window.__esp=a.espece;a.espece='humain';showPage('table');arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,400))});
+   await p.setViewportSize({width:vp.width,height:Math.max(560,vp.height-220)});await p.waitForTimeout(700);
+   const r=await p.evaluate(()=>{const D=arbresDialog,o={defile:D.scrollHeight-D.clientHeight,zone:(z=>z?z.scrollHeight-z.clientHeight:0)(D.querySelector('.arbres-v2-arbre'))};
+    const e=D.querySelector('.especes-detail .arbre-plan>.arbre-noeud .arbre-rond'),tt=parseFloat(D.style.getPropertyValue('--taille-talent')),f=tt?{getBoundingClientRect:()=>({width:tt})}:null;o.frise=!!D.querySelector('.arbre-frise');
+    o.tailles=f&&e?[Math.round(f.getBoundingClientRect().width),Math.round(e.getBoundingClientRect().width)]:null;const a=actors.find(x=>x.hero);arbresDialog.close();if(window.__esp===undefined)delete a.espece;else a.espece=window.__esp;return o});
+   await p.setViewportSize(vp);await p.waitForTimeout(300);
+   dit(r.defile<=1&&r.zone<=1&&(!r.frise||(!!r.tailles&&Math.abs(r.tailles[0]-r.tailles[1])<=1)),'fiche rétrécie après ouverture : l’onglet Talents ne défile pas ; talents d’espèce à la taille de ceux de la frise',JSON.stringify(r))}
   // v1.475 : la Cellule à Plasma sur le quart bas droit du médaillon, ses dés centrés sur 45° ; « Vue joueur » sans bandeau au-dessus de la frise.
   {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));if(!a)return {absent:true};const pm=plasmaMax,role=a.role,o={};
     const mesure=n=>{plasmaMax=x=>x===a?n:pm(x);a.plasma=n;pick(actors.indexOf(a));render();const c=document.getElementById('cellule-plasma'),b=document.querySelector('.map-panel>.barre-actions>.portrait-actif>.pa-billes');
