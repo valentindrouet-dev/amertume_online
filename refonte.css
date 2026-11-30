@@ -540,3 +540,5 @@ body.ui-refonte main.layout #journal::after{content:'';display:block;flex:none;h
 /* v1.458 : la bulle d'Analyser au bleu de Savoir, comme son bouton ; plus de jetons des cibles au bout des bulles. */
 body.ui-refonte .bulle[data-genre=savoir]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=savoir]>.bulles-paliers>.talent-detail{border-image-source:url(img/ui/kit-bulle-savoir.webp)!important}
 body.ui-refonte .bulle[data-genre=savoir]::after{background-image:url(img/ui/kit-bulle-pointe-savoir.webp)}
+/* v1.462 : dans la frise, le repère « ? » d'une place masquée garde le carré — plus de disque rond derrière. */
+body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.remplissage.masque-limite .arbre-rond::before{border-radius:11%;background:none}
