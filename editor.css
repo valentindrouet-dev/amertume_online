@@ -5305,3 +5305,12 @@ body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){displa
 #arbres .arbres-detail .detail-am-genre{margin:0 0 2px;font:400 13px/1.2 system-ui;color:var(--muted)}
 .arbre-roue.arbre-frise .arbre-rond>.frise-cout{position:absolute;left:100%;top:50%;transform:translate(3px,-50%);display:flex;flex-direction:column;gap:1px;pointer-events:none}
 .arbre-roue.arbre-frise .arbre-rond>.frise-cout .marque-ico{width:20px;height:20px}
+/* v1.482 — L'Armure au bout des PV : elle part de sous le bout arrondi de la jauge verte et finit elle-même en arrondi, comme la jauge —
+   plus de coins sombres entre les deux. */
+:is(.lifebar,#pv-layer .pv) .pv-armure{border-radius:0 999px 999px 0}
+/* Dans une jauge (au plus 32 px de haut, rognée à ses bords), l'Armure elle-même s'allonge de 16 px sous les PV : un seul dégradé, sans jointure.
+   Sur le fil de PV d'un socle, un demi-rond de sa hauteur. */
+.lifebar .pv-armure.jointe{box-sizing:content-box;margin-left:-16px;padding-left:16px}
+#pv-layer .pv .pv-armure.jointe::before{content:'';position:absolute;right:100%;top:0;bottom:0;aspect-ratio:1/2;background:#4fd8ff}
+.lifebar:has(>.pv-armure.jointe)>.lifebar-fill{z-index:1}
+#pv-layer .pv:has(>.pv-armure.jointe)>i{position:relative;z-index:1}

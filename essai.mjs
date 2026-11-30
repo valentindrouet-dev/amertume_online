@@ -332,6 +332,12 @@ try{
     ['solitaire','boss','alpha','standard'].forEach(t=>{e.type=t;h.cibles=[e.id];pick(actors.indexOf(h));render();const f=document.querySelector('.map-panel>.barre-actions .pa-focus');o[t]=f?getComputedStyle(f).backgroundImage.replace(/.*kit-focus-?/,'').replace(/\.webp.*/,''):'absent'});
     if(t0===undefined)delete e.type;else e.type=t0;e.vu=v0;h.cibles=c0;render();return o});
    dit(r.absent||Object.values(r).includes('absent')||(r.solitaire==='solitaire'&&r.boss==='boss'&&r.alpha==='alpha'&&r.standard==='gris'),'barre d’action : le cercle de l’adversaire ciblé à la couleur de son type',JSON.stringify(r))}
+  // v1.482 : l'Armure au bout des PV — glissée sous le bout arrondi de la jauge verte (plus de coin sombre), elle-même finie en arrondi.
+  {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));if(!h)return {absent:true};const g={hp:h.hp,arm:h.armure,nec:h.necrose,rad:h.radiance};showPage('table');delete h.necrose;delete h.radiance;h.hp=Math.max(1,Math.round(h.max*.6));h.armure=3;pick(actors.indexOf(h));render();
+    const L=document.querySelector('.map-panel>.barre-actions .pa-pv .lifebar'),A=L&&L.querySelector('.pv-armure'),F=L&&L.querySelector('.lifebar-fill'),o={};if(!A||!F)return {manque:true};
+    const ra=A.getBoundingClientRect(),rf=F.getBoundingClientRect(),cs=getComputedStyle(A);o.jointe=A.classList.contains('jointe');o.sous=ra.left<=rf.right-rf.height/2+1&&getComputedStyle(F).zIndex==='1';o.arrondi=parseFloat(cs.borderTopRightRadius)>=rf.height/2&&parseFloat(cs.borderTopLeftRadius)===0;
+    o.apres=ra.right>rf.right+2;h.hp=g.hp;['armure','necrose','radiance'].forEach((k,i)=>{const v=[g.arm,g.nec,g.rad][i];if(v===undefined)delete h[k];else h[k]=v});render();return o});
+   dit(r.absent||(r.jointe&&r.sous&&r.arrondi&&r.apres),'PV : l’Armure épouse le bout arrondi de la jauge verte et finit en arrondi',JSON.stringify(r))}
   // v1.481 : pas de tressautement — juste après un rendu de la fiche, l'arbre a déjà l'échelle qu'il garde.
   {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const esp=a.espece;a.espece='humain';showPage('table');arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,400));
     const lis=()=>{const D=arbresDialog,e=D.querySelector('.arbre-roue'),z=D.querySelector('.especes-detail');return (e?e.style.transform:'')+'|'+(z?Math.round(z.getBoundingClientRect().top):'')+'|'+D.style.getPropertyValue('--taille-talent')};
