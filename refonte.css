@@ -554,3 +554,6 @@ body.ui-refonte #arbres.fiche-aventurier :is(.sac-carte,.place)>.gear-carre.r-ep
 body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv .lifebar-text{overflow:visible;translate:0 2px}
 body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv .lifebar-text .pv-ico{translate:0 -2px}
 body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv .lifebar-text .pv-sep{font-size:.75em;translate:0 -2px;margin:0 2px}
+/* v1.474 — La bulle d'une pièce à la couleur exacte de son bouton (kit-objet-*) : fond et bord pris au bouton, commune comprise, en gris. */
+body.ui-refonte .bulle[data-genre=commun]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=commun]>.bulles-paliers>.talent-detail{border-image-source:url(img/ui/kit-bulle-commun.webp)!important}
+body.ui-refonte .bulle[data-genre=commun]::after{background-image:url(img/ui/kit-bulle-pointe-commun.webp)}

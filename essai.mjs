@@ -321,6 +321,19 @@ try{
     const ia=P.querySelector('.t-dmg .stat-ico').getBoundingClientRect(),ib=P.querySelector('.t-def .stat-ico').getBoundingClientRect();
     return {meme:!!a&&!!b&&st(a)===st(b),sansEcu:!P.querySelector('.t-def .ecu'),icones:Math.abs(ia.height-ib.height)<1,a:a&&st(a),b:b&&st(b)}});
    dit(r.absent||(r.meme&&r.sansEcu&&r.icones),'barre d’action : Dégâts et DEF à la même police, taille, graisse et contour, icônes de même hauteur',JSON.stringify(r))}
+  // v1.474 : bulle d'un objet commun au gris de son bouton ; appui long sur une pièce forgée : la forge, qui la retouche sur place ; frise à deux colonnes au plus.
+  {const r=await p.evaluate(async()=>{const o={},h=actors.find(x=>x.hero);showPage('table');
+    const base=items().find(x=>x&&!x.forge&&x.category==='armor'&&rareteDe(x)==='commun'),ax=base&&normaliseAffixes(catalog.affixes).filter(x=>!x.classe&&affixeVaSur(x,base,0));if(!base||!ax||ax.length<2)return {absent:true};
+    h.forges=[...(h.forges||[]),{id:'forge-essai',base:base.id,affixes:[ax[0].id],valeurs:{}}];h.inventaire=[...(h.inventaire||[]),'forge-essai'];syncForges();
+    arbresOnglet='inventaire';openArbres(h);await new Promise(ok=>setTimeout(ok,200));[...document.querySelectorAll('#arbres button')].find(b=>b.textContent.trim()==='Inventaire').click();await new Promise(ok=>setTimeout(ok,200));
+    {const c=items().find(x=>x&&!x.forge&&rareteDe(x)==='commun'&&x.category==='armor'),z=document.querySelector('#arbres .gear-carre');const d=gearDetail(c,h,false);d.hidden=false;ouvrirBulle(z,d,'bulle-gear');o.gris=(document.querySelector('.bulle')||{dataset:{}}).dataset.genre==='commun';fermerBulle()}
+    const nom=objetDe('forge-essai').name,w=[...document.querySelectorAll('#arbres .sac-carte')].find(x=>(x.querySelector('.nom-sac')||{}).textContent===nom),g=w&&w.querySelector('.gear-carre');
+    if(g){g.scrollIntoView({block:'center'});const b=g.getBoundingClientRect();o.xy=[b.left+b.width/2,b.top+b.height/2]}o.ax2=ax[1].id;return o});
+   let ed=null;if(r.xy){await p.mouse.move(r.xy[0],r.xy[1]);await p.mouse.down();await p.waitForTimeout(800);await p.mouse.up();await p.waitForTimeout(200);
+    ed=await p.evaluate(ax2=>{const D=document.getElementById('forge-edit');const o={ouvert:!!D&&D.open};if(!o.ouvert)return o;const se=D.querySelector('select[aria-label="Affixe 2"]');if(se){se.value=ax2;se.dispatchEvent(new Event('change'))}
+     const b=D.querySelector('.forge-mesure>button.primary');o.bouton=b&&b.textContent;b&&b.click();const h=actors.find(x=>x.hero),f=(h.forges||[]).find(x=>x.id==='forge-essai');o.retouche=!!f&&f.affixes.includes(ax2);o.ferme=!D.open;
+     o.chambre=!(catalog.chambreForte||[]).some(x=>x.id==='forge-essai');h.forges=h.forges.filter(x=>x.id!=='forge-essai');h.inventaire=h.inventaire.filter(x=>x!=='forge-essai');syncForges();arbresDialog.close();return o},r.ax2)}
+   dit(r.absent||(r.gris&&ed&&ed.ouvert&&ed.retouche&&ed.ferme&&ed.chambre&&ed.bouton==='Enregistrer'),'bulle d’un objet commun en gris ; appui long sur une pièce forgée : retouchée sur place',JSON.stringify({...r,ed}))}
   // v1.473 : compteur de PV — la barre « / » à part, entière dans la jauge ; la boîte du texte ne rogne plus.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();const t=document.querySelector('.map-panel>.barre-actions .pa-pv .lifebar-text');if(!t)return {absent:true};
     const s=t.querySelector('.pv-sep'),l=t.closest('.lifebar').getBoundingClientRect(),b=s&&s.getBoundingClientRect();

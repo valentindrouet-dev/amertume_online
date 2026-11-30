@@ -2504,7 +2504,7 @@ function ouvrirBulle(ancre,contenu,classe){const suite=!!bulleEl||performance.no
  /* v1.451 : la bulle d'un combattant ne prend pas la teinte du premier talent qu'elle liste : grise pour un adversaire standard, beige sinon. */
  if(contenu.classList&&contenu.classList.contains('bulle-combattant-corps')){if(contenu.classList.contains('k-standard'))bulleEl.dataset.genre='passif'}
  // v1.454 : la bulle d'une pièce prend la couleur de sa rareté.
- else if([contenu,...contenu.querySelectorAll('.gear-detail')].some(x=>x.classList&&x.classList.contains('gear-detail')&&/(?:^|\s)r-(inhabituel|rare|mystique|epique|ressource)(?:\s|$)/.test(x.className))){const x=[contenu,...contenu.querySelectorAll('.gear-detail')].find(x=>x.classList&&x.classList.contains('gear-detail'));bulleEl.dataset.genre=/(?:^|\s)r-(inhabituel|rare|mystique|epique|ressource)(?:\s|$)/.exec(x.className)[1]}
+ else if([contenu,...contenu.querySelectorAll('.gear-detail')].some(x=>x.classList&&x.classList.contains('gear-detail')&&/(?:^|\s)r-(commun|inhabituel|rare|mystique|epique|ressource)(?:\s|$)/.test(x.className))){const x=[contenu,...contenu.querySelectorAll('.gear-detail')].find(x=>x.classList&&x.classList.contains('gear-detail'));bulleEl.dataset.genre=/(?:^|\s)r-(commun|inhabituel|rare|mystique|epique|ressource)(?:\s|$)/.exec(x.className)[1]}
  else{const g=ancre.closest&&ancre.closest('[data-genre]'),m=!g&&/(?:^|\s)t-(act|abon|mvt|reac|pass|mait)(?:\s|$)/.exec([contenu,...contenu.querySelectorAll('[class*="t-"]')].map(e=>e.className).find(c=>/(?:^|\s)t-(act|abon|mvt|reac|pass|mait)(?:\s|$)/.test(c))||'');
   const genre=g?g.dataset.genre:m?{act:'action',abon:'bonus',mvt:'mouvement',reac:'reaction',pass:'passif',mait:'maitrise'}[m[1]]:'';if(genre)bulleEl.dataset.genre=genre}
  /* v1.400 — Maj tenue compare partout : toute bulle de pièce (Armurerie, magasin, butin, coffre, carte) se compare à ce que
@@ -2849,9 +2849,10 @@ function carreDeFiche(a,o,n,tout,portes,peutEquiper,corps){const p=gearCarre(o,n
  // v1.194 : au survol d'une pièce du sac, la place où elle s'équipe brille.
  if(corps===false&&['weapon','armor','ammo'].includes(o.category)){p.addEventListener('mouseenter',()=>{const boite=p.closest('.corps-sac');if(boite)boite.dataset.brille=placeDe(o)});p.addEventListener('mouseleave',()=>{const boite=p.closest('.corps-sac');if(boite)delete boite.dataset.brille})}
  /* v1.472 : chez le MJ, un appui long (0,6 s) sur la pièce ouvre son éditeur — celui de l'Armurerie ; le clic qui le suit ne compte pas. */
- if(view==='mj'){const i=(catalog.items||[]).indexOf(o);if(i>=0){let t=null,x0=0,y0=0,long=false;const stop=()=>{clearTimeout(t);t=null};
+ if(view==='mj'){const i=(catalog.items||[]).indexOf(o);if(i>=0||o.forge){let t=null,x0=0,y0=0,long=false;const stop=()=>{clearTimeout(t);t=null};
   p.addEventListener('pointerdown',e=>{if(e.button!==0)return;long=false;x0=e.clientX;y0=e.clientY;stop();t=setTimeout(()=>{t=null;long=true;fermerBulle();
-   openItem(i,()=>{render();if(typeof renderHeroes==='function')renderHeroes();if(typeof renderArbres==='function'&&arbresDialog.open)renderArbres()})},600)});
+   // v1.474 : une pièce forgée s'ouvre dans la forge (ses affixes), pas dans l'Armurerie, qui ne la garderait pas.
+   const fini=()=>{render();if(typeof renderHeroes==='function')renderHeroes();if(typeof renderArbres==='function'&&arbresDialog.open)renderArbres()};if(o.forge)openForgeEdit(a,o.id,fini);else openItem(i,fini)},600)});
   p.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>6)stop()});
   ['pointerup','pointercancel','pointerleave','dragstart'].forEach(k=>p.addEventListener(k,stop));
   p.addEventListener('click',e=>{if(long){long=false;e.stopImmediatePropagation();e.preventDefault()}},true)}}
@@ -4960,6 +4961,22 @@ function openForgeAdv(apres){if(view!=='mj'||!draft||draft.hero)return;mesureAdv
 function renderForgeAdv(){const corps=$('forge-adv-corps');if(!corps||!mesureAdv)return;corps.replaceChildren();
  corps.append(...blocMesure(mesureAdv,{rerender:renderForgeAdv,armesSeules:true,apres:rec=>{if(draft){draft.inventaire=[...(draft.inventaire||[]),rec.id]}
   syncForges();sauveForge();forgeAdvDialog.close();if(forgeAdvApres)forgeAdvApres()}}))}
+/* v1.474 — Retoucher une pièce forgée déjà portée (appui long dans l'inventaire) : sa base, ses affixes, leurs valeurs, son nom, avec le
+   même bloc que la forge sur mesure. La pièce garde son identifiant : elle reste là où elle est — chez l'aventurier, à la Chambre forte. */
+const forgeEditDialog=dialog('forge-edit','Retoucher la pièce forgée','<div id="forge-edit-corps" class="forge-corps"></div>');
+let mesureEdit=null,forgeEditApres=null;
+function openForgeEdit(a,id,apres){if(view!=='mj')return false;const r=(a&&a.forges||[]).find(f=>f&&f.id===id)||(catalog.chambreForte||[]).find(f=>f&&f.id===id);if(!r)return false;
+ const tous=normaliseAffixes(catalog.affixes),deClasse=x=>!!(tous.find(y=>y.id===x)||{}).classe,com=(r.affixes||[]).filter(x=>!deClasse(x)).slice(0,3);
+ mesureEdit={id:r.id,base:r.base,nom:r.nom||'',affixes:[...com,...Array(3-com.length).fill(''),(r.affixes||[]).find(deClasse)||''],valeurs:{...(r.valeurs||{})}};
+ forgeEditApres=apres;renderForgeEdit();forgeEditDialog.showModal();return true}
+function renderForgeEdit(){const corps=$('forge-edit-corps');if(!corps||!mesureEdit)return;corps.replaceChildren();
+ const dansChambre=(catalog.chambreForte||[]).some(f=>f&&f.id===mesureEdit.id);
+ corps.append(...blocMesure(mesureEdit,{rerender:renderForgeEdit,apres:rec=>{
+  // blocMesure vient de ranger la pièce à la Chambre forte : elle y remplace l'ancienne (ou s'en va si elle n'y était pas), et chez chaque porteur.
+  const neuve=normaliseForges([rec])[0];catalog.chambreForte=normaliseForges(catalog.chambreForte).filter(f=>f.id!==rec.id);if(dansChambre)catalog.chambreForte.push(neuve);
+  actors.forEach(x=>{if(x&&Array.isArray(x.forges))x.forges=x.forges.map(f=>f&&f.id===rec.id?structuredClone(neuve):f)});
+  syncForges();sauveForge();forgeEditDialog.close();if(forgeEditApres)forgeEditApres()}}));
+ const b=corps.querySelector('.forge-mesure>button.primary');if(b)b.textContent='Enregistrer'}
 /* ---------- La Chambre forte ----------
    Les pièces forgées sur mesure, uniques : chacune dit où elle est, et se donne à un aventurier, à un adversaire en scène ou à
    un adversaire du bestiaire ; elle quitte alors celui qui l'avait. */
@@ -7294,8 +7311,9 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
    const lieu=(q,t,p)=>enLibre&&manuel(t)?{x:q.c0.x+t.orbite.dx,y:q.c0.y+t.orbite.dy}:p;
    /* v1.451 — En frise, chaque rangée d'un palier a son nombre de places (2 d'office, de 0 à 8), que le MJ change par + et −
       (catalog.placesFrise, par colonne, palier et rangée). Un talent au-delà des places se range après elles : rien ne se perd. */
-   const clePlaces=(g,l)=>(c.famille||'')+'|'+(c.voie||'')+'|'+g+'|'+l,nPlaces=(g,l)=>{const v=catalog.placesFrise&&catalog.placesFrise[clePlaces(g,l)];return Number.isInteger(v)&&v>=0&&v<=8?v:2};
-   const posePlaces=(g,l,n)=>{catalog.placesFrise={...(catalog.placesFrise||{}),[clePlaces(g,l)]:Math.max(0,Math.min(8,n))}};
+   const clePlaces=(g,l)=>(c.famille||'')+'|'+(c.voie||'')+'|'+g+'|'+l,nPlaces=(g,l)=>{const v=catalog.placesFrise&&catalog.placesFrise[clePlaces(g,l)];return Number.isInteger(v)&&v>=0&&v<=8?Math.min(4,v):2};
+   // v1.474 : deux colonnes au plus de chaque côté, soit quatre places par rangée.
+   const posePlaces=(g,l,n)=>{catalog.placesFrise={...(catalog.placesFrise||{}),[clePlaces(g,l)]:Math.max(0,Math.min(4,n))}};
    const plans=groupes.map((x,i)=>{const c0={x:i%2?-DX:0,y:i*DY},G=ARBRE_FRISE?{gros:new Array(nPlaces(x.g,'gros')).fill(0),moyen:new Array(nPlaces(x.g,'moyen')).fill(0),r:RAYONS.n}:gabarit(i,x.g),P={},hors=[];
     ['gros','moyen'].forEach(ligne=>{const n=G[ligne].length,T=new Array(n).fill(null),attente=[],l=ligne==='gros'?x.gros:x.moyens;
      l.forEach(t=>{const k=Number(t.ordreArbre);if(Number.isInteger(k)&&k>=0&&k<n&&!T[k])T[k]=t;else attente.push(t)});
@@ -7327,7 +7345,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
      // v1.465 : chez le MJ, la place « + » est la dernière de sa rangée, posée comme les autres (plus de chevauchement).
      /* v1.466 — Chaque rangée est une grille à deux places de front le long de la ligne, qui gagne une colonne vers l'extérieur toutes
         les deux places. Chez le MJ, la place libre de la colonne entamée et la colonne suivante portent les « + » : à gauche et à droite des talents, jamais dessous. */
-     if(mj&&!q.masque)['gros','moyen'].forEach(l=>{const n=R[l].length;for(let at=n;at<2*Math.ceil(n/2)+2&&at<8;at++)R[l].push({ajout:true,at})});
+     if(mj&&!q.masque)['gros','moyen'].forEach(l=>{const n=R[l].length;for(let at=n;at<2*Math.ceil(n/2)+2&&at<4;at++)R[l].push({ajout:true,at})});
      const w=2*PAS_F+40;q.F={cx:finF+w/2,w,R};q.c0={x:finF+w/2,y:0};finF+=w})}
    const enF=(q,l,f)=>{const R=q.F.R[l],i=R.findIndex(f),j=i>=0&&Number.isInteger(R[i].at)?R[i].at:i,e=Math.floor(j/2);
     return {x:q.F.cx+((j%2)-.5)*PAS_F,y:Y_F[l]+(l==='gros'?-1:1)*e*ETAGE_F}};

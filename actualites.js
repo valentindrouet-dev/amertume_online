@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.474","d":"2026-11-30","t":"Bulles aux couleurs des boutons, retouche des pièces forgées, Talents sans défiler"},
 {"v":"1.473","d":"2026-11-30","t":"Compteur de PV centré, barre entière"},
 {"v":"1.472","d":"2026-11-30","t":"Objets aux couleurs de rareté, Tour ennemi, édition à l'appui long"},
 {"v":"1.471","d":"2026-11-30","t":"Chiffres affinés, journal sans titre, dégâts cumulés"},
