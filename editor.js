@@ -10024,7 +10024,7 @@ function arbreSansDefilement(){const D=arbresDialog;if(!D.open||!arbresTaille||a
  /* v1.477 : la hauteur réellement obtenue — une fenêtre du navigateur plus basse que la hauteur voulue la plafonne (max-height) ; c'est sur
     elle que tout se cale, sans quoi le contenu, calé sur la hauteur voulue, dépassait et la fenêtre défilait. */
  const vrai=Math.min(fixe,Math.round(D.getBoundingClientRect().height)||fixe);arbresCible=vrai;
- const zone=D.querySelector('.arbres-v2-arbre'),v2=zone&&zone.closest('.arbres-v2');if(v2)['min-height','height','grid-template-rows'].forEach(k=>v2.style.removeProperty(k));D.style.removeProperty('--taille-talent');
+ const zone=D.querySelector('.arbres-v2-arbre'),v2=zone&&zone.closest('.arbres-v2');if(v2)['min-height','height','grid-template-rows'].forEach(k=>v2.style.removeProperty(k));D.style.removeProperty('--taille-talent');D.style.removeProperty('--ech-frise');
  if(zone&&(arbresOnglet==='inventaire'||arbresOnglet==='statistiques'||arbresOnglet==='stats')){const cs=getComputedStyle(D),bas=vrai-(parseFloat(cs.paddingBottom)||0)-8-(parseFloat(cs.borderBottomWidth)||0),h=bas-(zone.getBoundingClientRect().top-D.getBoundingClientRect().top+D.scrollTop);
   zone.style.height=Math.max(200,Math.floor(h))+'px';if(arbresOnglet==='inventaire')cadreInventaire();else cadreStatsVie(zone,arbresOnglet==='stats'?'.fiche-onglet':'.vie-stats')}
  else if(zone&&arbresOnglet!=='bonus'){try{if(!cadreRoue(zone))reduitArbre(zone)}catch(e){}
@@ -10064,7 +10064,7 @@ function cadreRoue(zone){const roues=[...zone.querySelectorAll('.arbre-roue')],c
  const R2=e.getBoundingClientRect(),tx=cl+(cw-bw*k)/2-R2.left-bx*k,ty=G+libreH/2-by*k;
  e.style.transformOrigin='0 0';e.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+k.toFixed(4)+')';
  // v1.477 : la taille à l'écran d'un talent de la frise (84 px × l'échelle), pour que ceux de l'espèce aient la même.
- if(e.classList.contains('arbre-frise'))D.style.setProperty('--taille-talent',(84*k).toFixed(1)+'px');return true}
+ if(e.classList.contains('arbre-frise')){D.style.setProperty('--taille-talent',(84*k).toFixed(1)+'px');D.style.setProperty('--ech-frise',k.toFixed(4))}return true}
 function reduitArbre(zone){
  const roues=[...zone.querySelectorAll('.arbre-roue')],blocs=roues.length?roues:[...zone.children].filter(e=>e.offsetHeight);if(!blocs.length)return;
  /* v1.449 : des frises (plusieurs colonnes, chez le MJ) s'empilent ; chacune tient dans la largeur de la zone, la hauteur défile. */

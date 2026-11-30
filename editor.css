@@ -5312,10 +5312,14 @@ body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){displa
 #pv-layer .pv:has(>.pv-armure.jointe)>i{position:relative;z-index:1}
 /* v1.483 — Les Marques de prix à cheval sur le coin haut droit : du bouton dans la frise, de la fiche du talent, de la carte d'une
    amélioration (centrées sur l'angle, en rangée quand il y en a deux). */
-.arbre-roue.arbre-frise .arbre-rond>.frise-cout{position:absolute;right:0;top:0;transform:translate(50%,-50%);z-index:3;display:flex;gap:1px;pointer-events:none}
-#arbres .arbres-detail .detail-tete>.detail-prix-rond.cout-pieces.cout-coin{position:absolute;top:0;right:0;margin:0;transform:translate(50%,-50%);z-index:3}
-#arbres .arbres-v2 .arbres-detail .detail-amelioration>.detail-am-nom>.detail-prix.cout-pieces{position:absolute;top:0;right:0;margin:0;transform:translate(50%,-50%);z-index:3}
 #arbres .arbres-detail .detail-tete:has(>.cout-pieces) .detail-nom-ligne{padding-right:0}
 #arbres .arbres-v2 .arbres-detail>.detail-defile{padding-right:22px}
-#arbres .detail-prix.cout-pieces .marque-ico{width:24px;height:24px}
-.arbre-roue.arbre-frise .arbre-rond>.frise-cout .marque-ico{width:26px;height:26px}
+/* v1.484 — Les Marques de prix : 30 px à l'écran partout (+25 %) — sur la fiche, les cartes d'amélioration et les boutons de la frise,
+   que cadreRoue met à l'échelle (--ech-frise) ; leur centre sur l'arrondi du coin haut droit (4 px en dedans de l'angle), le bord les coupe
+   par le milieu. */
+#arbres{--marque-prix:30px;--marque-dedans:4px}
+#arbres .detail-prix.cout-pieces .marque-ico{width:var(--marque-prix);height:var(--marque-prix)}
+#arbres .arbres-detail .detail-tete>.detail-prix-rond.cout-pieces.cout-coin,#arbres .arbres-v2 .arbres-detail .detail-amelioration>.detail-am-nom>.detail-prix.cout-pieces{position:absolute;top:var(--marque-dedans);right:var(--marque-dedans);margin:0;transform:translate(50%,-50%);z-index:3}
+.arbre-roue.arbre-frise .arbre-rond>.frise-cout{position:absolute;right:calc(var(--marque-dedans,4px) / var(--ech-frise,1));top:calc(var(--marque-dedans,4px) / var(--ech-frise,1));transform:translate(50%,-50%);z-index:3;display:flex;gap:1px;pointer-events:none}
+.arbre-roue.arbre-frise .arbre-rond>.frise-cout .marque-ico{width:calc(var(--marque-prix,30px) / var(--ech-frise,1));height:calc(var(--marque-prix,30px) / var(--ech-frise,1))}
+#arbres .arbres-v2 .arbres-detail .detail-amelioration .detail-prix.cout-pieces{zoom:1}
