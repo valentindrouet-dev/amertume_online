@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.483","d":"2026-11-30","t":"Marques de prix à cheval sur le coin"},
 {"v":"1.482","d":"2026-11-30","t":"Armure au bout des PV, en arrondi"},
 {"v":"1.481","d":"2026-11-30","t":"Améliorations mineures et majeures, Marques de prix, arbre stable"},
 {"v":"1.480","d":"2026-11-30","t":"Cercle de la cible à la couleur du type, Plasma en bas à gauche"},
