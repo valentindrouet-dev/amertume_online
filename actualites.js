@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.460","d":"2026-11-30","t":"Coût en PM sous Analyser"},
 {"v":"1.459","d":"2026-11-29","t":"Arbre agrandi, repères aux intersections, VFX d'opportunité"},
 {"v":"1.458","d":"2026-11-29","t":"Journal aux 4/5, jauge de PV, bulles"},
 {"v":"1.457","d":"2026-11-29","t":"Ronds des PA/PM, arbre resserré, boutons des vignettes"},
