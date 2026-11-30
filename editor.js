@@ -2848,6 +2848,13 @@ function carreDeFiche(a,o,n,tout,portes,peutEquiper,corps){const p=gearCarre(o,n
    const boite=p.closest('.corps-sac');if(boite)[...boite.classList].forEach(x=>{if(x.startsWith('glisse-'))boite.classList.remove(x)})})}
  // v1.194 : au survol d'une pièce du sac, la place où elle s'équipe brille.
  if(corps===false&&['weapon','armor','ammo'].includes(o.category)){p.addEventListener('mouseenter',()=>{const boite=p.closest('.corps-sac');if(boite)boite.dataset.brille=placeDe(o)});p.addEventListener('mouseleave',()=>{const boite=p.closest('.corps-sac');if(boite)delete boite.dataset.brille})}
+ /* v1.472 : chez le MJ, un appui long (0,6 s) sur la pièce ouvre son éditeur — celui de l'Armurerie ; le clic qui le suit ne compte pas. */
+ if(view==='mj'){const i=(catalog.items||[]).indexOf(o);if(i>=0){let t=null,x0=0,y0=0,long=false;const stop=()=>{clearTimeout(t);t=null};
+  p.addEventListener('pointerdown',e=>{if(e.button!==0)return;long=false;x0=e.clientX;y0=e.clientY;stop();t=setTimeout(()=>{t=null;long=true;fermerBulle();
+   openItem(i,()=>{render();if(typeof renderHeroes==='function')renderHeroes();if(typeof renderArbres==='function'&&arbresDialog.open)renderArbres()})},600)});
+  p.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>6)stop()});
+  ['pointerup','pointercancel','pointerleave','dragstart'].forEach(k=>p.addEventListener(k,stop));
+  p.addEventListener('click',e=>{if(long){long=false;e.stopImmediatePropagation();e.preventDefault()}},true)}}
  p.detailPlie=detail;return p}
 let gearGlisse=null,objetGlisse=null;
 /* Un aventurier pris dans le combat : un combat en cours, et lui sur la carte. Au domaine, hors de la table ou resté hors de la

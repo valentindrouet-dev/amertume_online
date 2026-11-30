@@ -541,3 +541,10 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-ti
 body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv .lifebar-text{font:900 20px/1 'Killam',system-ui;letter-spacing:0;color:#fff;-webkit-text-stroke:3.5px #1d1a16;paint-order:stroke fill;text-shadow:none}
 /* Sans titre, le journal descend sous le fleuron. */
 body.ui-refonte main.layout>.stack>.panel.journal-panel{padding-top:14px}
+/* v1.472 — Inventaire : chaque objet porte le bouton de sa rareté en entier, contour compris (planche 877) : gris commun, vert inhabituel,
+   bleu rare, violet épique, orange légendaire. */
+body.ui-refonte #arbres.fiche-aventurier :is(.sac-carte,.place)>.gear-carre{border:0;border-image:none;border-radius:11%;box-shadow:none;background:url(img/ui/kit-objet-gris.webp) center/100% 100% no-repeat}
+body.ui-refonte #arbres.fiche-aventurier :is(.sac-carte,.place)>.gear-carre.r-inhabituel{background-image:url(img/ui/kit-objet-vert.webp)}
+body.ui-refonte #arbres.fiche-aventurier :is(.sac-carte,.place)>.gear-carre.r-rare{background-image:url(img/ui/kit-objet-bleu.webp)}
+body.ui-refonte #arbres.fiche-aventurier :is(.sac-carte,.place)>.gear-carre.r-mystique{background-image:url(img/ui/kit-objet-violet.webp)}
+body.ui-refonte #arbres.fiche-aventurier :is(.sac-carte,.place)>.gear-carre.r-epique{background-image:url(img/ui/kit-objet-orange.webp)}

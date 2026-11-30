@@ -5253,3 +5253,5 @@ body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){displa
 .barre-onglets>.o-ressource{order:-1}.barre-onglets>.o-etats{order:0}.barre-onglets>.o-mvt{order:1}
 /* v1.471 — Plus de titre « Journal de combat » au-dessus du journal. */
 .journal-panel>.journal-title{display:none}
+/* v1.472 — Plus de titres aux fenêtres Tour de combat, Combattants et Points de vie (le numéro du tour reste). */
+#titre-tour,main.layout>.stack>.panel:has(>#actors)>h2,#pv-panel>.eyebrow{display:none}

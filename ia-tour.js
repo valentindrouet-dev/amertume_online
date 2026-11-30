@@ -26,7 +26,9 @@ const triaSurTable=()=>typeof PAGES==='undefined'||!PAGES.some(x=>x!=='table'&&d
 // Les gestes que l'IA a faits ce tour : un tour où personne n'a rien fait ne s'enchaîne pas tout seul.
 let triaGestes={cle:'',n:0};const triaCompte=()=>{const c=triaCleTour();if(triaGestes.cle!==c)triaGestes={cle:c,n:0};triaGestes.n++};
 // Le MJ, sur la Table, l'option allumée, pour un combat qu'il a lancé à la main.
-function triaTourne(){return iaTour&&enCombat()&&view==='mj'&&!(typeof enLigne!=='undefined'&&enLigne&&typeof estMJ==='function'&&!estMJ())
+// triaForce : le temps d'un « Tour ennemi » lancé par le MJ, l'IA joue même éteinte.
+let triaForce=false;
+function triaTourne(){return (iaTour||triaForce)&&enCombat()&&view==='mj'&&!(typeof enLigne!=='undefined'&&enLigne&&typeof estMJ==='function'&&!estMJ())
  /* v1.456 : plus besoin de lancer le combat à la main — tout combat compte, qu'il soit parti d'un clic ou d'adversaires révélés. */
  &&!(typeof loading!=='undefined'&&loading)&&triaSurTable()}
 // Une fenêtre ouverte devant la table la met en pause ; un panneau simplement posé à côté, non.
@@ -167,6 +169,9 @@ setInterval(()=>{triaPasse().catch(e=>{triaOccupe=false;if(typeof signaleErreur=
 // « Tour suivant », cliqué par le MJ avant que les adversaires aient joué : ils jouent d'abord, puis le tour passe.
 {const nx=document.getElementById('next');if(nx){const avant=nx.onclick;
   nx.onclick=function(e){if(triaTourne()&&!triaOccupe&&triaFait!==triaCleTour()&&triaAdversaires().length){triaTourAdversaires();return}return avant?avant.call(this,e):undefined}}}
+
+// v1.472 : « Tour ennemi », dans le Tour de combat : le MJ lance lui-même le tour des adversaires — même s'ils ont déjà joué ce tour, même l'IA éteinte.
+{const te=document.getElementById('tour-ennemi');if(te)te.onclick=async()=>{if(triaOccupe||!triaAdversaires().length)return;triaForce=true;try{if(triaTourne())await triaTourAdversaires()}finally{triaForce=false}}}
 
 /* Où en est l'IA, en une phrase : ce qu'elle fait, ou ce qu'elle attend. C'est la bulle du bouton 🤖 qui le dit. */
 function triaOuEnEstElle(){const noms=l=>l.map(a=>a.name).join(', ');

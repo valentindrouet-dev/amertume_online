@@ -321,6 +321,18 @@ try{
     const ia=P.querySelector('.t-dmg .stat-ico').getBoundingClientRect(),ib=P.querySelector('.t-def .stat-ico').getBoundingClientRect();
     return {meme:!!a&&!!b&&st(a)===st(b),sansEcu:!P.querySelector('.t-def .ecu'),icones:Math.abs(ia.height-ib.height)<1,a:a&&st(a),b:b&&st(b)}});
    dit(r.absent||(r.meme&&r.sansEcu&&r.icones),'barre d’action : Dégâts et DEF à la même police, taille, graisse et contour, icônes de même hauteur',JSON.stringify(r))}
+  // v1.472 : inventaire aux boutons de rareté ; plus de titres Tour de combat / Combattants / Points de vie ; « Tour ennemi » lance l'IA, même éteinte ; appui long = éditeur de l'objet.
+  {const r=await p.evaluate(async()=>{const o={},h=actors.find(x=>x.hero);showPage('table');if(!enCombat())document.getElementById('start-combat').click();render();
+    o.titres=['#titre-tour','main.layout>.stack>.panel:has(>#actors)>h2','#pv-panel>.eyebrow'].every(q=>{const x=document.querySelector(q);return !x||getComputedStyle(x).display==='none'});
+    const te=document.getElementById('tour-ennemi');o.bouton=!!te&&!te.hidden;const ia0=iaTour;iaTour=false;const cle=triaCleTour(),f0=triaFait;triaFait=null;
+    if(te&&triaAdversaires().length){te.click();await new Promise(ok=>setTimeout(ok,50));o.lance=triaFait===cle}else o.lance=true;iaTour=ia0;
+    const it=items().find(x=>x.category==='weapon');it.rarete='rare';h.inventaire=[...(h.inventaire||[]),it.id];arbresOnglet='inventaire';openArbres(h);await new Promise(ok=>setTimeout(ok,200));
+    [...document.querySelectorAll('#arbres button')].find(b=>b.textContent.trim()==='Inventaire').click();await new Promise(ok=>setTimeout(ok,200));
+    const g=[...document.querySelectorAll('#arbres .sac-carte>.gear-carre.r-rare')][0];o.plaque=!!g&&getComputedStyle(g).backgroundImage.includes('kit-objet-bleu')&&getComputedStyle(g).borderImageSource==='none';
+    if(g){g.scrollIntoView({block:'center'});const b=g.getBoundingClientRect();o.xy=[b.left+b.width/2,b.top+b.height/2]}o.id=it.id;return o});
+   let ed=null;if(r.xy){await p.mouse.move(r.xy[0],r.xy[1]);await p.mouse.down();await p.waitForTimeout(800);await p.mouse.up();await p.waitForTimeout(200);
+    ed=await p.evaluate(id=>{const ok=itemDialog.open&&itemIndex===catalog.items.findIndex(x=>x.id===id);itemDialog.close();arbresDialog.close();return ok},r.id)}
+   dit(r.titres&&r.bouton&&r.lance&&r.plaque&&ed===true,'inventaire aux boutons de rareté ; fenêtres sans titres ; « Tour ennemi » lance l’IA ; appui long sur un objet : son éditeur',JSON.stringify({...r,ed}))}
   // v1.471 : dégâts identiques coup sur coup sur un même combattant cumulés ; pas de titre au journal ; PV à la police et au contour des Dégâts.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero),J=document.getElementById('journal'),n0=J.children.length,o={};
     log('⁅Ronces⁆ blesse '+h.name+' : 2 dégâts + ⸢Saignée⸣.',{ton:'degats'});log('⁅Ronces⁆ blesse '+h.name+' : 1 dégât + ⸢Saignée⸣.',{ton:'degats'});const l=J.lastElementChild;
@@ -331,7 +343,7 @@ try{
    dit(r.cumul&&r.autre&&r.titre&&r.pv&&r.trait==='3.5px','journal : dégâts identiques cumulés, autres à part, sans titre ; barre : PV à la police et au contour (3,5 px) des Dégâts',JSON.stringify(r))}
   // v1.469 : les fenêtres de la Table portent le cadre à fleuron (kit-fenetre) ; leur titre laisse le fleuron à gauche.
   {const r=await p.evaluate(()=>{showPage('table');const P=[...document.querySelectorAll('main.layout>.stack:is(.left,.right)>.panel')].filter(x=>x.offsetWidth&&!document.body.classList.contains('journal-translucide'));
-    return P.map(x=>{const t=x.querySelector(':scope>:is(.turn-head,h2,.eyebrow)'),r=x.getBoundingClientRect(),c=t&&t.offsetParent&&(t.querySelector('.eyebrow')||t);let g=null;if(c){const rg=document.createRange();rg.selectNodeContents(c);g=Math.round(rg.getBoundingClientRect().left-r.left)}
+    return P.map(x=>{const t=x.querySelector(':scope>:is(.turn-head,h2,.eyebrow)'),r=x.getBoundingClientRect(),ey=t&&t.querySelector('.eyebrow'),c=t&&t.offsetParent&&(ey&&ey.offsetParent?ey:t);let g=null;if(c){const rg=document.createRange();rg.selectNodeContents(c);g=Math.round(rg.getBoundingClientRect().left-r.left)}
      return {cadre:getComputedStyle(x).borderImageSource.includes('kit-fenetre'),titre:g}})});
    dit(r.length>=3&&r.every(x=>x.cadre&&(x.titre===null||x.titre>=40)),'Table : fenêtres au cadre à fleuron, titre à droite du fleuron',JSON.stringify(r))}
   // v1.468 : onglets de la barre d'action — Plasma à gauche, états au milieu, mouvement à droite ; un PA/PM dépensé laisse un vide noir ; vue des joueurs sans Tour de combat ni Combattants.
