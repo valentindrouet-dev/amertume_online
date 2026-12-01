@@ -5296,7 +5296,6 @@ body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){displa
    sur une amélioration, en haut à droite de sa carte ; sur un bouton de la frise, à sa droite. Grisées quand l'aventurier n'en a pas assez. */
 #arbres .detail-prix.cout-pieces{display:inline-flex;align-items:center;gap:2px;padding:0!important;border:0!important;border-radius:0;background:none!important;box-shadow:none;zoom:1}
 #arbres .detail-prix.cout-pieces .marque-ico{width:22px;height:22px}
-#arbres .detail-prix.cout-pieces.trop-cher,#arbres .frise-cout.trop-cher{filter:grayscale(1);opacity:.5}
 #arbres .detail-prix.cout-pieces.cout-editable{cursor:pointer}
 #arbres .arbres-v2 .arbres-detail .detail-amelioration>.detail-am-nom:not(:has(>.detail-prix)){padding-right:0}
 #arbres .arbres-detail .detail-am-genre{margin:0 0 2px;font:400 13px/1.2 system-ui;color:var(--muted)}
@@ -5319,7 +5318,10 @@ body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){displa
    par le milieu. */
 #arbres{--marque-prix:30px;--marque-dedans:4px}
 #arbres .detail-prix.cout-pieces .marque-ico{width:var(--marque-prix);height:var(--marque-prix)}
-#arbres .arbres-detail .detail-tete>.detail-prix-rond.cout-pieces.cout-coin,#arbres .arbres-v2 .arbres-detail .detail-amelioration>.detail-am-nom>.detail-prix.cout-pieces{position:absolute;top:var(--marque-dedans);right:var(--marque-dedans);margin:0;transform:translate(50%,-50%);z-index:3}
-.arbre-roue.arbre-frise .arbre-rond>.frise-cout{position:absolute;right:calc(var(--marque-dedans,4px) / var(--ech-frise,1));top:calc(var(--marque-dedans,4px) / var(--ech-frise,1));transform:translate(50%,-50%);z-index:3;display:flex;gap:1px;pointer-events:none}
 .arbre-roue.arbre-frise .arbre-rond>.frise-cout .marque-ico{width:calc(var(--marque-prix,30px) / var(--ech-frise,1));height:calc(var(--marque-prix,30px) / var(--ech-frise,1))}
 #arbres .arbres-v2 .arbres-detail .detail-amelioration .detail-prix.cout-pieces{zoom:1}
+/* v1.485 — La première Marque reste sur le coin ; la seconde (amélioration majeure) se pose à sa gauche, sans la déplacer. Colorées sur
+   ce qui est accessible ; grisées seulement sur ce que le palier ou l'arbre ferme encore (.ferme). */
+#arbres .arbres-detail .detail-tete>.detail-prix-rond.cout-pieces.cout-coin,#arbres .arbres-v2 .arbres-detail .detail-amelioration>.detail-am-nom>.detail-prix.cout-pieces{position:absolute;top:calc(var(--marque-dedans) - var(--marque-prix) / 2);right:calc(var(--marque-dedans) - var(--marque-prix) / 2);margin:0;transform:none;flex-direction:row-reverse;gap:2px;z-index:3}
+.arbre-roue.arbre-frise .arbre-rond>.frise-cout{position:absolute;right:calc((var(--marque-dedans,4px) - var(--marque-prix,30px) / 2) / var(--ech-frise,1));top:calc((var(--marque-dedans,4px) - var(--marque-prix,30px) / 2) / var(--ech-frise,1));z-index:3;display:flex;flex-direction:row-reverse;gap:calc(2px / var(--ech-frise,1));pointer-events:none}
+#arbres .detail-prix.cout-pieces.ferme,#arbres .frise-cout.ferme{filter:grayscale(1);opacity:.55}

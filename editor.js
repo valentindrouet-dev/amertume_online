@@ -420,6 +420,8 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
    {id:'affixe-domination',nom:'de Domination',place:'suffixe',effet:'domination',etat:'Au sol'},{id:'affixe-reaction',nom:'de Réaction',place:'suffixe',effet:'reaction'},
    {id:'affixe-epines',nom:'d’Épines',place:'suffixe',effet:'epines',familles:['armure']},{id:'affixe-epines-poison',nom:'d’Épines empoisonnées',place:'suffixe',effet:'epinesEtat',etat:'Poison',familles:['armure']}]
    .forEach(a=>{if(!c.affixes.some(x=>x.id===a.id))c.affixes.push(normaliseAffixe({...a,variable:true,poids:10,niveau:1}))});c.semisForge.push('affixes-combat')}
+ // v1.485 : « Talent de départ » posé une fois sur le talent qui était gratuit (le premier talent d'Action du palier 1 de chaque classe).
+ if(!c.semisForge.includes('talent-depart')){const g=catalog;catalog=c;try{(c.talents||[]).forEach(t=>{if(t&&typeof premierActeDeClasse==='function'&&premierActeDeClasse(t))t.depart=true})}finally{catalog=g}c.semisForge.push('talent-depart')}
  if(!c.semisForge.includes('orbes-poison')){if(!c.affixes.some(x=>x.id==='affixe-orbes-poison'))c.affixes.push(normaliseAffixe({id:'affixe-orbes-poison',nom:'de la Vipère',place:'suffixe',effet:'orbesEtat',etat:'Poison',valeur:1,classe:'Mystique',poids:10,niveau:1}));c.semisForge.push('orbes-poison')}
  // Frappe Furieuse, posée une fois dans la Bibliothèque du Destructeur, hors de l'arbre : le MJ la place où il veut.
  /* v0.850 — Le Mécaniste, nouvelle classe : il rejoint une fois les classes d'un catalogue déjà enregistré ; ensuite elle est au MJ. */
@@ -4635,6 +4637,8 @@ function openTalent(i=null,apres=null,defauts=null){if(view!=='mj')return;talent
   +'<div id="talent-reglages"></div>'
   +'<label class="field-check" id="remplace-texte"'+((t.type||'act')==='ame'?'':' hidden')+'><input type="checkbox" name="remplaceTexte" '+(t.remplaceTexte===true?'checked':'')+'>Remplace le texte du talent</label>'
   +'<label class="field-check" id="remplace-precedente"'+((t.type||'act')==='ame'?'':' hidden')+'><input type="checkbox" name="remplacePrecedente" '+(t.remplacePrecedente===true?'checked':'')+'>Remplace le texte de l’amélioration précédente</label>'
+  // v1.485 : le talent de départ — gratuit au niveau 1 (0 Marque) ; tout autre talent coûte 1 Marque.
+  +'<label class="field-check" id="talent-depart"'+((t.type||'act')==='ame'||t.flottant===true?' hidden':'')+'><input type="checkbox" name="depart" '+(t.depart===true?'checked':'')+'>Talent de départ (gratuit, 0 Marque)</label>'
   +'<label class="field-check" id="debut-combat"'+((t.type||'act')==='ame'?' hidden':'')+'><input type="checkbox" name="debutCombat" '+(talentDebut(t)?'checked':'')+'>Début de combat</label>'
   // v1.090 : un talent de début de tour se joue à chaque tour, tant qu'aucun adversaire n'a agi.
   +'<label class="field-check" id="debut-tour"'+((t.type||'act')==='ame'?' hidden':'')+'><input type="checkbox" name="debutTour" '+(t.debutTour===true?'checked':'')+'>Début de tour</label>'
@@ -4672,7 +4676,7 @@ function openTalent(i=null,apres=null,defauts=null){if(view!=='mj')return;talent
  // « Remplace le logo du talent » ne vaut que pour une amélioration.
  if(champs.paliersActifs)champs.paliersActifs.addEventListener('change',()=>{lisBrouillonTalent();dessineReglagesTalent()});
  if(champs.type&&$('paliers-ame'))champs.type.addEventListener('change',()=>{$('paliers-ame').hidden=champs.type.value!=='ame';lisBrouillonTalent();dessineReglagesTalent()});
- if(champs.type&&$('remplace-logo'))champs.type.addEventListener('change',()=>{$('remplace-logo').hidden=champs.type.value!=='ame';if($('remplace-texte'))$('remplace-texte').hidden=champs.type.value!=='ame';if($('remplace-precedente'))$('remplace-precedente').hidden=champs.type.value!=='ame';if($('pour-attaque'))$('pour-attaque').hidden=!['pass','ame'].includes(champs.type.value);if($('debut-combat'))$('debut-combat').hidden=champs.type.value==='ame';if($('debut-tour'))$('debut-tour').hidden=champs.type.value==='ame'});
+ if(champs.type&&$('remplace-logo'))champs.type.addEventListener('change',()=>{$('remplace-logo').hidden=champs.type.value!=='ame';if($('remplace-texte'))$('remplace-texte').hidden=champs.type.value!=='ame';if($('remplace-precedente'))$('remplace-precedente').hidden=champs.type.value!=='ame';if($('pour-attaque'))$('pour-attaque').hidden=!['pass','ame'].includes(champs.type.value);if($('debut-combat'))$('debut-combat').hidden=champs.type.value==='ame';if($('debut-tour'))$('debut-tour').hidden=champs.type.value==='ame';if($('talent-depart'))$('talent-depart').hidden=champs.type.value==='ame'});
  ['name','type','logo','rangee'].forEach(n=>{const l=champs[n]&&champs[n].closest('label');if(l)l.classList.add('t-seul')});
  const apercuBonus=()=>{const comp=champs.b_carac.value==='comp';const lc=champs.b_comp.closest('label');if(lc)lc.classList.toggle('talent-cache',!comp);
   {const lg=champs.b_logo&&champs.b_logo.closest('.bonus-logo-choix');if(lg)lg.classList.toggle('talent-cache',iconeBonusFigee(champs.b_carac.value))}
@@ -4775,6 +4779,7 @@ $('talent-form').onsubmit=e=>{e.preventDefault();if(view!=='mj')return;
  else delete t.remplaceTexte;
  // Écrit oui ou non, jamais absent : la reprise des anciennes paires ne repasse pas sur un choix du MJ.
  if(t.type==='ame'&&f.remplacePrecedente)t.remplacePrecedente=f.remplacePrecedente.checked;else delete t.remplacePrecedente;
+ if(t.type!=='ame'&&f.depart&&f.depart.checked)t.depart=true;else delete t.depart;
  if(['pass','ame'].includes(t.type)&&f.pourAttaque&&t.effet!=='bonus')t.pourAttaque=f.pourAttaque.checked;else delete t.pourAttaque;
  if(t.type!=='ame'&&f.debutCombat&&t.effet!=='bonus')t.debutCombat=f.debutCombat.checked;else delete t.debutCombat;
  if(t.type!=='ame'&&f.debutTour&&f.debutTour.checked&&t.effet!=='bonus')t.debutTour=true;else delete t.debutTour;
@@ -9102,7 +9107,7 @@ const rawLog=log;log=function(...args){rawLog(...args);scheduleSave()};
 function rembourseArbres(){if(typeof actors==='undefined'||!catalog||!Array.isArray(catalog.talents)||!catalog.talents.length)return false;let fait=false;
  actors.forEach(a=>{if(!a||a.hero!==true||a.baremeMarques===2)return;const classe=classeDuHeros(a);a.baremeMarques=2;fait=true;if(!classe)return;
   const cle=cleClasse(classe),deLaClasse=t=>!!t&&t.spherier!==true&&cleClasse(t.famille||'')===cle;
-  const gratuits=catalog.talents.filter(t=>deLaClasse(t)&&!t.horsArbre&&(t.flottant===true||premierActeDeClasse(t))).map(t=>t.id);
+  const gratuits=catalog.talents.filter(t=>deLaClasse(t)&&!t.horsArbre&&(t.flottant===true||estTalentDepart(t))).map(t=>t.id);
   a.talents=[...new Set([...(a.talents||[]).filter(id=>!deLaClasse(talent(id))),...gratuits])];a.paliersTalents=normalisePaliersActeur(a)});
  if(fait&&typeof scheduleSave==='function')scheduleSave();return fait}
 {const r0=render;render=function(...x){try{rembourseArbres()}catch(e){}return r0(...x)}}
@@ -10877,7 +10882,14 @@ async function jetonLeger(url){if(typeof url!=='string'||!url.startsWith('data:i
 {const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);try{const a=arbresActeur&&acteurCourant(arbresActeur);
   if(a&&a.hero&&arbresOnglet==='classe'){const dispo=xpDisponible(a,catalog.talents);
    arbresDialog.querySelectorAll('.arbre-roue.arbre-frise>.arbre-noeud[data-id]:not(.remplissage)').forEach(n=>{const t=talent(n.dataset.id),rd=n.querySelector('.arbre-rond');if(!t||!rd||rd.querySelector('.frise-cout')||(a.talents||[]).includes(t.id))return;
-    const prix=coutPalier(t,1);if(!(prix>0))return;const s=document.createElement('span');s.className='frise-cout'+(prix>dispo?' trop-cher':'');s.title=texteMarques(prix);for(let i=0;i<prix;i++)s.append(iconeMarque('marque-ico'));rd.append(s)})}}catch(e){}return r}}
+    const prix=coutPalier(t,1);if(!(prix>0))return;const s=document.createElement('span');s.className='frise-cout'+(n.classList.contains('verrou')?' ferme':'');s.title=texteMarques(prix);for(let i=0;i<prix;i++)s.append(iconeMarque('marque-ico'));rd.append(s)})}}catch(e){}return r}}
+
+/* v1.485 — Dans la fiche du talent : ses Marques grisées si son bouton est fermé (palier pas encore ouvert, arbre pas encore atteint) ;
+   celles d'une amélioration, si son talent est fermé ou pas encore pris. */
+{const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);try{const a=arbresActeur&&acteurCourant(arbresActeur),t=a&&arbreDetailId?talent(arbreDetailId):null;
+  if(a&&t){const nd=arbresDialog.querySelector('.arbre-roue>.arbre-noeud[data-id="'+t.id+'"]'),ferme=!!nd&&nd.classList.contains('verrou'),pris=(a.talents||[]).includes(t.id);
+   arbresDialog.querySelectorAll('.arbres-detail .detail-tete .cout-pieces').forEach(e=>e.classList.toggle('ferme',ferme));
+   arbresDialog.querySelectorAll('.arbres-detail .detail-amelioration .cout-pieces').forEach(e=>e.classList.toggle('ferme',ferme||!pris))}}catch(e){}return r}}
 
 /* v1.481 — Le cadrage de la fiche se refait une dernière fois, tout de suite, après tout ce qui s'ajoute au rendu de l'arbre (en-tête de
    la fiche, bloc d'espèce…) : sans quoi l'arbre s'affichait d'abord trop grand, puis se recalait un instant plus tard — il tressautait. */

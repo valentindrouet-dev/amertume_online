@@ -2931,12 +2931,14 @@ const coutEcrit=(t,n)=>Math.max(0,Math.trunc(Number((t&&Array.isArray(t.couts)?t
 function talentDeClasse(t){if(!t||t.spherier===true||typeof catalog==='undefined'||!catalog||!Array.isArray(catalog.classes))return false;
  const f=cleClasse(t.famille||'');return !!f&&catalog.classes.some(c=>c&&cleClasse(c.name)===f)}
 const estAmelioration=t=>!!t&&(t.type==='ame'||!!(t.chemin&&typeof t.chemin==='object'&&t.chemin.de));
-// Le premier talent d'Action du premier palier d'une classe : le plus petit rang dans l'arbre, puis le premier du catalogue.
+/* v1.485 : le talent de départ, gratuit au niveau 1, est celui que le MJ coche « Talent de départ » dans l'éditeur. premierActeDeClasse
+   (le premier talent d'Action du premier palier) ne sert plus qu'à poser cette case, une fois, sur les catalogues d'avant. */
+const estTalentDepart=t=>!!t&&t.depart===true&&t.type!=='ame'&&!estAmelioration(t);
 function premierActeDeClasse(t){if(!t||t.type!=='act'||t.flottant===true||t.horsArbre||t.vide===true||estAmelioration(t)||Number(t.groupe)>=10||!talentDeClasse(t))return false;
  const f=cleClasse(t.famille),rang=x=>Number.isInteger(x.ordreArbre)?x.ordreArbre:1e6,l=catalog.talents||[],i=l.indexOf(t);
  return !l.some((x,k)=>x&&x!==t&&x.type==='act'&&x.flottant!==true&&!x.horsArbre&&x.vide!==true&&!estAmelioration(x)&&!(Number(x.groupe)>=10)&&cleClasse(x.famille||'')===f&&(rang(x)<rang(t)||(rang(x)===rang(t)&&k<i)))}
 function coutPalier(t,n){if(!talentDeClasse(t))return coutEcrit(t,n);if(t.flottant===true||!(n>=1&&n<=paliersDe(t)))return 0;
- if(estAmelioration(t))return t.majeure===true?2:1;return premierActeDeClasse(t)?0:1}
+ if(estAmelioration(t))return t.majeure===true?2:1;return estTalentDepart(t)?0:1}
 // v0.949 : la limite d'une Action bonus, réglée dans l'éditeur ; le moteur la tient et la bulle l'écrit sous le nom.
 /* v1.323 — La limite d'un talent joué : les Actions bonus et les Réactions, une fois par tour à défaut ; les Actions et les Mouvements,
    aucune à défaut. « aucune » se règle aussi ; les autres types n'en ont pas. */
@@ -3225,7 +3227,7 @@ function applyHeal(a,montant){if(a&&a.hero===true&&a.vie!==undefined&&a.vie!==nu
    la valeur d'avant, ou s'arrête à la borne. La virgule vaut le point : on tape
    comme on écrit. */
 const STAT_LIMITS={hp:[0,99999],max:[1,99999],def:[0,6],dmg:[0,999],xp:[0,9999999],
- level:[1,20],endu:[1,999],pvBonus:[-9999,9999],skill:[0,30],
+ level:[1,30],endu:[1,999],pvBonus:[-9999,9999],skill:[0,30],
  vie:[0,999,true],vieMax:[1,999,true],
  pv:[1,99999],damage:[0,999]};   // pv et damage : les noms du bestiaire.
 function readStat(cle,texte,avant){const bornes=STAT_LIMITS[cle];
@@ -3313,9 +3315,11 @@ function seuilsXp(){const l=typeof catalog!=='undefined'&&catalog?catalog.niveau
 /* v1.261 : plus de niveau pour les aventuriers — l'XP se lit dans la Marque en cours : de 0 à 99, elle repart de 0 à chaque
    Marque gagnée. L'XP totale reste celle de la fiche ; « niveau » garde le niveau provisoire des talents qui le lisent encore. */
 // v1.479 : la Marque en cours est le niveau en cours — l'XP repart de 0 à chaque niveau, sur ce que le suivant demande.
-function xpDuNiveau(a){const xp=Math.max(0,Math.trunc(Number(a&&a.xp))||0),s=seuilsXp(),niveau=niveauDeXp(xp),bas=s[niveau-1]||0,haut=s[niveau];
+function xpDuNiveau(a){const xp=Math.max(0,Math.trunc(Number(a&&a.xp))||0),s=seuilsXp(),niveau=niveauDeXp(xp),bas=s[niveau-1]||0,haut=niveau<NIVEAU_MAX?s[niveau]:0;
  return {niveau,dans:xp-bas,pour:haut>bas?haut-bas:0,bas}}
-function niveauDeXp(xp){const n=Math.max(0,Math.trunc(Number(xp))||0);let niv=1;seuilsXp().forEach((s,i)=>{if(n>=s)niv=i+1});return niv}
+// v1.485 : le niveau maximum est 30 ; l'XP au-delà ne fait plus monter.
+const NIVEAU_MAX=30;
+function niveauDeXp(xp){const n=Math.max(0,Math.trunc(Number(xp))||0);let niv=1;seuilsXp().forEach((s,i)=>{if(n>=s)niv=i+1});return Math.min(NIVEAU_MAX,niv)}
 function writeStat(a,cle,texte){if(!a||!STAT_LIMITS[cle])return null;
  const v=readStat(cle,texte,a[cle]);a[cle]=v;
  if(cle==='xp'&&a.hero)a.level=niveauDeXp(a.xp);
@@ -4083,7 +4087,7 @@ const api={metres,normaliseBourse,tireBourse,phraseRichesses,ALIGNEMENTS,alignem
  CALQUES_DOMAINE,ETATS_BATIMENT,NOM_ETAT_BATIMENT,calqueDuBatiment,cleanSegments,cleanEtiquettes,traceCoupure,
  etatAdvBonus,segmentsMur,distSegments,dansPolygone,toucheMur,franchitMur,coutParDefaut,coutTalent,XP_PAR_MARQUE,marquesGagnees,marquesDisponibles,NIVEAUX_XP,niveauDeXp,xpDuNiveau,niveauxXpValides,seuilsXp,XP_PALIER_MAX,COMPETENCES,NOM_CARAC,libelleBonus,CARACS_AFFIXE,CARACS_POINTS,bonusTalents,bonusDebutCombat,metresBonus,bonusDe,vieDe,enduDe,elusMeneur,bonusDuMeneur,RARETES,rareteDe,NOM_RARETE,CARACS_EQUIP,ETATS_POSITIFS,FORGE_TYPE_ADV,FORGE_MAX_TYPE_ADV,plafondForgeAdv,forgeAdvEffectif,clesAffixes,repetable,ECHELLE_DEFAUT,RANG_RARETE,valeurTexte,valeurTiree,USAGES_AFFIXE,TYPES_ARME,typeArmeDe,ACCORDS,accordDe,formeAffixe,valeurAffixe,normaliseBonusEquip,bonusEquipement,bonusVide,rempliAnneaux,calculeZones,zoneAu,
  ETAPES_DOMAINE,NOM_ETAPE,BATIMENTS_DEFAUT,STATUTS_PNJ,STATUTS_QUETE,normaliseQuete,FAMILLES_AFFIXE,CASCADE_AFFIXE,MODES_ANTI,familleAffixe,EFFETS_AFFIXE,NOMS_DES,rareteForge,normaliseAffixe,normaliseAffixes,normaliseReglageForge,normaliseForgeAdv,normaliseForges,phraseAffixe,groupeAffixe,affixeVaSur,tireAffixes,tireNombreAffixes,nomForge,objetForge,affixesDe,idDomaine,zoneValide,nouveauBatiment,normaliseDomaine,coutEtape,prochaineEtape,peutConstruire,mouvementFinance,construire,reculerEtape,avancerEtape,ligneDesJoueurs,CARTOUCHES_DOMAINE,cartouchesValides,FONCTIONS_BATIMENT,NOM_FONCTION,SENSIBLES_DANGER,cleanDanger,dangersDe,ajouteDanger,retireDanger,cleFormeDanger,formesActives,RANGS_HERBORISTE,SOUS_TYPES_POTION,normaliseIngredients,normaliseGemmesRecette,normaliseHerbo,fonctionActive,fonctionParNom,TAUX_VENTE,prixAchat,prixVente,orDe,ajouteOr,peutAcheter,MATERIAUX,cleRessource,TAILLES_GEMMES,VARIETES_GEMMES,VALEURS_GEMMES,valeurGemme,valeurGemmes,cleGemme,GEMMES_ETEINTES,FICHIERS_TAILLES,iconeGemme,logoGemmeChoisi,poseGemme,nomGemme,CLES_GEMMES,CLES_RICHESSES,CLES_RESSOURCES_DOMAINE,lisCompte,normaliseCompte,calqueDisponible,centroide,batimentSous,pnjDuBatiment,deplaceZone,
- talentDeClasse,estAmelioration,premierActeDeClasse,
+ talentDeClasse,estAmelioration,premierActeDeClasse,estTalentDepart,NIVEAU_MAX,
  DICE_KEYS,COFFRE_ONGLETS_MAX,COFFRE_ONGLETS_BASE,COFFRE_PLACES,PRIX_ONGLETS,normaliseCoffreGroupe,normaliseOpsCoffre,placesOnglet,appliqueOpCoffre,jugeOpCoffre,doorBlocksVue,LIMITES_TALENT,limiteTalent,texteLimite,TYPES_LIMITES,limiteParDefaut,modeObjet,phraseDeObjet,passifsPortes,EQUIPEMENTS,equippedPool,equippedRanged,equippedDef,MAINS_MAX,EMPLACEMENTS,NOM_EMPLACEMENT,placesEmplacement,emplacementDe,armuresDe,portesA,placesLibres,defenseOf,doorHiddenFrom,doorLockedFor,doorPierces,doorBlocks,rectsOverlap,fillPolygonGridSi,noirDeLaPierre,attaqueMainsNues,objetsQuiComptent,DISTANCE_MOUVEMENT,bonusMouvementDe,mouvementPropre,distanceMouvement,cleanLumiere,lumiereDe,lumierePortee,objetsLumineux,obscuriteDe,ajouteObscurite,retireObscurite,dansObscurite,impraticableDe,ajouteImpraticable,retireImpraticable,difficileDe,ajouteDifficile,retireDifficile,remplitObscurite,predateurDe,phrasePredateur,CARACS_PREDATEUR,weaponHands,gearAttacks,attackChoices,chosenAttack,closestOnSegment,pointInPolygon,slideOutOfWalls,ecarteDesSocles,dansUnSocle,segmentCoupeSocles,poserHorsDesSocles,placeLibreDeCeCote,skillRoll,statesOf,hasState,setState,ONDE_EXCLUS,frozenSolid,blinded,bleedOf,addBleed,RANG_TYPE,rangType,ordreCibles,cleTalent,effetParNom,cleClasse,OBJETS_CODES,USAGES_OBJET,usageConsomme,usageHorsCombat,USAGES_LIMITES,usageLimite,NOM_USAGE,objetCode,paramsObjet,phraseObjet,usageObjet,immunites,immuniseEtat,immuniseDe,poseImmunite,classeDe,bonusPV,pvMaximum,pvEspece,ESPECES_PV,talentCode,voletsDe,reglageCommun,reglageTalent,paramsTalent,phraseTalent,libelleTalent,nomEffet,ciblesPermises,orbesPermis,desOrbe,poolOrbe,texteDesOrbe,DES_ORBE,etatDesOrbes,partDuRempart,porteEffet,mauvaisSort,regenerationDe,montantRegeneration,etatRefuse,desRefuses,briseLaGarde,briseContre,etatOrbeAuPalier,ditEtatOrbe,POINTS_MAX,POINTS_CLES,pointsMax,pointsUses,pointsRestants,depensePoint,rendPoint,epuisePoints,talentDuCatalogue,manqueTalent,nomPrerequis,talentsDependants,talentsSans,talentsTenus,PALIERS_MAX,PALIERS,paliersDe,coutPalier,talentAuPalier,ELEMENTS,CLASSES_ELEMENTAIRES,classeElementaire,elementDe,remplaceElement,aDesAccolades,ACCOLADES,sorteAccolade,estElementaire,talentPourElement,palierDe,talentsAuPalier,sansAmeliorationsRemplacees,COMPETENCES_CLASSE,competencesDeClasse,ESPECES,especeDe,bonusEspece,bonusCreation,ptDepenses,xpDisponible,normalisePaliersActeur,ordonneTalents,esquiveDe,ETATS_JEU,CHOIX_ETAT,TALENTS_CODES,ETATS_CUMULES,cumulable,compteEtat,ajouteEtat,infligeEtat,ondeCures,etatsDArmes,applyDamage,applyHeal,STAT_LIMITS,readStat,writeStat};
 if(typeof module!=='undefined')module.exports=api;else Object.assign(root,api);
 })(globalThis);

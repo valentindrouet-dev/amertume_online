@@ -923,7 +923,7 @@ assert.equal(readStat('def','900',2),6);                       // Au-delà de la
 assert.equal(readStat('def','-4',2),0);
 assert.equal(readStat('vie','7,5',1),7.5);                     // La virgule vaut le point.
 assert.equal(readStat('endu','3.9',1),3);                      // Une endurance ne se coupe pas en quatre.
-assert.equal(readStat('level','9',1),9);assert.equal(readStat('level','25',1),20);
+assert.equal(readStat('level','9',1),9);assert.equal(readStat('level','25',1),25);assert.equal(readStat('level','45',1),30);
 // L'XP paie les talents : il reste l'XP gagnée moins le prix de ce qu'on tient ; le niveau suit toute l'XP.
 {const {xpDisponible,marquesGagnees}=require('./combat.js');const T=[{id:'a',couts:[1,0,0]},{id:'b',couts:[3,0,0]}];
  // v1.479 : en Marques — une par niveau (niveau 1 : 1 Marque ; 550 XP : niveau 3).
@@ -931,13 +931,16 @@ assert.equal(readStat('level','9',1),9);assert.equal(readStat('level','25',1),20
 /* v1.479 — Le barème des Marques, dans l'arbre d'une classe : talent 1, amélioration mineure 1, majeure 2 ; la maîtrise initiale et le
    premier talent d'Action du premier palier gratuits ; hors classe, le prix écrit. Le catalogue est global sur la page : on le pose ici. */
 {const C=require('./combat.js');const T=[{id:'ini',famille:'Gardien',type:'mait',flottant:true,couts:[9]},{id:'a1',famille:'Gardien',type:'act',groupe:1,ordreArbre:1,couts:[5]},
-  {id:'a0',famille:'Gardien',type:'act',groupe:1,ordreArbre:0,couts:[5]},{id:'p',famille:'Gardien',type:'pass',groupe:1,couts:[4]},{id:'a10',famille:'Gardien',type:'act',groupe:10,ordreArbre:0,couts:[4]},
+  {id:'a0',famille:'Gardien',type:'act',groupe:1,ordreArbre:0,depart:true,couts:[5]},{id:'p',famille:'Gardien',type:'pass',groupe:1,couts:[4]},{id:'a10',famille:'Gardien',type:'act',groupe:10,ordreArbre:0,couts:[4]},
   {id:'am',famille:'Gardien',type:'ame',chemin:{de:'a1',dir:'s',rang:1},couts:[3]},{id:'aM',famille:'Gardien',type:'ame',majeure:true,chemin:{de:'a1',dir:'s',rang:2},couts:[3]},
   {id:'esp',famille:'Espèces',type:'pass',couts:[0]},{id:'met',famille:'Métier · Forgeron',type:'pass',couts:[4]},{id:'sph',famille:'Gardien',spherier:true,couts:[0,0,0]}];
  global.catalog={classes:[{name:'Gardien'}],talents:T};
  try{const c=id=>C.coutPalier(T.find(t=>t.id===id),1);
   assert.deepEqual(['ini','a0','a1','p','a10','am','aM','esp','met','sph'].map(c),[0,0,1,1,1,1,2,0,4,0],'barème : gratuits, talent 1, mineure 1, majeure 2 ; hors classe, le prix écrit');
   assert.equal(C.coutPalier(T[1],2),0,'pas de second palier, pas de prix');
+  // v1.485 : seul le talent coché « Talent de départ » est gratuit — le premier talent d'Action ne l'est plus de lui-même.
+  assert.equal(C.coutPalier(T.find(t=>t.id==='a1'),1),1,'un talent d’Action non coché coûte 1');assert.equal(C.coutPalier({...T.find(t=>t.id==='am'),depart:true},1),1,'une amélioration n’est jamais de départ');
+  assert.equal(C.niveauDeXp(99999999),30,'niveau maximum 30');assert.equal(C.xpDuNiveau({xp:99999999}).pour,0);
   assert.equal(C.ptDepenses({talents:['ini','a0','a1','am','aM','met']},T),1+1+2+4,'ce que coûte l’arbre');
   assert.equal(C.xpDisponible({xp:650,talents:['ini','a0','a1','am']},T),4-2,'niveau 4 : 4 Marques, moins un talent et une amélioration mineure');
   assert.deepEqual([C.xpDuNiveau({xp:0}).pour,C.xpDuNiveau({xp:350}).dans,C.xpDuNiveau({xp:350}).pour,C.xpDuNiveau({xp:350}).niveau],[100,50,350,3],'l’XP du niveau en cours');}
@@ -962,7 +965,7 @@ assert.equal(readStat('level','9',1),9);assert.equal(readStat('level','25',1),20
  assert.deepEqual(sansAmeliorationsRemplacees([a1,a2]).map(t=>t.id),['a1','a2']);assert.deepEqual(sansAmeliorationsRemplacees([a1,a3]).map(t=>t.id),['a3']);}
 // Le niveau d'un aventurier suit son XP, palier par palier.
 {const {niveauDeXp,NIVEAUX_XP,writeStat}=require('./combat.js');assert.equal(NIVEAUX_XP.length,40);
- assert.deepEqual([0,99,100,299,300,650,1149,1150,5000,99999,100000,9999999].map(niveauDeXp),[1,1,2,2,3,4,4,5,10,39,40,40]);
+ assert.deepEqual([0,99,100,299,300,650,1149,1150,5000,99999,100000,9999999].map(niveauDeXp),[1,1,2,2,3,4,4,5,10,30,30,30]); // v1.485 : niveau maximum 30
  const h={hero:true,xp:0,level:1};writeStat(h,'xp','14000');assert.equal(h.level,16);
  const m={hero:false,xp:0,level:3};writeStat(m,'xp','900');assert.equal(m.level,3,'un adversaire garde le niveau qu’on lui donne');}
 assert.equal(readStat('inconnue','5',2),2);                    // Une clé qui n'existe pas ne s'invente pas.
