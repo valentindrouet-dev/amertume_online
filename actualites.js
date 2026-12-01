@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.486","d":"2026-12-01","t":"Marques en couleur sur les talents accessibles"},
 {"v":"1.485","d":"2026-12-01","t":"Talent de départ au choix, niveau 30, Marques colorées"},
 {"v":"1.484","d":"2026-11-30","t":"Marques de prix plus grandes, sur le coin"},
 {"v":"1.483","d":"2026-11-30","t":"Marques de prix à cheval sur le coin"},

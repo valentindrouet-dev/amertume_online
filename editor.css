@@ -5299,7 +5299,6 @@ body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){displa
 #arbres .detail-prix.cout-pieces.cout-editable{cursor:pointer}
 #arbres .arbres-v2 .arbres-detail .detail-amelioration>.detail-am-nom:not(:has(>.detail-prix)){padding-right:0}
 #arbres .arbres-detail .detail-am-genre{margin:0 0 2px;font:400 13px/1.2 system-ui;color:var(--muted)}
-.arbre-roue.arbre-frise .arbre-rond>.frise-cout .marque-ico{width:20px;height:20px}
 /* v1.482 — L'Armure au bout des PV : elle part de sous le bout arrondi de la jauge verte et finit elle-même en arrondi, comme la jauge —
    plus de coins sombres entre les deux. */
 :is(.lifebar,#pv-layer .pv) .pv-armure{border-radius:0 999px 999px 0}
@@ -5318,10 +5317,10 @@ body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){displa
    par le milieu. */
 #arbres{--marque-prix:30px;--marque-dedans:4px}
 #arbres .detail-prix.cout-pieces .marque-ico{width:var(--marque-prix);height:var(--marque-prix)}
-.arbre-roue.arbre-frise .arbre-rond>.frise-cout .marque-ico{width:calc(var(--marque-prix,30px) / var(--ech-frise,1));height:calc(var(--marque-prix,30px) / var(--ech-frise,1))}
+.arbre-roue.arbre-frise>.arbre-noeud>.frise-cout .marque-ico{width:calc(var(--marque-prix,30px) / var(--ech-frise,1));height:calc(var(--marque-prix,30px) / var(--ech-frise,1))}
 #arbres .arbres-v2 .arbres-detail .detail-amelioration .detail-prix.cout-pieces{zoom:1}
 /* v1.485 — La première Marque reste sur le coin ; la seconde (amélioration majeure) se pose à sa gauche, sans la déplacer. Colorées sur
    ce qui est accessible ; grisées seulement sur ce que le palier ou l'arbre ferme encore (.ferme). */
 #arbres .arbres-detail .detail-tete>.detail-prix-rond.cout-pieces.cout-coin,#arbres .arbres-v2 .arbres-detail .detail-amelioration>.detail-am-nom>.detail-prix.cout-pieces{position:absolute;top:calc(var(--marque-dedans) - var(--marque-prix) / 2);right:calc(var(--marque-dedans) - var(--marque-prix) / 2);margin:0;transform:none;flex-direction:row-reverse;gap:2px;z-index:3}
-.arbre-roue.arbre-frise .arbre-rond>.frise-cout{position:absolute;right:calc((var(--marque-dedans,4px) - var(--marque-prix,30px) / 2) / var(--ech-frise,1));top:calc((var(--marque-dedans,4px) - var(--marque-prix,30px) / 2) / var(--ech-frise,1));z-index:3;display:flex;flex-direction:row-reverse;gap:calc(2px / var(--ech-frise,1));pointer-events:none}
+.arbre-roue.arbre-frise>.arbre-noeud>.frise-cout{position:absolute;right:calc(var(--rd-r,0px) + (var(--marque-dedans,4px) - var(--marque-prix,30px) / 2) / var(--ech-frise,1));top:calc(var(--rd-t,0px) + (var(--marque-dedans,4px) - var(--marque-prix,30px) / 2) / var(--ech-frise,1));z-index:3;display:flex;flex-direction:row-reverse;gap:calc(2px / var(--ech-frise,1));pointer-events:none}
 #arbres .detail-prix.cout-pieces.ferme,#arbres .frise-cout.ferme{filter:grayscale(1);opacity:.55}

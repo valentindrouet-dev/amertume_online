@@ -10881,8 +10881,10 @@ async function jetonLeger(url){if(typeof url!=='string'||!url.startsWith('data:i
    a pas assez). Rien sur un talent tenu, gratuit, ou encore masqué. */
 {const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);try{const a=arbresActeur&&acteurCourant(arbresActeur);
   if(a&&a.hero&&arbresOnglet==='classe'){const dispo=xpDisponible(a,catalog.talents);
-   arbresDialog.querySelectorAll('.arbre-roue.arbre-frise>.arbre-noeud[data-id]:not(.remplissage)').forEach(n=>{const t=talent(n.dataset.id),rd=n.querySelector('.arbre-rond');if(!t||!rd||rd.querySelector('.frise-cout')||(a.talents||[]).includes(t.id))return;
-    const prix=coutPalier(t,1);if(!(prix>0))return;const s=document.createElement('span');s.className='frise-cout'+(n.classList.contains('verrou')?' ferme':'');s.title=texteMarques(prix);for(let i=0;i<prix;i++)s.append(iconeMarque('marque-ico'));rd.append(s)})}}catch(e){}return r}}
+   arbresDialog.querySelectorAll('.arbre-roue.arbre-frise>.arbre-noeud[data-id]:not(.remplissage)').forEach(n=>{const t=talent(n.dataset.id),rd=n.querySelector('.arbre-rond');if(!t||!rd||n.querySelector(':scope>.frise-cout')||(a.talents||[]).includes(t.id))return;
+    const prix=coutPalier(t,1);if(!(prix>0))return;const s=document.createElement('span');s.className='frise-cout'+(n.classList.contains('verrou')?' ferme':'');s.title=texteMarques(prix);for(let i=0;i<prix;i++)s.append(iconeMarque('marque-ico'));
+    // v1.486 : à côté du rond, pas dedans — le filtre qui pâlit un talent encore à acheter ne grise plus ses Marques. Calées sur le coin du rond.
+    s.style.setProperty('--rd-r',(n.clientWidth-rd.offsetLeft-rd.offsetWidth)+'px');s.style.setProperty('--rd-t',rd.offsetTop+'px');n.append(s)})}}catch(e){}return r}}
 
 /* v1.485 — Dans la fiche du talent : ses Marques grisées si son bouton est fermé (palier pas encore ouvert, arbre pas encore atteint) ;
    celles d'une amélioration, si son talent est fermé ou pas encore pris. */
