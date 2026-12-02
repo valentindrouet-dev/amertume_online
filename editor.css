@@ -5341,5 +5341,5 @@ body.partie-attendue #map-view{visibility:hidden}
 #pv-panel.flottante .hp-buttons{grid-template-columns:repeat(4,auto)}
 #sortir-combat{display:none!important}
 /* v1.489 — Le bouton « y envoyer les joueurs » ne paraît qu'au survol de l'onglet actif (ou de lui-même), et s'efface un instant après. */
-body>header>nav.tabs .envoi-onglet{visibility:hidden;opacity:0;transition:opacity .15s .5s,visibility 0s .65s}
-body>header>nav.tabs:has(button.on[data-page]:hover) .envoi-onglet,body>header>nav.tabs .envoi-onglet:is(:hover,:focus-visible){visibility:visible;opacity:1;transition:opacity .15s}
+body>header>nav.tabs .envoi-onglet{visibility:hidden;opacity:0;transition:opacity .15s .5s,visibility 0s .65s!important}
+body>header>nav.tabs:has(button.on[data-page]:hover) .envoi-onglet,body>header>nav.tabs .envoi-onglet:is(:hover,:focus-visible){visibility:visible;opacity:1;transition:opacity .15s!important}

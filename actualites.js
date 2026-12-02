@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.491","d":"2026-12-02","t":"Bouton d’envoi des joueurs cliquable"},
 {"v":"1.490","d":"2026-12-02","t":"Images du journal chez les joueurs"},
 {"v":"1.489","d":"2026-12-02","t":"IA à distance, jetons au journal, fenêtre des PV"},
 {"v":"1.488","d":"2026-12-02","t":"Retours de la répétition en ligne"},

@@ -360,6 +360,13 @@ try{
     {const P=document.getElementById('pv-panel'),bt=P&&P.querySelector('.hp-buttons');if(P&&!P.hidden&&bt){const pr=P.getBoundingClientRect(),br=bt.getBoundingClientRect();o.pv=pr.bottom-br.bottom<30}else o.pv=true;o.sortir=getComputedStyle(document.getElementById('sortir-combat')).display==='none'}
     return o});
    dit(r.absent||(r.analyse&&r.espace&&r.ips&&r.journal&&r.ia&&r.envoi&&r.pv&&r.sortir),'Analyse sans cible, espace en vue joueur, journal sans filet, i/s chez les joueurs, IA plus lente',JSON.stringify(r))}
+  // v1.491 : le bouton d'envoi des joueurs reste là quand la souris descend de l'onglet jusqu'à lui, se clique, puis s'efface.
+  {const r=await p.evaluate(()=>{showPage('table');const b=document.querySelector('nav.tabs .envoi-onglet'),t=document.querySelector('header nav.tabs button.on[data-page]');if(!b||!t)return {absent:true};
+    b.hidden=false;b.style.left=(t.offsetLeft+t.offsetWidth/2)+'px';const q=t.getBoundingClientRect(),e=b.getBoundingClientRect();return {x:(e.left+e.right)/2,y0:(q.top+q.bottom)/2,y1:(e.top+e.bottom)/2}});
+   const o={};if(!r.absent){await p.mouse.move(r.x,r.y0);await p.waitForTimeout(250);for(let y=r.y0;y<=r.y1;y+=2){await p.mouse.move(r.x,y);await p.waitForTimeout(16)}await p.waitForTimeout(800);
+    Object.assign(o,await p.evaluate(([x,y])=>{const b=document.querySelector('nav.tabs .envoi-onglet');let clic=false;const f=b.onclick;b.onclick=()=>{clic=true};const el=document.elementFromPoint(x,y);if(el===b)el.click();b.onclick=f;return {la:getComputedStyle(b).visibility==='visible',clic}},[r.x,r.y1]));
+    await p.mouse.move(700,500);await p.waitForTimeout(900);o.parti=await p.evaluate(()=>{const b=document.querySelector('nav.tabs .envoi-onglet'),v=getComputedStyle(b).visibility==='hidden';b.hidden=true;return v})}
+   dit(r.absent||(o.la&&o.clic&&o.parti),'Bouton d’envoi des joueurs : il attend la souris qui descend de l’onglet, se clique, puis s’efface',JSON.stringify(o))}
   // v1.487 : chez le MJ, un aventurier que la table lui apprend n'est mis en attente que s'il vient d'un joueur ; une attente venue du réseau sur un aventurier connu ne passe pas ; sans joueur, l'attente tombe.
   {const r=await p.evaluate(()=>{if(typeof appliquerSalleSeule!=='function')return {absent:true};const ad=admin,o={},h=actors.find(x=>x.hero);const avant=actors.slice();
     try{admin=true;const base=etatVivant();const d={...base,actors:{...base.actors}};
