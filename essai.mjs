@@ -332,6 +332,14 @@ try{
     ['solitaire','boss','alpha','standard'].forEach(t=>{e.type=t;h.cibles=[e.id];pick(actors.indexOf(h));render();const f=document.querySelector('.map-panel>.barre-actions .pa-focus');o[t]=f?getComputedStyle(f).backgroundImage.replace(/.*kit-focus-?/,'').replace(/\.webp.*/,''):'absent'});
     if(t0===undefined)delete e.type;else e.type=t0;e.vu=v0;h.cibles=c0;render();return o});
    dit(r.absent||Object.values(r).includes('absent')||(r.solitaire==='solitaire'&&r.boss==='boss'&&r.alpha==='alpha'&&r.standard==='gris'),'barre d’action : le cercle de l’adversaire ciblé à la couleur de son type',JSON.stringify(r))}
+  // v1.487 : chez le MJ, un aventurier que la table lui apprend n'est mis en attente que s'il vient d'un joueur ; une attente venue du réseau sur un aventurier connu ne passe pas ; sans joueur, l'attente tombe.
+  {const r=await p.evaluate(()=>{if(typeof appliquerSalleSeule!=='function')return {absent:true};const ad=admin,o={},h=actors.find(x=>x.hero);const avant=actors.slice();
+    try{admin=true;const base=etatVivant();const d={...base,actors:{...base.actors}};
+     d.actors[h.id]={...d.actors[h.id],enAttente:true};d.actors['essai-mj']={name:'DuMJ',hero:true,x:50,y:50,hp:5,max:5};d.actors['essai-joueur']={name:'DuJoueur',hero:true,x:50,y:50,hp:5,max:5,joueur:'uid-joueur-essai',joueurNom:'J'};
+     appliquerSalleSeule(d,true);const q=id=>actors.find(x=>x.id===id);o.connu=h.enAttente!==true;o.mj=!!q('essai-mj')&&q('essai-mj').enAttente!==true;o.joueur=!!q('essai-joueur')&&q('essai-joueur').enAttente===true;
+     const x={hero:true,enAttente:true,name:'X'};normalizeActor(x);o.tombe=x.enAttente!==true}
+    finally{admin=ad;actors.splice(0,actors.length,...avant);delete h.enAttente;render()}return o});
+   dit(r.absent||(r.connu&&r.mj&&r.joueur&&r.tombe),'table en ligne : seul l’aventurier d’un joueur se met en attente chez le MJ',JSON.stringify(r))}
   // v1.482 : l'Armure au bout des PV — glissée sous le bout arrondi de la jauge verte (plus de coin sombre), elle-même finie en arrondi.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));if(!h)return {absent:true};const g={hp:h.hp,arm:h.armure,nec:h.necrose,rad:h.radiance};showPage('table');delete h.necrose;delete h.radiance;h.hp=Math.max(1,Math.round(h.max*.6));h.armure=3;pick(actors.indexOf(h));render();
     const L=document.querySelector('.map-panel>.barre-actions .pa-pv .lifebar'),A=L&&L.querySelector('.pv-armure'),F=L&&L.querySelector('.lifebar-fill'),o={};if(!A||!F)return {manque:true};

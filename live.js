@@ -413,6 +413,8 @@ function appliquerSalleSeule(d,complet){if(!d)return;
     /* Révélé, pour de bon : le MJ ne reprend jamais un « vu » à faux venu du réseau, il le
        renvoie à vrai. Ses propres remises à zéro passent, elles partent de chez lui. */
     if(estMJ()&&CHAMPS_ACTEUR_MJ.includes(k)&&k!=='hidden'&&a[k]===true&&e[k]===false){aRepousser.push([id,k]);return}
+    // v1.487 : la mise en attente d'un aventurier que le MJ connaît déjà ne vient jamais du réseau : seul le MJ la décide (et la lève).
+    if(estMJ()&&!neuf&&k==='enAttente'&&e[k]===true&&a[k]!==true){gardes.push([id,k,structuredClone(e[k])]);return}
     // Le joueur d'un aventurier, chez le MJ : posé à sa création par le joueur, puis par le MJ seul ; un autre changement repart.
     if(estMJ()&&!neuf&&(k==='joueur'||k==='joueurNom')&&!pareil(a[k],e[k])){gardes.push([id,k,structuredClone(e[k])]);return}
     // v1.368 : « Talents libres » ne s'ouvre et ne se ferme que chez le MJ.
@@ -444,7 +446,10 @@ function appliquerSalleSeule(d,complet){if(!d)return;
    if(typeof a.hp==='number'&&a.hp<0){a.hp=0;if(estMJ()&&typeof e.hp==='number'&&e.hp<0)gardes.push([id,'hp',e.hp])}
    /* Un aventurier qui arrive d'un joueur attend la validation du MJ, quoi que dise le document : un second compte ne fait
       pas entrer un second personnage sans son accord. */
-   if(estMJ()&&neuf&&a.hero){a.enAttente=true;if(typeof log==='function')log((a.joueurNom||'Un joueur')+' a créé '+a.name+' : en attente de ta validation, dans l’onglet Aventuriers.',{local:true})}
+   /* v1.487 : seulement un aventurier créé par un joueur — il porte son compte (« joueur »), qui n'est pas celui du MJ. Un aventurier du MJ
+      que son appareil ne connaissait pas encore (document arrivé avant la partie, identifiants refaits) n'est plus mis en attente : c'est
+      ainsi que toute la troupe s'est retrouvée « à accepter », hors de la carte, et la table noire chez les joueurs. */
+   if(estMJ()&&neuf&&a.hero&&typeof e.joueur==='string'&&e.joueur&&e.joueur!==monUid){a.enAttente=true;if(typeof log==='function')log((a.joueurNom||'Un joueur')+' a créé '+a.name+' : en attente de ta validation, dans l’onglet Aventuriers.',{local:true})}
    normalizeActor(a)});
   cibles.forEach(([a,ids])=>{if(typeof poseCibles==='function')poseCibles(a,indicesDesCibles(ids))});
   // La composition de la scène appartient au MJ : chez les joueurs, ce qui n'y est plus s'en va.

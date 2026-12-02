@@ -3509,7 +3509,7 @@ assert.ok(page.includes('button.ajout-camp{margin-left:auto;flex:none;box-sizing
  assert.ok(ed.includes(" const attaque=a.hero?carteAttaque(a):null;if(attaque)grands.append(attaque);")&&ix.includes("const nAff=nTalents+(a.hero?1:0);"));}
 /* v0.747 — Un aventurier créé par un joueur attend la validation du MJ : il arrive « en attente », le MJ l'accepte ou le refuse. */
 {const lv=fs.readFileSync('live.js','utf8'),ed=fs.readFileSync('editor.js','utf8'),mp=fs.readFileSync('maps.js','utf8');
- assert.ok(lv.includes("CHAMPS_ACTEUR_MJ.push('enAttente');CHAMPS_VIVANTS.push('enAttente');")&&lv.includes("if(estMJ()&&neuf&&a.hero){a.enAttente=true;"));
+ assert.ok(lv.includes("CHAMPS_ACTEUR_MJ.push('enAttente');CHAMPS_VIVANTS.push('enAttente');")&&lv.includes("if(estMJ()&&neuf&&a.hero&&typeof e.joueur==='string'&&e.joueur&&e.joueur!==monUid){a.enAttente=true;"));
  assert.ok(ed.includes("function prendPartAventure(a){return !!a&&!!a.hero&&a.enAttente!==true&&")&&ed.includes("else bloc.textContent='En attente du MJ';"));
  assert.ok(mp.includes(" heros.forEach(a=>{if(a.enAttente===true)a.horsCarte=true});"));}
 /* v0.746 — Le MJ paraît parmi les joueurs connectés : il se signale à la table, sous son nom, comme eux. */

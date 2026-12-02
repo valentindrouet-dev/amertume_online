@@ -20,6 +20,8 @@ function normalizeActor(a){a.id??=crypto.randomUUID();
  // Les points de la création d'un aventurier : trois au plus, en Endurance, Vie ou Dégâts.
  if(a.pointsCreation&&typeof a.pointsCreation==='object'){const n=k=>Math.max(0,Math.min(3,Math.trunc(Number(a.pointsCreation[k]))||0)),p={endu:n('endu'),vie:n('vie'),dmg:n('dmg')};
   if(p.endu+p.vie+p.dmg>3||!(p.endu+p.vie+p.dmg))delete a.pointsCreation;else a.pointsCreation=p}else delete a.pointsCreation;
+ // v1.487 : « en attente » n'a de sens que pour l'aventurier d'un joueur ; sans joueur, il est au MJ : la mise en attente tombe.
+ if(a.hero&&a.enAttente===true&&!a.joueur)delete a.enAttente;
  // Son espèce, quand elle est de la table : une autre ne compte pas.
  if(!especeDe(a.espece))delete a.espece;
  // Son joueur, à une table en ligne : son identifiant et son pseudo, ou personne.
