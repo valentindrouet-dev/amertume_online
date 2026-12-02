@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.505","d":"2026-12-02","t":"Niveau et XP cumulée sur la fiche"},
 {"v":"1.504","d":"2026-12-02","t":"Courbe d’XP réglable"},
 {"v":"1.503","d":"2026-12-02","t":"Bulle de réaction plus calme"},
 {"v":"1.502","d":"2026-12-02","t":"Bulle de réaction plus grande et flottante"},

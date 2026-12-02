@@ -667,6 +667,8 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
   if(JSON.stringify(d)===JSON.stringify(t))return false;t.id=crypto.randomUUID();vus.set(t.id,t);return true});if(l.length!==c.talents.length)c.talents=l}
  // v1.124 : la nouvelle table du MJ remplace, une fois, tout réglage fait sur l'ancienne.
  if(Array.isArray(c.semisForge)&&!c.semisForge.includes('xp-124')){delete c.niveauxXp;c.semisForge.push('xp-124')}
+ // v1.505 : l'XP se cumule jusqu'aux paliers de niveau, chacun valant 1 Marque : la puce « 1 Marque tous les 100 XP » réécrite par le MJ se met à jour, une fois.
+ if(Array.isArray(c.semisForge)&&!c.semisForge.includes('texte-xp-niveaux')){const t=c.textesFiche;if(t&&Array.isArray(t.xp)&&t.xp.some(x=>/tous les 100/i.test(x)))t.xp=t.xp.flatMap(x=>/tous les 100/i.test(x)?['Votre XP se cumule pour atteindre les paliers de niveau','À chaque niveau, vous gagnez 1 Marque']:[x]);c.semisForge.push('texte-xp-niveaux')}
  // v1.123 : des paliers d'XP réglés sur 20 niveaux gagnent les niveaux 21 à 40, aux marches d'origine.
  if(Array.isArray(c.niveauxXp)&&c.niveauxXp.length===20&&niveauxXpValides([...c.niveauxXp,...NIVEAUX_XP.slice(20).map((v,k)=>c.niveauxXp[19]+v-NIVEAUX_XP[19])]))c.niveauxXp=[...c.niveauxXp,...NIVEAUX_XP.slice(20).map(v=>c.niveauxXp[19]+v-NIVEAUX_XP[19])];
  // Les paliers d'XP réglés à la main : gardés s'ils tiennent et diffèrent de ceux d'origine.
@@ -10241,7 +10243,7 @@ function ficheOnglet(a){const c=heroCard(a,actors.indexOf(a));c.classList.add('f
  const vignette=(icone,val,nom,nature,desc,teinte)=>{const w=el('div','vignette');icone.before(w);const g=el('span','vignette-icone');g.append(icone);
   const m=el('div','vignette-texte'),h=el('b','vignette-nom',nom);if(teinte)h.style.color='rgb('+teinte+')';m.append(h);if(Array.isArray(desc)){const ul=pucesFiche(desc[0],'vignette-desc vignette-puces');if(ul)m.append(ul)}else if(desc)m.append(el('span','vignette-desc',desc));
   w.append(g,m,el('b','vignette-val',val))};
- const CARACS_FICHE={vie:['Vie',['vie']],endu:['Endurance',['endu']],pv:['PV max',['pv']],def:['DEF',['def']],dmg:['Dégâts',['dmg']],xp:['XP',['xp']],marques:['Marques',['marques']],metres:['Mouvement',['metres']],pa:['Point d’Action',['pa']],pm:['Point de Mouvement',['pm']]};
+ const CARACS_FICHE={vie:['Vie',['vie']],endu:['Endurance',['endu']],pv:['PV max',['pv']],def:['DEF',['def']],dmg:['Dégâts',['dmg']],xp:['XP',['xp']],marques:['Niveau',['marques']],metres:['Mouvement',['metres']],pa:['Point d’Action',['pa']],pm:['Point de Mouvement',['pm']]};
  const ch=c.querySelector(':scope>.stat-row'),cp=c.querySelector(':scope>.cadre-comps');
  // v1.226 : le Mouvement, 8e caractéristique, à côté des Dégâts ; son icône se choisit comme les autres (Icônes, « Mouvement »).
  if(ch){const dmg=ch.querySelector(':scope>.stat-tile.t-dmg'),tv=document.createElement('div');tv.className='stat-tile t-metres';tv.style.setProperty('--tint','207,145,82');
@@ -10426,6 +10428,8 @@ function pastilleCout(t,n,cls){const cle=t.id+'|'+n,prix=coutPalier(t,n);
  {const qui=h.querySelector(':scope>.arbres-ident-apres .hero-joueur');if(qui){let o=h.querySelector(':scope>.arbres-ident-outils');if(!o){o=document.createElement('span');o.className='arbres-ident-outils';const x2=h.querySelector('[data-close]');(h.querySelector('#arbres-vue')||x2).before(o)}o.prepend(qui)}}
  return r}}
 /* v1.209 — Ce que disent les caractéristiques et les compétences, en puces : onglet Caractéristiques, arbre des Bonus. */
+// v1.505 : l'XP se cumule ; chaque palier de niveau atteint donne 1 Marque.
+var TEXTES_PUCES_XP=['Votre XP se cumule pour atteindre les paliers de niveau','À chaque niveau, vous gagnez 1 Marque'];
 const TEXTES_PUCES={vie:['Nombre de fois où vous pouvez tomber à 0 PV','À 0 PV vous perdez 1 Vie','À 0 Vie vous mourez'],
  endu:['Chaque point donne des PV max pour chaque Vie','Au repos court vous récupérez 1d6 + Endurance PV'],
  pv:['Endurance × Vie','Plus les bonus de classe, d’espèce et de talents'],
@@ -10435,7 +10439,7 @@ const TEXTES_PUCES={vie:['Nombre de fois où vous pouvez tomber à 0 PV','À 0 P
  pm:['Points de Mouvement disponibles à chaque tour','1 PM = 1 mouvement jusqu’à votre distance de Mouvement','Les talents de Mouvement coûtent aussi 1 PM','Rendus au début de votre tour, ceux non dépensés sont perdus'],
  metres:['Distance parcourue pour chaque PM dépensé','Quitter le contact d’un adversaire déclenche ses Dégâts d’Opportunité'],
  marques:['Achètent les talents de votre arbre','1 Marque par niveau'],
- xp:['À chaque niveau vous gagnez 1 Marque pour acheter vos talents'],
+ xp:TEXTES_PUCES_XP,
  'Agilité':['Esquiver un piège','Sauter, grimper, garder l’équilibre','Se dégager d’une mêlée'],
  'Force':['Enfoncer une porte, soulever, pousser','Se libérer d’une prise','Retenir un allié qui tombe'],
  'Mysticisme':['Résister à un sort ou à un charme','Sentir le surnaturel','Utiliser un objet ou un rituel mystique'],
@@ -10473,7 +10477,7 @@ function ouvreTextesFiche(){if(view!=='mj')return;
  Object.keys(BALISES_FICHE).forEach((k,i)=>{if(i)aide.append(' ');const c=document.createElement('code');c.textContent='{'+k+'}';const ic=iconeBalise(k);aide.append(c);if(ic)aide.append(' ',ic)});
  const champs=$('textes-fiche-champs');champs.replaceChildren();const perso=catalog.textesFiche||{};
  const champ=(cle,titre,origine)=>{const l=document.createElement('label');l.className='textes-fiche-champ';const b=document.createElement('b');b.textContent=titre;const t=document.createElement('textarea');t.dataset.cle=cle;t.dataset.origine=origine;t.rows=Math.max(2,origine.split('\n').length+1);t.value=perso[cle]?perso[cle].join('\n'):origine;l.append(b,t);champs.append(l)};
- [['vie','Vie'],['endu','Endurance'],['pv','PV max'],['def','DEF'],['dmg','Dégâts'],['metres','Mouvement'],['pa','PA'],['pm','PM'],['marques','Marques'],['xp','XP']].forEach(([k,n])=>champ(k,n,(TEXTES_PUCES[k]||[]).map(enBalises).join('\n')));
+ [['vie','Vie'],['endu','Endurance'],['pv','PV max'],['def','DEF'],['dmg','Dégâts'],['metres','Mouvement'],['pa','PA'],['pm','PM'],['marques','Niveau'],['xp','XP']].forEach(([k,n])=>champ(k,n,(TEXTES_PUCES[k]||[]).map(enBalises).join('\n')));
  champ('intro-comps','Compétences — phrase d’en-tête',enBalises(TEXTE_INTRO_COMPS));
  skillNames.forEach(n=>champ(n,n,(TEXTES_PUCES[n]||[]).map(enBalises).join('\n')));
  textesFicheDialog.showModal()}

@@ -301,6 +301,10 @@ try{
     o=await p.evaluate(o=>{const b=document.querySelector('.bulle.bulle-talent');const pe=b&&b.querySelector('.talent-detail.grisee .palier-effet');o.nonTenuGris=!!pe&&getComputedStyle(pe).color!=='rgb(42, 33, 24)'&&getComputedStyle(b.querySelector('.talent-bulle-nom b')).color!=='rgb(42, 33, 24)';
      arbresDialog.close();catalog.talents=catalog.talents.filter(t=>!String(t&&t.id).startsWith('eb-'));const a=actors.find(x=>x.hero);Object.assign(a,window.__am);render();return o},o);await p.mouse.move(2,2)}
    dit(o.absent||(o.bulle&&o.n===2&&o.marques&&/Pas tenue/.test(o.grise)&&!/Tenue\./.test(o.grise)&&o.panneau&&o.tenuClair&&o.nonTenuGris),'Arbre : la bulle d’un talent liste ses améliorations, Marque en tête, grisées celles non acquises ; un talent non acquis, sa bulle grisée',JSON.stringify(o))}
+  // v1.505 : la puce d'XP « 1 Marque tous les 100 XP » réécrite par le MJ se met à jour une fois ; la carte des Marques s'appelle Niveau.
+  {const r=await p.evaluate(()=>{const c=structuredClone(catalog);c.semisForge=(c.semisForge||[]).filter(x=>x!=='texte-xp-niveaux');c.textesFiche={xp:['Vous gagnez 1 Marque tous les 100 XP','Autre ligne'],marques:['Vous achetez vos Talents avec les Marques']};
+    normalizeCatalog(c);return {xp:c.textesFiche.xp.join(' | '),marques:c.textesFiche.marques.join(' | ')}});
+   dit(/se cumule/.test(r.xp)&&/Autre ligne/.test(r.xp)&&!/tous les 100/.test(r.xp)&&/achetez vos Talents/.test(r.marques),'Texte de l’XP mis à jour, le reste des textes du MJ intact',JSON.stringify(r))}
   // v1.504 : la table des niveaux d'XP, chez le MJ, du niveau 2 au niveau maximum ; un palier changé règle le niveau des aventuriers.
   {const r=await p.evaluate(()=>{if(view!=='mj'||typeof renderSettings!=='function')return {absent:true};const avant=catalog.niveauxXp,a=actors.find(x=>x.hero),g=a&&{xp:a.xp,level:a.level};renderSettings();
     const l=[...document.querySelectorAll('#niveaux-xp input')],o={visible:!$('bloc-niveaux').hidden,n:l.length};
