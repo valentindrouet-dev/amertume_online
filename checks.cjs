@@ -5414,7 +5414,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("out.append(titre('Équip
 /* v1.207 — Les Richesses en vrai bloc, titre orné, sans pointillés. */
 assert.ok(fs.readFileSync('editor.js','utf8').includes("l.className='nom-place bourse-titre';l.textContent='Richesses';")&&fs.readFileSync('editor.css','utf8').includes(".corps .place.p-bourse .bourse-corps.bourse-lignes{gap:12px;padding:14px 18px 16px;border:1px solid var(--line-strong);"),'v1.207');
 /* v1.206 — Les Marques à dépenser au-dessus de l'arbre ; le bouton de réinitialisation dans son coin ; cocher ramène sur la table. */
-{const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("s.className='arbres-pt marques-dispo';")&&ed.includes("band.prepend(arbresReset);arbresReset.classList.add('dans-arbre')")&&ed.includes("if(part.checked&&a.horsCarte)ramenerSurLaTable(a);"),'v1.206');}
+{const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("s.className='arbres-pt marques-dispo'+(dispo<1?' sans-marque':'');")&&ed.includes("band.prepend(arbresReset);arbresReset.classList.add('dans-arbre')")&&ed.includes("if(part.checked&&a.horsCarte)ramenerSurLaTable(a);"),'v1.206');}
 /* v1.205 — L'onglet Statistiques en lignes, sur deux colonnes. */
 assert.ok(fs.readFileSync('editor.js','utf8').includes("const r=el('div','vie-stats vie-colonnes'),cols=[el('div','vie-colonne'),el('div','vie-colonne')];"),'v1.205');
 /* v1.204 — Les boutons des vignettes au look des cases d'équipement, et leur icône réglable. */

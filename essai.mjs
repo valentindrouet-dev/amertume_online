@@ -353,9 +353,9 @@ try{
     catalog.talents.push({...b,id:'ed-init',name:'Initial',type:'mait',flottant:true},{...b,id:'ed-dep',name:'Départ',type:'act',depart:true,groupe:1,ordreArbre:0,pos:{x:0,y:0}},{...b,id:'ed-x',name:'Payant',type:'pass',groupe:1,ordreArbre:0,pos:{x:3,y:0}});
     a.classe='Gardien';a.espece='';a.xp=0;a.talents=[];render();const o={depart:a.talents.includes('ed-dep')};
     arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,200));const badge=()=>{const t=document.querySelector('#arbres .arbres-onglets>.vit-onglet[data-onglet="classe"]');return !!t&&!!t.querySelector('.onglet-marques')&&t.classList.contains('marques-a-depenser')};
-    o.dispo=xpDisponible(a,catalog.talents);o.badge=badge();a.talents=[...a.talents,'ed-x'];renderArbres();o.dispo2=xpDisponible(a,catalog.talents);o.sansBadge=!badge();
+    const gris=()=>!!document.querySelector('#arbres .arbres-pt.marques-dispo.sans-marque');o.dispo=xpDisponible(a,catalog.talents);o.badge=badge()&&!gris();a.talents=[...a.talents,'ed-x'];renderArbres();o.dispo2=xpDisponible(a,catalog.talents);o.sansBadge=!badge()&&gris();
     arbresDialog.close();catalog.talents=catalog.talents.filter(t=>!String(t&&t.id).startsWith('ed-'));Object.assign(a,g);render();return o});
-   dit(r.absent||(r.depart&&r.dispo>=1&&r.badge&&r.dispo2===0&&r.sansBadge),'Talent de départ tenu d’office ; Marques à dépenser sur l’onglet Talents, rien sans Marque',JSON.stringify(r))}
+   dit(r.absent||(r.depart&&r.dispo>=1&&r.badge&&r.dispo2===0&&r.sansBadge),'Talent de départ tenu d’office ; Marques à dépenser sur l’onglet Talents, rien sans Marque, et la grosse Marque grisée',JSON.stringify(r))}
   // v1.494 : l'habillage des bulles et des boutons est chargé d'avance ; sur la page Caractéristiques, les talents sont des boutons carrés.
   {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const o={};
     o.habillage=PRECHARGEES.length>20&&PRECHARGEES.some(im=>/kit-bulle-action\.webp/.test(im.src));

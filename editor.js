@@ -7046,7 +7046,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
   const paye=Math.max(0,total-dispo),pct=total?Math.max(0,Math.min(100,Math.round(paye/total*100))):0,texte=paye+' / '+texteMarques(total);
   s.innerHTML='<span class="lifebar xp"><span class="lifebar-fill" style="width:'+pct+'%"></span><span class="lifebar-text">'+esc(texte)+'</span></span>';
   // v1.206 : au-dessus de l'arbre, plus de jauge — l'icône des Marques et le nombre qui reste à dépenser.
-  if(V2){s.className='arbres-pt marques-dispo';const b=document.createElement('b');b.textContent=String(dispo);s.replaceChildren(iconeMarque('marque-ico'),b);s.setAttribute('aria-label',texteMarques(dispo)+' à dépenser');barreXp=s}else tete.append(s)}
+  if(V2){s.className='arbres-pt marques-dispo'+(dispo<1?' sans-marque':'');const b=document.createElement('b');b.textContent=String(dispo);s.replaceChildren(iconeMarque('marque-ico'),b);s.setAttribute('aria-label',texteMarques(dispo)+' à dépenser');barreXp=s}else tete.append(s)}
  if(!classe){const v=document.createElement('p');v.className='muted';v.textContent='Donne une classe à '+a.name+' pour lui ouvrir un arbre.';tete.append(v)}
  tete.classList.toggle('v2',V2);corps.append(tete);
  // v2 : les chiffres de l'aventurier dans la tête de la fenêtre, à côté du nom de la classe.
