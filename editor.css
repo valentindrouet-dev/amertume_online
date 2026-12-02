@@ -5373,3 +5373,11 @@ body>header>nav.tabs:has(button.on[data-page]:hover) .envoi-onglet,body>header>n
 #pv-layer :is(.debut-bouton,.debut-marque.bulle-reaction)[data-genre=passif]{background-image:url(img/ui/kit-reaction-passif.webp)}
 @keyframes bulle-reaction-rayonne{0%,100%{filter:drop-shadow(0 0 2px #ffcf5a)}50%{filter:drop-shadow(0 0 7px #ffcf5a)}}
 @media (prefers-reduced-motion:reduce){#pv-layer :is(.debut-bouton,.debut-marque.bulle-reaction){animation:none;filter:drop-shadow(0 0 4px #ffcf5a)}}
+/* v1.502 — La bulle du talent qui attend : plus grande (0,6 socle), au-dessus de la barre de PV, et elle flotte comme la flèche de
+   sélection ; l'icône garde de l'air dans son carré. */
+#pv-layer .debut-boutons{margin-top:calc(var(--token) / -2 - 16px);animation:bulle-flotte .7s ease-in-out infinite alternate}
+#pv-layer .debut-marque.bulle-reaction{margin-top:calc(var(--token) / -2 - 16px);animation:bulle-flotte .7s ease-in-out infinite alternate,bulle-reaction-rayonne 1.1s ease-in-out infinite}
+#pv-layer .debut-bouton,#pv-layer .debut-marque.bulle-reaction{width:calc(var(--token)*.6);height:calc(var(--token)*.7);min-width:28px;min-height:33px;max-width:none;max-height:none}
+#pv-layer :is(.debut-bouton,.debut-marque.bulle-reaction) img{left:23%;right:23%;top:17%;bottom:39%;width:54%;height:44%}
+@keyframes bulle-flotte{from{transform:translate(-50%,calc(-100% - 7px))}to{transform:translate(-50%,calc(-100% + 2px))}}
+@media (prefers-reduced-motion:reduce){#pv-layer .debut-boutons,#pv-layer .debut-marque.bulle-reaction{animation:none}}
