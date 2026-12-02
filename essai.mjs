@@ -298,7 +298,7 @@ try{
     await p.mouse.move(2,2);
     const xy2=await p.evaluate(()=>{const n=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="eb-g"]'),r=n&&n.getBoundingClientRect();return r?[r.left+r.width/2,r.top+r.height/2]:null});
     if(xy2){await p.mouse.move(xy2[0],xy2[1]);await p.waitForTimeout(900)}
-    o=await p.evaluate(o=>{const b=document.querySelector('.bulle.bulle-talent');o.nonTenuGris=!!b&&!!b.querySelector('.talent-detail.grisee');
+    o=await p.evaluate(o=>{const b=document.querySelector('.bulle.bulle-talent');const pe=b&&b.querySelector('.talent-detail.grisee .palier-effet');o.nonTenuGris=!!pe&&getComputedStyle(pe).color!=='rgb(42, 33, 24)'&&getComputedStyle(b.querySelector('.talent-bulle-nom b')).color!=='rgb(42, 33, 24)';
      arbresDialog.close();catalog.talents=catalog.talents.filter(t=>!String(t&&t.id).startsWith('eb-'));const a=actors.find(x=>x.hero);Object.assign(a,window.__am);render();return o},o);await p.mouse.move(2,2)}
    dit(o.absent||(o.bulle&&o.n===2&&o.marques&&/Pas tenue/.test(o.grise)&&!/Tenue\./.test(o.grise)&&o.panneau&&o.tenuClair&&o.nonTenuGris),'Arbre : la bulle d’un talent liste ses améliorations, Marque en tête, grisées celles non acquises ; un talent non acquis, sa bulle grisée',JSON.stringify(o))}
   // v1.450 : le Feu qui brûle, un soin, de l'Armure, un critique jouent leur planche sur le socle.
