@@ -301,10 +301,11 @@ try{
     o=await p.evaluate(o=>{const b=document.querySelector('.bulle.bulle-talent');const pe=b&&b.querySelector('.talent-detail.grisee .palier-effet');o.nonTenuGris=!!pe&&getComputedStyle(pe).color!=='rgb(42, 33, 24)'&&getComputedStyle(b.querySelector('.talent-bulle-nom b')).color!=='rgb(42, 33, 24)';
      arbresDialog.close();catalog.talents=catalog.talents.filter(t=>!String(t&&t.id).startsWith('eb-'));const a=actors.find(x=>x.hero);Object.assign(a,window.__am);render();return o},o);await p.mouse.move(2,2)}
    dit(o.absent||(o.bulle&&o.n===2&&o.marques&&/Pas tenue/.test(o.grise)&&!/Tenue\./.test(o.grise)&&o.panneau&&o.tenuClair&&o.nonTenuGris),'Arbre : la bulle d’un talent liste ses améliorations, Marque en tête, grisées celles non acquises ; un talent non acquis, sa bulle grisée',JSON.stringify(o))}
-  // v1.510 : le verrou du début de combat tombe quand le MJ passe en vue joueur (il n'y a plus ni cadre du tour ni cadenas).
-  {const r=await p.evaluate(()=>{if(typeof verrouDebutCombat==='undefined'||view!=='mj')return {absent:true};const g={v:verrouDebutCombat,l:tokensLocked};
-    verrouDebutCombat=true;tokensLocked=true;view='player';render();const o={verrou:verrouDebutCombat,locked:tokensLocked};view='mj';verrouDebutCombat=g.v;tokensLocked=g.l;render();return o});
-   dit(r.absent||(!r.verrou&&!r.locked),'Vue joueur : le verrou du début de combat tombe',JSON.stringify(r))}
+  // v1.511 : le combat qui commence ne fige plus les socles.
+  {const r=await p.evaluate(async()=>{if(view!=='mj'||typeof basculerMode!=='function')return {absent:true};const g={m:mode,l:tokensLocked};const caches=actors.filter(x=>!x.hero&&!x.horsCarte);
+    caches.forEach(x=>x.horsCarte=true);basculerMode('exploration',true);tokensLocked=false;caches.forEach(x=>delete x.horsCarte);basculerMode('combat',true);const o={locked:tokensLocked,mode};
+    tokensLocked=g.l;render();return o});
+   dit(r.absent||(r.mode==='combat'&&!r.locked),'Début de combat : les socles ne sont pas figés',JSON.stringify(r))}
   // v1.510 : l'Attaque gratuite de Charge (cible imposée, « tourbillon ») frappe tous les adversaires au contact quand l'Attaque porte Tourbillon.
   {const r=await p.evaluate(async()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),en=actors.filter(x=>!x.hero&&alive(x)&&!x.pnj).slice(0,2);if(!h||en.length<2)return {absent:true,n:en.length};
     const g={pos:en.map(e=>[e.x,e.y,e.hp,e.horsCarte,e.vu,e.hidden]),h:[h.x,h.y,h.talents,h.points&&{...h.points}],mode,sel:selected},s=mapSize(),d=tokenOf(h)*.98;

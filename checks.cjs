@@ -6643,7 +6643,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
   &&pg.includes("function reposInutile(a){return a.actif!==true&&a.hp>=a.max&&")&&mp.includes("proche=miens.find(([h])=>objetAPortee(h,o))||(mien?null:miens[0]);")&&css.includes("#map-view #fouilles-layer{z-index:0}")&&rg.includes('seul un aventurier <b>Actif</b>'),'v1.385');}
 /* v1.386 — Bouton Inventaire dans la barre des Actions ; v1.387 — socles verrouillés au début du combat, « Débuter le combat » les libère. */
 {const ed=fs.readFileSync('editor.js','utf8'),mp=fs.readFileSync('maps.js','utf8'),rg=fs.readFileSync('regles.js','utf8');assert.ok(ed.includes("b.id='inventaire-table';b.className='btn-action btn-inventaire rond';")&&ed.includes("b.onclick=()=>{const a=actors[selected];if(a&&a.hero&&controlled(selected)){fermerBulle();openInventaire(a)}};")
- &&mp.includes("if(mj&&commence&&mode==='combat'){verrouDebutCombat=true;tokensLocked=true;")&&mp.includes("b.id='debuter-combat'")&&rg.includes('« Débuter le combat »'),'v1.386-387');}
+ &&!mp.includes("if(mj&&commence&&mode==='combat'){verrouDebutCombat=true;tokensLocked=true;")&&mp.includes("b.id='debuter-combat'")&&rg.includes('<b>bougent aussitôt</b>'),'v1.386-387 (verrou retiré en v1.511)');}
 /* v1.388 — La zone de contact du départ est gratuite : dedans, on bouge sans payer ; la limite franchie, le point se paie et les mètres
    partent de la limite ; une fois sortie, la zone ne revient qu'au tour suivant. */
 {const page=fs.readFileSync('index.html','utf8'),C=require('./combat.js');const regle=page.slice(page.indexOf('let mouvementClavier=null;'),page.indexOf('function contactsDe(a)'));

@@ -4554,13 +4554,10 @@ let verrouDebutCombat=false;
  b.onclick=()=>{if(view!=='mj')return;verrouDebutCombat=false;tokensLocked=false;refreshGmBar();render();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))}}}
 {const bm=basculerMode;basculerMode=function(neuf,...x){const commence=mode!=='combat'&&neuf==='combat',finit=mode==='combat'&&neuf!=='combat',mj=view==='mj'&&!(typeof estMJ==='function'&&!estMJ()&&typeof enLigne!=='undefined'&&enLigne);
  const r=bm.call(this,neuf,...x);
- if(mj&&commence&&mode==='combat'){verrouDebutCombat=true;tokensLocked=true;refreshGmBar();render();scheduleSave()}
- else if(mj&&finit&&mode!=='combat'&&verrouDebutCombat){verrouDebutCombat=false;tokensLocked=false;refreshGmBar();render();scheduleSave()}
+ // v1.511 : plus de verrou au début du combat (demandé) : les aventuriers bougent dès que le combat commence.
+ if(mj&&finit&&mode!=='combat'&&verrouDebutCombat){verrouDebutCombat=false;tokensLocked=false;refreshGmBar();render();scheduleSave()}
  return r}}
 {const lo=lockBtn.onclick;lockBtn.onclick=(...x)=>{const r=lo(...x);if(!tokensLocked&&verrouDebutCombat){verrouDebutCombat=false;render()}return r}}
-/* v1.510 — En vue joueur, le MJ n'a ni le cadre du tour ni le cadenas : le verrou du début de combat ne pourrait plus tomber, et les
-   aventuriers restaient figés. Passer en vue joueur le lève, comme « Débuter le combat ». (Il ne naît que chez le MJ.) */
-{const r0=render;render=function(...x){if(verrouDebutCombat&&view!=='mj'){verrouDebutCombat=false;tokensLocked=false;if(typeof refreshGmBar==='function')refreshGmBar();if(typeof scheduleSave==='function')scheduleSave()}return r0.apply(this,x)}}
 /* v1.393 — Le combat lancé sans le bouton se débute de lui-même : dès qu'un combattant dépense une Action, ou au tour 2, le verrou
    du début tombe et le bouton s'en va. */
 const combatEntame=()=>round>1||actors.some(a=>!a.horsCarte&&pointsUses(a,'action')>0);
