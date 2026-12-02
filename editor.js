@@ -10302,7 +10302,9 @@ function vignetteHeros(a,i){const c=document.createElement('div');c.className='a
  const pn=document.createElement('b');pn.textContent=String((a.role||'Aventurier').split('·')[0].trim());pc.append(pn);
  // v1.453 : devant le nom de la classe, son symbole — l'icône de son talent de classe.
  {const ini=(catalog.talents||[]).find(x=>x&&x.flottant===true&&!x.horsArbre&&typeof talentFamily==='function'&&talentFamily(x)===a.classe),lg=ini&&typeof logoTalent==='function'?logoTalent(ini,'vignette-classe-logo'):null;if(lg){pc.prepend(lg);pc.classList.add('avec-logo')}}{const n=Math.max(...pn.textContent.split(/\s+/).map(m=>m.length));if(n>9)pn.style.fontSize=Math.max(7,Math.min(10.5,(90-n*.7)/(n*.74))).toFixed(1)+'px'}
- gauche.append(av,pc);c.append(gauche,t);
+ // v1.499 : sous la classe, le niveau, dans la pastille de l'Accueil.
+ const pv=document.createElement('span');pv.className='vignette-niv';pv.textContent='Niv. '+niveauAccueil(a);
+ gauche.append(av,pc,pv);c.append(gauche,t);
  // v1.203 : retiré de la table, son portrait pâlit ; chez le MJ, un clic dessus le ramène sur la carte, comme sur l'ancienne fiche.
  if(av.classList.contains('hors-table')){av.setAttribute('role','button');av.tabIndex=0;av.setAttribute('aria-label','Ramener '+a.name+' sur la table');av.onclick=e=>{e.stopPropagation();ramenerSurLaTable(a);renderHeroes()};av.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();ramenerSurLaTable(a);renderHeroes()}}}
  if(estMort(a)){c.classList.add('mort');av.append(Object.assign(document.createElement('span'),{className:'crane',textContent:'💀'}))}

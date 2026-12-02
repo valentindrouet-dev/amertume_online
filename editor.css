@@ -5098,7 +5098,7 @@ body.journal-translucide .journal-panel .journal-chat input{background:var(--fie
 #accueil-page .accueil-pastilles{display:flex;flex-direction:column;align-items:center;gap:6px}
 #accueil-page .accueil-pastille-classe{max-width:100%;padding:2px 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid color-mix(in srgb,var(--teinte) 60%,transparent);border-radius:999px;
  background:color-mix(in srgb,var(--teinte) 16%,var(--panel));font:700 12px/1.4 system-ui;letter-spacing:.5px;text-transform:uppercase;color:var(--teinte)}
-#accueil-page .accueil-niv{padding:1px 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--panel-2);font:600 14px/1.4 system-ui;color:var(--ink)}
+#accueil-page .accueil-niv,#hero-grid .vignette-niv{padding:1px 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--panel-2);font:600 14px/1.4 system-ui;color:var(--ink)}
 #accueil-page #accueil-actifs.en-liste .accueil-pastilles{display:none}
 #accueil-page .accueil-actions{display:flex;justify-content:center;gap:6px}
 /* Liste : une ligne par aventurier — portrait, nom, classe, lieu, puis les trois boutons à droite. */
@@ -5359,3 +5359,5 @@ body>header>nav.tabs:has(button.on[data-page]:hover) .envoi-onglet,body>header>n
 @media (prefers-reduced-motion:reduce){.arbres-onglets .vit-onglet.marques-a-depenser{animation:none;filter:drop-shadow(0 0 4px color-mix(in srgb,#f2a53a 70%,transparent))}}
 /* v1.497 — Plus de Marque à dépenser : la grosse icône au-dessus de l'arbre est grisée. */
 .arbres-pt.marques-dispo.sans-marque .marque-ico{filter:grayscale(1) drop-shadow(0 1px 2px color-mix(in srgb,var(--ink) 50%,transparent));opacity:.6}
+/* v1.499 — Le niveau sous la classe : le portrait remonte d'autant, le bloc reste centré dans la vignette, qui garde sa hauteur. */
+#hero-grid .vignette-gauche{margin-top:-13px}

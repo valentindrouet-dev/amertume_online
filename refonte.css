@@ -408,7 +408,7 @@ body.ui-refonte #accueil-page #accueil-actifs .accueil-heros{border:1px solid tr
 body.ui-refonte #accueil-page .accueil-actus-image{border:1px solid transparent;border-image:var(--k-cadre);border-radius:10px}
 body.ui-refonte #accueil-page .accueil-actus-image button{border:1px solid transparent;border-image:var(--k-bouton);background:none;font:600 15px 'Killam',Georgia,serif}
 /* v1.427 — Le reste des boîtes au kit : pastilles (classe, niveau, compte, version), recherche, bascule Grille / Liste, liseré de classe des cartes de l'Accueil, gros token. */
-body.ui-refonte :is(.sheet-class,.vignette-classe,.chip,#accueil-page .accueil-pastille-classe,#accueil-page .accueil-niv,#accueil-page .accueil-compte,#accueil-page .accueil-version){border:1px solid transparent;border-image:var(--k-pilule);background:none;box-shadow:none}
+body.ui-refonte :is(.sheet-class,.vignette-classe,.chip,#accueil-page .accueil-pastille-classe,#accueil-page .accueil-niv,#hero-grid .vignette-niv,#accueil-page .accueil-compte,#accueil-page .accueil-version){border:1px solid transparent;border-image:var(--k-pilule);background:none;box-shadow:none}
 body.ui-refonte #accueil-page .accueil-cherche{border-color:var(--line-strong);border-radius:var(--rf-rayon);box-shadow:inset 0 1px 2px #B8935A33}
 body.ui-refonte #accueil-page .accueil-cherche input{box-shadow:none}
 body.ui-refonte #accueil-page .accueil-vues button{border:1px solid transparent;border-image:var(--k-bouton);background:none;border-radius:0}
