@@ -1703,7 +1703,7 @@ assert.ok(src.includes("const libelle=at.gear&&a.hero?'Attaque':(at.name||'Attaq
  &&!C.TALENTS_CODES.orbes.attaque,'le bouton d’attaque dit « Attaque », le talent qui frappe montre ses dés');
 /* L'Onde d'un camp lève les états avec les blessures, et prend aussi celui qui n'a rien perdu
    mais porte une affliction — empoisonné au complet, il restait sur le carreau. */
-assert.ok(page.includes("const soignes=actors.filter(a=>(hero?duCoteTroupe(a):campDe(a)==='adverse')&&!estMort(a)&&(a.hp<a.max||statesOf(a).length||armureDe(a)||necroseDe(a)));")
+assert.ok(page.includes("const soignes=actors.filter(a=>(hero==='neutre'?campDe(a)==='neutre':hero?duCoteTroupe(a):campDe(a)==='adverse')&&!estMort(a)&&(a.hp<a.max||statesOf(a).length||armureDe(a)||necroseDe(a)));")
  &&page.includes("soignes.forEach(a=>{leveArmureNecrose(a);if(a.hp<a.max)rendus++;a.hp=a.max;setState(a,'Coma',false);")&&page.includes("if(typeof reposer==='function')reposer(a,'long');else a.usages={};   // l'Onde vaut un repos long")
  &&page.includes("' remis d’aplomb'+(rendus?' : PV au complet':'')+(leves?(rendus?', ':' : ')+'états levés':'')+'.'")
  &&!page.includes('const blesses=actors.filter'),'l’Onde du camp lève les états, même sans blessure');
@@ -3237,7 +3237,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  assert.ok(page.includes("function noteContactsDepart(a){if(!a||!enCombat())return;")&&page.includes("const contacts=adversairesAuContact(a).filter(([b])=>!avant||!avant.has(b.id));")
   &&page.includes("const arret=tokenOf(a)/2+tokenOf(b)/2+1;")&&page.includes("function cheminVersContact(b,a,size){")
   &&page.includes("if(!r.hit||!r.damage){floatNumber(b,'0','nul');let pose0='',suite0='';"),'Lamevent, Provocation et Orbes');
- assert.ok(page.includes("function retirerVaincus(){if(view!=='mj')return;")&&page.includes("function reposCourtTous(){if(view!=='mj')return;")&&page.includes("#pv-layer .pv.dead{opacity:.45;filter:grayscale(1)}")
+ assert.ok(page.includes("function retirerVaincus(camp){if(view!=='mj')return;")&&page.includes("function reposCourtTous(){if(view!=='mj')return;")&&page.includes("#pv-layer .pv.dead{opacity:.45;filter:grayscale(1)}")
   &&page.includes("function mouvementEpuise(a){return enCombat()&&!!a&&pointsRestants(a,'mouvement')<=0}"),'boutons de camp, cinq cibles, jauges pâles, Analyser au Mouvement');
  assert.ok(carto.includes("if(deux||mapTool==='objet'){mapSel=dessous;renderCanvas();openObjet(dessous.i);e.preventDefault();return}}")&&!carto.includes("det.textContent=matiereDe(m).length")
   &&feuille.includes('.map-row.live{background:#dcebd9;'),'un objet posé se rouvre ; la liste des cartes au nom seul');}
@@ -3628,7 +3628,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function synchronisePV()
  assert.ok(ed.includes("{cle:'forge',nom:'Loot forgé',type:'forge',")&&ed.includes("td.append(editeurForgeAdv(m,()=>sauveBestiaire([m])))")&&ed.includes("def:m.def,...(m.defBonus>0?{defBonus:m.defBonus}:{}),")
   &&ed.includes("if(!a.hero&&a.defBonus>0)l.push(['Bonus','+ '+a.defBonus]);"),'bonus de DEF et loot forgé en masse');}
 /* v0.726 — Le soin de tout un camp porte l'icône du Soin choisie dans Icônes. */
-assert.ok(fs.readFileSync('index.html','utf8').includes("[SOIN_CAMP.hero,SOIN_CAMP.foe].forEach(iconeSoinCamp);return SOIN_CAMP}"),'icône du soin du camp');
+assert.ok(fs.readFileSync('index.html','utf8').includes("[SOIN_CAMP.hero,SOIN_CAMP.foe,SOIN_CAMP.neutre].forEach(iconeSoinCamp);return SOIN_CAMP}"),'icône du soin du camp');
 /* v0.725 — Seul l'appareil du MJ enregistre la partie : un joueur n'en garde plus de copie. */
 assert.ok(fs.readFileSync('editor.js','utf8').includes("function saveNow(){if(typeof mjIci==='function'&&!mjIci())return;"),'pas de copie chez les joueurs');
 /* v0.724 — La barre des Aventuriers sur une ligne. */
@@ -6079,7 +6079,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
  // Un allié tué ne rapporte pas d'XP ; la troupe lit ses PV.
  assert.ok(ed.includes("const vaincus=partants.filter(f=>f&&!duCoteTroupe(f)&&")&&page.includes("function hpKnown(o){return view==='mj'||connait(o,'pv')}")&&page.includes("function connait(o,k){return !!o&&(!!o.hero||duCoteTroupe(o)||connuDe(o).has(k))}"));
  // La table : trois groupes ; seul un adverse lance le combat et le tient ouvert.
- assert.ok(page.includes("(duCoteTroupe(a)?troupe:campDe(a)==='neutre'?neutres:adverses).push(b);")&&page.includes("if(neutres.some(b=>!b.hidden))groupe('Neutres',neutres);")
+ assert.ok(page.includes("(duCoteTroupe(a)?troupe:campDe(a)==='neutre'?neutres:adverses).push(b);")&&page.includes("if(neutres.some(b=>!b.hidden))groupe('Neutres',neutres,null,soinCamp().neutre,soinCamp().vaincusNeutres);")
   &&page.includes("if(!enCombat()&&reveles.some(a=>campDe(a)==='adverse'))"),'les groupes et le combat');
  assert.ok(!/\b\w+(?:\[\w+\])?\.hero(?:!==|===)\w+(?:\[\w+\])?\.hero\b/.test(page),'plus aucun camp lu au seul drapeau d’aventurier');
  // Les couleurs : socle et barre, liste, fiche et jauge.

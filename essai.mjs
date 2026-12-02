@@ -310,12 +310,13 @@ try{
    dit(r.absent||(r.pres&&r.loin),'Charge : hors de vue, à portée de mouvement oui, trop loin non',JSON.stringify(r))}
   // v1.515 : Charge — la cible désignée passe avant la plus proche, même derrière un autre socle ou dans l'obscurité, s'il n'y a pas de mur.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e0=actors.find(x=>!x.hero&&alive(x)&&!x.pnj);if(!h||!e0||typeof designeeEnVue!=='function')return {absent:true};
-    const clone={...structuredClone(e0),id:'essai-charge-2',numero:99};actors.push(clone);const en=[e0,clone];
+    const clone={...structuredClone(e0),id:'essai-charge-2',numero:99,pnj:true,alignementJeu:'neutre'};actors.push(clone);const en=[e0,clone];
     const g=en.map(e=>({x:e.x,y:e.y,hc:e.horsCarte,vu:e.vu,hid:e.hidden})),t0=h.targets,s=mapSize(),tk=tokenPx(),o={};
     try{en.forEach(e=>{delete e.horsCarte;e.vu=true;e.hidden=false});en[0].x=h.x+2*tk/s.width*100;en[0].y=h.y;en[1].x=h.x+4*tk/s.width*100;en[1].y=h.y;render();
-     const j1=actors.indexOf(en[1]);o.mur=wallsBetween(h,en[1],walls());poseCibles(h,[j1]);CHEMINS_CHARGE.clear();o.charge=cibleCharge(h)===j1}
+     const j1=actors.indexOf(en[1]);o.mur=wallsBetween(h,en[1],walls());poseCibles(h,[j1]);CHEMINS_CHARGE.clear();o.neutre=campDe(clone)==='neutre';o.charge=cibleCharge(h)===j1;
+     render();const g2=[...document.querySelectorAll('#actors .groupe-combattants')].find(x=>/Neutres/.test(x.textContent));o.boutons=g2?g2.querySelectorAll('.soin-camp,.vaincus-camp').length:0}
     finally{poseCibles(h,[]);actors.splice(actors.indexOf(clone),1);const e=e0,k=0;e.x=g[k].x;e.y=g[k].y;if(g[k].hc)e.horsCarte=g[k].hc;e.vu=g[k].vu;e.hidden=g[k].hid;if(Array.isArray(t0))poseCibles(h,t0);render()}return o});
-   dit(r.absent||r.mur||r.charge,'Charge : la cible désignée avant la plus proche',JSON.stringify(r))}
+   dit(r.absent||((r.mur||r.charge)&&r.neutre&&r.boutons===2),'Charge : la cible désignée (un neutre) avant la plus proche ; Neutres : soin et retrait du camp',JSON.stringify(r))}
   // v1.513 : autant de repos courts que de niveaux.
   {const r=await p.evaluate(()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const g={xp:a.xp,rc:a.reposCourts};a.xp=seuilsXp()[4];a.reposCourts=1;const o={niveau:niveauDeXp(a.xp),max:reposMax(a),restants:reposRestants(a)};a.xp=g.xp;a.reposCourts=g.rc;return o});
    dit(r.absent||(r.niveau===5&&r.max===5&&r.restants===4),'Autant de repos courts que de niveaux',JSON.stringify(r))}
