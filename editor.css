@@ -5351,3 +5351,9 @@ body>header>nav.tabs:has(button.on[data-page]:hover) .envoi-onglet,body>header>n
 .talent-detail .palier-effet.amelioration.non-acquise img,.talent-detail .palier-effet.amelioration.non-acquise .die-sq{filter:grayscale(1);opacity:.7}
 /* v1.492 — Les Marques d'une amélioration, à cheval sur son coin, ne touchent plus la carte du dessus. */
 #arbres .arbres-v2 .arbres-detail>.detail-defile>.detail-amelioration{margin-top:16px}
+/* v1.496 — Onglet Talents avec des Marques à dépenser : l'icône et leur nombre à droite du nom, et un léger rayonnement doré. */
+.arbres-onglets .vit-onglet>.onglet-marques{margin-left:8px;pointer-events:none}
+.arbres-onglets .vit-onglet>.onglet-marques>.marque-ico{width:26px;height:26px}
+.arbres-onglets .vit-onglet.marques-a-depenser{animation:onglet-rayonne 2.4s ease-in-out infinite}
+@keyframes onglet-rayonne{0%,100%{filter:drop-shadow(0 0 2px color-mix(in srgb,#f2a53a 55%,transparent))}50%{filter:drop-shadow(0 0 7px color-mix(in srgb,#f2a53a 85%,transparent))}}
+@media (prefers-reduced-motion:reduce){.arbres-onglets .vit-onglet.marques-a-depenser{animation:none;filter:drop-shadow(0 0 4px color-mix(in srgb,#f2a53a 70%,transparent))}}

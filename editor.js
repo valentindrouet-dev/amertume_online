@@ -6180,8 +6180,10 @@ function basculeLien(de,vers,liste){if(!de||!vers||de===vers)return 'rien';
 function talentFlottant(classe){return (catalog.talents||[]).find(t=>t&&t.flottant===true&&!t.horsArbre&&talentFamily(t)===classe)||null}
 // Tous les talents de classe d'une classe, tenus d'office : l'ancien rond flottant, et la maîtrise de départ.
 function talentsFlottants(classe){return (catalog.talents||[]).filter(t=>t&&t.flottant===true&&!t.horsArbre&&talentFamily(t)===classe)}
+// v1.496 : le talent de départ (0 Marque) d'une classe est, comme sa maîtrise, tenu d'office et en permanence.
+function departsDeClasse(classe){return classe?(catalog.talents||[]).filter(t=>t&&estTalentDepart(t)&&!t.horsArbre&&!lisChemin(t)&&talentFamily(t)===classe):[]}
 function accordeFlottants(){if(typeof spectateur==='function'&&spectateur())return false;let change=false;
- (typeof actors!=='undefined'?actors:[]).forEach(a=>{if(!a||!a.hero)return;const fm=typeof familleMetierVue==='function'?familleMetierVue(a):'',fls=[...talentsFlottants(classeDuHeros(a)),...(fm?talentsFlottants(fm):[])],l=a.talents||[];
+ (typeof actors!=='undefined'?actors:[]).forEach(a=>{if(!a||!a.hero)return;const fm=typeof familleMetierVue==='function'?familleMetierVue(a):'',fls=[...talentsFlottants(classeDuHeros(a)),...(fm?talentsFlottants(fm):[]),...departsDeClasse(classeDuHeros(a))],l=a.talents||[];
   const garde=l.filter(id=>{const t=talent(id);return !t||!t.flottant||fls.includes(t)});fls.forEach(fl=>{if(!garde.includes(fl.id))garde.push(fl.id)});
   // v0.883 : ceux de son espèce, d'office et gratuits ; ceux d'une autre espèce s'en vont.
   {const de=t=>t&&talentFamily(t)===FAMILLE_ESPECES&&!estBonus(t)&&!lisChemin(t),siens=(catalog.talents||[]).filter(t=>de(t)&&t.espece&&t.espece===a.espece);
@@ -6926,9 +6928,9 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
     elles ; du bas vers le haut, pour que chaque retrait n'emporte que le sien. */
  // Le palier tenu d'un talent : 1 ne s'écrit pas, c'est d'avoir appris.
  const poserPalier=(t,n)=>{a.paliersTalents={...(a.paliersTalents||{})};if(n>1)a.paliersTalents[t.id]=Math.min(paliersDe(t),n);else delete a.paliersTalents[t.id]};
- const oublier=(t,liste)=>{if(t&&t.flottant===true)return;const avant=a.talents;let reste=avant;
+ const oublier=(t,liste)=>{if(t&&(t.flottant===true||estTalentDepart(t)))return;const avant=a.talents;let reste=avant;
   // Ce qu'on n'atteignait plus que par lui tombe avec lui, du plus loin au plus proche ; jamais le talent de classe, tenu d'office.
-  const chute=[t,...(liste?chuteArbre(avant,liste,t):[])].filter(x=>x.flottant!==true);
+  const chute=[t,...(liste?chuteArbre(avant,liste,t):[])].filter(x=>x.flottant!==true&&!estTalentDepart(x));
   [...chute].reverse().forEach(x=>{reste=talentsSans(reste,x.id,catalog.talents).liste});
   reste=sansChuteArbre(a,sansBonusOrphelins(reste));
   a.talents=reste;a.paliersTalents=normalisePaliersActeur(a);
@@ -7785,6 +7787,10 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
  else corps.append(grille);
  // v1.128 : les onglets en tête ; sous eux, chez le MJ, les outils du métier.
  {const haut=barreOngletsArbre(onglets);corps.prepend(haut);if(mj&&estFamilleMetier(classeBase))haut.after(outilsMetier())}
+ /* v1.496 — Des Marques à dépenser (1 ou plus) : l'onglet Talents les montre à droite de son nom, l'icône et leur nombre, et rayonne. */
+ if(a&&a.hero){const n=xpDisponible(a,catalog.talents),o=corps.querySelector('.arbres-onglets>.vit-onglet[data-onglet="classe"]');
+  if(o&&n>=1){const m=document.createElement('span');m.className='marque-gain onglet-marques';m.title=texteMarques(n)+' à dépenser';m.setAttribute('aria-label',m.title);
+   const b=document.createElement('b');b.textContent=String(n);m.append(iconeMarque('marque-ico'),b);o.append(m);o.classList.add('marques-a-depenser')}}
  // Les lignes attendent que la fenêtre soit ouverte et la grille mesurée.
  requestAnimationFrame(traceChemins)}
 /* Les lignes d'une colonne, tracées de rond en rond, de bord à bord : entre deux talents voisins, et
@@ -8270,7 +8276,7 @@ function choixTalents(boite,cible,filtre,familles,apres){boite.replaceChildren()
    const m=document.createElement('span');m.className='marque-porte';m.textContent='✓';p.append(m);
    p.setAttribute('role','checkbox');p.setAttribute('aria-checked',String(pris));p.setAttribute('aria-label',nomEnClair(t.name));p.tabIndex=0;
    if(BULLES)surveille(p,()=>bulleTalentSur(p,t,{a:draft}));
-   const bascule=()=>{if(pris&&cible.hero&&t.flottant===true)return;cible.talents=pris?(cible.hero?sansChuteArbre(cible,talentsSans(cible.talents,t.id,catalog.talents).liste):cible.talents.filter(x=>x!==t.id)):[...new Set([...cible.talents,t.id])];fermerBulle();choixTalents(boite,cible,filtre,familles,apres);if(apres)apres()};
+   const bascule=()=>{if(pris&&cible.hero&&(t.flottant===true||estTalentDepart(t)))return;cible.talents=pris?(cible.hero?sansChuteArbre(cible,talentsSans(cible.talents,t.id,catalog.talents).liste):cible.talents.filter(x=>x!==t.id)):[...new Set([...cible.talents,t.id])];fermerBulle();choixTalents(boite,cible,filtre,familles,apres);if(apres)apres()};
    p.onclick=bascule;p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bascule()}};
    grille.append(carte)});
   bloc.append(grille);boite.append(bloc)}
