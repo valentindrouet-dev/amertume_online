@@ -1694,7 +1694,7 @@ function majFiche(carte,a){if(!carte)return;
  ecrire('.stat-tile.t-pv strong',a.max);
  {const b=carte.querySelector('.hero-pv');if(b)b.innerHTML=lifebar(pvPourcent(a),a.hp+' / '+a.max,true,'',a)}
  // Sur la fiche, le « + » serre un peu la valeur des dégâts : une espace fine.
- ecrire('.stat-tile.t-dmg strong','+\u202F'+degatsAffiches(a));{const t=carte.querySelector('.stat-tile.t-dmg');if(t)t.classList.toggle('en-hausse',degatsEnHausse(a))}ecrire('.stat-tile.t-xp strong',a.hero?xpDuNiveau(a).dans:a.xp||0);
+ ecrire('.stat-tile.t-dmg strong','+\u202F'+degatsAffiches(a));{const t=carte.querySelector('.stat-tile.t-dmg');if(t)t.classList.toggle('en-hausse',degatsEnHausse(a))}ecrire('.stat-tile.t-xp strong',a.xp||0);
  ecrire('.chip-niveau','Niveau '+a.level);ecrire('.classe-niv',' niv. '+a.level);ecrire('.chip-xp',(a.xp||0)+' XP');{const m=c.querySelector('.chip-marques');if(m){m.replaceChildren(iconeMarque('marque-ico'),xpDisponible(a,catalog.talents)+' / '+marquesGagnees(a))}}
  majEcu(carte.querySelector('.stat-tile.t-def .ecu'),defOf(a));
  carte.querySelectorAll('.comp-rond').forEach((r,k)=>{const v=r.querySelector('.comp-val');if(v){v.textContent=valeurCompetence(a,k);v.classList.toggle('haute',valeurCompetence(a,k)>1)}
@@ -1778,8 +1778,8 @@ function tuilesVives(a,tuiles,cles,carte){
      ?'DEF nulle : rien n’est porté. Équipe-lui une armure ou un bouclier.'
      :'DEF de l’armure et du bouclier équipés : elle se change dans l’équipement.'}}
   else if(ecu)champVif(ecu,()=>a.def,v=>poserCarac(a,'def',v,carte),'Modifier la DEF de '+a.name);
-  // v1.124 : l'XP d'un aventurier se corrige dans son niveau, comme elle se lit.
-  else if(gros&&cle==='xp'&&a.hero)champVif(gros,()=>xpDuNiveau(a).dans,v=>poserCarac(a,'xp',String(xpDuNiveau(a).bas+Math.max(0,Math.trunc(Number(v))||0)),carte),'Modifier l’XP de '+a.name);
+  // v1.509 : l'XP se cumule jusqu'aux paliers de niveau : elle se lit et se corrige en entier.
+  else if(gros&&cle==='xp'&&a.hero)champVif(gros,()=>Math.trunc(Number(a.xp))||0,v=>poserCarac(a,'xp',String(Math.max(0,Math.trunc(Number(v))||0)),carte),'Modifier l’XP de '+a.name);
   else if(gros&&!(a.hero&&cle in BASE_HEROS))champVif(gros,()=>a[cle],v=>poserCarac(a,cle,v,carte),'Modifier '+cle.toUpperCase()+' de '+a.name);
   if(petit&&plafond&&!(a.hero&&plafond in BASE_HEROS))champVif(petit,()=>a[plafond],v=>poserCarac(a,plafond,v,carte),
    'Modifier le maximum de '+a.name,'petit')})}
@@ -2005,7 +2005,7 @@ function heroCard(a,i){const c=document.createElement('article');c.className='he
  // valeur en gros, une teinte par caractéristique, l'écu pour la DEF.
  const chiffres=document.createElement('div');chiffres.className='stat-row';
  const tuiles=[['vie','Vie',vieAffichee(a),false,a.vieMax??a.vie],['endu','Endu',enduAffichee(a)],
-  ['pv','PV max',a.max],['def','DEF',defOf(a),true],['dmg','Dég.','+\u202F'+degatsAffiches(a)],['xp','XP',a.hero?xpDuNiveau(a).dans:a.xp||0]]
+  ['pv','PV max',a.max],['def','DEF',defOf(a),true],['dmg','Dég.','+\u202F'+degatsAffiches(a)],['xp','XP',a.xp||0]]
   .map(t=>statTile(...t));
  tuiles[4].classList.toggle('en-hausse',degatsEnHausse(a));
  // La Vie sous son maximum se teinte de rouge, et redevient blanche au maximum.
@@ -6607,7 +6607,8 @@ const flechesArbres=[-1,1].map(sens=>{const b=document.createElement('button');b
   const l=talentFamilies().filter(aUnArbre),i=l.indexOf(arbresClasse);
   if(i>=0&&l.length>1)openArbresClasse(l[(i+sens+l.length)%l.length])};arbresDialog.append(b);return b});
 // v1.218 : les flèches suivent l'ordre de la page Aventuriers — les Actifs, puis les Inactifs.
-const herosVoisins=()=>{const l=trieHeros(actors.filter(a=>a&&a.hero&&herosDeLaPage(a)&&peutVoirArbres(a)));return [...l.filter(a=>a.enAventure===true),...l.filter(a=>a.enAventure!==true)]};
+// v1.509 : seul le MJ passe d'un aventurier à l'autre depuis la fiche ; un joueur reste sur la sienne.
+const herosVoisins=()=>{if(view!=='mj')return [];const l=trieHeros(actors.filter(a=>a&&a.hero&&herosDeLaPage(a)&&peutVoirArbres(a)));return [...l.filter(a=>a.enAventure===true),...l.filter(a=>a.enAventure!==true)]};
 function placeFlechesArbres(){if(arbresDialog.open&&arbresActeur){const l=herosVoisins(),i=l.indexOf(arbresActeur);flechesArbres.forEach(b=>b.hidden=i<0||l.length<2);if(i<0||l.length<2)return;
   const r=arbresDialog.getBoundingClientRect(),w=44;flechesArbres.forEach((b,k)=>{const v=l[(i+(k?1:-1)+l.length)%l.length];b.setAttribute('aria-label','Fiche de '+v.name);
    b.style.setProperty('--encre',(typeof actorTint==='function'&&actorTint(v))||'var(--ink)');b.style.top=(r.top+r.height/2)+'px';b.style.left=(k?Math.min(innerWidth-w-4,r.right+10):Math.max(4,r.left-w-10))+'px'});return}
@@ -7039,7 +7040,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
     ou rendu s'y voit aussitôt. Les PV max se recalculent ici, sans attendre la table. */
  if(a){const r=document.createElement('div');r.className='stat-row en-icones cadre-chiffres arbres-chiffres';r.style.setProperty('--classe',typeof actorTint==='function'?actorTint(a):encre||'#8a7a63');
   const pvMax=pvMaximum(catalog.classes,a,catalog.talents,catalog.items)+(Number(a.auraPv)||0);
-  const t=[['vie','Vie',vieAffichee(a)],['endu','Endu',enduAffichee(a)],['pv','PV max',pvMax],['def','DEF',defOf(a),true],['dmg','Dég.','+ '+degatsDe(a)],['xp','XP',a.hero?xpDuNiveau(a).dans:a.xp||0]].map(x=>statTile(...x));
+  const t=[['vie','Vie',vieAffichee(a)],['endu','Endu',enduAffichee(a)],['pv','PV max',pvMax],['def','DEF',defOf(a),true],['dmg','Dég.','+ '+degatsDe(a)],['xp','XP',a.xp||0]].map(x=>statTile(...x));
   [['vie',0],['endu',1],['pv',2],['dmg',4],['xp',5]].forEach(([c,k])=>iconeStat(t[k],c));t[0].classList.toggle('sous-max',vieEntamee(a));bullesChiffres(a,t);r.append(...t);tete.append(r)}
  // L'élément du Mystique, au-dessus de l'arbre : le MJ le choisit, le joueur le lit.
  if(elementaire)tete.append(choixElement(a,classe));

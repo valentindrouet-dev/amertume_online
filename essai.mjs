@@ -301,6 +301,11 @@ try{
     o=await p.evaluate(o=>{const b=document.querySelector('.bulle.bulle-talent');const pe=b&&b.querySelector('.talent-detail.grisee .palier-effet');o.nonTenuGris=!!pe&&getComputedStyle(pe).color!=='rgb(42, 33, 24)'&&getComputedStyle(b.querySelector('.talent-bulle-nom b')).color!=='rgb(42, 33, 24)';
      arbresDialog.close();catalog.talents=catalog.talents.filter(t=>!String(t&&t.id).startsWith('eb-'));const a=actors.find(x=>x.hero);Object.assign(a,window.__am);render();return o},o);await p.mouse.move(2,2)}
    dit(o.absent||(o.bulle&&o.n===2&&o.marques&&/Pas tenue/.test(o.grise)&&!/Tenue\./.test(o.grise)&&o.panneau&&o.tenuClair&&o.nonTenuGris),'Arbre : la bulle d’un talent liste ses améliorations, Marque en tête, grisées celles non acquises ; un talent non acquis, sa bulle grisée',JSON.stringify(o))}
+  // v1.509 : l'XP se lit en entier sur la fiche ; seul le MJ passe d'un aventurier à l'autre depuis la fiche.
+  {const r=await p.evaluate(async()=>{const hs=actors.filter(x=>x&&x.hero);const a=hs[0];if(!a)return {absent:true};const xp0=a.xp,v0=view,o={};a.xp=1250;render();
+    const t=[...document.querySelectorAll('.stat-tile.t-xp strong')].map(x=>x.textContent.replace(/\D/g,''));o.xp=t.length?t.some(x=>x==='1250'):true;o.tuiles=t.join(',');
+    o.mj=herosVoisins().length;view='player';o.joueur=herosVoisins().length;view=v0;a.xp=xp0;render();return o});
+   dit(r.absent||(r.xp&&r.joueur===0),'XP totale sur la fiche ; pas de flèches d’aventurier chez un joueur',JSON.stringify(r))}
   // v1.508 : Lancer de Dagues — la phrase des 50 % s'ajoute une fois au texte du talent, à ses paliers écrits, et pas deux fois.
   {const r=await p.evaluate(()=>{const c=structuredClone(catalog);c.semisForge=(c.semisForge||[]).filter(x=>x!=='dague-recuperee');
     c.talents=[...(c.talents||[]),{id:'essai-ld',name:'Lancer de Dagues',famille:'Ombrelame',type:'abon',effet:'lancerdagues',effects:'Vous lancez 1 Dague de Lancer.',paliers:{2:{effects:'Vous lancez 2 Dagues.'}},couts:[1]}];
