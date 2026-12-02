@@ -7013,7 +7013,10 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
   // v0.981 : plus de prix en XP sous le rond.
   // v1.492 : la bulle au survol aussi dans l'arbre d'un aventurier, ses améliorations comprises.
   surveille(b,()=>{
-   const d=bulleNoeud(t,verrou,b.noteBulle);ouvrirBulle(b,d,'bulle-talent'+(d.querySelector('.paliers-bulle.n2,.paliers-bulle.n3')?' large-paliers':''))});
+   const d=bulleNoeud(t,verrou,b.noteBulle);
+   // v1.495 : dans l'arbre d'un aventurier, la bulle d'un talent qu'il n'a pas est grisée tout entière.
+   if(a&&!(a.talents||[]).includes(t.id))(d.classList.contains('talent-detail')?[d]:[...d.querySelectorAll('.talent-detail')]).forEach(x=>x.classList.add('grisee'));
+   ouvrirBulle(b,d,'bulle-talent'+(d.querySelector('.paliers-bulle.n2,.paliers-bulle.n3')?' large-paliers':''))});
   return b};
  // La tête : la classe, l'élément du Mystique, ce que l'arbre a coûté.
  const tete=document.createElement('div');tete.className='arbres-tete';
