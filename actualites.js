@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.515","d":"2026-12-02","t":"Charge : la sélection d’abord"},
 {"v":"1.514","d":"2026-12-02","t":"Charge sans ligne de vue"},
 {"v":"1.513","d":"2026-12-02","t":"Repos courts au niveau"},
 {"v":"1.512","d":"2026-12-02","t":"Socles plus ramenés à leur départ"},
