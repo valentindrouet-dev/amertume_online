@@ -301,6 +301,12 @@ try{
     o=await p.evaluate(o=>{const b=document.querySelector('.bulle.bulle-talent');const pe=b&&b.querySelector('.talent-detail.grisee .palier-effet');o.nonTenuGris=!!pe&&getComputedStyle(pe).color!=='rgb(42, 33, 24)'&&getComputedStyle(b.querySelector('.talent-bulle-nom b')).color!=='rgb(42, 33, 24)';
      arbresDialog.close();catalog.talents=catalog.talents.filter(t=>!String(t&&t.id).startsWith('eb-'));const a=actors.find(x=>x.hero);Object.assign(a,window.__am);render();return o},o);await p.mouse.move(2,2)}
    dit(o.absent||(o.bulle&&o.n===2&&o.marques&&/Pas tenue/.test(o.grise)&&!/Tenue\./.test(o.grise)&&o.panneau&&o.tenuClair&&o.nonTenuGris),'Arbre : la bulle d’un talent liste ses améliorations, Marque en tête, grisées celles non acquises ; un talent non acquis, sa bulle grisée',JSON.stringify(o))}
+  // v1.506 : hors combat, la bille de PM de la rosace reste pleine, un ∞ par-dessus ; en combat, rien de tel.
+  {const r=await p.evaluate(()=>{const i=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x));if(i<0||typeof basculerMode!=='function')return {absent:true};const sel=selected,m0=mode,caches=actors.filter(x=>!x.hero&&!x.horsCarte);
+    selected=i;const o={avantCombat:m0==='combat'};caches.forEach(x=>x.horsCarte=true);mode='exploration';render();
+    const b=document.querySelector('.portrait-actif .pa-billes .pt.mvt.infini');o.infini=!!b&&getComputedStyle(b,'::after').content.includes('∞');
+    caches.forEach(x=>delete x.horsCarte);mode=m0;selected=sel;render();o.retour=document.querySelectorAll('.portrait-actif .pa-billes .pt.infini').length;return o});
+   dit(r.absent||(r.infini&&(!r.avantCombat||r.retour===0)),'Rosace : hors combat, la bille de PM pleine avec ∞',JSON.stringify(r))}
   // v1.505 : la puce d'XP « 1 Marque tous les 100 XP » réécrite par le MJ se met à jour une fois ; la carte des Marques s'appelle Niveau.
   {const r=await p.evaluate(()=>{const c=structuredClone(catalog);c.semisForge=(c.semisForge||[]).filter(x=>x!=='texte-xp-niveaux');c.textesFiche={xp:['Vous gagnez 1 Marque tous les 100 XP','Autre ligne'],marques:['Vous achetez vos Talents avec les Marques']};
     normalizeCatalog(c);return {xp:c.textesFiche.xp.join(' | '),marques:c.textesFiche.marques.join(' | ')}});
