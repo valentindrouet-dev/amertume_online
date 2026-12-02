@@ -301,6 +301,13 @@ try{
     o=await p.evaluate(o=>{const b=document.querySelector('.bulle.bulle-talent');const pe=b&&b.querySelector('.talent-detail.grisee .palier-effet');o.nonTenuGris=!!pe&&getComputedStyle(pe).color!=='rgb(42, 33, 24)'&&getComputedStyle(b.querySelector('.talent-bulle-nom b')).color!=='rgb(42, 33, 24)';
      arbresDialog.close();catalog.talents=catalog.talents.filter(t=>!String(t&&t.id).startsWith('eb-'));const a=actors.find(x=>x.hero);Object.assign(a,window.__am);render();return o},o);await p.mouse.move(2,2)}
    dit(o.absent||(o.bulle&&o.n===2&&o.marques&&/Pas tenue/.test(o.grise)&&!/Tenue\./.test(o.grise)&&o.panneau&&o.tenuClair&&o.nonTenuGris),'Arbre : la bulle d’un talent liste ses améliorations, Marque en tête, grisées celles non acquises ; un talent non acquis, sa bulle grisée',JSON.stringify(o))}
+  // v1.501 : la poussière d'une course, dans le sens du pas, derrière le socle ; l'anneau de l'Analyse ; la bulle d'un talent qui attend, au cadre de son type.
+  {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};vfxRecents.clear();const s=mapSize(),d=tokenOf(e)*2.5;
+    poussiereCourse(e,{x:e.x-d/s.width*100,y:e.y},null,false);const el=document.querySelector('#floaters .vfx-poussiere');
+    o.pous=!!el&&el.getBoundingClientRect().right<document.querySelector('#map-view .token[data-id="'+CSS.escape(e.id)+'"]').getBoundingClientRect().left+tokenOf(e)*.5;
+    joueVfx('analyse',e,e);o.analyse=!!document.querySelector('#floaters .vfx-analyse');document.querySelectorAll('#floaters .vfx-planche').forEach(x=>x.remove());
+    o.genres=['act','abon','mait','reac','mvt','pass'].map(t=>genreReaction({type:t})).join(',');return o});
+   dit(r.absent||(r.pous&&r.analyse&&r.genres==='action,bonus,maitrise,reaction,mouvement,passif'),'Poussière de course derrière le socle, anneau d’Analyse, bulles de réaction par type',JSON.stringify(r))}
   // v1.450 : le Feu qui brûle, un soin, de l'Armure, un critique jouent leur planche sur le socle.
   {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};const hp0=e.hp,arm0=e.armure,st0=[...(e.states||[])];vfxRecents.clear();
     const vu=n=>document.querySelectorAll('#floaters .vfx-'+n).length;e.hp=Math.max(1,e.hp-2);applyHeal(e,1);o.soin=vu('soin');donneArmure(e,1);o.bouclier=vu('bouclier');subitDegatsEtat(e,'Feu',0);o.brulure=vu('etat-brulure');

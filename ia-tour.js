@@ -102,6 +102,8 @@ async function triaMarche(a,etapes,ignorer,arrive){const size=mapSize();if(!size
  ramasseContacts(a,croises,depart,size,walls());a.lameventPret=round;
  const el=document.querySelector('#map-view .token[data-id="'+CSS.escape(a.id)+'"]');
  if(el){el.classList.add('glisse','glisse-ia');el.style.left=a.x+'%';el.style.top=a.y+'%';if(typeof suitLaJauge==='function')suitLaJauge(el);setTimeout(()=>el.classList.remove('glisse-ia'),600)}
+ // v1.501 : la poussière de sa course, derrière lui.
+ if(typeof poussiereCourse==='function')poussiereCourse(a,depart,null,true);
  // v1.488 : la course de l'IA 1,5 fois plus lente (.27 s au lieu de .18 s), et la pause qui la suit d'autant.
  await triaPause(420);
  updateRing();degatsOpportunite(a,[...croises]);compteDistance(a,depart);if(typeof passeMurs==='function')passeMurs(a,[depart,{x:a.x,y:a.y}]);afterMove(a);render();scheduleSave();

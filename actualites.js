@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.501","d":"2026-12-02","t":"Poussière, Analyse et bulles de réaction"},
 {"v":"1.500","d":"2026-12-02","t":"Fin du journal et PV réunis"},
 {"v":"1.499","d":"2026-12-02","t":"Niveau sur les vignettes d’aventurier"},
 {"v":"1.498","d":"2026-12-02","t":"Bulle grisée, pour de bon"},

@@ -5361,3 +5361,15 @@ body>header>nav.tabs:has(button.on[data-page]:hover) .envoi-onglet,body>header>n
 .arbres-pt.marques-dispo.sans-marque .marque-ico{filter:grayscale(1) drop-shadow(0 1px 2px color-mix(in srgb,var(--ink) 50%,transparent));opacity:.6}
 /* v1.499 — Le niveau sous la classe : le portrait remonte d'autant, le bloc reste centré dans la vignette, qui garde sa hauteur. */
 #hero-grid .vignette-gauche{margin-top:-13px}
+/* v1.501 — Le talent qui attend sa réponse, au-dessus de l'aventurier : une bulle à pointe au cadre de son type, l'icône dans son carré, la pointe sur la tête. */
+#pv-layer .debut-bouton,#pv-layer .debut-marque.bulle-reaction{position:relative;width:calc(var(--token)*.335);height:calc(var(--token)*.39);min-width:16px;min-height:19px;max-width:27px;max-height:31px;padding:0;border:0;border-radius:0;
+ background:url(img/ui/kit-reaction-reaction.webp) center/100% 100% no-repeat;box-shadow:none;overflow:visible;animation:bulle-reaction-rayonne 1.1s ease-in-out infinite}
+#pv-layer .debut-marque.bulle-reaction{position:absolute;transform:translate(-50%,-100%);margin-top:calc(var(--token) / -2 - 4px);display:block;color:transparent}
+#pv-layer :is(.debut-bouton,.debut-marque.bulle-reaction) img{position:absolute;left:15%;right:15%;top:12%;bottom:33%;width:70%;height:55%;object-fit:contain}
+#pv-layer :is(.debut-bouton,.debut-marque.bulle-reaction)[data-genre=action]{background-image:url(img/ui/kit-reaction-action.webp)}
+#pv-layer :is(.debut-bouton,.debut-marque.bulle-reaction)[data-genre=bonus]{background-image:url(img/ui/kit-reaction-bonus.webp)}
+#pv-layer :is(.debut-bouton,.debut-marque.bulle-reaction)[data-genre=maitrise]{background-image:url(img/ui/kit-reaction-maitrise.webp)}
+#pv-layer :is(.debut-bouton,.debut-marque.bulle-reaction)[data-genre=mouvement]{background-image:url(img/ui/kit-reaction-mouvement.webp)}
+#pv-layer :is(.debut-bouton,.debut-marque.bulle-reaction)[data-genre=passif]{background-image:url(img/ui/kit-reaction-passif.webp)}
+@keyframes bulle-reaction-rayonne{0%,100%{filter:drop-shadow(0 0 2px #ffcf5a)}50%{filter:drop-shadow(0 0 7px #ffcf5a)}}
+@media (prefers-reduced-motion:reduce){#pv-layer :is(.debut-bouton,.debut-marque.bulle-reaction){animation:none;filter:drop-shadow(0 0 4px #ffcf5a)}}
