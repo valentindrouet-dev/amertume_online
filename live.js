@@ -520,7 +520,8 @@ function appliquerSalleSeule(d,complet){if(!d)return;
  }finally{appliquantDistant=false;dernierPousse=base||etatVivant();poussePret=true;pousserPlusTard();carteAnnoncable=true;
   /* Le premier état de la table posé, le voile d'arrivée tombe : la carte qui paraît est la bonne. Pas tant que la carte de la
      table manque encore ici : l'ancienne resterait à l'écran jusqu'au contenu publié, qui l'apporte et fait réappliquer la table. */
-  if(!(d.mapId&&d.mapId!==currentMapId))document.body.classList.remove('table-attendue')}}
+  // v1.489 : ni tant que cette carte n'est pas encore là (contenu publié pas arrivé) : la scène par défaut se montrait quelques secondes.
+  if(!(d.mapId&&(d.mapId!==currentMapId||!(typeof currentMap==='function'&&currentMap()))))document.body.classList.remove('table-attendue')}}
 
 /* L'onglet Aventuriers et l'arbre de talents, s'ils sont ouverts, se redessinent sur ce qui arrive : un équipement ôté, un
    talent appris ailleurs se voient ici aussi. Pas sous la main de qui s'en sert : un champ en saisie, un glissement, une

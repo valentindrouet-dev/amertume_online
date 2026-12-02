@@ -332,6 +332,14 @@ try{
     ['solitaire','boss','alpha','standard'].forEach(t=>{e.type=t;h.cibles=[e.id];pick(actors.indexOf(h));render();const f=document.querySelector('.map-panel>.barre-actions .pa-focus');o[t]=f?getComputedStyle(f).backgroundImage.replace(/.*kit-focus-?/,'').replace(/\.webp.*/,''):'absent'});
     if(t0===undefined)delete e.type;else e.type=t0;e.vu=v0;h.cibles=c0;render();return o});
    dit(r.absent||Object.values(r).includes('absent')||(r.solitaire==='solitaire'&&r.boss==='boss'&&r.alpha==='alpha'&&r.standard==='gris'),'barre d’action : le cercle de l’adversaire ciblé à la couleur de son type',JSON.stringify(r))}
+  // v1.489 : un tireur de l'IA préfère son arme à distance et, la cible en vue, s'éloigne de ses proies au lieu d'approcher.
+  {const r=await p.evaluate(async()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&alive(x)&&!x.horsCarte);if(!h||!e||typeof triaEloigne!=='function')return {absent:true};
+    const g={x:e.x,y:e.y,att:e.attacks,ch:e.checks,w:e.weapons,pr:e.priorite},size=mapSize(),o={};
+    e.weapons=[];e.attacks=[{name:'Arc d’essai',range:'distance',dice:{white:1}},{name:'Griffes d’essai',range:'contact',dice:{white:1}}];delete e.priorite;e.checks=[1,0,0];e.x=h.x+(tokenOf(e)*3/size.width*100);e.y=h.y;render();
+    const j=actors.indexOf(h),d0=Math.hypot(e.x-h.x,e.y-h.y);o.arc=(triaAttaque(e,j)||{}).name;o.vue=triaVue(e,j);
+    if(o.vue){await triaEloigne(e,j);o.loin=Math.hypot(e.x-h.x,e.y-h.y)>d0}else o.loin=true;
+    Object.assign(e,{x:g.x,y:g.y,attacks:g.att,checks:g.ch,weapons:g.w});if(g.pr===undefined)delete e.priorite;else e.priorite=g.pr;render();return o});
+   dit(r.absent||(r.arc==='Arc d’essai'&&r.loin),'IA : un tireur prend son arc et s’éloigne de sa cible en gardant la vue',JSON.stringify(r))}
   // v1.488 : Analyse ne pose plus de cible ; l'espace relâche les cibles en vue joueur ; journal sans filet ni bande ; i/s chez les joueurs ; un adversaire de l'IA glisse 1,5 fois plus lentement.
   {const r=await p.evaluate(async()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&alive(x)&&!x.horsCarte);if(!h||!e)return {absent:true};const o={},v0=view;showPage('table');
     const src=String(document.getElementById('reveal').onclick);o.analyse=!/poseCibles/.test(src);
@@ -339,8 +347,12 @@ try{
     dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}));dispatchEvent(new KeyboardEvent('keyup',{key:' ',bubbles:true}));o.espace=ciblesDe(h).length===0;controlled=ctl;
     o.ips=!!document.getElementById('indice-perf')||localStorage.getItem('amertume-indice-perf')==='0';view=v0;render();
     log('Essai de ligne.',{ton:'attaque',toujours:true});const li=document.getElementById('journal').lastElementChild,cs=getComputedStyle(li);o.journal=cs.borderLeftWidth==='0px'&&cs.borderBottomWidth==='0px';li.remove();
-    o.ia=String(glisseVers).includes('GLISSE_RETARD*.5');return o});
-   dit(r.absent||(r.analyse&&r.espace&&r.ips&&r.journal&&r.ia),'Analyse sans cible, espace en vue joueur, journal sans filet, i/s chez les joueurs, IA plus lente',JSON.stringify(r))}
+    o.ia=String(glisseVers).includes('GLISSE_RETARD*.5');
+    // v1.489 : le bouton d'envoi des joueurs caché hors survol ; la fenêtre des PV à la hauteur de ses boutons, sans « Sortir du combat ».
+    {const b=document.querySelector('nav.tabs .envoi-onglet');if(b){b.hidden=false;o.envoi=getComputedStyle(b).visibility==='hidden';b.hidden=true}else o.envoi=true}
+    {const P=document.getElementById('pv-panel'),bt=P&&P.querySelector('.hp-buttons');if(P&&!P.hidden&&bt){const pr=P.getBoundingClientRect(),br=bt.getBoundingClientRect();o.pv=pr.bottom-br.bottom<30}else o.pv=true;o.sortir=getComputedStyle(document.getElementById('sortir-combat')).display==='none'}
+    return o});
+   dit(r.absent||(r.analyse&&r.espace&&r.ips&&r.journal&&r.ia&&r.envoi&&r.pv&&r.sortir),'Analyse sans cible, espace en vue joueur, journal sans filet, i/s chez les joueurs, IA plus lente',JSON.stringify(r))}
   // v1.487 : chez le MJ, un aventurier que la table lui apprend n'est mis en attente que s'il vient d'un joueur ; une attente venue du réseau sur un aventurier connu ne passe pas ; sans joueur, l'attente tombe.
   {const r=await p.evaluate(()=>{if(typeof appliquerSalleSeule!=='function')return {absent:true};const ad=admin,o={},h=actors.find(x=>x.hero);const avant=actors.slice();
     try{admin=true;const base=etatVivant();const d={...base,actors:{...base.actors}};
@@ -551,15 +563,15 @@ try{
    if(e){pick(actors.indexOf(e));render();v.gris=B.classList.contains('type-standard')&&getComputedStyle(B,'::before').borderImageSource.includes('kit-barre-action-gris')}else v.gris=true;
    pick(actors.indexOf(h));render();v.beige=!B.classList.contains('type-standard');
    log(h.name+' fouille.',{ton:'carte',toujours:true});const li=document.getElementById('journal').lastElementChild,n=li.querySelector('.j-name');
-   v.jeton=!!n&&!n.dataset.qui&&getComputedStyle(n).backgroundImage==='none'&&getComputedStyle(n).textIndent==='0px'&&n.textContent===nomNum(h);
+   v.jeton=!!n&&n.dataset.qui===String(h.id)&&n.title.includes(h.name)&&n.getBoundingClientRect().width<40&&n.textContent===nomNum(h);
    const z0=getComputedStyle(li).zoom,bt=document.querySelectorAll('.journal-taille button');bt[1].click();v.grand=parseFloat(getComputedStyle(li).zoom)>parseFloat(z0);bt[0].click();v.rendu=getComputedStyle(li).zoom===z0;li.remove();
-   const P=document.getElementById('pv-panel')||document.querySelector('main.layout>.stack.left>.panel'),k=P.dataset.fenetre,f0=lisFenetres();v.coin=!!P.querySelector(':scope>.poignee-coin')&&!!B.querySelector(':scope>.poignee-coin');
+   const P=document.querySelector('main.layout>.stack.left>.panel:has(#actors)')||document.querySelector('main.layout>.stack.left>.panel'),k=P.dataset.fenetre /* v1.489 : la fenêtre des PV épouse ses boutons, on essaie sur Combattants */,f0=lisFenetres();v.coin=!!P.querySelector(':scope>.poignee-coin')&&!!B.querySelector(':scope>.poignee-coin');
    gardeFenetres({...f0,[k]:{x:300,y:200,w:333,h:222}});placeTablePleine();const q=P.getBoundingClientRect(),lr=L.getBoundingClientRect();v.boite=P.classList.contains('flottante')&&Math.round(q.width)===333&&Math.round(q.height)===222&&Math.round(q.left-lr.left)===300;
    gardeFenetres(f0);placeTablePleine();v.rangee=!P.classList.contains('flottante');
    const t0=lisTailles(),b0=B.getBoundingClientRect();gardeTailles({...t0,bx:-80,by:-120,be:.8});mesureZoneLibre(B.parentElement);const b1=B.getBoundingClientRect();
    v.barre=Math.abs(b1.width-B.offsetWidth*.8)<2&&b1.bottom<b0.bottom-100;gardeTailles(t0);mesureZoneLibre(B.parentElement);const b2=B.getBoundingClientRect();v.remise=Math.abs(b2.left-b0.left)<2&&Math.abs(b2.width-b0.width)<2;return v});
   dit(r.gris&&r.beige,'barre d’action d’un adversaire standard : le modèle gris',JSON.stringify(r));
-  dit(r.jeton&&r.grand&&r.rendu,'journal : le combattant écrit en clair par son nom (plus de jeton) ; la taille du texte se règle',JSON.stringify(r));
+  dit(r.jeton&&r.grand&&r.rendu,'journal : le combattant en jeton, son nom au survol (rétabli v1.489) ; la taille du texte se règle',JSON.stringify(r));
   dit(r.coin&&r.boite&&r.rangee&&r.barre&&r.remise,'mode ⇔ : boîtes et barre d’action redimensionnables et déplaçables, places gardées',JSON.stringify(r))}
  // v1.437 : huit places principales, un bouton déplacé garde sa place et son raccourci suit ; le focus dans sa sphère ; l'indice de performance dans la bande du menu.
  {const r=await p.evaluate(()=>{showPage('table');const h=actors.find(x=>x.hero),e=actors.findIndex(x=>!x.hero&&alive(x)),B=document.querySelector('.map-panel>.barre-actions'),v={};pick(actors.indexOf(h));render();tailleRondsBarre(B);

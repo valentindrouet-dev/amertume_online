@@ -55,7 +55,7 @@ const triaVue=(a,j)=>!blinded(a)&&reachTo(a,actors[j],j,'distance').ok;
 /* L'attaque qui porte sur la cible : celle que sa priorité préfère d'abord, sinon celle qui l'atteint. Elle
    devient l'attaque en main, comme si le MJ l'avait choisie. */
 function triaAttaque(a,j){const liste=attackChoices(a,items());if(!liste.length)return null;
- const contact=triaContact(a,j),vue=triaVue(a,j),sorte=at=>(at.range||'contact')==='distance'?'distance':'contact',porte=at=>sorte(at)==='contact'?contact:vue,voulue=prioriteDe(a);
+ const contact=triaContact(a,j),vue=triaVue(a,j),sorte=at=>(at.range||'contact')==='distance'?'distance':'contact',porte=at=>sorte(at)==='contact'?contact:vue,voulue=a.priorite!=='contact'&&liste.some(at=>sorte(at)==='distance')?'distance':prioriteDe(a);
  let k=liste.findIndex(at=>sorte(at)===voulue&&porte(at));if(k<0)k=liste.findIndex(porte);if(k<0)return null;a.activeAttack=k;return liste[k]}
 // Le temps d'un geste, l'adversaire est le combattant choisi — la table ne frappe que par lui ; puis le MJ retrouve sa sélection.
 async function triaEnMain(a,geste){const avant=actors[selected]?actors[selected].id:null,marques=new Set(marked);
@@ -128,7 +128,8 @@ async function triaRecule(a,j){const size=mapSize();if(!size.width||!contactsDe(
    sinon se placer selon sa priorité : rejoindre sa cible, ou se dégager pour tirer. */
 async function triaActive(a){const j=triaCible(a);if(j===null)return false;
  if(hasState(a,'Au sol')){if(pointsRestants(a,'mouvement')<=0)return false;depensePoint(a,'mouvement');setState(a,'Au sol',false);render();scheduleSave();return true}
- const tireur=prioriteDe(a)==='distance'&&triaTire(a);
+ // v1.489 : qui porte une arme à distance s'en sert de préférence (sauf priorité « contact » réglée au bestiaire).
+ const tireur=triaTire(a)&&a.priorite!=='contact';
  if(pointsRestants(a,'action')>0&&!gelDebut(a)){
   // À distance d'abord : au contact d'un adversaire, il s'en dégage avant de tirer.
   if(tireur&&contactsDe(a).some(o=>hostiles(o,a))&&await triaRecule(a,j))return true;
@@ -138,8 +139,21 @@ async function triaActive(a){const j=triaCible(a);if(j===null)return false;
   if(await triaFrappe(a,j))return true;
   if(talents.length&&rang%2===1&&await triaJoue(a,j,talents[Math.floor(rang/2)%talents.length]))return true}
  // Rien n'est parti : il se place. Le tireur cherche la vue, les autres le contact.
+ // v1.489 : le tireur qui a la vue ne se rapproche pas : il s'éloigne de ses proies, en gardant la vue.
+ if(tireur&&triaVue(a,j))return triaEloigne(a,j);
  if(tireur?triaVue(a,j):triaContact(a,j))return false;
  return triaApproche(a,j,()=>tireur?triaVue(a,j):triaContact(a,j))}
+/* v1.489 — Le tireur prend du champ : parmi les points à 2, 3 et 4,5 socles autour de lui, celui qui l'éloigne le plus de la proie la plus
+   proche, hors de tout contact et la cible toujours en vue ; seulement s'il y gagne au moins un demi-socle. */
+async function triaEloigne(a,j){const size=mapSize();if(!size.width||pointsRestants(a,'mouvement')<=0)return false;
+ const px=o=>[o.x/100*size.width,o.y/100*size.height],proies=triaProies(a),t=tokenOf(a),ignorer=new Set([a.id]),x0=a.x,y0=a.y;if(!proies.length)return false;
+ const loin=(x,y)=>Math.min(...proies.map(o=>{const [u,v]=px(o);return Math.hypot(u-x,v-y)})),[ax,ay]=px(a),ici=loin(ax,ay);let mieux=null;
+ if(regleMouvement(a).fini)return false;
+ for(const r of [t*2,t*3,t*4.5])for(let k=0;k<16;k++){const ang=k/16*Math.PI*2,e={...a};
+  moveActor(e,(ax+Math.cos(ang)*r)/size.width*100,(ay+Math.sin(ang)*r)/size.height*100,false,ignorer,true);
+  a.x=e.x;a.y=e.y;const bon=!contactsDe(a).length&&triaVue(a,j);a.x=x0;a.y=y0;if(!bon)continue;
+  const [qx,qy]=px(e),d=loin(qx,qy);if(d>ici+t/2&&(!mieux||d>mieux.d))mieux={x:e.x,y:e.y,d}}
+ return mieux?triaMarche(a,[[mieux.x/100*size.width,mieux.y/100*size.height]],ignorer,null):false}
 /* ---------- Les tours ---------- */
 // Les aventuriers ont fini : plus un PA chez ceux qui tiennent debout — un aventurier mené par l'IA qui n'a plus rien à faire compte pour fini.
 function triaHerosFinis(){const h=actors.filter(a=>triaDebout(a)&&a.hero===true),cle=triaCleTour();return h.length>0&&h.every(o=>pointsRestants(o,'action')<=0||triaFinis.has(cle+'|'+o.id))}

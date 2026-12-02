@@ -5144,7 +5144,11 @@ body.carte-pleine main.layout>.stack>.journal-panel{max-height:100%;height:var(-
 body.redim .poignee-coin{right:2px;bottom:2px;width:20px;height:20px;border-radius:5px;cursor:nwse-resize}
 body.redim.carte-pleine main.layout>.stack>.panel{cursor:grab}
 body.carte-pleine main.layout>.stack>.panel.flottante:not(.panneau-journal){overflow:auto}
-/* v1.468 : dans le journal, un combattant se lit de nouveau par son nom, en texte (plus de jeton). */
+/* v1.489 (rétabli) : dans le journal, un combattant se montre par son jeton — son image (posée par #jetons-journal), cerclée de sa couleur ; sans
+   image, son initiale. Le nom se lit au survol (bulle, editor.js). */
+#journal .j-name[data-qui]{position:relative;display:inline-block;width:1.7em;height:1.7em;margin:-.35em 1px;vertical-align:middle;overflow:hidden;white-space:nowrap;text-indent:-99em;
+ border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box;background:color-mix(in srgb,currentColor 18%,var(--panel)) center/cover no-repeat;cursor:default}
+#journal .j-name[data-qui].sans-image::before{content:attr(data-initiale);position:absolute;inset:0;display:grid;place-items:center;text-indent:0;font:700 .95em/1 'Killam',Georgia,serif}
 /* La taille du texte du journal (ses options, sous les filtres) : chaque ligne grandit ou rétrécit d'un bloc, vignette comprise. */
 #journal>li{zoom:var(--j-taille,1)}
 .journal-taille{display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
@@ -5328,3 +5332,12 @@ body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){displa
 #map-view .token.glisse.glisse-ia{transition:left .27s linear,top .27s linear}
 /* v1.488 — Au rechargement, la carte reste voilée tant que la partie enregistrée n'est pas posée (voir index.html, finish). */
 body.partie-attendue #map-view{visibility:hidden}
+/* v1.489 — La fenêtre des PV épouse ses boutons (plus de vide dessous ni à droite, même déplacée ou agrandie à la main) ; plus de bouton
+   « Sortir du combat ». */
+#pv-panel{height:auto!important;min-height:0!important}
+#pv-panel.flottante{width:max-content!important}
+#pv-panel.flottante .hp-buttons{grid-template-columns:repeat(4,auto)}
+#sortir-combat{display:none!important}
+/* v1.489 — Le bouton « y envoyer les joueurs » ne paraît qu'au survol de l'onglet actif (ou de lui-même), et s'efface un instant après. */
+body>header>nav.tabs .envoi-onglet{visibility:hidden;opacity:0;transition:opacity .15s .5s,visibility 0s .65s}
+body>header>nav.tabs:has(button.on[data-page]:hover) .envoi-onglet,body>header>nav.tabs .envoi-onglet:is(:hover,:focus-visible){visibility:visible;opacity:1;transition:opacity .15s}
