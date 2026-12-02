@@ -332,6 +332,15 @@ try{
     ['solitaire','boss','alpha','standard'].forEach(t=>{e.type=t;h.cibles=[e.id];pick(actors.indexOf(h));render();const f=document.querySelector('.map-panel>.barre-actions .pa-focus');o[t]=f?getComputedStyle(f).backgroundImage.replace(/.*kit-focus-?/,'').replace(/\.webp.*/,''):'absent'});
     if(t0===undefined)delete e.type;else e.type=t0;e.vu=v0;h.cibles=c0;render();return o});
    dit(r.absent||Object.values(r).includes('absent')||(r.solitaire==='solitaire'&&r.boss==='boss'&&r.alpha==='alpha'&&r.standard==='gris'),'barre d’action : le cercle de l’adversaire ciblé à la couleur de son type',JSON.stringify(r))}
+  // v1.488 : Analyse ne pose plus de cible ; l'espace relâche les cibles en vue joueur ; journal sans filet ni bande ; i/s chez les joueurs ; un adversaire de l'IA glisse 1,5 fois plus lentement.
+  {const r=await p.evaluate(async()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&alive(x)&&!x.horsCarte);if(!h||!e)return {absent:true};const o={},v0=view;showPage('table');
+    const src=String(document.getElementById('reveal').onclick);o.analyse=!/poseCibles/.test(src);
+    pick(actors.indexOf(h));poseCibles(h,[actors.indexOf(e)]);view='player';render();const ctl=controlled;controlled=i=>i===actors.indexOf(h);
+    dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}));dispatchEvent(new KeyboardEvent('keyup',{key:' ',bubbles:true}));o.espace=ciblesDe(h).length===0;controlled=ctl;
+    o.ips=!!document.getElementById('indice-perf')||localStorage.getItem('amertume-indice-perf')==='0';view=v0;render();
+    log('Essai de ligne.',{ton:'attaque',toujours:true});const li=document.getElementById('journal').lastElementChild,cs=getComputedStyle(li);o.journal=cs.borderLeftWidth==='0px'&&cs.borderBottomWidth==='0px';li.remove();
+    o.ia=String(glisseVers).includes('GLISSE_RETARD*.5');return o});
+   dit(r.absent||(r.analyse&&r.espace&&r.ips&&r.journal&&r.ia),'Analyse sans cible, espace en vue joueur, journal sans filet, i/s chez les joueurs, IA plus lente',JSON.stringify(r))}
   // v1.487 : chez le MJ, un aventurier que la table lui apprend n'est mis en attente que s'il vient d'un joueur ; une attente venue du réseau sur un aventurier connu ne passe pas ; sans joueur, l'attente tombe.
   {const r=await p.evaluate(()=>{if(typeof appliquerSalleSeule!=='function')return {absent:true};const ad=admin,o={},h=actors.find(x=>x.hero);const avant=actors.slice();
     try{admin=true;const base=etatVivant();const d={...base,actors:{...base.actors}};

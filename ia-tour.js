@@ -101,8 +101,9 @@ async function triaMarche(a,etapes,ignorer,arrive){const size=mapSize();if(!size
  const cout=soldeRegleMouvement(a,regle);if(cout>0)depensePoint(a,'mouvement',cout);
  ramasseContacts(a,croises,depart,size,walls());a.lameventPret=round;
  const el=document.querySelector('#map-view .token[data-id="'+CSS.escape(a.id)+'"]');
- if(el){el.classList.add('glisse');el.style.left=a.x+'%';el.style.top=a.y+'%';if(typeof suitLaJauge==='function')suitLaJauge(el)}
- await triaPause(280);
+ if(el){el.classList.add('glisse','glisse-ia');el.style.left=a.x+'%';el.style.top=a.y+'%';if(typeof suitLaJauge==='function')suitLaJauge(el);setTimeout(()=>el.classList.remove('glisse-ia'),600)}
+ // v1.488 : la course de l'IA 1,5 fois plus lente (.27 s au lieu de .18 s), et la pause qui la suit d'autant.
+ await triaPause(420);
  updateRing();degatsOpportunite(a,[...croises]);compteDistance(a,depart);if(typeof passeMurs==='function')passeMurs(a,[depart,{x:a.x,y:a.y}]);afterMove(a);render();scheduleSave();
  if(piege&&typeof declenchePiege==='function')declenchePiege(piege.p,a,piege.contact);return true}
 // Vers la cible : le chemin qui contourne murs et socles, une étape à la fois ; « arrive » dit quand s'arrêter.

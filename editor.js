@@ -9386,7 +9386,7 @@ function loadSession(){
    Sur l'appareil du MJ seulement ; Firefox pose la question, Chrome décide seul. */
 document.addEventListener('amertume-partie-chargee',()=>{try{if(typeof mjIci!=='function'||!mjIci()||!navigator.storage||!navigator.storage.persist)return;
  navigator.storage.persisted().then(d=>d||navigator.storage.persist()).catch(()=>{})}catch(e){}});
-function finish(){if(!loading)return;loading=false;cover.hidden=true;render();
+function finish(){if(!loading)return;loading=false;cover.hidden=true;render();requestAnimationFrame(()=>document.body.classList.remove('partie-attendue'));
  if(!db)noterSauvegarde('Sauvegarde locale indisponible dans ce navigateur.',true);
  // La partie est là : les onglets peuvent rouvrir la page où l'on travaillait.
  document.dispatchEvent(new Event('amertume-partie-chargee'))}
@@ -9544,8 +9544,9 @@ function placeBarreCarte(){const m=document.querySelector('main.layout .map-pane
  if(!r){m.style.removeProperty('--bc-r');m.style.removeProperty('--bc-t');return}
  const ip=$('indice-perf'),fin=ip&&ip.getClientRects().length?ip.getBoundingClientRect().left-12:r.right-16;m.style.setProperty('--bc-r',Math.round(innerWidth-fin)+'px');m.style.setProperty('--bc-t',Math.round(r.top+(r.height-m.offsetHeight)/2)+'px')}
 addEventListener('resize',placeBarreCarte);addEventListener('scroll',placeBarreCarte,{passive:true});
-function poseIndicePerf(){const mj=typeof mjIci==='function'&&mjIci(),b=$('indice-perf');
- if(!mj||!indicePerfVoulu()){if(b)b.remove();return}
+// v1.488 : chez les joueurs aussi — c'est chez eux qu'on mesure la lenteur d'une table en ligne ; la croix le masque sur leur appareil.
+function poseIndicePerf(){const b=$('indice-perf');
+ if(!indicePerfVoulu()){if(b)b.remove();return}
  if(b)return;const e=document.createElement('div');e.id='indice-perf';e.className='indice-perf';e.setAttribute('role','status');
  const pt=document.createElement('i'),ips=document.createElement('b'),max=document.createElement('span'),x=document.createElement('button');
  x.type='button';x.className='indice-perf-fermer';x.textContent='×';x.setAttribute('aria-label','Masquer l’indice de performance');

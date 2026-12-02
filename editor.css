@@ -5324,3 +5324,7 @@ body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){displa
 #arbres .arbres-detail .detail-tete>.detail-prix-rond.cout-pieces.cout-coin,#arbres .arbres-v2 .arbres-detail .detail-amelioration>.detail-am-nom>.detail-prix.cout-pieces{position:absolute;top:calc(var(--marque-dedans) - var(--marque-prix) / 2);right:calc(var(--marque-dedans) - var(--marque-prix) / 2);margin:0;transform:none;flex-direction:row-reverse;gap:2px;z-index:3}
 .arbre-roue.arbre-frise>.arbre-noeud>.frise-cout{position:absolute;right:calc(var(--rd-r,0px) + (var(--marque-dedans,4px) - var(--marque-prix,30px) / 2) / var(--ech-frise,1));top:calc(var(--rd-t,0px) + (var(--marque-dedans,4px) - var(--marque-prix,30px) / 2) / var(--ech-frise,1));z-index:3;display:flex;flex-direction:row-reverse;gap:calc(2px / var(--ech-frise,1));pointer-events:none}
 #arbres .detail-prix.cout-pieces.ferme,#arbres .frise-cout.ferme{filter:grayscale(1);opacity:.55}
+/* v1.488 — Un adversaire mené par l'IA court 1,5 fois moins vite. */
+#map-view .token.glisse.glisse-ia{transition:left .27s linear,top .27s linear}
+/* v1.488 — Au rechargement, la carte reste voilée tant que la partie enregistrée n'est pas posée (voir index.html, finish). */
+body.partie-attendue #map-view{visibility:hidden}

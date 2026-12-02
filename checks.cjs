@@ -5150,7 +5150,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
 /* v0.532 — Espace retire tous les ciblages de la carte, au MJ, touche réglable ; la sauvegarde globale emporte aussi
    les campagnes, le journal, les réglages de l'appareil et le domaine de secours, et les repose à l'import. */
 {const page=fs.readFileSync('index.html','utf8'),src=fs.readFileSync('editor.js','utf8'),camp=fs.readFileSync('campagnes.js','utf8'),dom=fs.readFileSync('domaine.js','utf8');
- assert.ok(page.includes("vue:'m',decible:'espace',versions:'v'};")&&page.includes("actors.forEach(a=>poseCibles(a,[]));render();scheduleSave()")&&page.includes("if(view!=='mj'||")&&src.includes("c.id='rac-decible'"),'Espace retire les ciblages, au MJ, réglable');
+ assert.ok(page.includes("vue:'m',decible:'espace',versions:'v'};")&&page.includes("siens.forEach(a=>poseCibles(a,[]));render();scheduleSave()")&&src.includes("c.id='rac-decible'"),'Espace retire les ciblages, au MJ (tous) et chez un joueur (les siens), réglable');
  assert.ok(src.includes('async function exporterTout(){')&&src.includes('Object.assign(s,await x.lit())')&&src.includes('await x.pose(s)')
   &&src.includes("{nom:'le journal',")&&src.includes("{nom:'les réglages',")&&dom.includes("{nom:'le domaine de secours',")&&camp.includes("{nom:'les campagnes',"),'les annexes de la sauvegarde globale');
  assert.ok(camp.includes('if(c&&(c.modifie||0)>=t)continue;')&&src.includes("localStorage.getItem(k)===null)localStorage.setItem(k,r[k])"),'l’import n’écrase ni une campagne plus récente ni un réglage de l’appareil');}
@@ -6585,7 +6585,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 /* v1.364 — Un joueur rend librement ses talents, hors combat (seuls les bonus attendent un repos court) ; son nom en haut à droite. */
 {const lv=fs.readFileSync('live.js','utf8');assert.ok(lv.includes("n.textContent=joueur&&connecte?pseudoJoueur():''")&&fs.readFileSync('regles.js','utf8').includes('un bonus ne se rend qu’après un repos court'),'v1.364');}
 /* v1.365 — Le voile de la table se pose dès la première ligne de la page chez un joueur. */
-{const ix=fs.readFileSync('index.html','utf8');assert.ok(ix.includes("Chargement de la partie enregistrée…</div><script>/* v1.365")&&fs.readFileSync('editor.css','utf8').includes('body.table-attendue #map-view{visibility:hidden}'),'v1.365');}
+{const ix=fs.readFileSync('index.html','utf8');assert.ok(ix.includes("Chargement de la partie enregistrée…</div><script>/* v1.488")&&ix.includes("/* v1.365 : chez un joueur qui revient à sa table")&&fs.readFileSync('editor.css','utf8').includes('body.partie-attendue #map-view{visibility:hidden}')&&fs.readFileSync('editor.css','utf8').includes('body.table-attendue #map-view{visibility:hidden}'),'v1.365');}
 /* v1.366 — En-tête d'un joueur figé (onglets au centre) ; sur chaque vignette, à qui est l'aventurier. */
 {const ed=fs.readFileSync('editor.js','utf8'),lv=fs.readFileSync('live.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(lv.includes("document.body.classList.toggle('joueur-en-ligne',inv);")&&css.includes('body.joueur-en-ligne>header>nav.tabs{grid-column:2;justify-self:center}')&&ed.includes("ou.className='accueil-lieu accueil-proprio';ou.textContent=proprioDe(a);"),'v1.366, v1.455');}
 /* v1.367 — Chacun peut changer son nom à la table, depuis sa ligne des joueurs connectés. */

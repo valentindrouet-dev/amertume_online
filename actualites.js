@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.488","d":"2026-12-02","t":"Retours de la répétition en ligne"},
 {"v":"1.487","d":"2026-12-02","t":"Table en ligne : troupe plus mise en attente à tort"},
 {"v":"1.486","d":"2026-12-01","t":"Marques en couleur sur les talents accessibles"},
 {"v":"1.485","d":"2026-12-01","t":"Talent de départ au choix, niveau 30, Marques colorées"},

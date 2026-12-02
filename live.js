@@ -108,7 +108,8 @@ window.socleEnMain=null;
    jauge, son aura, sa lumière avec lui. La position reçue reste la vraie : c'est elle qui repart d'ici. */
 const GLISSE_RETARD=220,glissements=new Map();let glisseImage=0;
 function positionVraie(a){const g=glissements.get(a.id);return g?g.cible:{x:a.x,y:a.y}}
-function glisseVers(a,x,y){const t=performance.now(),g=glissements.get(a.id);
+// v1.488 : un adversaire glisse 1,5 fois moins vite (l'IA courait trop) ; un aventurier, comme avant.
+function glisseVers(a,x,y){const t=performance.now()+(a&&a.hero?0:GLISSE_RETARD*.5),g=glissements.get(a.id);
  if(g){g.pts.push({t,x,y});g.cible={x,y}}else glissements.set(a.id,{pts:[{t:t-GLISSE_RETARD,x:a.x,y:a.y},{t,x,y}],cible:{x,y}});
  if(!glisseImage)glisseImage=requestAnimationFrame(glisseUneImage)}
 function glisseUneImage(){if(typeof figeCadre==='function'&&!cadreFige)return figeCadre(glisseUneImage);glisseImage=0;const rt=performance.now()-GLISSE_RETARD;
