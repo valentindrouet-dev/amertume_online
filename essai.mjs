@@ -301,6 +301,11 @@ try{
     o=await p.evaluate(o=>{const b=document.querySelector('.bulle.bulle-talent');const pe=b&&b.querySelector('.talent-detail.grisee .palier-effet');o.nonTenuGris=!!pe&&getComputedStyle(pe).color!=='rgb(42, 33, 24)'&&getComputedStyle(b.querySelector('.talent-bulle-nom b')).color!=='rgb(42, 33, 24)';
      arbresDialog.close();catalog.talents=catalog.talents.filter(t=>!String(t&&t.id).startsWith('eb-'));const a=actors.find(x=>x.hero);Object.assign(a,window.__am);render();return o},o);await p.mouse.move(2,2)}
    dit(o.absent||(o.bulle&&o.n===2&&o.marques&&/Pas tenue/.test(o.grise)&&!/Tenue\./.test(o.grise)&&o.panneau&&o.tenuClair&&o.nonTenuGris),'Arbre : la bulle d’un talent liste ses améliorations, Marque en tête, grisées celles non acquises ; un talent non acquis, sa bulle grisée',JSON.stringify(o))}
+  // v1.508 : Lancer de Dagues — la phrase des 50 % s'ajoute une fois au texte du talent, à ses paliers écrits, et pas deux fois.
+  {const r=await p.evaluate(()=>{const c=structuredClone(catalog);c.semisForge=(c.semisForge||[]).filter(x=>x!=='dague-recuperee');
+    c.talents=[...(c.talents||[]),{id:'essai-ld',name:'Lancer de Dagues',famille:'Ombrelame',type:'abon',effet:'lancerdagues',effects:'Vous lancez 1 Dague de Lancer.',paliers:{2:{effects:'Vous lancez 2 Dagues.'}},couts:[1]}];
+    normalizeCatalog(c);const t=c.talents.find(x=>x.id==='essai-ld');normalizeCatalog(c);return {t1:t.effects,t2:t.paliers&&t.paliers[2]&&t.paliers[2].effects,n:(t.effects.match(/50%/g)||[]).length}});
+   dit(/\n.*50% de chance de récupérer votre Dague de Lancer\./.test(r.t1)&&/50%/.test(r.t2||'50%')&&r.n===1,'Lancer de Dagues : la phrase des 50 % ajoutée une fois au texte',JSON.stringify(r))}
   // v1.506 : hors combat, la bille de PM de la rosace reste pleine, un ∞ par-dessus ; en combat, rien de tel.
   {const r=await p.evaluate(()=>{const i=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x));if(i<0||typeof basculerMode!=='function')return {absent:true};const sel=selected,m0=mode,caches=actors.filter(x=>!x.hero&&!x.horsCarte);
     selected=i;const o={avantCombat:m0==='combat'};caches.forEach(x=>x.horsCarte=true);mode='exploration';render();

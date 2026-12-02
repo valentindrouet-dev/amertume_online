@@ -424,6 +424,9 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
    .forEach(a=>{if(!c.affixes.some(x=>x.id===a.id))c.affixes.push(normaliseAffixe({...a,variable:true,poids:10,niveau:1}))});c.semisForge.push('affixes-combat')}
  // v1.485 : « Talent de départ » posé une fois sur le talent qui était gratuit (le premier talent d'Action du palier 1 de chaque classe).
  if(!c.semisForge.includes('talent-depart')){const g=catalog;catalog=c;try{(c.talents||[]).forEach(t=>{if(t&&typeof premierActeDeClasse==='function'&&premierActeDeClasse(t))t.depart=true})}finally{catalog=g}c.semisForge.push('talent-depart')}
+ // v1.508 : Lancer de Dagues (Ombrelame) — 50 % de chance de récupérer la dague : sa phrase s'ajoute au texte du talent, une fois, à chacun de ses paliers écrits.
+ if(!c.semisForge.includes('dague-recuperee')){const ph='Vous avez 50% de chance de récupérer votre Dague de Lancer.',ajoute=x=>{const t=String(x||'').trim();return !t||/récupérer votre Dague/i.test(t)?t||ph:t+'\n'+ph};
+  (c.talents||[]).forEach(t=>{if(!t||t.effet!=='lancerdagues')return;t.effects=ajoute(t.effects);if(t.paliers&&typeof t.paliers==='object')Object.values(t.paliers).forEach(p=>{if(p&&typeof p==='object'&&typeof p.effects==='string'&&p.effects.trim())p.effects=ajoute(p.effects)})});c.semisForge.push('dague-recuperee')}
  if(!c.semisForge.includes('orbes-poison')){if(!c.affixes.some(x=>x.id==='affixe-orbes-poison'))c.affixes.push(normaliseAffixe({id:'affixe-orbes-poison',nom:'de la Vipère',place:'suffixe',effet:'orbesEtat',etat:'Poison',valeur:1,classe:'Mystique',poids:10,niveau:1}));c.semisForge.push('orbes-poison')}
  // Frappe Furieuse, posée une fois dans la Bibliothèque du Destructeur, hors de l'arbre : le MJ la place où il veut.
  /* v0.850 — Le Mécaniste, nouvelle classe : il rejoint une fois les classes d'un catalogue déjà enregistré ; ensuite elle est au MJ. */

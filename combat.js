@@ -1509,8 +1509,8 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
     et lui inflige les dés de cette arme, sans son bonus de dégâts ; la dague est perdue. Au contact, les dégâts d'opportunité
     s'appliquent. Améliorations : deux dagues sur deux adversaires ; le bonus de dégâts du porteur s'ajoute. */
  lancerdagues:{cle:'lancerdagues',nom:'Lancer de Dagues',type:'abon',bouton:'🗡 Lancer de Dagues',
-  aide:'Action bonus : le porteur lance une Dague de Lancer de son inventaire sur un adversaire visible et lui inflige les dégâts de cette arme ; la dague est perdue. Au contact, il subit les dégâts d’opportunité.',
-  params:[],phrase(){return 'Le porteur lance sur <b>un adversaire visible</b> une <b>Dague de Lancer</b> de son inventaire et lui inflige <b>les dégâts de cette arme</b>. La dague est perdue. Au contact, il subit les <b>dégâts d’opportunité</b>.'}},
+  aide:'Action bonus : le porteur lance une Dague de Lancer de son inventaire sur un adversaire visible et lui inflige les dégâts de cette arme ; la dague est perdue, sauf 1 fois sur 2 où il la récupère. Au contact, il subit les dégâts d’opportunité.',
+  params:[],phrase(){return 'Le porteur lance sur <b>un adversaire visible</b> une <b>Dague de Lancer</b> de son inventaire et lui inflige <b>les dégâts de cette arme</b>. Il a <b>50 %</b> de chance de récupérer sa dague ; sinon, elle est perdue. Au contact, il subit les <b>dégâts d’opportunité</b>.'}},
  lancerdaguesdeux:{cle:'lancerdaguesdeux',nom:'Lancer de Dagues — Deux lames',court:'Deux lames',type:'ame',
   aide:'Amélioration de Lancer de Dagues : deux dagues, sur deux adversaires différents.',
   params:[],phrase(){return 'Le porteur lance <b>2 Dagues</b> sur <b>2 adversaires différents</b>.'}},

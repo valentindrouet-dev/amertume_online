@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.508","d":"2026-12-02","t":"Lancer de Dagues : dague récupérée"},
 {"v":"1.507","d":"2026-12-02","t":"Bouton des soins en vert"},
 {"v":"1.506","d":"2026-12-02","t":"PM infini hors combat"},
 {"v":"1.505","d":"2026-12-02","t":"Niveau et XP cumulée sur la fiche"},
