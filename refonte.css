@@ -596,3 +596,6 @@ body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.t-
    logo, dés, icônes. Le cadre de la refonte imposait son encre (#2a2118), que le grisé héritait. */
 body.ui-refonte .talent-detail.grisee,body.ui-refonte .talent-detail.grisee *{color:color-mix(in srgb,var(--muted) 75%,#fff)!important}
 body.ui-refonte .talent-detail.grisee :is(img,svg,.die-sq,.glyphe,i){filter:grayscale(1)!important;opacity:.7}
+
+/* v1.500 — La fin du journal ne passe plus sous le cadre : de la marge sous la dernière ligne, une fois défilé jusqu'en bas. */
+body.ui-refonte main.layout #journal::after{content:'';flex:none;display:block;height:14px}
