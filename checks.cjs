@@ -3227,11 +3227,11 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
    effacés sauf le Blindage, Lamevent au contact rejoint, Provocation socle à socle, Orbes sans
    dégâts, vaincus retirés, cinq cibles, et la liste des cartes au nom seul. */
 {const page=fs.readFileSync('index.html','utf8'),src=fs.readFileSync('editor.js','utf8'),carto=fs.readFileSync('maps.js','utf8'),feuille=fs.readFileSync('editor.css','utf8');
- const ctxR={statesOf:a=>a.states||[],setState:(a,e,p)=>{a.states=(a.states||[]).filter(x=>x!==e);if(p)a.states.push(e)}};vm.createContext(ctxR);
+ const ctxR={niveauDeXp:xp=>Math.max(1,Math.trunc((Number(xp)||0)/100)),statesOf:a=>a.states||[],setState:(a,e,p)=>{a.states=(a.states||[]).filter(x=>x!==e);if(p)a.states.push(e)}};vm.createContext(ctxR);
  vm.runInContext(page.match(/function leveEtats\(a,finCombat,garder\)\{[^\n]*\n[^\n]*/)[0]+'\n'+page.match(/function reposMax\(a\)[^\n]*/)[0]+'\n'+page.match(/function reposRestants\(a\)[^\n]*/)[0],ctxR);
  const h={states:['Feu','Blindage','Poison','Coma','Invisible'],etatsPassifs:['Invisible']};
  assert.equal(ctxR.leveEtats(h).join(','),'Feu,Poison','tout s’en va, sauf le Blindage, le coma et ce qu’une pièce portée donne');assert.equal(h.states.join(','),'Blindage,Coma,Invisible');
- assert.equal(ctxR.reposMax({vie:3,level:1}),3,'v1.372 : un repos court par point de VIE');assert.equal(ctxR.reposMax({vieMax:2}),2);assert.equal(ctxR.reposRestants({vie:3,reposCourts:0}),3);assert.equal(ctxR.reposRestants({vie:3,reposCourts:1}),2);
+ ctxR.niveauDeXp=xp=>Math.max(1,Math.trunc((Number(xp)||0)/100));assert.equal(ctxR.reposMax({hero:true,xp:300,vie:1}),3,'v1.513 : un repos court par niveau');assert.equal(ctxR.reposMax({vieMax:2}),0);assert.equal(ctxR.reposRestants({hero:true,xp:300,reposCourts:0}),3);assert.equal(ctxR.reposRestants({hero:true,xp:300,reposCourts:1}),2);
  assert.ok(page.includes("if(a.vie<=0&&!etreinte){poseCibles(a,[]);log(nomNum(a)+' n’a plus de VIE : il est mort.',{ton:'degats'})}")
   &&src.includes("function reposLong(){if(view!=='mj')return;")&&src.includes("$('hero-repos-long').onclick=reposLong;")&&carto.includes("heros.forEach(a=>{a.horsCarte=false;delete a.retire;a.fouilles=")&&!carto.includes('a.reposCourts=0'),'0 VIE : hors de la carte jusqu’au repos long ; une carte rechargée ne rend pas les repos courts');
  assert.ok(page.includes("function noteContactsDepart(a){if(!a||!enCombat())return;")&&page.includes("const contacts=adversairesAuContact(a).filter(([b])=>!avant||!avant.has(b.id));")
@@ -6294,7 +6294,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
 /* v0.498 — Un repos court par niveau, le nombre restant sous le bouton (« 2 », pas « 2/2 ») ; un seul entre deux
    combats, que la fin du combat rouvre. La planche des caractéristiques principales se découpe en cinq. */
 {const page=fs.readFileSync('index.html','utf8'),src=fs.readFileSync('editor.js','utf8'),carto=fs.readFileSync('maps.js','utf8'),calc=fs.readFileSync('planches-calcul.js','utf8');
- assert.ok(page.includes("function reposMax(a){const v=Number(a&&a.vie);")&&page.includes("a.reposCourts=Math.min(99,(Math.trunc(Number(a.reposCourts))||0)+1);a.reposPris=true;")
+ assert.ok(page.includes("function reposMax(a){return a&&a.hero&&typeof niveauDeXp==='function'?niveauDeXp(a.xp):0}")&&page.includes("a.reposCourts=Math.min(99,(Math.trunc(Number(a.reposCourts))||0)+1);a.reposPris=true;")
   &&page.includes("(enCombat()&&!sortiDuCombat(a))||reposRestants(a)<=0||a.reposPris===true||!alive(a)")&&page.includes("String(reposRestants(a)))}")
   &&page.includes(":reposRestants(a)<=0?'Plus de repos court : ils reviennent au repos long.'"),'le repos court : la réserve au niveau, un par combat');
  assert.ok(src.includes("a.reposCourts=0;a.reposPris=false;reposer(a,'long');")&&!carto.includes('a.reposCourts=0'),'le repos long rend tout ; une carte rechargée, rien (v0.961)');
@@ -6607,7 +6607,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 /* v1.371 — Prendre, donner, examiner, ouvrir : plus de transaction sur la table (elle échouait sans un mot) ; jugé sur le dernier état reçu. */
 {const mp=fs.readFileSync('maps.js','utf8');assert.ok(mp.includes("const libre=!recu||marque(recu)!==null;")&&mp.includes("if(!libre&&!(typeof estMJ==='function'&&estMJ())){render();scheduleSave();return}"),'v1.371');}
 /* v1.372 — Autant de repos courts que la VIE, entre deux repos longs ; le compte ne revient qu'au repos long. */
-{const pg=fs.readFileSync('index.html','utf8'),rg=fs.readFileSync('regles.js','utf8');assert.ok(pg.includes("function reposMax(a){const v=Number(a&&a.vie);return Math.max(0,Math.trunc(Number.isFinite(v)?v:Number(a&&a.vieMax)||0))}")&&rg.includes('Autant que sa <b>VIE</b> entre deux repos longs'),'v1.372');}
+{const pg=fs.readFileSync('index.html','utf8'),rg=fs.readFileSync('regles.js','utf8');assert.ok(pg.includes("function reposMax(a){return a&&a.hero&&typeof niveauDeXp==='function'?niveauDeXp(a.xp):0}")&&rg.includes('Autant que son <b>niveau</b> entre deux repos longs'),'v1.372, v1.513 : autant de repos courts que de niveaux');}
 /* v1.373 — Forme de Géant : en combat seulement ; hors combat elle tombe ; sa limite est celle réglée sur le talent. */
 {const pg=fs.readFileSync('index.html','utf8');assert.ok(pg.includes(" if(!enCombat())return 'Seulement en combat.';")&&pg.includes("{const r0=render;render=function(...x){if(!enCombat()&&!(typeof spectateur==='function'&&spectateur())){let n=0;actors.forEach(o=>{if(o&&o.formeGeant){finFormeGeant(o);n++}});")&&!pg.includes("['talent:'+talent.id]:'court'};\n a.formeGeant="),'v1.373');}
 /* v1.374 — Suppr retire des adversaires sans XP ni butin ; le crâne des vaincus les donne. */

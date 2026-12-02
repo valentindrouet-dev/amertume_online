@@ -301,6 +301,9 @@ try{
     o=await p.evaluate(o=>{const b=document.querySelector('.bulle.bulle-talent');const pe=b&&b.querySelector('.talent-detail.grisee .palier-effet');o.nonTenuGris=!!pe&&getComputedStyle(pe).color!=='rgb(42, 33, 24)'&&getComputedStyle(b.querySelector('.talent-bulle-nom b')).color!=='rgb(42, 33, 24)';
      arbresDialog.close();catalog.talents=catalog.talents.filter(t=>!String(t&&t.id).startsWith('eb-'));const a=actors.find(x=>x.hero);Object.assign(a,window.__am);render();return o},o);await p.mouse.move(2,2)}
    dit(o.absent||(o.bulle&&o.n===2&&o.marques&&/Pas tenue/.test(o.grise)&&!/Tenue\./.test(o.grise)&&o.panneau&&o.tenuClair&&o.nonTenuGris),'Arbre : la bulle d’un talent liste ses améliorations, Marque en tête, grisées celles non acquises ; un talent non acquis, sa bulle grisée',JSON.stringify(o))}
+  // v1.513 : autant de repos courts que de niveaux.
+  {const r=await p.evaluate(()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const g={xp:a.xp,rc:a.reposCourts};a.xp=seuilsXp()[4];a.reposCourts=1;const o={niveau:niveauDeXp(a.xp),max:reposMax(a),restants:reposRestants(a)};a.xp=g.xp;a.reposCourts=g.rc;return o});
+   dit(r.absent||(r.niveau===5&&r.max===5&&r.restants===4),'Autant de repos courts que de niveaux',JSON.stringify(r))}
   // v1.512 : en combat, le MJ garde le pas qu'un joueur a fait, même daté hors de ce combat : le socle n'est plus ramené à son départ.
   {const r=await p.evaluate(()=>{if(typeof appliquerSalleSeule!=='function')return {absent:true};const h=actors.find(x=>x.hero&&!x.horsCarte);if(!h)return {absent:true};
     const ad=admin,m0=mode,x0=h.x,o={};try{admin=true;mode='combat';for(const [tv,dx] of [[undefined,5],['x'+numeroCombat,8]]){const base=etatVivant(),d={...base,actors:{...base.actors}},e={...d.actors[h.id],x:x0+dx};
