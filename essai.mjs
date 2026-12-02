@@ -332,6 +332,13 @@ try{
     ['solitaire','boss','alpha','standard'].forEach(t=>{e.type=t;h.cibles=[e.id];pick(actors.indexOf(h));render();const f=document.querySelector('.map-panel>.barre-actions .pa-focus');o[t]=f?getComputedStyle(f).backgroundImage.replace(/.*kit-focus-?/,'').replace(/\.webp.*/,''):'absent'});
     if(t0===undefined)delete e.type;else e.type=t0;e.vu=v0;h.cibles=c0;render();return o});
    dit(r.absent||Object.values(r).includes('absent')||(r.solitaire==='solitaire'&&r.boss==='boss'&&r.alpha==='alpha'&&r.standard==='gris'),'barre d’action : le cercle de l’adversaire ciblé à la couleur de son type',JSON.stringify(r))}
+  // v1.490 : chez un joueur, la ligne du journal arrivée avant le contenu du MJ reprend son logo et le jeton son image, une fois reçus.
+  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero),b=actors.find(x=>!x.hero),id=planchesDuCatalogue().flatMap(pl=>pl.cases.map((_,i)=>pl.fichier+'#'+(i+1)))[0];if(!a||!b||!id)return {absent:true};
+    const g={admin,view,pl:catalog.planches,im:a.image};admin=false;view='player';catalog.planches=[];delete a.image;logAttaque(a,b,id,'5 Dégâts.');
+    const li=document.querySelector('#journal li:last-child'),im=li&&li.querySelector('img.logo-equip');await new Promise(r=>setTimeout(r,300));const o={attente:!!(im&&im.dataset.icone)};
+    catalog.planches=g.pl;a.image='img/kit-focus-boss.webp';recoitIcones({});render();const t0=performance.now();while(im&&!im.getAttribute('src')&&performance.now()-t0<5000)await new Promise(r=>setTimeout(r,100));
+    o.logo=!!(im&&im.getAttribute('src'));o.jeton=!li.querySelector('.j-name').classList.contains('sans-image');admin=g.admin;view=g.view;if(g.im)a.image=g.im;else delete a.image;li.remove();render();return o});
+   dit(r.absent||(r.attente&&r.logo&&r.jeton),'Journal joueur : logo et jeton reposés quand le contenu du MJ arrive après la ligne',JSON.stringify(r))}
   // v1.489 : un tireur de l'IA préfère son arme à distance et, la cible en vue, s'éloigne de ses proies au lieu d'approcher.
   {const r=await p.evaluate(async()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&alive(x)&&!x.horsCarte);if(!h||!e||typeof triaEloigne!=='function')return {absent:true};
     const g={x:e.x,y:e.y,att:e.attacks,ch:e.checks,w:e.weapons,pr:e.priorite},size=mapSize(),o={};

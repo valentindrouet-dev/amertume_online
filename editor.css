@@ -5149,6 +5149,8 @@ body.carte-pleine main.layout>.stack>.panel.flottante:not(.panneau-journal){over
 #journal .j-name[data-qui]{position:relative;display:inline-block;width:1.7em;height:1.7em;margin:-.35em 1px;vertical-align:middle;overflow:hidden;white-space:nowrap;text-indent:-99em;
  border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box;background:color-mix(in srgb,currentColor 18%,var(--panel)) center/cover no-repeat;cursor:default}
 #journal .j-name[data-qui].sans-image::before{content:attr(data-initiale);position:absolute;inset:0;display:grid;place-items:center;text-indent:0;font:700 .95em/1 'Killam',Georgia,serif}
+/* v1.490 : une icône pas encore reçue ne montre pas de case vide. */
+#journal img[data-icone]:not([src]){visibility:hidden}
 /* La taille du texte du journal (ses options, sous les filtres) : chaque ligne grandit ou rétrécit d'un bloc, vignette comprise. */
 #journal>li{zoom:var(--j-taille,1)}
 .journal-taille{display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}

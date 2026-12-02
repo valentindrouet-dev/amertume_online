@@ -172,8 +172,9 @@ const versBlob=(c,q)=>new Promise(ok=>{try{c.toBlob(b=>ok(b||null),'image/webp',
 // Dans la page, faute de fil de calcul : le même masque, posé sur une toile.
 function gardeSesPixels(g,al,sx,sy,sw,sh){const d=g.getImageData(0,0,sw,sh);if(masque(d.data,al,sx,sy,sw,sh))g.putImageData(d,0,0)}
 // Poser une icône de planche dans une image : tout de suite si elle est prête, sinon dès qu'elle l'est.
-function poseIcone(im,id){const u=urlIconePrete(id);if(u){im.src=u;return}
- im.removeAttribute('src');urlIcone(id).then(v=>{im.src=v}).catch(()=>{})}
+// v1.490 : une icône qui n'a pu se poser (contenu du MJ pas encore reçu) garde son id, et se repose à l'arrivée des icônes publiées.
+function poseIcone(im,id){const u=urlIconePrete(id);if(u){im.src=u;delete im.dataset.icone;return}
+ im.removeAttribute('src');im.dataset.icone=id;urlIcone(id).then(v=>{if(im.dataset.icone===id){im.src=v;delete im.dataset.icone}}).catch(()=>{})}
 
 /* ---------- L'onglet Icônes ---------- */
 const iconesPage=document.createElement('main');iconesPage.id='icones-page';
@@ -342,7 +343,8 @@ async function enDonnees(u){const im=new Image();im.src=u;await im.decode();
  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);
  const r=reduit(c,TAILLE_PUBLIEE);let d=r.toDataURL('image/webp',.85);if(!d.startsWith('data:image/webp'))d=r.toDataURL('image/png');return d}
 // Chez qui reçoit : les icônes jointes se posent sans rien télécharger.
-function recoitIcones(icones){ICONES_PUBLIEES.clear();if(!icones||typeof icones!=='object')return;
+function recoitIcones(icones){ICONES_PUBLIEES.clear();setTimeout(()=>document.querySelectorAll('img[data-icone]').forEach(im=>poseIcone(im,im.dataset.icone)),0); // après applyRemote : le catalogue des planches est là
+ if(!icones||typeof icones!=='object')return;
  Object.entries(icones).forEach(([id,d])=>{if(estIconePlanche(id)&&typeof d==='string'&&/^data:image\/(webp|png);base64,[A-Za-z0-9+/=]+$/.test(d))ICONES_PUBLIEES.set(id,d)})}
 
 /* ---------- Choisir un logo à l'œil ----------
