@@ -4846,7 +4846,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
  assert.ok(x.descriptionEtat(o,'Foudre').endsWith('S’éteint dans 2 tours.'));
  assert.equal(x.descriptionEtat(o,'Gardé'),'Sous la garde de Brann.');
  assert.equal(x.descriptionEtat(o,'Ciblage'),'','sans effet en jeu, rien à dire');
- assert.ok(src.includes("function bulleEtat(ancre,o,etat){")&&src.includes("function jetonsCibles(a,liste){")&&src.includes("des=null,cout=false,palier=0,points=true,cibles=null}={}){")
+ assert.ok(src.includes("function bulleEtat(ancre,o,etat){")&&src.includes("function jetonsCibles(a,liste){")&&src.includes("des=null,cout=false,palier=0,points=true,cibles=null,ams=true}={}){")
   &&src.includes("points:{pa:1,pm:0},a,cibles:typeof ciblesAttaque==='function'?ciblesAttaque(a,at.range==='distance'?'distance':'contact'):null})});")
   &&src.includes("points:t.cout||false,cibles:t.cibles?t.cibles():null,")&&page.includes("cibles:()=>ciblesDuGeste(a,code.cle,params,talent),")
   &&page.includes("points:t.cout||false,cibles:t.cibles()})};")
@@ -4880,7 +4880,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
 {const src=fs.readFileSync('editor.js','utf8'),feuille=fs.readFileSync('editor.css','utf8');
  assert.ok(src.includes("const VARIABLES_TALENT={")&&src.includes(" orbes:{teinte:'#3f7bc0',val:a=>orbesDuTour(a)},")&&src.includes(" endu:{stat:'endu',val:a=>enduAffichee(a)},")
   &&src.includes(" degats:{stat:'dmg',val:a=>degatsDe(a)},")&&src.includes("function texteEnrichi(el,texte,noms,a=null){")
-  &&src.includes("el.append(c>=0?deDansTexte(c):et?etatDansTexte(et):pl?plasmaDansTexte():motVariable(k,v,a));")&&src.includes("texteEnrichi(e,tp.effects,noms,a);")&&src.includes("texteEnrichi(e,tx,noms,a);g.append(e)};")
+  &&src.includes("el.append(c>=0?deDansTexte(c):et?etatDansTexte(et):pl?plasmaDansTexte():motVariable(k,v,a));")&&src.includes("texteEnrichi(e,tp.effects,noms,a);")&&src.includes("texteEnrichi(e,tx,noms,a);if(cls)marqueAmelioration(e);g.append(e)};")
   &&feuille.includes(".mot-variable.sans-valeur{text-decoration:underline dotted;"),'les variables des descriptions');}
 /* v0.576 — Coût des talents : une Action en PA, 1 par défaut, 0 pour une mécanique gratuite (Orbes, Charge) ; un nouveau
    type, Mouvement, en PM, 1 par défaut ; le MJ règle l'un ou l'autre de 0 à 9. Un talent ne se joue qu'une fois par tour en
@@ -5076,7 +5076,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
 /* v0.546 — Un rond à paliers de l'arbre : deux bulles, le palier tenu — le premier s'il n'est pas pris — puis, après une
    petite flèche, le suivant. */
 {const src=fs.readFileSync('editor.js','utf8'),feuille=fs.readFileSync('editor.css','utf8');
- assert.ok(src.includes("const bulleNoeud=(t,verrou,note)=>{const max=paliersDe(t);"),'les deux bulles d’un palier');
+ assert.ok(src.includes("const bulleNoeud=(t,verrou,note,ams=true)=>{const max=paliersDe(t);"),'les deux bulles d’un palier');
  assert.ok(feuille.includes('.bulles-paliers{display:flex;')&&feuille.includes('.bulles-paliers>.palier-suite{'),'la flèche');}
 /* v0.545 — Les paliers, pour les améliorations et les bonus seuls : « Paliers » coché, deux, et trois si le troisième a
    un coût, un texte ou des réglages ; les talents restent à un palier. Billes sous le petit rond, montée au clic. */

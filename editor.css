@@ -5343,3 +5343,11 @@ body.partie-attendue #map-view{visibility:hidden}
 /* v1.489 — Le bouton « y envoyer les joueurs » ne paraît qu'au survol de l'onglet actif (ou de lui-même), et s'efface un instant après. */
 body>header>nav.tabs .envoi-onglet{visibility:hidden;opacity:0;transition:opacity .15s .5s,visibility 0s .65s!important}
 body>header>nav.tabs:has(button.on[data-page]:hover) .envoi-onglet,body>header>nav.tabs .envoi-onglet:is(:hover,:focus-visible){visibility:visible;opacity:1;transition:opacity .15s!important}
+/* v1.492 — Dans une bulle de talent, une amélioration porte l'icône de Marque, à la taille de l'ancien symbole ; grisée, celle que l'aventurier n'a pas. */
+.talent-detail .palier-effet.amelioration::before{display:none}
+.talent-detail .palier-effet.amelioration>.am-marque{width:14px;height:14px;position:relative;top:-1px}
+.talent-detail .palier-effet.amelioration.non-acquise{color:color-mix(in srgb,var(--muted) 75%,#fff)}
+.talent-detail .palier-effet.amelioration.non-acquise *{color:inherit!important}
+.talent-detail .palier-effet.amelioration.non-acquise img,.talent-detail .palier-effet.amelioration.non-acquise .die-sq{filter:grayscale(1);opacity:.7}
+/* v1.492 — Les Marques d'une amélioration, à cheval sur son coin, ne touchent plus la carte du dessus. */
+#arbres .arbres-v2 .arbres-detail>.detail-defile>.detail-amelioration{margin-top:16px}

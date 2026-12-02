@@ -285,6 +285,16 @@ try{
     arbresDialog.close();if(pf0==='{}')delete catalog.placesFrise;else catalog.placesFrise=JSON.parse(pf0);
     catalog.talents=catalog.talents.filter(t=>!(t&&(String(t.id).startsWith('ef-')||(estVide(t)&&t.famille==='Gardien'&&!catalog.talents.slice(0,n0).includes(t)))));Object.assign(a,avant);render();return o});
    dit(r.absent||(r.frise&&r.gauche&&r.dessus&&r.dessous&&r.marque&&r.fleche&&r.mj&&r.plus&&r.moins&&r.retire&&r.niveau&&r.palierX),'arbre de talents en frise, de haut en bas : initial en haut, gros à gauche, moyens à droite, plus de Marques sous les talents ; chez le MJ, place +, ✕ d’une place et d’un talent, plus de ✕ de palier ; paliers aux niveaux 1, 10, 20',JSON.stringify(r))}
+  // v1.492 : au survol d'un talent de l'arbre d'un aventurier, sa bulle, et toutes ses améliorations, la Marque en tête, grisées celles qu'il n'a pas ; le panneau ne les répète pas.
+  {const xy=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return null;window.__am={classe:a.classe,talents:a.talents,espece:a.espece};const b={famille:'Gardien',voie:'',effet:'',params:{},effects:'Essai.',couts:[2],paliers:{},prerequis:'',liens:[]};
+    catalog.talents.push({...b,id:'eb-init',name:'Initial',type:'mait',flottant:true},{...b,id:'eb-am1',name:'Am1',type:'ame',couts:[1],effects:'Tenue.',chemin:{de:'eb-init',dir:'s',rang:1}},{...b,id:'eb-am2',name:'Am2',type:'ame',couts:[1],effects:'Pas tenue.',chemin:{de:'eb-init',dir:'s',rang:2}});
+    a.classe='Gardien';a.espece='';a.talents=['eb-init','eb-am1'];arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,300));
+    const n=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="eb-init"]'),r=n&&n.getBoundingClientRect();return r?[r.left+r.width/2,r.top+r.height/2]:null});
+   let o={absent:!xy};if(xy){await p.mouse.move(xy[0],xy[1]);await p.waitForTimeout(900);
+    o=await p.evaluate(()=>{const b=document.querySelector('.bulle.bulle-talent'),l=b?[...b.querySelectorAll('.palier-effet.amelioration')]:[];
+     const r={bulle:!!b,n:l.length,marques:l.every(e=>e.firstElementChild&&e.firstElementChild.classList.contains('am-marque')),grise:l.filter(e=>e.classList.contains('non-acquise')).map(e=>e.textContent.trim()).join('|'),panneau:!document.querySelector('#arbres .arbres-detail .detail-corps .palier-effet.amelioration')};
+     arbresDialog.close();catalog.talents=catalog.talents.filter(t=>!String(t&&t.id).startsWith('eb-'));const a=actors.find(x=>x.hero);Object.assign(a,window.__am);render();return r});await p.mouse.move(2,2)}
+   dit(o.absent||(o.bulle&&o.n===2&&o.marques&&/Pas tenue/.test(o.grise)&&!/Tenue\./.test(o.grise)&&o.panneau),'Arbre : la bulle d’un talent liste ses améliorations, Marque en tête, grisées celles non acquises',JSON.stringify(o))}
   // v1.450 : le Feu qui brûle, un soin, de l'Armure, un critique jouent leur planche sur le socle.
   {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};const hp0=e.hp,arm0=e.armure,st0=[...(e.states||[])];vfxRecents.clear();
     const vu=n=>document.querySelectorAll('#floaters .vfx-'+n).length;e.hp=Math.max(1,e.hp-2);applyHeal(e,1);o.soin=vu('soin');donneArmure(e,1);o.bouclier=vu('bouclier');subitDegatsEtat(e,'Feu',0);o.brulure=vu('etat-brulure');

@@ -3388,7 +3388,9 @@ function ameliorationsTenues(a,t){const tenues=(a&&a.talents||[]).map(talent).fi
 function lignesAttaque(a){if(!a)return [];const e=elementDe(a);
  return sansAmeliorationsRemplacees((a.talents||[]).map(talent).filter(ameliorAttaque)).map(x=>{const y=!lisChemin(x)&&ameliorationsTenues(a,x).remplace||x;
   return talentAuPalier(talentPourElement(y,e),palierDe(a,y)).effects||''}).filter(Boolean)}
-function lignesEnPastilles(d,lignes){(lignes||[]).forEach(tx=>{const e=document.createElement('p');e.className='palier-effet amelioration';texteEnrichi(e,tx);d.append(e)})}
+function lignesEnPastilles(d,lignes){(lignes||[]).forEach(tx=>{const e=document.createElement('p');e.className='palier-effet amelioration';texteEnrichi(e,tx);marqueAmelioration(e);d.append(e)})}
+// v1.492 : dans une bulle, une amélioration se dit par l'icône de Marque en tête de sa ligne.
+function marqueAmelioration(e){e.prepend(iconeMarque('marque-ico am-marque'),' ');return e}
 const bonusAttaque=(a,at)=>!at||hasState(a,'Affaibli')||at.useOwnDamage===false?0:degatsDe(a)+(typeof rageContact==='function'?rageContact(a,at.range):0);
 // Sa bulle, celle de la barre d'Actions : le nom, les dés et le bonus de dégâts, puis ce qui l'améliore.
 // Ce que fait l'Attaque, selon l'arme en main : au contact, ou à distance.
@@ -6738,7 +6740,7 @@ const CHIFFRES_PALIER=['','I','II','III'];
 /* v0.947 : Compétent (Humain), la compétence choisie : le talent prend son nom et son texte. */
 function talentPourAventurier(t,a){const n=t&&t.effet==='competent'&&a&&Number.isInteger(a.competent)?COMPETENCES[a.competent]:null;
  return n?{...t,name:'Compétent : '+n,effects:'Vous obtenez toujours + 1 Réussite aux tests de '+n+', en plus du résultat du jet.'}:t}
-function bulleTalent(t,{a=null,vu:vu0=x=>x,verrou='',note='',des=null,cout=false,palier=0,points=true,cibles=null}={}){const vu=x=>talentPourAventurier(vu0(x),a);const bonus=t.effet==='bonus',noms=bonus?null:nomsDeLArbre(t);
+function bulleTalent(t,{a=null,vu:vu0=x=>x,verrou='',note='',des=null,cout=false,palier=0,points=true,cibles=null,ams=true}={}){const vu=x=>talentPourAventurier(vu0(x),a);const bonus=t.effet==='bonus',noms=bonus?null:nomsDeLArbre(t);
  const pn=palier||(a?palierDe(a,t):0);
  const d=document.createElement('div');d.className='talent-detail large t-'+talentType(t)[0];
  // Un bonus a la couleur de son rond : rouge pour les dégâts, vert pour les PV…
@@ -6789,11 +6791,16 @@ function bulleTalent(t,{a=null,vu:vu0=x=>x,verrou='',note='',des=null,cout=false
   // Dans l'arbre, chaque rond dit son propre texte : les améliorations ne jouent qu'au dehors.
   // Une amélioration de l'Attaque se lit dans la bulle de l'Attaque, pas dans celle du talent qui la porte.
   if(a&&!cout&&!lisChemin(t)){const {ams,remplace}=ameliorationsTenues(a,t);
-   const ligneAm=(x,cls)=>{const tx=talentAuPalier(vu(x),palierDe(a,x)).effects||'';if(!tx)return;const e=document.createElement('p');e.className='palier-effet'+(cls?' '+cls:'');texteEnrichi(e,tx,noms,a);g.append(e)};
+   const ligneAm=(x,cls)=>{const tx=talentAuPalier(vu(x),palierDe(a,x)).effects||'';if(!tx)return;const e=document.createElement('p');e.className='palier-effet'+(cls?' '+cls:'');texteEnrichi(e,tx,noms,a);if(cls)marqueAmelioration(e);g.append(e)};
    /* « Remplace le texte du talent » : le texte de base cède la place à celui du chemin qui le
       dit — un seul chemin par talent. Sur ce chemin, la dernière amélioration tenue fait le texte. */
    if(remplace){g.replaceChildren();ligneAm(remplace,'')}
    ams.filter(x=>x!==remplace).forEach(x=>ligneAm(x,'amelioration'))}
+  /* v1.492 : dans l'arbre, la bulle d'un talent dit aussi toutes ses améliorations, dans l'ordre du panneau ; grisées, celles que l'aventurier n'a pas. */
+  if(cout&&ams&&!lisChemin(t)){const ordre=['so','s','se','o','e','no','n','ne'],rangA=x=>{const c=lisChemin(x);return [Number(c.rang)||0,ordre.indexOf(c.dir)]};
+   Object.keys(DIRS).flatMap(dir=>petitsDe(t,dir)).filter(x=>x&&!estVide(x)&&!estBonus(x)).sort((x,y)=>rangA(x)[0]-rangA(y)[0]||rangA(x)[1]-rangA(y)[1]).forEach(x=>{
+    const tenu=!!a&&(a.talents||[]).includes(x.id),tx=talentAuPalier(vu(x),tenu?Math.max(1,palierDe(a,x)):1).effects||'';if(!tx)return;
+    const e=document.createElement('p');e.className='palier-effet amelioration'+(a&&!tenu?' non-acquise':'');texteEnrichi(e,tx,noms,a);g.append(marqueAmelioration(e))})}
   }
  // v0.858 : l'Incident du talent, à la ligne : « Incident : … », le mot en bordeaux et en italique.
  if(!bonus&&typeof t.incident==='string'&&t.incident.trim()&&!(a&&typeof sansIncident==='function'&&sansIncident(a,talentCode(t)))){const e=document.createElement('p');e.className='palier-effet talent-incident';
@@ -6961,10 +6968,10 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
  /* Un rond à paliers : deux bulles côte à côte, deux paliers qui se suivent, le tenu et le suivant ;
     au dernier, le précédent et lui. Grisé, le palier qu'on ne peut pas encore prendre, ou celui
     que le palier tenu a remplacé. */
- const bulleNoeud=(t,verrou,note)=>{const max=paliersDe(t);
-  if(max<2)return bulleTalent(t,{a,vu,verrou,note,cout:true});
+ const bulleNoeud=(t,verrou,note,ams=true)=>{const max=paliersDe(t);
+  if(max<2)return bulleTalent(t,{a,vu,verrou,note,cout:true,ams});
   const k=a?palierDe(a,t):0,n=Math.max(1,Math.min(k,max-1));
-  const une=(p,note)=>{const d=bulleTalent(t,{a,vu,verrou,note,cout:true,palier:p});if(p<k||p>k+1)d.classList.add('grisee');return d};
+  const une=(p,note)=>{const d=bulleTalent(t,{a,vu,verrou,note,cout:true,palier:p,ams:ams&&p>n});if(p<k||p>k+1)d.classList.add('grisee');return d};
   const f=document.createElement('span');f.className='palier-suite';f.setAttribute('aria-hidden','true');
   const d=document.createElement('div');d.className='bulles-paliers';d.append(une(n,note),f,une(n+1));return d};
  // Un nœud de l'arbre : le rond au logo — ou au glyphe de sa nature — le nom, le niveau.
@@ -7004,7 +7011,8 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
     if(videDeLArbre(t))arbreChange()}));
    b.append(outils)}
   // v0.981 : plus de prix en XP sous le rond.
-  surveille(b,()=>{if(ARBRE_V2&&a&&!b.classList.contains('petit')&&b.closest('.arbres-v2'))return;
+  // v1.492 : la bulle au survol aussi dans l'arbre d'un aventurier, ses améliorations comprises.
+  surveille(b,()=>{
    const d=bulleNoeud(t,verrou,b.noteBulle);ouvrirBulle(b,d,'bulle-talent'+(d.querySelector('.paliers-bulle.n2,.paliers-bulle.n3')?' large-paliers':''))});
   return b};
  // La tête : la classe, l'élément du Mystique, ce que l'arbre a coûté.
@@ -7621,7 +7629,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
   const rond=document.createElement('span');rond.className='detail-rond t-'+talentType(t)[0];const lg=logoTalent(tv);if(lg)rond.append(lg);else rond.textContent=GLYPHES_TALENT[t.type]||'✦';
   const droite=document.createElement('div');droite.className='detail-droite';
   const nom=document.createElement('h3');const ligneNom=document.createElement('div');ligneNom.className='detail-nom-ligne';ligneNom.append(nom);droite.append(ligneNom);
-  const corpsT=bulleNoeud(t,'','');corpsT.classList.add('detail-corps');
+  const corpsT=bulleNoeud(t,'','',false);corpsT.classList.add('detail-corps');
   /* Les points d'Action ou de Mouvement qu'il coûte : à gauche de son nom, comme dans les bulles ; la ligne de nom de la bulle s'en va. */
   {const tb=corpsT.querySelector('.talent-bulle-nom');if(tb){const pts=tb.querySelector('.cout-points');if(pts)nom.append(pts);tb.remove()}}
   {const sp=document.createElement('span');nomAccolades(sp,tv.name);nom.append(sp);
