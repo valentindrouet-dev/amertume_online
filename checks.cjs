@@ -3487,8 +3487,8 @@ assert.ok(page.includes('button.ajout-camp{margin-left:auto;flex:none;box-sizing
 /* v0.755 — Zoomée, la carte de la table s'étend dans les bords vides du panneau ; le voile d'attente les couvre aussi. */
 {assert.ok(page.includes(".map-panel>#map{overflow:visible;clip-path:inset(0 -100vw -100vh)}")&&page.includes(".map-panel>#map>#voile-attente{left:-100vw;right:-100vw;bottom:-100vh}")
  &&page.includes("const lo=zw>w+g+dr?w+dr-zw:Math.max(w-zw,-g),hi=zw>w+g+dr?-g:Math.min(0,w+dr-zw);"));}
-/* v0.754 — En combat, le MJ écarte les pas et les points du tour écrits hors de ce combat ; un joueur date ses positions. */
-{const lv=fs.readFileSync('live.js','utf8');assert.ok(lv.includes("if(horsCombat&&(k==='x'||k==='y'||CHAMPS_TOUR.includes(k))&&!pareil(local,e[k])){gardes.push([id,k,structuredClone(e[k])]);return}")
+/* v0.754 — En combat, le MJ écarte les points du tour écrits hors de ce combat ; un joueur date ses positions. v1.512 : les pas passent toujours. */
+{const lv=fs.readFileSync('live.js','utf8');assert.ok(lv.includes("if(horsCombat&&CHAMPS_TOUR.includes(k)&&!pareil(local,e[k])){gardes.push([id,k,structuredClone(e[k])]);return}")&&!lv.includes("if(horsCombat&&(k==='x'||k==='y'")
  &&lv.includes("if(p)maj['actors.'+p[1]+'.tourVu']=cleTour()")&&lv.includes("setTimeout(()=>{if(tableId===code)brancherTable(code)},3000)"));}
 /* v0.753 — La version du MJ voyage avec la table : un joueur resté sur une plus ancienne recharge sa page. */
 {const lv=fs.readFileSync('live.js','utf8');assert.ok(lv.includes("if(typeof IMG_V==='string'&&typeof estMJ==='function'&&estMJ())out.fogReset.v=IMG_V;")&&lv.includes("parseFloat(v)>parseFloat(IMG_V)"));}

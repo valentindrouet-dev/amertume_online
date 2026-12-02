@@ -409,7 +409,8 @@ function appliquerSalleSeule(d,complet){if(!d)return;
        qu'il parte au prochain envoi — sinon il s'y fondait, ne partait jamais, et le
        document suivant l'écrasait (des PV corrigés qui « ne comptaient pas »). */
     if(perime&&CHAMPS_TOUR.includes(k)&&!pareil(local,e[k])){gardes.push([id,k,structuredClone(e[k])]);return}
-    if(horsCombat&&(k==='x'||k==='y'||CHAMPS_TOUR.includes(k))&&!pareil(local,e[k])){gardes.push([id,k,structuredClone(e[k])]);return}
+    // v1.512 : la position d'un joueur n'est plus jamais reprise par le MJ — reprise, elle ramenait son socle à son départ ; l'état du tour l'est encore.
+    if(horsCombat&&CHAMPS_TOUR.includes(k)&&!pareil(local,e[k])){gardes.push([id,k,structuredClone(e[k])]);return}
     if(r&&pareil(r[k],e[k])&&!pareil(local,e[k])&&!(tourChange&&CHAMPS_TOUR.includes(k))){gardes.push([id,k,structuredClone(e[k])]);return}
     /* Révélé, pour de bon : le MJ ne reprend jamais un « vu » à faux venu du réseau, il le
        renvoie à vrai. Ses propres remises à zéro passent, elles partent de chez lui. */
