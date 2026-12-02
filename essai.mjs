@@ -301,6 +301,12 @@ try{
     o=await p.evaluate(o=>{const b=document.querySelector('.bulle.bulle-talent');const pe=b&&b.querySelector('.talent-detail.grisee .palier-effet');o.nonTenuGris=!!pe&&getComputedStyle(pe).color!=='rgb(42, 33, 24)'&&getComputedStyle(b.querySelector('.talent-bulle-nom b')).color!=='rgb(42, 33, 24)';
      arbresDialog.close();catalog.talents=catalog.talents.filter(t=>!String(t&&t.id).startsWith('eb-'));const a=actors.find(x=>x.hero);Object.assign(a,window.__am);render();return o},o);await p.mouse.move(2,2)}
    dit(o.absent||(o.bulle&&o.n===2&&o.marques&&/Pas tenue/.test(o.grise)&&!/Tenue\./.test(o.grise)&&o.panneau&&o.tenuClair&&o.nonTenuGris),'Arbre : la bulle d’un talent liste ses améliorations, Marque en tête, grisées celles non acquises ; un talent non acquis, sa bulle grisée',JSON.stringify(o))}
+  // v1.504 : la table des niveaux d'XP, chez le MJ, du niveau 2 au niveau maximum ; un palier changé règle le niveau des aventuriers.
+  {const r=await p.evaluate(()=>{if(view!=='mj'||typeof renderSettings!=='function')return {absent:true};const avant=catalog.niveauxXp,a=actors.find(x=>x.hero),g=a&&{xp:a.xp,level:a.level};renderSettings();
+    const l=[...document.querySelectorAll('#niveaux-xp input')],o={visible:!$('bloc-niveaux').hidden,n:l.length};
+    if(a&&l[0]){a.xp=60;l[0].value='50';l[0].dispatchEvent(new Event('change'));o.niv=a.level;o.valide=niveauxXpValides(catalog.niveauxXp)&&catalog.niveauxXp[1]===50}
+    if(avant===undefined)delete catalog.niveauxXp;else catalog.niveauxXp=avant;if(a){Object.assign(a,g);niveauxHeros()}renderSettings();return o});
+   dit(r.absent||(r.visible&&r.n===29&&r.niv===2&&r.valide),'Niveaux d’XP réglables chez le MJ, niveaux 2 à 30',JSON.stringify(r))}
   // v1.501 : la poussière d'une course, dans le sens du pas, derrière le socle ; l'anneau de l'Analyse ; la bulle d'un talent qui attend, au cadre de son type.
   {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};vfxRecents.clear();const s=mapSize(),d=tokenOf(e)*2.5;
     poussiereCourse(e,{x:e.x-d/s.width*100,y:e.y},null,false);const el=document.querySelector('#floaters .vfx-poussiere');

@@ -7888,11 +7888,14 @@ function renderSettings(){const boite=$('raccourcis');if(!boite)return;
  majPageAccueil();
  // Les paliers d'XP, au MJ : l'XP qu'il faut pour chaque niveau, du 2 au dernier.
  // v1.256 : plus de niveaux pour les aventuriers, plus de table d'XP à régler.
- $('bloc-niveaux').hidden=true;
+ // v1.504 : les niveaux sont revenus (1 Marque par niveau) : la table revient chez le MJ, du niveau 2 au niveau maximum.
+ $('bloc-niveaux').hidden=view!=='mj';
  if(view==='mj'&&!$('niveaux-xp').contains(document.activeElement)){const seuils=seuilsXp(),champs=[];
-  $('niveaux-xp').replaceChildren(...seuils.slice(1).map((v,i)=>{const l=document.createElement('label'),c=document.createElement('input');
+  $('niveaux-xp').replaceChildren(...seuils.slice(1,NIVEAU_MAX).map((v,i)=>{const l=document.createElement('label'),c=document.createElement('input');
    c.type='number';c.min='1';c.max=String(XP_PALIER_MAX);c.step='1';c.inputMode='numeric';c.value=String(v);champs.push(c);
    c.onchange=()=>{const l2=[0,...champs.map(x=>Math.trunc(Number(x.value)))];
+    // Au-delà du niveau maximum, les paliers suivent : chacun au moins 1 au-dessus du précédent.
+    for(let k=l2.length;k<seuils.length;k++)l2.push(Math.min(XP_PALIER_MAX,Math.max(seuils[k],l2[k-1]+1)));
     champs.forEach((x,k)=>{const v=l2[k+1],bon=Number.isInteger(v)&&v>0&&v<=XP_PALIER_MAX&&v>l2[k];x.classList.toggle('invalide',!bon);x.setAttribute('aria-invalid',String(!bon))});
     if(!niveauxXpValides(l2))return;
     catalog.niveauxXp=l2;normalizeCatalog(catalog);niveauxHeros();
