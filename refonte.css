@@ -581,3 +581,13 @@ body.ui-refonte main.layout #journal li:is(.j-entry,.j-chat){border-left:0!impor
 /* v1.488 — Le petit bouton « y envoyer les joueurs », sous l'onglet : rond, net, au-dessus de la page (l'habillage des boutons le rendait carré et pâle). */
 body.ui-refonte>header>nav.tabs .envoi-onglet{box-sizing:border-box;width:24px;height:24px;min-width:0;min-height:0;padding:0;border:1.5px solid #c99a3c;border-image:none;border-radius:50%;background:#1d1a16;color:#E0B36A;font:600 15px/1 system-ui;box-shadow:0 2px 6px #0006;z-index:320;opacity:1}
 body.ui-refonte>header>nav.tabs .envoi-onglet:hover{background:#c99a3c;color:#1d1a16}
+
+/* ---------- v1.494 — Page Caractéristiques d'un aventurier : ses talents en boutons carrés, sur le support de leur genre, comme dans l'onglet Talents
+   et dans l'arbre (img/ui/kit-btn-*.webp). Les bonus gardent leur forme. ---------- */
+body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre:not(.bonus-rond){border:0!important;border-radius:11%!important;box-shadow:none!important;background:url(img/ui/kit-btn-autre.webp) center/100% 100% no-repeat!important}
+body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.t-act:not(.bonus-rond){background-image:url(img/ui/kit-btn-action.webp)!important}
+body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.t-mait:not(.bonus-rond){background-image:url(img/ui/kit-btn-maitrise.webp)!important}
+body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.t-mvt:not(.bonus-rond){background-image:url(img/ui/kit-btn-mouvement.webp)!important}
+body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.t-reac:not(.bonus-rond){background-image:url(img/ui/kit-btn-reaction.webp)!important}
+body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.t-abon:not(.bonus-rond){background-image:url(img/ui/kit-btn-bonus.webp)!important}
+body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.t-pass:not(.bonus-rond){background-image:url(img/ui/kit-btn-passif.webp)!important}

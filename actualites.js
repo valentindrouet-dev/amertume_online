@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.494","d":"2026-12-02","t":"Talents carrés et images sans délai"},
 {"v":"1.493","d":"2026-12-02","t":"Amélioration Mineure / Majeure"},
 {"v":"1.492","d":"2026-12-02","t":"Améliorations dans les bulles de talent"},
 {"v":"1.491","d":"2026-12-02","t":"Bouton d’envoi des joueurs cliquable"},

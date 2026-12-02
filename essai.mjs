@@ -342,6 +342,13 @@ try{
     ['solitaire','boss','alpha','standard'].forEach(t=>{e.type=t;h.cibles=[e.id];pick(actors.indexOf(h));render();const f=document.querySelector('.map-panel>.barre-actions .pa-focus');o[t]=f?getComputedStyle(f).backgroundImage.replace(/.*kit-focus-?/,'').replace(/\.webp.*/,''):'absent'});
     if(t0===undefined)delete e.type;else e.type=t0;e.vu=v0;h.cibles=c0;render();return o});
    dit(r.absent||Object.values(r).includes('absent')||(r.solitaire==='solitaire'&&r.boss==='boss'&&r.alpha==='alpha'&&r.standard==='gris'),'barre d’action : le cercle de l’adversaire ciblé à la couleur de son type',JSON.stringify(r))}
+  // v1.494 : l'habillage des bulles et des boutons est chargé d'avance ; sur la page Caractéristiques, les talents sont des boutons carrés.
+  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const o={};
+    o.habillage=PRECHARGEES.length>20&&PRECHARGEES.some(im=>/kit-bulle-action\.webp/.test(im.src));
+    openArbres(a);arbresOnglet='stats';renderArbres();await new Promise(ok=>setTimeout(ok,300));
+    const l=[...document.querySelectorAll('#arbres .fiche-livre>.fiche-talents .talent-carre:not(.bonus-rond)')];o.n=l.length;o.carres=l.every(e=>getComputedStyle(e).borderRadius!=='50%');
+    arbresOnglet='classe';arbresDialog.close();return o});
+   dit(r.absent||(r.habillage&&(r.n===0||r.carres)),'Habillage chargé d’avance ; talents en boutons carrés sur la page Caractéristiques',JSON.stringify(r))}
   // v1.490 : chez un joueur, la ligne du journal arrivée avant le contenu du MJ reprend son logo et le jeton son image, une fois reçus.
   {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero),b=actors.find(x=>!x.hero),id=planchesDuCatalogue().flatMap(pl=>pl.cases.map((_,i)=>pl.fichier+'#'+(i+1)))[0];if(!a||!b||!id)return {absent:true};
     const g={admin,view,pl:catalog.planches,im:a.image};admin=false;view='player';catalog.planches=[];delete a.image;logAttaque(a,b,id,'5 Dégâts.');

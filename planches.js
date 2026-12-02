@@ -413,3 +413,17 @@ function dessineGrilleLogos(){const corps=$('grille-logos-corps'),s=grilleSelect
  if(!montres){const v=document.createElement('p');v.className='muted';v.textContent='Aucun logo de ce nom.';corps.append(v)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.grille-logos');if(!b)return;
  e.preventDefault();const s=b.parentNode.querySelector('select');if(s)ouvreGrilleLogos(s)});
+
+/* v1.494 — Rien ne s'affiche à vide au premier survol. Une fois la partie ouverte, au calme :
+   - les images de l'habillage (cadres de bulles, supports de boutons, img/ui) que les feuilles de style emploient se téléchargent
+     et se décodent d'avance — le navigateur ne les demandait qu'à la première bulle ou au premier bouton qui s'en servait ;
+   - les icônes de planche que le catalogue emploie et que l'appareil garde déjà se relisent d'avance : elles se posent
+     ensuite tout de suite, sans attendre la base de l'appareil. Rien ne se découpe ici. */
+const PRECHARGEES=[];
+function prechargeHabillage(){const u=new Set(),lit=rs=>{for(const x of rs){if(x.cssRules)lit(x.cssRules);const t=x.cssText||'';if(t.includes('img/ui/'))for(const m of t.matchAll(/url\("?([^")]*img\/ui\/[^")]+)"?\)/g))u.add(m[1])}};
+ for(const s of document.styleSheets){let r;try{r=s.cssRules}catch(e){continue}if(r)lit(r)}
+ u.forEach(s=>{const im=new Image();im.src=s;im.decode().catch(()=>{});PRECHARGEES.push(im)});return u.size}
+function prepareIcones(){if(typeof catalog==='undefined'||!catalog)return 0;let n=0;
+ [...new Set(JSON.stringify(catalog).match(/planches\/[^"#\\]+#\d+/g)||[])].forEach(id=>{const i=estIconePlanche(id)&&iconeDe(id);if(!i)return;const cle=cleIcone(id,i);if(URLS_PRETES.has(cle))return;n++;
+  litIconeBd(cle).then(b=>{if(b instanceof Blob&&!URLS_PRETES.has(cle))URLS_PRETES.set(cle,URL.createObjectURL(b))})});return n}
+document.addEventListener('amertume-partie-chargee',()=>(window.requestIdleCallback||setTimeout)(()=>{try{prechargeHabillage();prepareIcones()}catch(e){}}),{once:true});
