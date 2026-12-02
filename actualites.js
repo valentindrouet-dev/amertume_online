@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.510","d":"2026-12-02","t":"Verrou du début de combat, Charge et Tourbillon"},
 {"v":"1.509","d":"2026-12-02","t":"XP totale et fiche des joueurs"},
 {"v":"1.508","d":"2026-12-02","t":"Lancer de Dagues : dague récupérée"},
 {"v":"1.507","d":"2026-12-02","t":"Bouton des soins en vert"},
