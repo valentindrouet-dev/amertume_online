@@ -5381,3 +5381,6 @@ body>header>nav.tabs:has(button.on[data-page]:hover) .envoi-onglet,body>header>n
 #pv-layer :is(.debut-bouton,.debut-marque.bulle-reaction) img{left:23%;right:23%;top:17%;bottom:39%;width:54%;height:44%}
 @keyframes bulle-flotte{from{transform:translate(-50%,calc(-100% - 7px))}to{transform:translate(-50%,calc(-100% + 2px))}}
 @media (prefers-reduced-motion:reduce){#pv-layer .debut-boutons,#pv-layer .debut-marque.bulle-reaction{animation:none}}
+/* v1.503 — Son flottement réduit à 3 px, et il s'arrête sous la souris : la bulle se clique sans la poursuivre. */
+@keyframes bulle-flotte{from{transform:translate(-50%,calc(-100% - 3px))}to{transform:translate(-50%,-100%)}}
+#pv-layer .debut-boutons:hover,#pv-layer .debut-marque.bulle-reaction:hover{animation-play-state:paused}
