@@ -7228,7 +7228,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
      const l=document.createElement('p');l.className='detail-am-nom';const b=document.createElement('b');
      if(bonus){const xp=talentAuPalier(x,n);b.append(libelleBonusEl(paramsTalent(xp),{talent:xp}))}else{nomAccolades(b,xv.name);if(max>1)b.append(' '+CHIFFRES_PALIER[n])}
      l.append(b);if(talentDeClasse(x)?prix>0&&(!a||k<n):prix||view==='mj')l.append(pastilleCout(x,n,'detail-prix'+(k>=n?' paye':a&&prix>dispo?' trop-cher':'')))
-     cd.append(l);if(!bonus&&talentDeClasse(x)&&estAmelioration(x)){const g=document.createElement('p');g.className='talent-sous detail-am-genre';g.textContent=x.majeure===true?'Majeure':'Mineure';cd.append(g)}
+     cd.append(l);if(!bonus&&talentDeClasse(x)&&estAmelioration(x)){const g=document.createElement('p');g.className='talent-sous detail-am-genre';g.textContent=x.majeure===true?'Amélioration Majeure':'Amélioration Mineure';cd.append(g)}
      const tx=bonus?'':talentAuPalier(xv,n).effects||'';if(tx){const e=document.createElement('p');texteEnrichi(e,tx,nomsDeLArbre(x),a);cd.append(e)}
      // Un bonus : sa seule vignette, telle que le panneau la montre au survol de son rond.
      if(bonus){const xp=talentAuPalier(x,n),pb=paramsTalent(xp)||{},carac=pb.carac||'pv';
@@ -7692,7 +7692,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
       x2.onclick=e=>{e.stopPropagation();if(bonus){laisseCaseVide(x);const i=catalog.talents.indexOf(x);if(i>=0)catalog.talents.splice(i,1);actors.forEach(y=>{if(y.talents)y.talents=y.talents.filter(id=>id!==x.id)})}else videDeLArbre(x);arbreChange()};l.append(x2)}
      c.append(l);
      // v1.481 : sous son nom, sa nature — Mineure ou Majeure —, comme « Action » ou « Passif » sous celui d'un talent.
-     if(!bonus&&talentDeClasse(x)&&estAmelioration(x)){const g=document.createElement('p');g.className='talent-sous detail-am-genre';g.textContent=x.majeure===true?'Majeure':'Mineure';c.append(g)}
+     if(!bonus&&talentDeClasse(x)&&estAmelioration(x)){const g=document.createElement('p');g.className='talent-sous detail-am-genre';g.textContent=x.majeure===true?'Amélioration Majeure':'Amélioration Mineure';c.append(g)}
      const tx=bonus?'':talentAuPalier(xv,n).effects||'';if(tx){const e=document.createElement('p');texteEnrichi(e,tx,nomsDeLArbre(x),a);c.append(e)}
      if(suivante){c.tabIndex=0;c.setAttribute('role','button');
       c.onclick=()=>{if(n===1)a.talents=[...a.talents,x.id];else poserPalier(x,n);note('');majTable()};
