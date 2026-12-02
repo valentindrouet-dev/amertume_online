@@ -2508,7 +2508,7 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
     en mètres, s'ajoute au bonus de dégâts ; la cible est repoussée hors de la zone de contact ; puis, amélioration
     de celle-ci, de la distance parcourue. */
  charge:{cle:'charge',nom:'Charge',type:'act',bouton:'🐂 Charge',attaque:true,gratuit:true,
-  aide:'Action : le porteur fait un mouvement jusqu’au contact de sa cible, puis l’attaque au contact ; le tout ne coûte qu’un point de Mouvement.',params:[],
+  aide:'Action : le porteur fait un mouvement jusqu’au contact de sa cible, puis l’attaque au contact ; le tout ne coûte qu’un point de Mouvement. Une cible hors de vue se charge aussi, si son mouvement l’y mène en contournant murs et socles.',params:[],
   phrase(){return 'Vous effectuez <b>un mouvement</b> jusqu’au contact de votre cible, puis <b>une attaque au contact</b> ; le tout ne coûte qu’<b>un point de Mouvement</b>.'}},
  chargeelan:{cle:'chargeelan',nom:'Charge — élan',court:'élan',type:'ame',
   aide:'Amélioration de Charge : le bonus de dégâts de l’attaque augmente de la moitié de la distance parcourue, ou de toute la distance, en mètres.',
