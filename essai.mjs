@@ -308,6 +308,15 @@ try{
      place(tk*1.6);o.pres=cibleCharge(h)===actors.indexOf(e);place(tk*(distanceMouvement(h,items())+6));o.loin=cibleCharge(h)===null||cibleCharge(h)!==actors.indexOf(e)}
     finally{vusPourMouvement=vp;e.x=g.x;e.y=g.y;if(g.hc)e.horsCarte=g.hc;e.vu=g.vu;e.hidden=g.hid;CHEMINS_CHARGE.clear();render()}return o});
    dit(r.absent||(r.pres&&r.loin),'Charge : hors de vue, à portée de mouvement oui, trop loin non',JSON.stringify(r))}
+  // v1.518 : une autre table MJ lance le combat : celle-ci l'adopte (mode, tour, numéro) ; les déplacements des joueurs gèlent 3 s.
+  {const r=await p.evaluate(()=>{if(typeof appliquerSalleSeule!=='function'||typeof gelDebutCombat!=='function')return {absent:true};const g={ad:admin,m:mode,r:round,cb:numeroCombat,dp:docPrecedent,v:view,gel:gelCombatJusqua},o={};
+    try{admin=true;mode='exploration';const base=etatVivant(),avant={...base,fogReset:{...base.fogReset,dev:'autre-mj',ec:'exploration|1|'+g.cb}};docPrecedent=avant;
+     const d={...base,mode:'combat',round:1,fogReset:{...base.fogReset,cb:g.cb+1,dev:'autre-mj',ec:'combat|1|'+(g.cb+1)}};gelCombatJusqua=0;appliquerSalleSeule(d,true);
+     o.mode=mode;o.cb=numeroCombat===g.cb+1;o.gel=gelCombatActif();const i=actors.findIndex(x=>x.hero&&!x.horsCarte);view='player';o.fige=!canMove(i);gelCombatJusqua=0;o.libre=canMove(i)||!controlled(i);
+     // Son propre écho ne change rien.
+     mode='exploration';const echo={...d,fogReset:{...d.fogReset,dev:APPAREIL_MJ}};docPrecedent=avant;appliquerSalleSeule(echo,true);o.echo=mode==='exploration'}
+    finally{admin=g.ad;mode=g.m;round=g.r;numeroCombat=g.cb;docPrecedent=g.dp;view=g.v;gelCombatJusqua=g.gel;render()}return o});
+   dit(r.absent||(r.mode==='combat'&&r.cb&&r.gel&&r.fige&&r.libre&&r.echo),'Deux tables MJ : le combat de l’autre est adopté ; gel de 3 s des joueurs',JSON.stringify(r))}
   // v1.517 : Charge hors de vue par une porte de la largeur d'un socle : le chemin passe, la course arrive au contact de l'autre côté du mur.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&alive(x)&&!x.pnj);if(!h||!e||typeof activeObstacles!=='function')return {absent:true};
     const g={hx:h.x,hy:h.y,ex:e.x,ey:e.y,hc:e.horsCarte,vu:e.vu,hid:e.hidden},ao=activeObstacles,s=mapSize(),tk=tokenPx(),o={};

@@ -164,6 +164,8 @@ async function triaTourAdversaires(){if(triaOccupe)return;const cle=triaCleTour(
  // v1.456 : le verrou du début de combat tombe quand les adversaires jouent (ils ne pourraient pas bouger).
  if(typeof verrouDebutCombat!=='undefined'&&verrouDebutCombat){verrouDebutCombat=false;tokensLocked=false;if(typeof refreshGmBar==='function')refreshGmBar()}
  try{await triaPause(700);
+  // v1.518 : le gel du début de combat (3 s) vaut aussi pour les adversaires.
+  while(typeof gelCombatActif==='function'&&gelCombatActif())await triaPause(200);
   for(const a of triaAdversaires()){for(let n=0;n<8&&vaut()&&triaDebout(a);n++){
     for(let k=0;k<100&&vaut()&&!triaLibre();k++)await triaPause(300);if(!vaut()||!triaLibre())break;
     let fait=false;try{fait=await triaActive(a)}catch(e){if(typeof signaleErreur==='function')signaleErreur(e,'IA');break}

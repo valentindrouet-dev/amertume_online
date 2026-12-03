@@ -63,6 +63,7 @@ function planifieTourIA(){if(iaPlanifie||!iaDoitJouer()||!aventuriersFinis())ret
  iaPlanifie=setTimeout(()=>{iaPlanifie=0;if(iaDoitJouer()&&aventuriersFinis())tourDesAdversaires()},900)}
 const pauseIA=ms=>new Promise(r=>setTimeout(r,ms));
 async function tourDesAdversaires(){if(!iaDoitJouer())return;iaEnCours=true;iaArret=false;iaTourJoue=round;
+ while(typeof gelCombatActif==='function'&&gelCombatActif())await pauseIA(200);
  const avant=selected,tour=round;log('Tour des adversaires.',{ton:'reveal'});annonceFlottante('Tour des adversaires');render();
  try{const vus=new Set();
   for(;;){if(iaArret||!iaActif()||round!==tour)break;

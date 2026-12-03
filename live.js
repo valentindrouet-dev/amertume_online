@@ -150,6 +150,7 @@ function indicesDesCibles(ids){return (Array.isArray(ids)?ids:[]).map(id=>actors
 function lumiereAuSol(l){return {n:l.nom,o:(l.items||[])[0]||'',p:l.id,r:l.rayon,x:l.x,y:l.y}}
 // L'état d'un piège en un nombre : révélé 1, parti 2, désamorcé 4, détection manquée 8.
 const drapeauxPiege=p=>(p.revele?1:0)|(p.declenche?2:0)|(p.desamorce?4:0)|(p.rate?8:0);
+const APPAREIL_MJ=(typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)).slice(0,12);
 function etatVivant(){const out={actors:{}};
  actors.forEach(a=>{if(!a||!a.id)return;const e={};
   // v1.396 : les notes d'un adversaire ou d'un PNJ sont au MJ, elles ne partent pas à la table ; celles d'un aventurier, si.
@@ -184,6 +185,10 @@ function etatVivant(){const out={actors:{}};
  out.fogReset={...(typeof brouillardReset!=='undefined'?brouillardReset:{n:0,tout:false}),...(typeof mouvementLimiteExplo!=='undefined'&&mouvementLimiteExplo?{limite:true}:{}),
   ...(envoiOnglet?{page:envoiOnglet.page,pn:envoiOnglet.pn}:{}),...(m&&m.obscuriteOff?{noirOff:true}:{}),...(typeof bruitCoupe!=='undefined'&&bruitCoupe?{bruitOff:true}:{}),...(typeof numeroCombat!=='undefined'?{cb:numeroCombat}:{})};
  if(envoiDonjon)out.fogReset.dn=envoiDonjon;
+ /* v1.518 — Une table MJ ouverte deux fois (deux onglets, deux appareils) : chacune gardait son mode et l'envoyait, les joueurs
+    voyaient « Début / Fin du combat » en boucle, chaque début changeait le numéro de combat (pas refusés, PM remis). Chaque onglet
+    du MJ signe ce qu'il écrit (« dev »), avec l'état du combat (« ec ») : une autre table MJ l'adopte au lieu de le contredire. */
+ if(estMJ()){out.fogReset.dev=APPAREIL_MJ;out.fogReset.ec=mode+'|'+round+'|'+(typeof numeroCombat!=='undefined'?numeroCombat:0)}
  // La version du MJ voyage : un joueur resté sur une plus ancienne recharge sa page.
  if(typeof IMG_V==='string'&&typeof estMJ==='function'&&estMJ())out.fogReset.v=IMG_V;
  // Les onglets ouverts aux joueurs voyagent avec la table : cochés dans les Paramètres, ils s'ouvrent aussitôt, sans attendre une publication.
@@ -302,7 +307,7 @@ function appliquerSalle(d,complet){appliquerSalleSeule(d,complet);if(d&&estMJ()&
  if(d&&estMJ()&&typeof veilleCombat==='function')veilleCombat();
  // v1.010 : la fenêtre du Coffre de Groupe montre aussitôt ce que les autres y font.
  if(typeof coffreGroupeDialog!=='undefined'&&coffreGroupeDialog.open&&typeof dessineCoffreGroupe==='function')dessineCoffreGroupe()}
-function appliquerSalleSeule(d,complet){if(!d)return;
+function appliquerSalleSeule(d,complet){if(!d)return;const docAvantIci=docPrecedent;
  /* Seules des positions ont bougé, ou un socle est sous le doigt ici : les socles glissent,
     le rendu complet attend la fin du geste. */
  /* Le combat qui commence ou finit chez le MJ interrompt le geste en cours ici, et s'applique aussitôt. */
@@ -320,10 +325,14 @@ function appliquerSalleSeule(d,complet){if(!d)return;
   const cb=d.fogReset&&Number.isFinite(d.fogReset.cb)?d.fogReset.cb:null;
   // Un joueur prend le numéro du combat du MJ ; le MJ qui revient à la table reprend le sien là où il en était.
   if(cb!==null&&typeof numeroCombat!=='undefined'&&(!estMJ()||cb>numeroCombat))numeroCombat=cb;
+  // v1.518 : une autre table MJ a changé le combat (mode, tour, numéro) : celle-ci l'adopte, sans rejouer ce que le changement a fait là-bas.
+  {const f=d.fogReset,fp=docAvantIci&&docAvantIci.fogReset;if(estMJ()&&f&&typeof f.dev==='string'&&f.dev!==APPAREIL_MJ&&typeof f.ec==='string'&&fp&&f.ec!==fp.ec){
+   const [m,r,n]=f.ec.split('|');if((m==='combat'||m==='exploration')&&m!==mode){if(m==='combat'&&typeof gelDebutCombat==='function')gelDebutCombat();mode=m;if(typeof annonceFlottante==='function')annonceFlottante(m==='combat'?'⚔ Début du combat !':'🕊 Fin du combat')}
+   if(Number.isFinite(+r)&&+r>0)round=+r;if(Number.isFinite(+n)&&typeof numeroCombat!=='undefined')numeroCombat=+n}}
   if(!estMJ()&&((Number.isFinite(d.round)&&d.round!==round)||((d.mode==='combat'||d.mode==='exploration')&&d.mode!==mode)))tourChange=true;
   if(!estMJ()){
    if(Number.isFinite(d.round))round=d.round;
-   if(d.mode==='combat'||d.mode==='exploration'){const avant=mode;mode=d.mode;
+   if(d.mode==='combat'||d.mode==='exploration'){const avant=mode;mode=d.mode;if(modeConnu&&avant!=='combat'&&mode==='combat'&&typeof gelDebutCombat==='function')gelDebutCombat();
     // Le combat qui commence ou finit chez le MJ s'annonce ici aussi, du même bandeau ; pas à l'arrivée à la table.
     if(modeConnu&&avant!==mode&&typeof annonceFlottante==='function')annonceFlottante(mode==='combat'?'⚔ Début du combat !':'🕊 Fin du combat');modeConnu=true}
    // L'onglet où le MJ envoie la troupe : chaque envoi porte son instant ; celui qu'on trouve en arrivant ne compte pas.
