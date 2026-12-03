@@ -607,6 +607,6 @@ body.ui-refonte main.layout #journal::after{content:'';flex:none;display:block;h
 
 /* v1.507 — Le bouton des soins (Repos court) sur son support vert soin (img/ui/kit-btn-soin.webp, le support turquoise passé au vert). */
 body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond.btn-repos{background-image:url(img/ui/kit-btn-soin.webp)}
-/* v1.528 : la Vie et l'Endurance glissent vers les Dégâts, loin du médaillon : le même jour entre les trois icônes. */
-body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile.t-vie{translate:8px 0}
-body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile.t-endu{translate:4px 0}
+/* v1.529 : la Vie et l'Endurance s'écartent des Dégâts vers le médaillon : un jour plus large, et égal, entre les trois icônes. */
+body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile.t-vie{translate:-16px 0}
+body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile.t-endu{translate:-8px 0}
