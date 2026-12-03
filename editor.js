@@ -2332,7 +2332,7 @@ function openIconesCompetences(){if(view!=='mj')return;const l=iconesCompetences
  const lb=catalog.logosBonus||{};
  $('competences-icones-corps').innerHTML='<h3 class="reglage-titre icones-titre">Caractéristiques</h3>'+CARACS_ICONES.map(([k,n])=>selGrille(selGroupes(esc(n),'carac-'+k,lb[k]||'',groupes))).join('')
   +'<h3 class="reglage-titre icones-titre">Compétences</h3>'+skillNames.map((n,k)=>selGrille(selGroupes(esc(n),'comp'+k,l[k]||'',groupes))).join('')
-  +'<h3 class="reglage-titre icones-titre">États</h3>'+selGrille(selGroupes('Gardé','etat-garde',(catalog.logosEtats||{})['Gardé']||'',groupes))+selGrille(selGroupes('Furie','etat-furie',(catalog.logosEtats||{})['Furie']||'',groupes))+selGrille(selGroupes('Rage','etat-rage',(catalog.logosEtats||{})['Rage']||'',groupes))+selGrille(selGroupes('Armure','etat-armure',catalog.logoArmure||'',groupes))
+  +'<h3 class="reglage-titre icones-titre">États</h3>'+selGrille(selGroupes('Gardé','etat-garde',(catalog.logosEtats||{})['Gardé']||'',groupes))+selGrille(selGroupes('Furie','etat-furie',(catalog.logosEtats||{})['Furie']||'',groupes))+selGrille(selGroupes('Rage','etat-rage',(catalog.logosEtats||{})['Rage']||'',groupes))+selGrille(selGroupes('Éthéré','etat-ethere',(catalog.logosEtats||{})['Éthéré']||'',groupes))+selGrille(selGroupes('Armure','etat-armure',catalog.logoArmure||'',groupes))
   // v1.204 : les six boutons d'une vignette de la page Aventuriers.
   +'<h3 class="reglage-titre icones-titre">Boutons des aventuriers</h3>'+ICONES_FICHE.map(([k,n])=>selGrille(selGroupes(esc(n),'fiche-'+k,(catalog.iconesFiche||{})[k]||'',groupes))).join('')
   // v1.402 : les quatre filtres du journal.
@@ -2349,6 +2349,8 @@ function openIconesCompetences(){if(view!=='mj')return;const l=iconesCompetences
   else if(nom==='remplissage'){if(e.target.value)catalog.logoRemplissage=e.target.value;else delete catalog.logoRemplissage;if(arbresDialog.open)renderArbres()}
   else if(nom==='attaque-base'){if(e.target.value)catalog.logoAttaqueBase=e.target.value;else delete catalog.logoAttaqueBase}
   else if(/^recette-(herboristerie|tannerie|forge)$/.test(nom)){const k=nom.slice(8),o={...(catalog.logosRecettes||{})};if(e.target.value)o[k]=e.target.value;else delete o[k];catalog.logosRecettes=o}
+  // v1.541 : Éthéré a aussi son icône à choisir.
+  else if(nom==='etat-ethere'){const o={...(catalog.logosEtats||{})};if(e.target.value)o['Éthéré']=e.target.value;else delete o['Éthéré'];catalog.logosEtats=o}
   else if(nom==='etat-garde'||nom==='etat-furie'||nom==='etat-rage'){const etat=nom==='etat-garde'?'Gardé':nom==='etat-rage'?'Rage':'Furie',o={...(catalog.logosEtats||{})};if(e.target.value)o[etat]=e.target.value;else delete o[etat];catalog.logosEtats=o}
   else if(/^action(texte)?-[a-z]+$/.test(nom)){const r=/^action(texte)?-([a-z]+)$/.exec(nom),o=normaliseActionsSpeciales(catalog.actionsSpeciales),x={...(o[r[2]]||{})},v=e.target.value;
    if(r[1]){if(v.trim())x.texte=v;else delete x.texte}else if(v)x.logo=v;else delete x.logo;
