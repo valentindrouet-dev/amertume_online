@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.519","d":"2026-12-03","t":"Arbre libre hors combat"},
 {"v":"1.518","d":"2026-12-03","t":"Début de combat : gel de 3 s, tables MJ d’accord"},
 {"v":"1.517","d":"2026-12-03","t":"Charge par les portes"},
 {"v":"1.516","d":"2026-12-02","t":"Neutres et Charge plus loin"},

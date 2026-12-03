@@ -308,6 +308,10 @@ try{
      place(tk*1.6);o.pres=cibleCharge(h)===actors.indexOf(e);place(tk*(distanceMouvement(h,items())+6));o.loin=cibleCharge(h)===null||cibleCharge(h)!==actors.indexOf(e)}
     finally{vusPourMouvement=vp;e.x=g.x;e.y=g.y;if(g.hc)e.horsCarte=g.hc;e.vu=g.vu;e.hidden=g.hid;CHEMINS_CHARGE.clear();render()}return o});
    dit(r.absent||(r.pres&&r.loin),'Charge : hors de vue, à portée de mouvement oui, trop loin non',JSON.stringify(r))}
+  // v1.519 : hors combat, un aventurier n'est plus « Actif » : son arbre se modifie ; en combat, il l'est.
+  {const r=await p.evaluate(()=>{const a=actors.find(x=>x.hero&&!x.horsCarte);if(!a||typeof figeEnCombat!=='function')return {absent:true};const g={m:mode,v:view,act:a.actif},o={};
+    try{mode='exploration';a.actif=true;render();o.leve=a.actif!==true;view='player';o.libre=!figeEnCombat(a)}finally{mode=g.m;view=g.v;if(g.act===undefined)delete a.actif;else a.actif=g.act;render()}return o});
+   dit(r.absent||(r.leve&&r.libre),'Hors combat, l’arbre n’est plus figé',JSON.stringify(r))}
   // v1.518 : une autre table MJ lance le combat : celle-ci l'adopte (mode, tour, numéro) ; les déplacements des joueurs gèlent 3 s.
   {const r=await p.evaluate(()=>{if(typeof appliquerSalleSeule!=='function'||typeof gelDebutCombat!=='function')return {absent:true};const g={ad:admin,m:mode,r:round,cb:numeroCombat,dp:docPrecedent,v:view,gel:gelCombatJusqua},o={};
     try{admin=true;mode='exploration';const base=etatVivant(),avant={...base,fogReset:{...base.fogReset,dev:'autre-mj',ec:'exploration|1|'+g.cb}};docPrecedent=avant;
