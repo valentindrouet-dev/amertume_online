@@ -5416,3 +5416,19 @@ body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.u-
 .bulle .bulle-tests .tests-ronds .comp-rond{position:relative;overflow:visible}
 .bulle .bulle-tests .tests-ronds .comp-rond[data-nom-test]:hover::after{content:attr(data-nom-test);position:absolute;left:50%;bottom:calc(100% + 4px);translate:-50% 0;white-space:nowrap;
  padding:3px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line-strong);box-shadow:0 3px 8px rgba(0,0,0,.25);font:700 12px/1.2 system-ui;color:var(--ink);z-index:5;pointer-events:none}
+/* v1.536 — Le banc d'équilibrage (Bestiaire, MJ). */
+.equilibrage{display:grid;gap:14px;padding:4px 0}
+.equilibrage .eq-bloc{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 14px}
+.equilibrage h3{margin:0 0 8px;font:700 18px/1.2 'Killam',Georgia,serif;color:var(--ink)}
+.equilibrage .eq-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
+.equilibrage .eq-monstre input[type=number]{width:60px}
+.equilibrage .eq-resultat{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.equilibrage .eq-defile{overflow:auto;max-height:60vh;display:block}
+.equilibrage .eq-table{border-collapse:collapse;font:13px/1.35 system-ui;color:var(--ink)}
+.equilibrage .eq-table caption{text-align:left;font-weight:700;padding:0 0 4px}
+.equilibrage .eq-table :is(td,th){border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+.equilibrage .eq-matrice th{position:sticky;top:0;background:var(--panel-2)}.equilibrage .eq-matrice tbody th{position:sticky;left:0;background:var(--panel-2)}
+.equilibrage .eq-cellule{text-align:center;white-space:nowrap}.equilibrage .eq-cellule b{display:block}.equilibrage .eq-cellule small{color:var(--muted)}
+.equilibrage :is(.eq-facile,.eq-cote.eq-facile){background:#dff0da}.equilibrage :is(.eq-juste,.eq-cote.eq-moyenne){background:#f6ebc8}
+.equilibrage .eq-cote.eq-difficile{background:#f3d9b8}.equilibrage :is(.eq-dur,.eq-cote.eq-mortelle){background:#f8d9d4}.equilibrage .eq-cote{font-weight:700}
+.equilibrage .eq-ligne select{width:auto;max-width:44%;flex:0 1 auto}

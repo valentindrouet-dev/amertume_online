@@ -1539,6 +1539,7 @@ bestiaryPage.innerHTML='<section class="cat-panel panel">'
  +'<header class="cat-head"><h2>Bestiaire</h2><div class="cat-actions">'
  +'<button id="bestiary-masse" type="button" aria-pressed="false" title="Modifier PV, DEF, dégâts, XP… de tous les adversaires affichés">✎ Modifier en masse</button>'
  +'<button id="bestiary-analyses" type="button" title="Effacer tout ce que la troupe a appris des adversaires par l’Analyse">↺ Réinitialiser les analyses</button>'
+ +'<button id="bestiary-equilibrage" type="button" aria-pressed="false" title="Simuler les combats : dégâts, tours pour tuer, difficulté d’une rencontre">⚖ Équilibrage</button>'
  +'<button id="bestiary-pnj">+ Nouveau PNJ</button><button id="bestiary-add" class="primary">+ Nouveau monstre</button></div></header>'
  
  +'<div class="cat-filters"><input id="bestiary-search" placeholder="Rechercher…" aria-label="Rechercher un monstre">'
@@ -3864,6 +3865,9 @@ function oublierAnalyse(m){let n=catalog.analyses&&catalog.analyses[m.id]?1:0;if
 // Le Bestiaire efface d'un coup tout ce que la troupe a appris, et les Analyses déjà faites pendant le combat en cours.
 function oublierAnalyses(){delete catalog.analyses;actors.forEach(a=>{if(!a)return;if(a.hero)delete a.analysesFaites;else{a.revealed=false;delete a.connu}})}
 function renderBestiary(){const cols=$('bestiary-cols');if(!cols)return;cols.replaceChildren();
+ // v1.536 : le banc d'équilibrage, au MJ seul, à la place des colonnes.
+ {const be=$('bestiary-equilibrage'),on=equilibrageOuvert&&view==='mj';if(be){be.hidden=view!=='mj';be.setAttribute('aria-pressed',String(on));be.classList.toggle('on',on)}
+  const f=bestiaryPage.querySelector('.cat-filters');if(f)f.hidden=on;cols.hidden=on;let e=$('equilibrage');if(on&&!e){e=document.createElement('section');e.id='equilibrage';e.className='equilibrage';cols.after(e);dessineEquilibrage(e)}if(e)e.hidden=!on;if(on)return}
  if($('bestiary-analyses'))$('bestiary-analyses').hidden=view!=='mj';
  const masse=bestiaryMasse&&view==='mj',bm=$('bestiary-masse');if(bm){bm.hidden=view!=='mj';bm.setAttribute('aria-pressed',String(masse));bm.classList.toggle('on',masse)}
  cols.classList.toggle('en-masse',masse);const tous=[];
@@ -8030,6 +8034,7 @@ $('armory-add').onclick=()=>openItem(null);$('armory-forge').onclick=()=>openFor
 $('bestiary-search').oninput=renderBestiary;$('bestiary-family').onchange=renderBestiary;$('bestiary-lieu').onchange=renderBestiary;
 $('bestiary-sort').onchange=renderBestiary;
 $('bestiary-masse').onclick=()=>{bestiaryMasse=!bestiaryMasse;renderBestiary()};
+$('bestiary-equilibrage').onclick=()=>{equilibrageOuvert=!equilibrageOuvert;renderBestiary()};
 $('bestiary-analyses').onclick=()=>{if(view!=='mj'||!confirm('Réinitialiser toutes les analyses ?'))return;oublierAnalyses();renderCatalogPages();render();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))};
 /* Les tris choisis restent d'une session à l'autre, sur l'appareil — le rechargement qui suit une
    mise à jour les remettait à zéro : Armurerie, Bestiaire, Talents, et le tri par colonne du
@@ -11009,3 +11014,75 @@ document.addEventListener('pointerdown',e=>{if(e.button!==0)return;const cle=cle
 // Le glisser du MJ dans l'arbre, et celui d'un objet du sac, sont des glisser du navigateur : leur fin, lâchée sur la barre, y pose aussi.
 document.addEventListener('dragend',e=>{const t=arbreGlisse&&arbresActeur&&(arbresActeur.talents||[]).includes(arbreGlisse)?'t:'+arbreGlisse:'',
  o=typeof objetGlisse!=='undefined'&&objetGlisse&&objetPourBarre(objetDe(objetGlisse.id))?'o:'+objetGlisse.id:'';if(t||o)deposeDansBarre(t||o,e.clientX,e.clientY)},true);
+
+/* ---------- v1.536 — Le banc d'équilibrage (Bestiaire, MJ) ----------
+   Chaque coup est joué par le moteur du jeu (resolveAttack) : dés, DEF, échec au double 1, critique relancé, Lourd et Mortel,
+   Phase au tour du combat, Poison ; seule l'attaque de base de chacun (sa première attaque, son équipement), sans talents,
+   sans états qui durent ni déplacements. Les aventuriers sont ceux de la table, avec leur équipement ; les monstres, ceux du
+   Bestiaire, tels qu'ils seraient posés. Trois outils : le duel, la matrice (tous contre tous), la rencontre (un combat entier). */
+let equilibrageOuvert=false;
+const EQ_N_DUEL=4000,EQ_N_MATRICE=500,EQ_N_RENCONTRE=1000,EQ_TOURS_MAX=30,EQ_COULEURS=[0,1,2,3,5,6,7];
+const eqDe=()=>1+Math.floor(Math.random()*6);
+function eqProfil(a,cle){const pool=(typeof poolOf==='function'?poolOf(a):a.pool)||[];return {cle,nom:a.name||'?',hero:!!a.hero,pool,bonus:degatsDe(a),def:defOf(a),pv:Math.max(1,Number(a.max)||1)}}
+function eqProfils(){const h=actors.filter(a=>a&&a.hero).map(a=>eqProfil(a,'h:'+a.id));
+ const m=(catalog.monsters||[]).filter(x=>x&&!x.pnj).map(x=>{try{return eqProfil(fromMonster(x,true),'m:'+x.id)}catch(e){return null}}).filter(Boolean).sort((x,y)=>x.nom.localeCompare(y.nom,'fr'));return {h,m}}
+// Un coup : ses dégâts (0 sur un échec ou sans dé qui passe), et s'il a échoué ou fait un critique.
+function eqCoup(at,ci,round=1){const dice=[];EQ_COULEURS.forEach(c=>{for(let k=0;k<(at.pool[c]|0);k++)dice.push([eqDe(),c])});if(!dice.length)return {d:0,echec:false,crit:false};
+ try{const r=resolveAttack({dice,def:ci.def,dmg:at.bonus,round,criticalColor:criticalColor(at.pool),roll:eqDe});return {d:r.failed?0:Math.max(0,r.damage|0),echec:!!r.failed,crit:!!r.critical}}catch(e){return {d:0,echec:false,crit:false}}}
+const eqQuantile=(l,q)=>{if(!l.length)return 0;const t=[...l].sort((a,b)=>a-b);return t[Math.min(t.length-1,Math.floor(q*t.length))]};
+const eqMoy=l=>l.length?l.reduce((s,x)=>s+x,0)/l.length:0;
+// Le duel, d'un côté : la répartition d'un coup, puis les coups qu'il faut pour abattre la cible (30 au plus).
+function eqDuel(at,ci,n=EQ_N_DUEL){const d=[];let ech=0,crit=0;for(let i=0;i<n;i++){const c=eqCoup(at,ci);d.push(c.d);if(c.echec)ech++;if(c.crit)crit++}
+ const coups=[];for(let i=0;i<Math.min(n,1500);i++){let pv=ci.pv,k=0;while(pv>0&&k<EQ_TOURS_MAX){pv-=eqCoup(at,ci,k+1).d;k++}coups.push(pv>0?EQ_TOURS_MAX+1:k)}
+ return {moy:eqMoy(d),zero:d.filter(x=>x===0).length/n,med:eqQuantile(d,.5),p90:eqQuantile(d,.9),echec:ech/n,crit:crit/n,tours:eqMoy(coups),tours90:eqQuantile(coups,.9),jamais:coups.filter(x=>x>EQ_TOURS_MAX).length/coups.length}}
+/* La rencontre : les aventuriers jouent d'abord, puis les monstres ; chacun frappe une fois par tour. Un aventurier vise le monstre
+   debout le plus entamé, un monstre un aventurier debout au hasard. On joue jusqu'à ce qu'un camp tombe, ou 30 tours. */
+function eqRencontre(H,M,n=EQ_N_RENCONTRE){const pvT=H.reduce((s,h)=>s+h.pv,0),res={victoire:0,tours:[],perdus:[],tombe:0,morts:[]};
+ for(let i=0;i<n;i++){const h=H.map(x=>({p:x,pv:x.pv})),m=M.map(x=>({p:x,pv:x.pv}));let t=0;
+  while(t<EQ_TOURS_MAX&&h.some(x=>x.pv>0)&&m.some(x=>x.pv>0)){t++;
+   h.forEach(x=>{if(x.pv<=0)return;const v=m.filter(y=>y.pv>0).sort((a,b)=>a.pv-b.pv)[0];if(v)v.pv-=eqCoup(x.p,v.p,t).d});
+   m.forEach(x=>{if(x.pv<=0)return;const l=h.filter(y=>y.pv>0);if(l.length){const v=l[Math.floor(Math.random()*l.length)];v.pv-=eqCoup(x.p,v.p,t).d}})}
+  if(!m.some(x=>x.pv>0))res.victoire++;res.tours.push(t);res.perdus.push(h.reduce((s,x)=>s+Math.min(x.p.pv,x.p.pv-Math.max(0,x.pv)),0)/pvT);
+  const k=h.filter(x=>x.pv<=0).length;if(k)res.tombe++;res.morts.push(k)}
+ const perte=eqMoy(res.perdus),victoire=res.victoire/n;
+ // La cote : la part des PV perdus, relevée par le risque qu'un aventurier tombe (un quart des combats : Moyenne au moins ; la moitié : Difficile).
+ const tombe=res.tombe/n,rang=victoire<.9||perte>=.75?3:Math.max(perte>=.5?2:perte>=.25?1:0,tombe>=.5?2:tombe>=.25?1:0),cote=['Facile','Moyenne','Difficile','Mortelle'][rang];
+ return {victoire,tours:eqMoy(res.tours),perte,perte90:eqQuantile(res.perdus,.9),tombe,cote}}
+const eqPct=x=>Math.round(x*100)+' %',eqNb=x=>(Math.round(x*10)/10).toLocaleString('fr-FR');
+function eqTours(r){return r.jamais>.5?'jamais':eqNb(r.tours)+' (9 fois sur 10 : '+(r.tours90>EQ_TOURS_MAX?'plus de 30':r.tours90)+')'}
+function dessineEquilibrage(box){box.replaceChildren();const {h,m}=eqProfils(),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+ box.append(el('p','muted eq-aide','Chaque coup est joué par le moteur du jeu : dés, DEF, échecs, critiques. Seule l’attaque de base compte — sans talents, sans états qui durent, sans déplacements. Les aventuriers sont ceux de la table, avec leur équipement.'));
+ if(!h.length||!m.length){box.append(el('p','muted','Il faut au moins un aventurier à la table et un monstre au Bestiaire.'));return}
+ const choix=(liste)=>{const s=document.createElement('select');[['Aventuriers',h],['Monstres',m]].forEach(([n,l])=>{const g=document.createElement('optgroup');g.label=n;l.forEach(p=>g.append(new Option(p.nom+' — '+p.pv+' PV, DEF '+p.def,p.cle)));s.append(g)});return s};
+ const tous=[...h,...m],deCle=k=>tous.find(p=>p.cle===k);
+ // 1. Le duel.
+ {const sec=el('section','eq-bloc'),a=choix(),b=choix();b.value=m[0].cle;a.value=h[0].cle;const go=el('button','primary','Simuler'),out=el('div','eq-resultat');
+  const ligne=(at,ci)=>{const r=eqDuel(at,ci),t=el('table','eq-table');t.innerHTML='<caption></caption><tbody></tbody>';t.caption.textContent=at.nom+' frappe '+ci.nom;
+   [['Dégâts moyens par coup',eqNb(r.moy)],['Coups à 0',eqPct(r.zero)],['Médiane · 9 coups sur 10 sous',r.med+' · '+r.p90],['Échecs · critiques',eqPct(r.echec)+' · '+eqPct(r.crit)],['Coups pour abattre ('+ci.pv+' PV)',eqTours(r)]]
+    .forEach(([k,v])=>{const tr=t.tBodies[0].insertRow();tr.insertCell().textContent=k;tr.insertCell().textContent=v});return t};
+  go.onclick=()=>{const x=deCle(a.value),y=deCle(b.value);if(!x||!y)return;out.replaceChildren(ligne(x,y),ligne(y,x))};
+  const l=el('div','eq-ligne');l.append(a,el('span','','contre'),b,go);sec.append(el('h3','','Duel'),l,out);box.append(sec)}
+ // 2. La matrice : chaque aventurier contre chaque monstre — coups pour abattre, dans les deux sens.
+ {const sec=el('section','eq-bloc'),go=el('button','primary','Calculer'),out=el('div','eq-resultat eq-defile');
+  go.onclick=()=>{go.disabled=true;go.textContent='Calcul…';setTimeout(()=>{const t=el('table','eq-table eq-matrice'),tete=t.createTHead().insertRow();tete.append(el('th','','Monstre'));h.forEach(x=>tete.append(el('th','',x.nom)));
+    const tb=t.createTBody();m.forEach(y=>{const tr=tb.insertRow();tr.append(el('th','',y.nom+' ('+y.pv+' PV)'));h.forEach(x=>{const ab=eqDuel(x,y,EQ_N_MATRICE),ba=eqDuel(y,x,EQ_N_MATRICE),td=tr.insertCell();
+      const nous=ab.jamais>.5?99:ab.tours,eux=ba.jamais>.5?99:ba.tours,q=eux/Math.max(.1,nous);td.className='eq-cellule '+(q>=2?'eq-facile':q>=1?'eq-juste':'eq-dur');
+      td.title=x.nom+' abat '+y.nom+' en '+eqTours(ab)+' coups ; '+y.nom+' abat '+x.nom+' en '+eqTours(ba)+'.';
+      td.append(el('b','',(ab.jamais>.5?'∞':eqNb(ab.tours))+' / '+(ba.jamais>.5?'∞':eqNb(ba.tours))),el('small','',eqNb(ab.moy)+' · '+eqNb(ba.moy)+' dég.'))})});
+    out.replaceChildren(el('p','muted','Par case : coups pour que l’aventurier abatte le monstre / pour que le monstre abatte l’aventurier ; dessous, les dégâts moyens par coup, dans le même ordre. Vert : l’aventurier abat deux fois plus vite ; jaune : plus vite ; rouge : le monstre gagne la course.'),t);
+    go.disabled=false;go.textContent='Calculer'},20)};
+  sec.append(el('h3','','Matrice'),go,out);box.append(sec)}
+ // 3. La rencontre.
+ {const sec=el('section','eq-bloc'),heros=el('div','eq-ligne eq-heros'),groupe=el('div','eq-groupe'),out=el('div','eq-resultat');
+  h.forEach(x=>{const l=el('label','eq-coche'),c=document.createElement('input');c.type='checkbox';c.checked=true;c.value=x.cle;l.append(c,' '+x.nom);heros.append(l)});
+  const ajoute=(cle,n)=>{const r=el('div','eq-ligne eq-monstre'),s=document.createElement('select');m.forEach(p=>s.append(new Option(p.nom+' — '+p.pv+' PV',p.cle)));if(cle)s.value=cle;
+   const q=document.createElement('input');q.type='number';q.min='1';q.max='20';q.value=String(n||1);q.setAttribute('aria-label','Nombre');const x=el('button','','✕');x.type='button';x.title='Retirer';x.onclick=()=>r.remove();r.append(q,s,x);groupe.append(r)};
+  ajoute(m[0].cle,2);const plus=el('button','','+ Monstre');plus.type='button';plus.onclick=()=>ajoute();
+  const go=el('button','primary','Simuler');go.onclick=()=>{const H=[...heros.querySelectorAll('input:checked')].map(c=>deCle(c.value)).filter(Boolean),M=[];
+   groupe.querySelectorAll('.eq-monstre').forEach(r=>{const p=deCle(r.querySelector('select').value),n=Math.max(1,Math.min(20,Math.trunc(Number(r.querySelector('input').value))||1));if(p)for(let k=0;k<n;k++)M.push(p)});
+   if(!H.length||!M.length){out.replaceChildren(el('p','muted','Choisis au moins un aventurier et un monstre.'));return}
+   go.disabled=true;go.textContent='Simulation…';setTimeout(()=>{const r=eqRencontre(H,M),t=el('table','eq-table');t.createTBody();
+    [['Difficulté',r.cote],['Victoire de la troupe',eqPct(r.victoire)],['Durée moyenne',eqNb(r.tours)+' tours'],['PV perdus par la troupe',eqPct(r.perte)+' en moyenne, '+eqPct(r.perte90)+' 9 fois sur 10 au plus'],['Au moins un aventurier à 0 PV',eqPct(r.tombe)]]
+     .forEach(([k,v],i)=>{const tr=t.tBodies[0].insertRow();tr.insertCell().textContent=k;const c=tr.insertCell();c.textContent=v;if(!i)c.className='eq-cote eq-'+r.cote.toLowerCase()});
+    out.replaceChildren(t,el('p','muted','Facile : moins d’un quart des PV de la troupe perdus ; Moyenne : moins de la moitié ; Difficile : moins des trois quarts ; Mortelle : au-delà, ou moins de 9 victoires sur 10. Un aventurier à 0 PV dans un quart des combats rend la rencontre au moins Moyenne, dans la moitié au moins Difficile. '+EQ_N_RENCONTRE+' combats simulés.'));go.disabled=false;go.textContent='Simuler'},20)};
+  sec.append(el('h3','','Rencontre'),heros,groupe,(()=>{const l=el('div','eq-ligne');l.append(plus,go);return l})(),out);box.append(sec)}}

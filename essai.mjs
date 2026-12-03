@@ -308,6 +308,11 @@ try{
      place(tk*1.6);o.pres=cibleCharge(h)===actors.indexOf(e);place(tk*(distanceMouvement(h,items())+6));o.loin=cibleCharge(h)===null||cibleCharge(h)!==actors.indexOf(e)}
     finally{vusPourMouvement=vp;e.x=g.x;e.y=g.y;if(g.hc)e.horsCarte=g.hc;e.vu=g.vu;e.hidden=g.hid;CHEMINS_CHARGE.clear();render()}return o});
    dit(r.absent||(r.pres&&r.loin),'Charge : hors de vue, à portée de mouvement oui, trop loin non',JSON.stringify(r))}
+  // v1.536 : le banc d'équilibrage — un duel, une rencontre, joués par le moteur : des chiffres cohérents.
+  {const r=await p.evaluate(()=>{if(typeof eqDuel!=='function')return {absent:true};const A={nom:'A',pool:[1,0,0,0,0,0,0,0],bonus:0,def:0,pv:10},B={nom:'B',pool:[1,0,0,0,0,0,0,0],bonus:0,def:2,pv:6};
+    const d=eqDuel(A,B,3000),x=eqRencontre([A],[B],300),{h,m}=eqProfils();return {moy:d.moy,zero:d.zero,cote:x.cote,victoire:x.victoire,h:h.length,m:m.length}});
+   // Un dé Simple contre DEF 2 : 0 un coup sur trois, 3 en moyenne (4,5 × 2/3).
+   dit(r.absent||(Math.abs(r.moy-3)<.35&&Math.abs(r.zero-1/3)<.05&&['Facile','Moyenne','Difficile','Mortelle'].includes(r.cote)&&r.h>0),'Équilibrage : duel et rencontre joués par le moteur',JSON.stringify(r))}
   // v1.535 : Éthéré — refuse les états physiques, prend les autres ; ne perd rien d'un dégât physique, perd ceux du Feu ; Hors d'atteinte le donne.
   {const r=await p.evaluate(()=>{const e=actors.find(x=>!x.hero&&alive(x)),h=actors.find(x=>x.hero&&alive(x));if(!e||!h||typeof estEthere!=='function')return {absent:true};
     const g=JSON.stringify({hp:e.hp,max:e.max,states:e.states,cumuls:e.cumuls,talents:e.talents,bleed:e.bleed}),o={};

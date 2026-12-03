@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.536","d":"2026-12-03","t":"Banc d’équilibrage"},
 {"v":"1.535","d":"2026-12-03","t":"État Éthéré"},
 {"v":"1.534","d":"2026-12-03","t":"Talents d’un adversaire en carrés"},
 {"v":"1.533","d":"2026-12-03","t":"∞ des PM sur le bord de la bille"},
