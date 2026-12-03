@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.522","d":"2026-12-03","t":"Faux départ gratuit"},
 {"v":"1.521","d":"2026-12-03","t":"Tests de compétence dans la barre"},
 {"v":"1.520","d":"2026-12-03","t":"Sphères chez les joueurs"},
 {"v":"1.519","d":"2026-12-03","t":"Arbre libre hors combat"},
