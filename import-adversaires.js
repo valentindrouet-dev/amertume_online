@@ -246,7 +246,7 @@ Image :
 Notes : Lieutenant, 1er lien (niveau 2, le Puits, pièce 11). Ne quitte jamais le Puits. À la moitié de ses PV, le Puits déborde : en fin de tour, Gel 1 à tous les aventuriers dans le Puits.
 Attaque : Étreinte d'eau | contact | 3 blanc, 1 rouge | une cible | texte : critique = cible Au sol
 Attaque : Marée | distance | 1 bleu | toutes | états : Gel | texte : Gel 1
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Hantise du sel | passif | Un Sel bleu lui inflige 2 rouges et le rend Tangible jusqu'à la fin du tour suivant. Il ne franchit pas une ligne de sel bleu.
 Talent : Source | passif | Tant qu'il touche l'eau du Puits, récupère 2 verts par tour. Un Sel bleu jeté dans le bassin coupe la Source pendant 2 tours.
 Talent : Débordement | passif | À la moitié de ses PV : en fin de tour, Gel 1 à tous les aventuriers dans le Puits.
@@ -278,7 +278,7 @@ Notes : Lieutenant, 2e lien (niveau 3, chambre, pièce 14). Option sociale : lui
 Attaque : Main froide | contact | 2 blanc, 1 rouge | une cible | états : Gel | texte : Gel 1
 Attaque : Regard des années | distance | 1 blanc | une cible | sans dégâts | états : Nécrose | texte : Nécrose 2
 Attaque : Berceuse d'antan | distance | 1 blanc | une cible | sans dégâts | états : Sommeil | texte : 1 fois par combat
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Grégaire | passif | Ne quitte jamais sa pièce. Si plus aucun aventurier n'y est, le combat s'arrête et il regagne la moitié des PV perdus, sauf ceux perdus aux Sels bleus.
 Talent : Hantise du sel | passif | Un Sel bleu lui inflige 2 rouges et le rend Tangible jusqu'à la fin du tour suivant. Il ne franchit pas une ligne de sel bleu.
 Talent : Mes filles | passif | À la moitié de ses PV, appelle 2 Pleureuses.
@@ -310,7 +310,7 @@ Notes : Lieutenant, 3e lien (niveau 4, le Cercle, pièce 19). +1 DEF par autre c
 Attaque : Règle de laiton | contact | 2 blanc, 1 rouge | une cible
 Attaque : Comète | distance | 2 bleu, 1 rouge | une cible
 Attaque : Pluie d'étoiles | distance | 1 bleu, 1 os | toutes | texte : 1 tour sur 2
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Grégaire | passif | Ne quitte jamais sa pièce. Si plus aucun aventurier n'y est, le combat s'arrête et il regagne la moitié des PV perdus, sauf ceux perdus aux Sels bleus.
 Talent : Hantise du sel | passif | Un Sel bleu lui inflige 2 rouges et le rend Tangible jusqu'à la fin du tour suivant. Il ne franchit pas une ligne de sel bleu.
 Talent : Orbite | passif | Tant qu'un Orbe errant vit, Orfroi ne peut pas être visé à distance.
@@ -341,7 +341,7 @@ Notes : Boss (sommet, salle des Sceaux, pièce 21). Phase 1 : tant que le Sablie
 Attaque : Faux du terme (P1) | contact | 3 blanc, 1 bleu | une cible
 Attaque : Dette (P1) | distance | 1 blanc | une cible | sans dégâts | états : Nécrose | texte : Nécrose 2
 Attaque : Moisson (P2) | contact | 2 blanc, 1 noir | toutes
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Hantise du sel | passif | Un Sel bleu lui inflige 2 rouges et le rend Tangible jusqu'à la fin du tour suivant. Il ne franchit pas une ligne de sel bleu.
 Talent : Créancier | passif | Tant que le Sablier tient, seuls les Sels bleus, l'Élixir de seuil ou une cible Tangible la blessent ; l'Onguent de lest est sans effet.
 Talent : Prélèvement | passif | Phase 1 : en fin de tour, Nécrose 1 sur l'aventurier aux PV les plus hauts.
@@ -368,7 +368,7 @@ Esquive : non
 Menace : plus proche
 Image : 
 Notes : Objectif du combat contre l'Échéance, au centre de la salle des Sceaux. N'attaque pas. Le briser fait passer l'Échéance en phase 2.
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Rappel | passif | Aux tours pairs, appelle 2 Veilleurs pâles depuis les étoiles fendues (1 de moins par étoile rescellée).
 Talent : Ancré | passif | Ancré par Aubin, il est blessé par toutes les armes jusqu'à la fin du tour.
 ---
@@ -419,7 +419,7 @@ Menace : DEF basse
 Image : 
 Notes : Niveau 4, atelier (R12). Fuit le contact. Un coup qui touche un alambic le fait éclater : 1 blanc à tous au contact du comptoir. Perd l'Esquive dans la lumière de la Lanterne de veille.
 Attaque : Étincelle | distance | 1 bleu, 1 os | une cible
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Grégaire | passif | Ne quitte jamais sa pièce. Si plus aucun aventurier n'y est, le combat s'arrête et il regagne la moitié des PV perdus, sauf ceux perdus aux Sels bleus.
 Talent : Hantise du sel | passif | Un Sel bleu lui inflige 2 rouges et le rend Tangible jusqu'à la fin du tour suivant. Il ne franchit pas une ligne de sel bleu.
 Objet : Poussière bleue | 1 | 30
@@ -444,7 +444,7 @@ Menace : plus proche
 Image : 
 Notes : Rez-de-chaussée, archives (R3, réveillé par le Scribe) et niveau 3, cabinet (R8).
 Attaque : Pages coupantes | contact | 1 blanc, 2 os | une cible
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Grégaire | passif | Ne quitte jamais sa pièce. Si plus aucun aventurier n'y est, le combat s'arrête et il regagne la moitié des PV perdus, sauf ceux perdus aux Sels bleus.
 Talent : Hantise du sel | passif | Un Sel bleu lui inflige 2 rouges et le rend Tangible jusqu'à la fin du tour suivant. Il ne franchit pas une ligne de sel bleu.
 Objet : Page runique | 1 | 25
@@ -469,7 +469,7 @@ Menace : plus proche
 Image : 
 Notes : Niveau 4, réserve (R11). Lent et collant. Un aventurier à Gel 3 ne peut plus se replier.
 Attaque : Englue | contact | 1 blanc, 1 os | une cible | états : Gel | texte : Gel 1
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Grégaire | passif | Ne quitte jamais sa pièce. Si plus aucun aventurier n'y est, le combat s'arrête et il regagne la moitié des PV perdus, sauf ceux perdus aux Sels bleus.
 Talent : Reformation | passif | À 0 PV, se disperse et se reforme dans sa pièce au repos suivant, sauf si le coup final vient des Sels bleus ou si Aubin libéré est présent dans la tour.
 Talent : Hantise du sel | passif | Un Sel bleu lui inflige 2 rouges et le rend Tangible jusqu'à la fin du tour suivant. Il ne franchit pas une ligne de sel bleu.
@@ -496,7 +496,7 @@ Menace : plus proche
 Image : 
 Notes : Niveau 4, le Cercle, avec Orfroi. Tant qu'un Orbe vit, Orfroi ne peut pas être visé à distance.
 Attaque : Rayon d'orbe | distance | 1 blanc, 1 bleu | une cible
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Grégaire | passif | Ne quitte jamais sa pièce. Si plus aucun aventurier n'y est, le combat s'arrête et il regagne la moitié des PV perdus, sauf ceux perdus aux Sels bleus.
 Talent : Hantise du sel | passif | Un Sel bleu lui inflige 2 rouges et le rend Tangible jusqu'à la fin du tour suivant. Il ne franchit pas une ligne de sel bleu.
 Talent : Orbite | passif | Protège Orfroi des attaques à distance tant qu'il vit.
@@ -522,7 +522,7 @@ Menace : plus proche
 Image : 
 Notes : Rez-de-chaussée, cellules 6 et 7 (R4). Se lève si on fouille.
 Attaque : Étreinte du dormeur | contact | 2 blanc | une cible | texte : critique = Sommeil
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Grégaire | passif | Ne quitte jamais sa pièce. Si plus aucun aventurier n'y est, le combat s'arrête et il regagne la moitié des PV perdus, sauf ceux perdus aux Sels bleus.
 Talent : Reformation | passif | À 0 PV, se disperse et se reforme dans sa pièce au repos suivant, sauf si le coup final vient des Sels bleus ou si Aubin libéré est présent dans la tour.
 Talent : Hantise du sel | passif | Un Sel bleu lui inflige 2 rouges et le rend Tangible jusqu'à la fin du tour suivant. Il ne franchit pas une ligne de sel bleu.
@@ -548,7 +548,7 @@ Menace : plus proche
 Image : 
 Notes : Rez-de-chaussée, nef (R2), niveau 2 avec la ronde (R6), et appelé par le Sablier au sommet.
 Attaque : Toucher froid | contact | 2 blanc | une cible | texte : critique = Gel 1
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Grégaire | passif | Ne quitte jamais sa pièce. Si plus aucun aventurier n'y est, le combat s'arrête et il regagne la moitié des PV perdus, sauf ceux perdus aux Sels bleus.
 Talent : Reformation | passif | À 0 PV, se disperse et se reforme dans sa pièce au repos suivant, sauf si le coup final vient des Sels bleus ou si Aubin libéré est présent dans la tour.
 Talent : Hantise du sel | passif | Un Sel bleu lui inflige 2 rouges et le rend Tangible jusqu'à la fin du tour suivant. Il ne franchit pas une ligne de sel bleu.
@@ -574,7 +574,7 @@ Menace : PV bas
 Image : 
 Notes : Niveau 3, terrasse (R9), évitable. Vole. Un aventurier mis Au sol sur la terrasse perd son prochain mouvement.
 Attaque : Serres | contact | 2 blanc | une cible | texte : critique = cible Au sol
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Grégaire | passif | Ne quitte jamais sa pièce. Si plus aucun aventurier n'y est, le combat s'arrête et il regagne la moitié des PV perdus, sauf ceux perdus aux Sels bleus.
 Talent : Reformation | passif | À 0 PV, se disperse et se reforme dans sa pièce au repos suivant, sauf si le coup final vient des Sels bleus ou si Aubin libéré est présent dans la tour.
 Talent : Hantise du sel | passif | Un Sel bleu lui inflige 2 rouges et le rend Tangible jusqu'à la fin du tour suivant. Il ne franchit pas une ligne de sel bleu.
@@ -601,7 +601,7 @@ Image :
 Notes : Niveau 3, galerie (R7), et appelée par Ysaure à la moitié de ses PV.
 Attaque : Main glacée | contact | 2 blanc | une cible
 Attaque : Lamentation | distance | 1 blanc | toutes | texte : 1 tour sur 2, critique = Corruption 1
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Grégaire | passif | Ne quitte jamais sa pièce. Si plus aucun aventurier n'y est, le combat s'arrête et il regagne la moitié des PV perdus, sauf ceux perdus aux Sels bleus.
 Talent : Reformation | passif | À 0 PV, se disperse et se reforme dans sa pièce au repos suivant, sauf si le coup final vient des Sels bleus ou si Aubin libéré est présent dans la tour.
 Talent : Hantise du sel | passif | Un Sel bleu lui inflige 2 rouges et le rend Tangible jusqu'à la fin du tour suivant. Il ne franchit pas une ligne de sel bleu.
@@ -627,7 +627,7 @@ Menace : plus proche
 Image : 
 Notes : Niveau 4, couloir des étoiles (R10). Sort de sa niche quand la troupe passe entre les deux étoiles.
 Attaque : Griffes d'ombre | contact | 2 blanc, 1 rouge | une cible
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Grégaire | passif | Ne quitte jamais sa pièce. Si plus aucun aventurier n'y est, le combat s'arrête et il regagne la moitié des PV perdus, sauf ceux perdus aux Sels bleus.
 Talent : Reformation | passif | À 0 PV, se disperse et se reforme dans sa pièce au repos suivant, sauf si le coup final vient des Sels bleus ou si Aubin libéré est présent dans la tour.
 Talent : Hantise du sel | passif | Un Sel bleu lui inflige 2 rouges et le rend Tangible jusqu'à la fin du tour suivant. Il ne franchit pas une ligne de sel bleu.
@@ -654,7 +654,7 @@ Menace : PV bas
 Image : 
 Notes : Niveau 3, cabinet (R8). Visible dans la lumière de la Lanterne de veille.
 Attaque : Objets lancés | distance | 2 blanc, 1 os | une cible
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Grégaire | passif | Ne quitte jamais sa pièce. Si plus aucun aventurier n'y est, le combat s'arrête et il regagne la moitié des PV perdus, sauf ceux perdus aux Sels bleus.
 Talent : Reformation | passif | À 0 PV, se disperse et se reforme dans sa pièce au repos suivant, sauf si le coup final vient des Sels bleus ou si Aubin libéré est présent dans la tour.
 Talent : Hantise du sel | passif | Un Sel bleu lui inflige 2 rouges et le rend Tangible jusqu'à la fin du tour suivant. Il ne franchit pas une ligne de sel bleu.
@@ -682,7 +682,7 @@ Image :
 Notes : Rez-de-chaussée, archives (R3), évitable. Tient le registre des morts gardées depuis quarante ans.
 Attaque : Coup de registre | contact | 2 blanc | une cible
 Attaque : Rature | distance | 1 blanc | une cible | sans dégâts | états : Nécrose | texte : Nécrose 2
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Grégaire | passif | Ne quitte jamais sa pièce. Si plus aucun aventurier n'y est, le combat s'arrête et il regagne la moitié des PV perdus, sauf ceux perdus aux Sels bleus.
 Talent : Reformation | passif | À 0 PV, se disperse et se reforme dans sa pièce au repos suivant, sauf si le coup final vient des Sels bleus ou si Aubin libéré est présent dans la tour.
 Talent : Hantise du sel | passif | Un Sel bleu lui inflige 2 rouges et le rend Tangible jusqu'à la fin du tour suivant. Il ne franchit pas une ligne de sel bleu.
@@ -709,7 +709,7 @@ Menace : plus proche
 Image : 
 Notes : Niveau 2, la ronde de la nef annulaire (R6). Grégaire à l'échelle de l'anneau : ne sort pas sur le parvis, n'entre pas dans le Puits, ne prend pas le colimaçon.
 Attaque : Épée longue | contact | 3 blanc, 1 rouge | une cible
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Grégaire | passif | Ne quitte jamais sa pièce. Si plus aucun aventurier n'y est, le combat s'arrête et il regagne la moitié des PV perdus, sauf ceux perdus aux Sels bleus.
 Talent : Reformation | passif | À 0 PV, se disperse et se reforme dans sa pièce au repos suivant, sauf si le coup final vient des Sels bleus ou si Aubin libéré est présent dans la tour.
 Talent : Hantise du sel | passif | Un Sel bleu lui inflige 2 rouges et le rend Tangible jusqu'à la fin du tour suivant. Il ne franchit pas une ligne de sel bleu.
@@ -737,7 +737,7 @@ Menace : plus proche
 Image : 
 Notes : Rez-de-chaussée, vestibule (R1), évitable : répondre « ce que je dois » (phrase du linteau) à la question « Que viens-tu déposer ? » évite le combat.
 Attaque : Lance de cristal | contact | 2 blanc, 2 rouge | une cible
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Grégaire | passif | Ne quitte jamais sa pièce. Si plus aucun aventurier n'y est, le combat s'arrête et il regagne la moitié des PV perdus, sauf ceux perdus aux Sels bleus.
 Talent : Hantise du sel | passif | Un Sel bleu lui inflige 2 rouges et le rend Tangible jusqu'à la fin du tour suivant. Il ne franchit pas une ligne de sel bleu.
 Talent : Seuil | réaction | Un aventurier qui le dépasse subit une attaque d'opportunité.
@@ -764,7 +764,7 @@ Image :
 Notes : Niveau 2, parvis (R5), évitable : ne s'éveille qu'à la lumière ou au bruit de course (un jet de discrétion par aventurier). Ne descend pas au perron.
 Attaque : Griffes de pierre | contact | 3 blanc, 1 rouge | une cible
 Attaque : Souffle de brume | distance | 1 bleu | toutes | états : Gel | texte : Gel 1, 1 tour sur 2
-Talent : Hors d'atteinte | passif | Ignore tous les dégâts et tous les états, sauf Sels bleus, arme enduite d'Onguent de lest, coups d'un aventurier sous Élixir de seuil, et toute attaque contre lui s'il est Tangible.
+Talent : Hors d'atteinte | passif | Vous êtes Éthéré : vous ignorez les dégâts et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel vous blessent. Sels bleus, Onguent de lest, Élixir de seuil et Tangible font ignorer Éthéré.
 Talent : Grégaire | passif | Ne quitte jamais sa pièce. Si plus aucun aventurier n'y est, le combat s'arrête et il regagne la moitié des PV perdus, sauf ceux perdus aux Sels bleus.
 Talent : Hantise du sel | passif | Un Sel bleu lui inflige 2 rouges et le rend Tangible jusqu'à la fin du tour suivant. Il ne franchit pas une ligne de sel bleu.
 Talent : Statue | passif | Ne s'éveille que si un aventurier passe avec une lumière ou en courant.

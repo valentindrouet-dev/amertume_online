@@ -9,7 +9,10 @@
 /* « facesEnPlus » (v0.873) : les faces de dés lancés à part — les dés de Plasma —, avec lesquelles un dé Mystique (bleu) double aussi. */
 /* v1.006 : le dé de Poison (violet, 7) blesse comme un dé Simple et, s'il passe la DEF, empoisonne la cible de sa face :
    « poison » somme les faces des dés violets qui passent. */
-function resolveAttack({dice,def,dmg,round=1,criticalColor=0,roll,faille=false,bleed=0,doublesCritiques=false,solidite=false,sansEchec=false,sansCritique=false,facesEnPlus=[]}){
+/* v1.535 : « ethere » — la cible est Éthérée : seuls les dés Mystiques (bleus) et Mortels (noirs) blessent ; les dés physiques
+   (Simple, Léger, Lourd, Phase, Poison) touchent sans blesser — le coup porte ses états non physiques. Le bonus de Dégâts s'ajoute
+   si un dé non physique passe ; ni saignée ni Poison. */
+function resolveAttack({dice,def,dmg,round=1,criticalColor=0,roll,faille=false,bleed=0,doublesCritiques=false,solidite=false,sansEchec=false,sansCritique=false,facesEnPlus=[],ethere=false}){
  const all=dice.map(d=>[...d]);
  if(!all.length||all.some(([v,c])=>!Number.isInteger(v)||v<1||v>6||![0,1,2,3,5,6,7].includes(c)))throw Error('Réserve offensive invalide');
  /* Un dé d'os qui double avec un autre dé lancé s'en va d'abord, avant tout le reste :
@@ -32,15 +35,15 @@ function resolveAttack({dice,def,dmg,round=1,criticalColor=0,roll,faille=false,b
     subit comme les autres. Sans un dé qui passe, pas de coup : ni bonus, ni saignée. */
  const seuil=defPlafonnee(def);let damage=0,hit=false,poison=0;
  // v1.170 : « mystique » — un dé Mystique a doublé (sa face répétée par un autre dé, et il passe la DEF) ; les sphères le lisent.
- let mystique=false;
- kept.forEach(d=>{if(!passeDef(d,seuil,solidite))return;const [v,c]=d;hit=true;if(c===3&&remaining[v]>1)mystique=true;damage+=v*(c===3&&remaining[v]>1?2:c===6?Math.min(3,Math.max(1,round)):1);if(c===7)poison+=v});
- const saignee=hit?Math.max(0,Math.trunc(bleed)||0):0;
+ let mystique=false,blesse=false;
+ kept.forEach(d=>{if(!passeDef(d,seuil,solidite))return;const [v,c]=d;hit=true;if(ethere&&c!==3&&c!==5)return;blesse=true;if(c===3&&remaining[v]>1)mystique=true;damage+=v*(c===3&&remaining[v]>1?2:c===6?Math.min(3,Math.max(1,round)):1);if(c===7)poison+=v});
+ if(ethere)poison=0;const saignee=hit&&!ethere?Math.max(0,Math.trunc(bleed)||0):0;
  /* v1.183 : « detail », hors des champs comptés — les dés qui passent la DEF, ceux qu'elle arrête, les couleurs qui blessent, et les
     dégâts qu'elle a bloqués (les faces arrêtées, et les Dégâts si rien ne passe) ; les sphères et les titres le lisent. */
  const passes=kept.filter(d=>passeDef(d,seuil,solidite)),arretes=kept.filter(d=>!passeDef(d,seuil,solidite));
  const detail={passes:passes.length,arretes:arretes.length,couleurs:[...new Set(passes.map(([,c])=>c))],bloque:arretes.reduce((n,[v])=>n+v,0)+(hit?0:Math.max(0,Math.trunc(dmg)||0))};
  // Hors des champs comptés : le résultat se compare toujours tel quel.
- return Object.defineProperties({dice:all,failleFace,bleed:saignee,damage:damage+(hit?dmg:0)+saignee,failed:false,critical,hit,poison},{mystique:{value:mystique,enumerable:false},detail:{value:detail,enumerable:false}});
+ return Object.defineProperties({dice:all,failleFace,bleed:saignee,damage:damage+((ethere?blesse:hit)?dmg:0)+saignee,failed:false,critical,hit,poison},{mystique:{value:mystique,enumerable:false},detail:{value:detail,enumerable:false}});
 }
 /* La DEF va de 0 à 6. v1.339 : un 6 passe toujours, même contre DEF 6 ; sous 6, la face doit dépasser la DEF (le Lourd et le
    Mortel passent toujours, hors Solidité). */
@@ -1797,8 +1800,8 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   params:[],phrase(){return 'Ne peut jamais être <b>Surpris</b>.'}},
 /* v1.020 — Les spectres de la tour d'azur : Hors d'atteinte, Hantise du sel, et ce que font ses lieutenants, son boss, le Sablier
     et Aubin. Grégaire, Reformation et Ancré restent en texte. */
- horsatteinte:{cle:'horsatteinte',nom:'Hors d’atteinte',type:'pass',monstre:true,aide:'Passif : aucun dégât, aucun état, sauf Sels bleus, arme enduite d’Onguent de lest, coups d’un aventurier sous Élixir de seuil, ou s’il est Tangible.',
-  params:[],phrase(p){return 'Ne subit <b>ni dégâts ni états</b>, sauf <b>Sels bleus</b>, <b>Onguent de lest</b>, <b>Élixir de seuil</b>, ou s’il est <b>Tangible</b>.'}},
+ horsatteinte:{cle:'horsatteinte',nom:'Hors d’atteinte',type:'pass',monstre:true,aide:'Passif : le porteur est Éthéré (voir l’état) ; Sels bleus, Onguent de lest, Élixir de seuil et Tangible passent outre.',
+  params:[],phrase(p){return 'Le porteur est <b>Éthéré</b> : il ignore les dégâts et les états physiques. <b>Sels bleus</b>, <b>Onguent de lest</b>, <b>Élixir de seuil</b> et <b>Tangible</b> passent outre.'}},
  hantisesel:{cle:'hantisesel',nom:'Hantise du sel',type:'pass',monstre:true,aide:'Passif : un Sel bleu lui inflige 2 dés rouges et le rend Tangible jusqu’à la fin du tour suivant ; il ne franchit pas un seuil de Sel bleu.',
   params:[],phrase(p){return 'Un <b>Sel bleu</b> : <b>2 dés rouges</b> et <b>Tangible</b> ; ne franchit pas un seuil de sel.'}},
  source:{cle:'source',nom:'Source',type:'pass',monstre:true,aide:'Passif : 2 dés verts à chaque fin de tour ; un Sel bleu lancé sur lui coupe la Source 2 tours.',

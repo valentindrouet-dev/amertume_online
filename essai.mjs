@@ -308,6 +308,15 @@ try{
      place(tk*1.6);o.pres=cibleCharge(h)===actors.indexOf(e);place(tk*(distanceMouvement(h,items())+6));o.loin=cibleCharge(h)===null||cibleCharge(h)!==actors.indexOf(e)}
     finally{vusPourMouvement=vp;e.x=g.x;e.y=g.y;if(g.hc)e.horsCarte=g.hc;e.vu=g.vu;e.hidden=g.hid;CHEMINS_CHARGE.clear();render()}return o});
    dit(r.absent||(r.pres&&r.loin),'Charge : hors de vue, à portée de mouvement oui, trop loin non',JSON.stringify(r))}
+  // v1.535 : Éthéré — refuse les états physiques, prend les autres ; ne perd rien d'un dégât physique, perd ceux du Feu ; Hors d'atteinte le donne.
+  {const r=await p.evaluate(()=>{const e=actors.find(x=>!x.hero&&alive(x)),h=actors.find(x=>x.hero&&alive(x));if(!e||!h||typeof estEthere!=='function')return {absent:true};
+    const g=JSON.stringify({hp:e.hp,max:e.max,states:e.states,cumuls:e.cumuls,talents:e.talents,bleed:e.bleed}),o={};
+    try{e.hp=e.max=50;setState(e,'Éthéré',true);o.saignee=infligeEtat(e,'Saignée')==='immunise';o.feu=infligeEtat(e,'Feu')===true;
+     const av=e.hp;encaisse(e,5,h);o.physique=e.hp===av;subitDegatsEtat(e,'Feu',2);o.brule=e.hp===av-2;
+     setState(e,'Éthéré',false);const t=(catalog.talents||[]).find(x=>x&&(x.codes||[]).concat(x.code||[]).some(c=>String(c&&c.cle||c).includes('horsatteinte'))||x&&x.effet==='horsatteinte');
+     if(t){e.talents=[...(e.talents||[]),t.id];render();o.talent=hasState(e,'Éthéré')}else o.talent='sans talent'}
+    finally{const x=JSON.parse(g);Object.keys(x).forEach(k=>{if(x[k]===undefined)delete e[k];else e[k]=x[k]});setState(e,'Éthéré',false);render()}return o});
+   dit(r.absent||(r.saignee&&r.feu&&r.physique&&r.brule&&r.talent!==false),'Éthéré : états physiques refusés, Feu pris ; dégât physique ignoré, brûlure subie ; Hors d’atteinte le donne',JSON.stringify(r))}
   // v1.534 : le choix des talents d'un adversaire : ses talents en tête, puis l'ordre alphabétique ; des carrés.
   {const r=await p.evaluate(()=>{const m=(catalog.monsters||[]).find(x=>(x.talents||[]).length);if(!m||typeof choixTalents!=='function')return {absent:true};const b=document.createElement('div');
     choixTalents(b,{...m,talents:[...m.talents]},'',[ADVERSAIRES],()=>{});const vu=[...b.querySelectorAll('.pick-carte .talent-carre')].map(c=>c.getAttribute('aria-label'));

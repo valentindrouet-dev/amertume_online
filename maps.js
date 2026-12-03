@@ -3800,13 +3800,31 @@ function montreIndiceBouton(t,o){clearTimeout(indiceBoutonMinuteur);if(indiceBou
    attaque — dégâts et états ; un Intangible dans la lumière d'une Lanterne de veille n'esquive plus, et un adversaire
    Invisible y est révélé. Le Sel bleu tracé sur un seuil : une ligne que nul Intangible ne franchit, jusqu'à la fin du combat. */
 STATES.push('Tangible');GLYPHES_ETATS['Tangible']='⚓';COULEURS_ETATS['Tangible']='#4f6a86';
+/* v1.535 — Éthéré : le porteur ignore les dégâts physiques (dés Simple, Léger, Lourd, Phase, Poison ; dégâts d'opportunité, épines,
+   terrains) et les états physiques ; les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel le blessent. Les Sels bleus,
+   l'Onguent de lest, l'Élixir de seuil et Tangible passent outre. Hors d'atteinte le rend Éthéré tant qu'il porte le talent. */
+STATES.push('Éthéré');GLYPHES_ETATS['Éthéré']='👻';COULEURS_ETATS['Éthéré']='#5a7fa8';
+const ETATS_PHYSIQUES=['Au sol','Saignée','Poison','Entravé','Immobilisé'];
+{const de0=descriptionEtat;descriptionEtat=function(o,etat){if(etat==='Éthéré')return 'Ignore les dégâts physiques (dés Simples, Légers, Lourds, de Phase, de Poison) et les états physiques (Au sol, Saignée, Poison, Entravé, Immobilisé). Les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel le blessent.';return de0(o,etat)}}
+const estEthere=o=>!!o&&typeof hasState==='function'&&hasState(o,'Éthéré')&&!hasState(o,'Tangible');
+// Protégé : Éthéré, et ni Sel bleu (jetPerce), ni Onguent de lest, ni Élixir de seuil chez l'auteur du coup.
+function ethereProtege(b,a,arme){return estEthere(b)&&!jetPerce(b)&&!(a&&percePour(b,a,arme))}
+// Ce qui a été jugé non physique (un coup filtré, un dé bleu ou noir, un état élémentaire) ouvre l'Éthéré à ses dégâts, un court instant.
+let ethereOuvertSur=null;
+function permetEthere(b){ethereOuvertSur={b,t:Date.now()}}
+const ethereOuvert=b=>!!ethereOuvertSur&&ethereOuvertSur.b===b&&Date.now()-ethereOuvertSur.t<4000;
+{const sd=subitDegatsEtat;subitDegatsEtat=function(o,etat,...x){if(['Feu','Foudre','Gel'].includes(etat)&&estEthere(o))permetEthere(o);return sd(o,etat,...x)}}
+{const rb=rollOnBoard;rollOnBoard=function(lignes,from,to,...x){if(to&&estEthere(to)&&(lignes||[]).some(l=>(l&&l.dice||[]).some(([,c])=>c===3||c===5)))permetEthere(to);return rb(lignes,from,to,...x)}}
+// Le talent Hors d'atteinte : l'état Éthéré, tant qu'il le porte.
+{const r0=render;render=function(...x){try{actors.forEach(a=>{if(a&&!a.hero&&porteTalent(a,'horsatteinte')&&!hasState(a,'Éthéré'))setState(a,'Éthéré',true)})}catch(e){}return r0.apply(this,x)}}
 {const de0=descriptionEtat;descriptionEtat=function(o,etat){if(etat==='Tangible')return 'Les coups le blessent, même Intangible.';return de0(o,etat)}}
 // Les états d'un tour ou deux : un, ou plusieurs à la fois.
 const etatsBrefs=o=>[].concat((o&&o.sommeilBref)||[]).filter(b=>b&&typeof b.e==='string');
 function ajouteEtatBref(x,e,r){const l=etatsBrefs(x).filter(b=>b.e!==e);l.push({e,r});x.sommeilBref=l.length>1?l:l[0]}
 // v1.020 : Hors d'atteinte l'est aussi, et refuse en plus les états.
 const intangibleDeNature=o=>!!o&&typeof porteTalent==='function'&&(porteTalent(o,'intangible')||porteTalent(o,'horsatteinte'));
-const estIntangible=o=>intangibleDeNature(o)&&!hasState(o,'Tangible');
+// v1.535 : Hors d'atteinte ne rend plus Intangible : il rend Éthéré (plus bas). Le Sel, la Lanterne le traitent toujours en spectre.
+const estIntangible=o=>!!o&&typeof porteTalent==='function'&&porteTalent(o,'intangible')&&!hasState(o,'Tangible');
 const perceDe=a=>{const p=a&&a.perceIntangible;return p&&typeof p==='object'?p:null};
 const perceLIntangible=(a,arme)=>{const p=perceDe(a);return !!p&&(p.portee==='tout'||(p.portee==='arme'&&!!arme))};
 // Les Lanternes de veille portées sur la carte, et jusqu'où elles éclairent.
@@ -3831,7 +3849,11 @@ let cibleDuJet=null,lanceurOrbe=null,jetPerceSur=null,esquiveDite=null,derniereE
 const jetPerce=b=>!!jetPerceSur&&jetPerceSur.b===b&&Date.now()-jetPerceSur.t<10000;
 {const f=desRecus;desRecus=function(b,...x){cibleDuJet=b;return f(b,...x)}}
 {const f=orbe;orbe=function(a,...x){const av=lanceurOrbe;lanceurOrbe=a;try{return f(a,...x)}finally{lanceurOrbe=av}}}
-{const f=resolveAttack;resolveAttack=function(o,...x){const b=cibleDuJet;cibleDuJet=null;derniereEsquive=null;let r=f(o,...x);
+{const f=resolveAttack;resolveAttack=function(o,...x){const b=cibleDuJet;cibleDuJet=null;derniereEsquive=null;
+ // v1.535 : contre un Éthéré que rien ne perce, seuls les dés non physiques blessent ; ce qu'ils font (et le Plasma) passe ensuite.
+ const a0=lanceurOrbe||auteurCoup,eth=!!b&&!!a0&&hostiles(a0,b)&&ethereProtege(b,a0,!lanceurOrbe&&typeof activeAttack==='function'&&!!activeAttack(a0).gear);
+ let r=f(eth&&o?{...o,ethere:true}:o,...x);
+ if(eth&&r&&!r.failed&&(r.damage>0||(o&&(o.facesEnPlus||[]).length)))permetEthere(b);
  try{const a=lanceurOrbe||auteurCoup;if(!b||!r||!a||!hostiles(a,b)||r.failed)return r;
   const x=enCombat()?esquiveActive(b):0;
   if(x){const v=d6();if(v>=x){esquiveDite={b,v};derniereEsquive=b;return {...r,failed:true,hit:false,critical:false,damage:0,bleed:0,poison:0,esquive:v}}}
@@ -3858,6 +3880,9 @@ function replique(b,a){if(!enCombat()||!alive(b)||!alive(a)||b.horsCarte||a.hors
  finally{enReplique=false;if(av===undefined)delete b.activeAttack;else b.activeAttack=av;render();scheduleSave()}}
 // Ce qui ne passe pas par un jet — un état qui brûle, un terrain, un talent : l'Intangible n'en perd rien non plus.
 {const f=encaisse;encaisse=function(a,n,de,...x){const src=de===undefined?auteurCoup:de;
+ // v1.535 : un Éthéré ne perd rien d'un dégât physique — opportunité, épines, terrain, dés physiques lancés à part. Passent : un coup
+ // déjà jugé (dés non physiques, Plasma), un dé bleu ou noir lancé à part, et les dégâts du Feu, de la Foudre et du Gel.
+ if(Math.trunc(n)>0&&ethereProtege(a,src,false)&&!ethereOuvert(a)){if(typeof floatNumber==='function')floatNumber(a,'0','nul');return {perdu:0,blinde:false}}
  if(Math.trunc(n)>0&&estIntangible(a)&&!jetPerce(a)&&!percePour(a,src,false)){if(typeof floatNumber==='function')floatNumber(a,'0','nul');return {perdu:0,blinde:false}}
  return f(a,n,de,...x)}}
 // La fin du combat : les coups percés, les états brefs, les seuils de sel s'en vont.
@@ -3919,9 +3944,9 @@ function percePour(b,a,arme){if(!a)return false;
  if(!lanceurOrbe&&typeof activeAttack==='function'&&a.attacks&&(activeAttack(a).etats||[]).includes('Tangible'))return true;
  if(creancierActif(b)){const p=perceDe(a);return !!p&&p.portee==='tout'}
  return perceLIntangible(a,arme)}
-// Hors d'atteinte : aucun état, sauf Tangible ; un coup qui le perce pose les siens.
+// v1.535 : Éthéré refuse les états physiques ; un coup qui le perce pose les siens.
 {const ie=infligeEtat;infligeEtat=function(o,e,...x){
- if(o&&e!=='Tangible'&&porteTalent(o,'horsatteinte')&&!hasState(o,'Tangible')&&!jetPerce(o)&&!(auteurCoup&&percePour(o,auteurCoup,true)))return 'immunise';
+ if(o&&ETATS_PHYSIQUES.includes(e)&&ethereProtege(o,auteurCoup,true))return 'immunise';
  const r=ie(o,e,...x);
  if(r===true&&e==='Tangible'&&enCombat()){if(jetPerce(o)&&jetPerceSur&&jetPerceSur.sel)ajouteEtatBref(o,'Tangible',round+1);else if(auteurCoup&&!jetPerce(o))ajouteEtatBref(o,'Tangible',round)}
  return r}}
