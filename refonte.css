@@ -603,7 +603,8 @@ body.ui-refonte main.layout #journal::after{content:'';flex:none;display:block;h
 
 /* v1.506 — Hors combat, la bille de PM de la rosace reste pleine, un ∞ blanc centré par-dessus : le mouvement est libre. */
 .pt.mvt.infini{position:relative;container-type:size}
-.pt.mvt.infini::after{content:'∞';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:900 78cqh/1 system-ui;-webkit-text-stroke:1.5px #1d1a16;paint-order:stroke fill;pointer-events:none}
+/* v1.533 : le ∞ sur le bord bas de la bille, dans la police et le contour noir des caractéristiques (Killam 900, 3,5 px). */
+.pt.mvt.infini::after{content:'∞';position:absolute;left:50%;top:100%;translate:-50% -58%;display:block;color:#fff;font:900 66cqh/1 'Killam',system-ui;-webkit-text-stroke:3.5px #1d1a16;paint-order:stroke fill;pointer-events:none;z-index:2;white-space:nowrap}
 
 /* v1.507 — Le bouton des soins (Repos court) sur son support vert soin (img/ui/kit-btn-soin.webp, le support turquoise passé au vert). */
 body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond.btn-repos{background-image:url(img/ui/kit-btn-soin.webp)}
