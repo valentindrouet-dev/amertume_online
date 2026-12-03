@@ -3817,6 +3817,10 @@ const ethereOuvert=b=>!!ethereOuvertSur&&ethereOuvertSur.b===b&&Date.now()-ether
 {const rb=rollOnBoard;rollOnBoard=function(lignes,from,to,...x){if(to&&estEthere(to)&&(lignes||[]).some(l=>(l&&l.dice||[]).some(([,c])=>c===3||c===5)))permetEthere(to);return rb(lignes,from,to,...x)}}
 // Le talent Hors d'atteinte : l'état Éthéré, tant qu'il le porte.
 {const r0=render;render=function(...x){try{actors.forEach(a=>{if(a&&!a.hero&&(porteTalent(a,'horsatteinte')||porteTalent(a,'ethere'))&&!hasState(a,'Éthéré'))setState(a,'Éthéré',true)})}catch(e){}return r0.apply(this,x)}}
+/* v1.542 : un Éthéré que rien ne perce ne subit pas d'opportunité : celui qu'il quitte ne frappe pas — ni dégâts, ni ligne au journal
+   (le journal annonçait les dégâts prévus, alors qu'aucun PV ne tombait). */
+{const dO=degatsOpportunite;degatsOpportunite=function(a,avant,...x){if(a&&Array.isArray(avant)&&estEthere(a))avant=avant.filter(e=>!ethereProtege(a,e,false));return dO(a,avant,...x)}}
+{const oT=opportuniteAuTir;opportuniteAuTir=function(a,contacts,...x){if(a&&Array.isArray(contacts)&&estEthere(a))contacts=contacts.filter(e=>!ethereProtege(a,e,false));return oT(a,contacts,...x)}}
 // v1.537 : l'Élixir de seuil (« jusqu'au prochain repos court ») s'arrête au repos court.
 {const rp=reposer;reposer=function(a,...x){const r=rp(a,...x);if(a&&a.perceIntangible&&a.perceIntangible.duree==='repos')delete a.perceIntangible;return r}}
 /* v1.537 : un Éthéré traverse, pendant son geste, les zones et lignes de blocage, les portes et tous les socles, alliés comme

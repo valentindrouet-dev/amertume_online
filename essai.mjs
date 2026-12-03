@@ -308,6 +308,13 @@ try{
      place(tk*1.6);o.pres=cibleCharge(h)===actors.indexOf(e);place(tk*(distanceMouvement(h,items())+6));o.loin=cibleCharge(h)===null||cibleCharge(h)!==actors.indexOf(e)}
     finally{vusPourMouvement=vp;e.x=g.x;e.y=g.y;if(g.hc)e.horsCarte=g.hc;e.vu=g.vu;e.hidden=g.hid;CHEMINS_CHARGE.clear();render()}return o});
    dit(r.absent||(r.pres&&r.loin),'Charge : hors de vue, à portée de mouvement oui, trop loin non',JSON.stringify(r))}
+  // v1.542 : un Éthéré qui quitte le contact ne subit pas d'opportunité — ni PV, ni ligne au journal ; un autre, si.
+  {const r=await p.evaluate(()=>{const e=actors.find(x=>!x.hero&&alive(x)),h=actors.find(x=>x.hero&&alive(x));if(!e||!h||typeof estEthere!=='function')return {absent:true};
+    const g={m:mode,dmg:h.dmg,hp:e.hp,max:e.max,os:e.opportunitesSubies,x:e.x,y:e.y},J=document.getElementById('journal'),o={};
+    try{mode='combat';h.dmg=3;e.max=e.hp=40;e.x=h.x+40;delete e.opportunitesSubies;setState(e,'Éthéré',true);ethereOuvertSur=null;const n0=J.children.length;
+     degatsOpportunite(e,[h]);o.ethere=e.hp===40&&J.children.length===n0;setState(e,'Éthéré',false);delete e.opportunitesSubies;degatsOpportunite(e,[h]);o.autre=e.hp<40}
+    finally{mode=g.m;h.dmg=g.dmg;e.hp=g.hp;e.max=g.max;e.x=g.x;e.y=g.y;if(g.os)e.opportunitesSubies=g.os;else delete e.opportunitesSubies;setState(e,'Éthéré',false);render()}return o});
+   dit(r.absent||(r.ethere&&r.autre),'Éthéré : pas de dégâts d’opportunité, ni au journal',JSON.stringify(r))}
   // v1.539 : Toucher Glacial — un effet de talent d'adversaire, au paramètre « des » (1 à 6).
   {const r=await p.evaluate(()=>{const c=typeof TALENTS_CODES!=='undefined'&&TALENTS_CODES.toucherglacial;if(!c)return {absent:true};const e=actors.find(x=>!x.hero),t0=e&&e.talents;
     catalog.talents.push({id:'essai-tg',name:'Toucher Glacial',type:'pass',effet:'toucherglacial',params:{des:3}});let porte=false,des=0;

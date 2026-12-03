@@ -1226,7 +1226,16 @@ function recettesVitrine(b,client){if(!client)return [];const f=b.fonction,out=[
  return out}
 // L'habit : la fiche ordinaire, sa fonction ôtée, passe dans l'onglet Bâtiment ; la vitrine se pose devant.
 let vitBoite=null,vitBat=null,vitClient=null,vitFiche=null;
-function habilleVitrine(){const boite=$('dom-fiche'),b=batimentDom(domPageSel);if(!boite||!b||!fonctionActive(b)||!ONGLETS_VITRINE[b.fonction])return;
+/* v1.542 — La fenêtre d'un bâtiment garde la même hauteur d'un onglet à l'autre : celle de son onglet le plus haut, mesurée à
+   l'ouverture (chaque onglet rendu tour à tour), dans la limite de l'écran ; au-delà, la fenêtre défile. */
+let hauteurVit={bat:null,h:0};
+function fixeHauteurVitrine(b){requestAnimationFrame(()=>{const d=ficheDomDialog;if(!d.open||vitBat!==b||!vitBoite)return;
+ if(hauteurVit.bat===b.id){d.style.height=hauteurVit.h+'px';return}
+ const garde=vitrine.onglet;d.style.height='';let max=0;
+ [...ONGLETS_VITRINE[b.fonction],['batiment']].forEach(([k])=>{vitrine.onglet=k;vitRendCorps();max=Math.max(max,d.scrollHeight)});
+ vitrine.onglet=garde;vitRendCorps();hauteurVit={bat:b.id,h:Math.min(max,Math.floor(innerHeight*.9))};d.style.height=hauteurVit.h+'px'})}
+ficheDomDialog.addEventListener('close',()=>{hauteurVit={bat:null,h:0};ficheDomDialog.style.height=''});
+function habilleVitrine(){const boite=$('dom-fiche'),b=batimentDom(domPageSel);if(!boite||!b||!fonctionActive(b)||!ONGLETS_VITRINE[b.fonction]){ficheDomDialog.style.height='';return}
  const cherchait=document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains('vit-recherche');
  const ancienne=boite.querySelector(':scope>.dom-fonction');if(ancienne)ancienne.remove();
  const fiche=vitEl('div','vit-batiment');fiche.append(...boite.childNodes);
@@ -1239,7 +1248,7 @@ function habilleVitrine(){const boite=$('dom-fiche'),b=batimentDom(domPageSel);i
  [...ONGLETS_VITRINE[b.fonction],['batiment','Bâtiment']].forEach(([k,n])=>{const t=vitEl('button','vit-onglet'+(vitrine.onglet===k?' actif':''),n);t.type='button';t.setAttribute('role','tab');
   t.onclick=()=>{vitrine.onglet=k;onglets.querySelectorAll('.vit-onglet').forEach(x=>x.classList.toggle('actif',x===t));vitRendCorps()};onglets.append(t)});
  const corps=vitEl('div','vit-corps');v.append(tete,onglets,corps);boite.append(v);
- vitBoite=corps;vitBat=b;vitFiche=fiche;vitRendCorps();
+ vitBoite=corps;vitBat=b;vitFiche=fiche;vitRendCorps();fixeHauteurVitrine(b);
  if(cherchait){const s=corps.querySelector('.vit-recherche');if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length)}}}
 function vitRendCorps(){const corps=vitBoite,b=vitBat,client=vitClient;if(!corps||!b)return;corps.replaceChildren();
  if(vitrine.onglet==='batiment'){corps.append(vitFiche);return}
@@ -1248,7 +1257,9 @@ function vitRendCorps(){const corps=vitBoite,b=vitBat,client=vitClient;if(!corps
  if(vitrine.onglet==='fabriquer'){vitEtabli(corps,b,client);return}
  vitGrille(corps,b,client,vitrine.onglet)}
 // Grille, recherche, pages ; à droite, la case choisie et les autres.
-function vitGrille(corps,b,client,onglet){const cle=b.id+'|'+onglet,tous=articlesVitrine(b,client,onglet),q=vitCle(vitrine.cherche[cle]);
+// v1.542 : au Laboratoire, toutes les pièces sur une seule page (les boutons sont petits) ; ailleurs, 16 par page.
+const parPageVitrine=b=>auLabo(b)?1e6:PAR_PAGE_VITRINE;
+function vitGrille(corps,b,client,onglet){const PAR_PAGE_VITRINE=parPageVitrine(b),cle=b.id+'|'+onglet,tous=articlesVitrine(b,client,onglet),q=vitCle(vitrine.cherche[cle]);
  const liste=q?tous.filter(x=>vitCle(x.o.name).includes(q)):tous;
  const gauche=vitEl('div','vit-gauche'),droite=vitEl('aside','vit-fiche');corps.append(gauche,droite);corps.className='vit-corps vit-a-grille';
  const rech=vitEl('label','vit-recherche-zone'),s=vitEl('input','vit-recherche');s.type='search';s.value=vitrine.cherche[cle]||'';
