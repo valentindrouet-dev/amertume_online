@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.531","d":"2026-12-03","t":"Coût des talents au coin de leur bulle"},
 {"v":"1.530","d":"2026-12-03","t":"Coffre de groupe au dessin de l’inventaire"},
 {"v":"1.529","d":"2026-12-03","t":"Barre d’action : caracs espacées"},
 {"v":"1.528","d":"2026-12-03","t":"Barre d’action : retouches"},

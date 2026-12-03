@@ -5391,9 +5391,11 @@ body>header>nav.tabs:has(button.on[data-page]:hover) .envoi-onglet,body>header>n
 /* v1.526 : les deux lignes espacées, la pastille de valeur ne mord plus sur le rond d'en dessous. */
 .bulle .bulle-tests .tests-ronds{display:grid;grid-template-columns:repeat(4,auto);gap:18px 10px;justify-content:center;margin-top:6px;padding-bottom:8px}
 
-/* v1.526 : dans la bulle d'un talent, son coût en PA ou PM, en petit, au coin supérieur gauche du nom. */
-.talent-detail .talent-tete .talent-bulle-nom .cout-points{align-self:flex-start;top:-1px;gap:2px}
-.talent-detail .talent-tete .talent-bulle-nom .cout-points .pt{width:9px;height:9px}
+/* v1.531 : dans la bulle d'un talent (et d'une action), son coût en PA ou PM sur le coin supérieur gauche de la bulle, à cheval sur le bord,
+   comme la Marque d'une amélioration sur le coin opposé : l'icône centrée 4 px en dedans du coin ; plusieurs points vont vers la droite. */
+.bulle .talent-detail:has(.talent-bulle-nom>.cout-points){position:relative;overflow:visible}
+.bulle .talent-detail .talent-bulle-nom>.cout-points{position:absolute;top:calc(4px - 12px);left:calc(4px - 12px);margin:0;gap:2px;z-index:3;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.bulle .talent-detail .talent-bulle-nom>.cout-points .pt{width:24px;height:24px}
 /* v1.527 : un bouton retiré de la barre ; le rond qu'on glisse vers elle suit le pointeur. */
 .barre-actions button.btn-action.hors-barre{display:none!important}
 .fantome-barre{position:fixed;z-index:10000;pointer-events:none;opacity:.92;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));margin:0;padding:0;border:0;inset:auto;
