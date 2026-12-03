@@ -201,7 +201,9 @@ function couleurDeclencheur(cle,opts){const d=declencheurGemme(cle);if(!d)return
  return r.couleur}
 // Un même déclencheur, pour un même aventurier, ne joue qu'une fois par geste : les crans d'un état, les dés d'un coup.
 const gemmesCeGeste=new Set(),gemmesCetteAction=new Set();
-function deGemme(a,cle,opts={}){if(!a||!a.hero||typeof spectateur==='function'&&spectateur())return null;const d=declencheurGemme(cle);if(!d)return null;
+/* v1.520 — Chez un joueur, les déclencheurs de ses propres aventuriers comptent : ses gestes ne se jouent que sur son appareil, et
+   seuls les aventuriers du MJ gagnaient des sphères (« Valentin 11, Dragon 0 »). Le suivi et les richesses voyagent avec l'aventurier. */
+function deGemme(a,cle,opts={}){if(!a||!a.hero||(typeof spectateur==='function'&&spectateur()&&!(typeof aMoi==='function'&&aMoi(a))))return null;const d=declencheurGemme(cle);if(!d)return null;
  const R=reglesGemmes(),r=R.declencheurs[cle];if(!r.actif&&!opts.manuel)return null;
  const combat=opts.phase?opts.phase==='combat':typeof enCombat==='function'&&enCombat();
  if(!opts.manuel&&d.phase==='combat'&&!combat)return null;if(!opts.manuel&&d.phase==='hors'&&combat)return null;

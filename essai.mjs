@@ -308,6 +308,12 @@ try{
      place(tk*1.6);o.pres=cibleCharge(h)===actors.indexOf(e);place(tk*(distanceMouvement(h,items())+6));o.loin=cibleCharge(h)===null||cibleCharge(h)!==actors.indexOf(e)}
     finally{vusPourMouvement=vp;e.x=g.x;e.y=g.y;if(g.hc)e.horsCarte=g.hc;e.vu=g.vu;e.hidden=g.hid;CHEMINS_CHARGE.clear();render()}return o});
    dit(r.absent||(r.pres&&r.loin),'Charge : hors de vue, à portée de mouvement oui, trop loin non',JSON.stringify(r))}
+  // v1.520 : chez un joueur, les déclencheurs de sphères de son aventurier comptent ; ceux d'un autre aventurier, non.
+  {const r=await p.evaluate(()=>{if(typeof deGemme!=='function')return {absent:true};const hs=actors.filter(x=>x&&x.hero);if(hs.length<2)return {absent:true};const cle=Object.keys(reglesGemmes().declencheurs)[0];
+    const sp=spectateur,am=aMoi,g=hs.map(h=>({r:structuredClone(h.richesses||{}),s:structuredClone(h.gemmesSuivi||{})})),o={};
+    try{spectateur=()=>true;aMoi=x=>x===hs[0];o.mien=!!deGemme(hs[0],cle,{manuel:true});o.autre=deGemme(hs[1],cle,{manuel:true})===null}
+    finally{spectateur=sp;aMoi=am;hs.slice(0,2).forEach((h,k)=>{h.richesses=g[k].r;h.gemmesSuivi=g[k].s});render()}return o});
+   dit(r.absent||(r.mien&&r.autre),'Sphères : chez un joueur, son aventurier compte, pas celui d’un autre',JSON.stringify(r))}
   // v1.519 : hors combat, un aventurier n'est plus « Actif » : son arbre se modifie ; en combat, il l'est.
   {const r=await p.evaluate(()=>{const a=actors.find(x=>x.hero&&!x.horsCarte);if(!a||typeof figeEnCombat!=='function')return {absent:true};const g={m:mode,v:view,act:a.actif},o={};
     try{mode='exploration';a.actif=true;render();o.leve=a.actif!==true;view='player';o.libre=!figeEnCombat(a)}finally{mode=g.m;view=g.v;if(g.act===undefined)delete a.actif;else a.actif=g.act;render()}return o});
