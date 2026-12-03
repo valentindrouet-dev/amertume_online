@@ -189,6 +189,8 @@ function etatVivant(){const out={actors:{}};
     voyaient « Début / Fin du combat » en boucle, chaque début changeait le numéro de combat (pas refusés, PM remis). Chaque onglet
     du MJ signe ce qu'il écrit (« dev »), avec l'état du combat (« ec ») : une autre table MJ l'adopte au lieu de le contredire. */
  if(estMJ()){out.fogReset.dev=APPAREIL_MJ;out.fogReset.ec=mode+'|'+round+'|'+(typeof numeroCombat!=='undefined'?numeroCombat:0)}
+ // v1.545 : le dernier ping du MJ, pour toute la table.
+ if(estMJ()&&typeof pingMJ!=='undefined'&&pingMJ)out.fogReset.pg=pingMJ;
  // La version du MJ voyage : un joueur resté sur une plus ancienne recharge sa page.
  if(typeof IMG_V==='string'&&typeof estMJ==='function'&&estMJ())out.fogReset.v=IMG_V;
  // Les onglets ouverts aux joueurs voyagent avec la table : cochés dans les Paramètres, ils s'ouvrent aussitôt, sans attendre une publication.
@@ -322,6 +324,8 @@ function appliquerSalleSeule(d,complet){if(!d)return;const docAvantIci=docPreced
  try{
   // Ce que le joueur connaissait avant ce document : le bandeau d'un nouveau tour, ou d'un combat qui a recommencé, s'en déduit.
   const avantIci={connu:modeConnu,mode,round,cb:typeof numeroCombat!=='undefined'?numeroCombat:0};
+  // v1.545 : un ping du MJ, reçu.
+  if(d.fogReset&&d.fogReset.pg&&typeof pingsRecus==='function')try{pingsRecus(d.fogReset.pg)}catch(e){}
   const cb=d.fogReset&&Number.isFinite(d.fogReset.cb)?d.fogReset.cb:null;
   // Un joueur prend le numéro du combat du MJ ; le MJ qui revient à la table reprend le sien là où il en était.
   if(cb!==null&&typeof numeroCombat!=='undefined'&&(!estMJ()||cb>numeroCombat))numeroCombat=cb;
@@ -1118,6 +1122,8 @@ function annonceVerrouBuild(){if(performance.now()-verrouAnnonce<1500)return;ver
 CHAMPS_VIVANTS.push('talentsLibres');CHAMPS_ACTEUR_MJ.push('talentsLibres');
 // v1.527 : la barre d'action arrangée par son joueur — places, boutons retirés, passifs et objets ajoutés — voyage avec l'aventurier.
 CHAMPS_VIVANTS.push('barre');
+// v1.545 : le ping d'un joueur, posé sur son aventurier.
+CHAMPS_VIVANTS.push('ping');
 // v1.388 : la zone gratuite du départ voyage avec le combattant : une page rechargée ne la rend pas.
 CHAMPS_VIVANTS.push('origineTour');
 // v1.479 : « baremeMarques » voyage avec l'aventurier — sans lui, chaque poste le rembourserait de nouveau.

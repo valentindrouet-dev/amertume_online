@@ -4613,3 +4613,33 @@ const combatEntame=()=>round>1||actors.some(a=>!a.horsCarte&&pointsUses(a,'actio
 $('map-murs-auto-effacer').onclick=()=>{const m=mapDraft;if(!m||!matiereDe(m).some(p=>p.auto))return;pushUndo();m.matiere=matiereDe(m).filter(p=>!p.auto);
  renderCanvas();saveMaps();if(m.id===currentMapId)render()};
 {const rc=renderCanvas;renderCanvas=function(...x){const r=rc.apply(this,x);try{const m=mapDraft;$('map-murs-auto-effacer').hidden=!(m&&matiereDe(m).some(p=>p.auto))}catch(e){}return r}}
+
+/* ---------- v1.545 — Deux raccourcis sur la carte de la table ----------
+   Maj + clic sur le décor : un ping scintillant, vu de toute la table, à la couleur de la classe de l'aventurier du joueur (le MJ : or).
+   Celui d'un joueur voyage sur son aventurier (« ping »), celui du MJ dans le document de la table (fogReset.pg, live.js).
+   Cmd + clic sur le décor, au MJ : le combattant sélectionné va là, sur-le-champ — sans PM, sans talent, sans piège ni opportunité ;
+   un adversaire qui paraît ainsi sous les yeux de la troupe se révèle, et le combat peut commencer. Sur un socle, les gestes restent. */
+const COULEUR_PING_MJ='#c79a3b';
+function pingSur(x,y,couleur){const couche=$('floaters');if(!couche||!Number.isFinite(x)||!Number.isFinite(y))return;
+ const p=document.createElement('span');p.className='ping-carte';p.style.left=x+'%';p.style.top=y+'%';p.style.setProperty('--ping',couleur||COULEUR_PING_MJ);
+ for(let k=0;k<3;k++){const r=document.createElement('i');r.style.animationDelay=(k*.35)+'s';p.append(r)}
+ couche.append(p);setTimeout(()=>p.remove(),2600)}
+const couleurPingDe=h=>(h&&typeof teinteClasse==='function'&&teinteClasse(h.classe))||(h&&typeof actorTint==='function'&&actorTint(h))||COULEUR_PING_MJ;
+let pingMJ=null,pingsVus=new Map(),pingsPrets=false;
+function lancePing(q){const mj=view==='mj';
+ if(mj){pingMJ={x:+q.x.toFixed(2),y:+q.y.toFixed(2),id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now()};pingsVus.set('mj',pingMJ.id);pingSur(q.x,q.y,COULEUR_PING_MJ);scheduleSave();return}
+ const s=actors[selected],h=s&&s.hero&&(typeof aMoi!=='function'||aMoi(s)||typeof monUid==='undefined'||!monUid)?s:actors.find(a=>a&&a.hero&&typeof aMoi==='function'&&aMoi(a));if(!h)return;
+ h.ping={x:+q.x.toFixed(2),y:+q.y.toFixed(2),id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now()};pingsVus.set(h.id,h.ping.id);pingSur(q.x,q.y,couleurPingDe(h));scheduleSave()}
+// Les pings des autres : un nouveau, récent, se montre une fois ; ceux déjà là au chargement ne se rejouent pas.
+function pingsRecus(pg){const neufs=[];actors.forEach(a=>{const p=a&&a.hero&&a.ping;if(!p||typeof p.id!=='string')return;if(pingsVus.get(a.id)!==p.id){pingsVus.set(a.id,p.id);neufs.push([p,couleurPingDe(a)])}});
+ if(pg&&typeof pg.id==='string'&&pingsVus.get('mj')!==pg.id){pingsVus.set('mj',pg.id);neufs.push([pg,COULEUR_PING_MJ])}
+ if(!pingsPrets){pingsPrets=true;return}
+ neufs.forEach(([p,c])=>{if(!(Math.abs(Date.now()-(Number(p.t)||0))<15000))return;pingSur(Number(p.x),Number(p.y),c)})}
+{const r0=render;render=function(...x){const r=r0.apply(this,x);try{pingsRecus(null)}catch(e){}return r}}
+function teleporte(q){if(view!=='mj')return;const a=actors[selected];if(!a||a.horsCarte)return;
+ a.x=Math.max(4,Math.min(96,q.x));a.y=Math.max(5,Math.min(95,q.y));render();scheduleSave()}
+$('map').addEventListener('pointerdown',e=>{if(e.button!==0||e.altKey||/\bpage-/.test(document.body.className))return;
+ if(e.target.closest&&e.target.closest('.token, #map-doors, #map-fenetres, #map-coffres, #map-pieges'))return;
+ if((typeof placementEnCours!=='undefined'&&placementEnCours)||(typeof choixCourse!=='undefined'&&choixCourse))return;
+ const ping=e.shiftKey&&!e.metaKey&&!e.ctrlKey,tele=(e.metaKey||e.ctrlKey)&&!e.shiftKey&&view==='mj';if(!ping&&!tele)return;
+ e.preventDefault();e.stopImmediatePropagation();const q=mapPct(e);if(ping)lancePing(q);else teleporte(q)},{capture:true});

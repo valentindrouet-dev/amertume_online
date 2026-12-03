@@ -315,6 +315,13 @@ try{
      degatsOpportunite(e,[h]);o.ethere=e.hp===40&&J.children.length===n0;setState(e,'Éthéré',false);delete e.opportunitesSubies;degatsOpportunite(e,[h]);o.autre=e.hp<40}
     finally{mode=g.m;h.dmg=g.dmg;e.hp=g.hp;e.max=g.max;e.x=g.x;e.y=g.y;if(g.os)e.opportunitesSubies=g.os;else delete e.opportunitesSubies;setState(e,'Éthéré',false);render()}return o});
    dit(r.absent||(r.ethere&&r.autre),'Éthéré : pas de dégâts d’opportunité, ni au journal',JSON.stringify(r))}
+  // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
+  {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
+    const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;
+     teleporte({x:61,y:42});o.tele=Math.abs(h.x-61)<.01&&Math.abs(h.y-42)<.01;
+     const autre=actors.find(x=>x.hero&&x!==h);if(autre){pingsPrets=true;const n1=n();autre.ping={x:30,y:30,id:'essai-'+Date.now(),t:Date.now()};pingsRecus(null);pingsRecus(null);o.recu=n()===n1+1;delete autre.ping}else o.recu=true}
+    finally{h.x=g.x;h.y=g.y;selected=sel;pingMJ=null;render()}return o});
+   dit(r.absent||(r.ping&&r.tele&&r.recu),'Ping (Maj + clic) et téléportation du MJ (Cmd + clic)',JSON.stringify(r))}
   // v1.544 : la Radiance et l'Armure s'écrivent sur la jauge ; la fin du combat les retire.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));if(!h||typeof partsPV!=='function')return {absent:true};const g={m:mode,rad:h.radiance,arm:h.armure,max:h.max,hp:h.hp},o={};
     try{h.armure=3;const html=segmentsPV(partsPV({hp:5,max:10,armure:3,radiance:2}));o.valeurs=/pv-arm-val">3</.test(html)&&/pv-rad-val">2</.test(html);

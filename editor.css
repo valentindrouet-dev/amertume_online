@@ -5435,3 +5435,9 @@ body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.u-
 .equilibrage :is(.eq-facile,.eq-cote.eq-facile){background:#dff0da}.equilibrage :is(.eq-juste,.eq-cote.eq-moyenne){background:#f6ebc8}
 .equilibrage .eq-cote.eq-difficile{background:#f3d9b8}.equilibrage :is(.eq-dur,.eq-cote.eq-mortelle){background:#f8d9d4}.equilibrage .eq-cote{font-weight:700}
 .equilibrage .eq-ligne select{width:auto;max-width:44%;flex:0 1 auto}
+/* v1.545 — Le ping (Maj + clic sur la carte) : trois anneaux à la couleur de la classe, qui s'élargissent et scintillent, 2,5 s. */
+#floaters .ping-carte{position:absolute;width:0;height:0;pointer-events:none;z-index:8}
+#floaters .ping-carte>i{position:absolute;left:0;top:0;width:calc(var(--token,48px) * 1.6);height:calc(var(--token,48px) * 1.6);margin:calc(var(--token,48px) * -.8) 0 0 calc(var(--token,48px) * -.8);border-radius:50%;
+ border:4px solid var(--ping);box-shadow:0 0 10px 2px var(--ping),inset 0 0 8px 1px var(--ping);opacity:0;animation:ping-onde 1.6s ease-out 1 forwards}
+@keyframes ping-onde{0%{transform:scale(.15);opacity:0}15%{opacity:1}60%{opacity:.85;filter:brightness(1.4)}100%{transform:scale(1.15);opacity:0}}
+@media(prefers-reduced-motion:reduce){#floaters .ping-carte>i{animation:ping-fixe 2.4s linear 1 forwards}@keyframes ping-fixe{0%,80%{opacity:.9;transform:scale(.8)}100%{opacity:0}}}

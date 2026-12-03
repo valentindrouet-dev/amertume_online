@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.545","d":"2026-12-03","t":"Ping et téléportation du MJ"},
 {"v":"1.544","d":"2026-12-03","t":"Radiance et Armure sur la jauge"},
 {"v":"1.543","d":"2026-12-03","t":"Éthéré sans poussée physique"},
 {"v":"1.542","d":"2026-12-03","t":"Éthéré sans opportunité, fenêtre de bâtiment fixe"},
