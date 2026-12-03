@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.517","d":"2026-12-03","t":"Charge par les portes"},
 {"v":"1.516","d":"2026-12-02","t":"Neutres et Charge plus loin"},
 {"v":"1.515","d":"2026-12-02","t":"Charge : la sélection d’abord"},
 {"v":"1.514","d":"2026-12-02","t":"Charge sans ligne de vue"},

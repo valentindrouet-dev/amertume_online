@@ -308,6 +308,15 @@ try{
      place(tk*1.6);o.pres=cibleCharge(h)===actors.indexOf(e);place(tk*(distanceMouvement(h,items())+6));o.loin=cibleCharge(h)===null||cibleCharge(h)!==actors.indexOf(e)}
     finally{vusPourMouvement=vp;e.x=g.x;e.y=g.y;if(g.hc)e.horsCarte=g.hc;e.vu=g.vu;e.hidden=g.hid;CHEMINS_CHARGE.clear();render()}return o});
    dit(r.absent||(r.pres&&r.loin),'Charge : hors de vue, à portée de mouvement oui, trop loin non',JSON.stringify(r))}
+  // v1.517 : Charge hors de vue par une porte de la largeur d'un socle : le chemin passe, la course arrive au contact de l'autre côté du mur.
+  {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&alive(x)&&!x.pnj);if(!h||!e||typeof activeObstacles!=='function')return {absent:true};
+    const g={hx:h.x,hy:h.y,ex:e.x,ey:e.y,hc:e.horsCarte,vu:e.vu,hid:e.hidden},ao=activeObstacles,s=mapSize(),tk=tokenPx(),o={};
+    try{delete e.horsCarte;e.vu=true;e.hidden=false;const gh=tk/s.height*100,ep=1.2;
+     const mur=[{contours:[[[50-ep/2,0],[50+ep/2,0],[50+ep/2,50-gh/2],[50-ep/2,50-gh/2]]]},{contours:[[[50-ep/2,50+gh/2],[50+ep/2,50+gh/2],[50+ep/2,100],[50-ep/2,100]]]}];
+     activeObstacles=()=>mur;h.x=38;h.y=38;e.x=60;e.y=38;CHEMINS_CHARGE.clear();render();o.vue=vusPourMouvement(h,false).includes(actors.indexOf(e));o.charge=cibleCharge(h)===actors.indexOf(e);
+     if(o.charge){rapprocher(h,e,porteeCharge(h));o.contact=contactsDe(h).includes(e);o.cote=h.x>50}}
+    finally{activeObstacles=ao;h.x=g.hx;h.y=g.hy;e.x=g.ex;e.y=g.ey;if(g.hc)e.horsCarte=g.hc;e.vu=g.vu;e.hidden=g.hid;CHEMINS_CHARGE.clear();render()}return o});
+   dit(r.absent||(!r.vue&&r.charge&&r.contact&&r.cote),'Charge hors de vue par une porte d’un socle de large',JSON.stringify(r))}
   // v1.515 : Charge — la cible désignée passe avant la plus proche, même derrière un autre socle ou dans l'obscurité, s'il n'y a pas de mur.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e0=actors.find(x=>!x.hero&&alive(x)&&!x.pnj);if(!h||!e0||typeof designeeEnVue!=='function')return {absent:true};
     const clone={...structuredClone(e0),id:'essai-charge-2',numero:99,pnj:true,alignementJeu:'neutre'};actors.push(clone);const en=[e0,clone];
