@@ -284,7 +284,7 @@ body.ui-refonte.journal-translucide main.layout #journal li.j-entry:not(.ton):no
 /* ---------- v1.422 — Phase 3 : la fiche Aventurier (#arbres), ses six onglets. Même habillage, palette resserrée :
    ivoire F5F0E5, parchemin E9DEC8, sable D8CBB2, bronze A58A5D, brun 514333, charbon 29251F, vert 608354, or C79A3B.
    Trois surfaces : l'intérieur ivoire uni (le cadre garde son bord, plus de parchemin étiré), les panneaux parchemin, les cartes ivoire. ---------- */
-body.ui-refonte #arbres.fiche-aventurier{--f-ivoire:#F9F0E3;--f-parchemin:#F6E7D4;--f-sable:#D9BF96;--f-bronze:#B8935A;--f-brun:#514333;--f-charbon:#29251F;--f-vert:#608354;--f-or:#C79A3B;
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe){--f-ivoire:#F9F0E3;--f-parchemin:#F6E7D4;--f-sable:#D9BF96;--f-bronze:#B8935A;--f-brun:#514333;--f-charbon:#29251F;--f-vert:#608354;--f-or:#C79A3B;
  --panel:var(--f-ivoire);--panel-2:var(--f-parchemin);--line:var(--f-sable);--line-strong:var(--f-bronze);--ink:var(--f-charbon);--hover:#EFE6D3;
  border-image:var(--rf-cadre);background:none}
 /* En-tête : un filet le sépare des onglets ; les petits outils (modifier, dupliquer, supprimer, fermer) d'une même famille. */
@@ -303,12 +303,12 @@ body.ui-refonte #arbres.fiche-aventurier .arbres-onglets .vit-onglet.actif{backg
 /* Titres : la page (Killam 24), le panneau (Killam 19), la catégorie (13, capitales espacées), tous en brun, filets fins. */
 body.ui-refonte #arbres.fiche-aventurier :is(.fiche-titre,.fiche-tete-arbre){font-size:24px;color:var(--f-brun);text-shadow:none}
 body.ui-refonte #arbres.fiche-aventurier .inv-titre{font-size:20px;color:var(--f-brun)}
-body.ui-refonte #arbres.fiche-aventurier :is(.sac-ligne-titre,.nom-place,.bourse-nom,.vie-groupe h3){font-size:12px;letter-spacing:1.4px;color:var(--f-brun)}
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.sac-ligne-titre,.nom-place,.bourse-nom,.vie-groupe h3){font-size:12px;letter-spacing:1.4px;color:var(--f-brun)}
 body.ui-refonte #arbres.fiche-aventurier .inv-schema .nom-place{font-size:11px;letter-spacing:1px}
 body.ui-refonte #arbres.fiche-aventurier .vie-groupe h3{font-size:13px}
 /* Panneaux : parchemin, filet sable, rayon 4 — les mêmes dans tous les onglets. */
 body.ui-refonte #arbres.fiche-aventurier .hero-card.fiche-onglet{background:transparent;border:0;box-shadow:none;padding:4px 0 0}
-body.ui-refonte #arbres.fiche-aventurier :is(.hero-card.fiche-onglet :is(.cadre-chiffres,.cadre-comps,.talent-grille.a-cases),.inv-gauche,.inv-droite,.arbre-col-groupes,.arbres-detail,.especes-place,.spherier-cadre,.vie-lignes){
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.hero-card.fiche-onglet :is(.cadre-chiffres,.cadre-comps,.talent-grille.a-cases),.inv-gauche,.inv-droite,.arbre-col-groupes,.arbres-detail,.especes-place,.spherier-cadre,.vie-lignes){
  background:var(--f-parchemin);border:1px solid var(--f-sable);border-radius:4px;box-shadow:inset 0 1px 0 #ffffff66}
 /* Cartes (caractéristiques et compétences, un seul composant) : ivoire, filet sable, le nom en brun. */
 body.ui-refonte #arbres.fiche-aventurier .fiche-onglet .vignette{border:1px solid var(--f-sable);border-radius:4px;background:var(--f-ivoire);box-shadow:0 1px 0 #29251f14}
@@ -318,9 +318,9 @@ body.ui-refonte #arbres.fiche-aventurier .fiche-onglet :is(.vignette-desc,.vigne
 body.ui-refonte #arbres.fiche-aventurier .place>.vide{border-color:var(--f-bronze);border-radius:4px;background:#F5F0E599}
 body.ui-refonte #arbres.fiche-aventurier .place:hover>.vide{background:var(--f-ivoire);border-style:solid}
 body.ui-refonte #arbres.fiche-aventurier .place.survol>.vide{background:#6083542e;border:2px solid var(--f-vert)}
-body.ui-refonte #arbres.fiche-aventurier :is(.sac-carte,.place)>.gear-carre{border-radius:4px;box-shadow:0 1px 0 #29251f1f}
-body.ui-refonte #arbres.fiche-aventurier .sac-carte>.gear-carre:hover{outline:1px solid var(--f-bronze);outline-offset:1px}
-body.ui-refonte #arbres.fiche-aventurier .sac-ligne+.sac-ligne{border-top-color:var(--f-sable)}
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.sac-carte,.place)>.gear-carre{border-radius:4px;box-shadow:0 1px 0 #29251f1f}
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) .sac-carte>.gear-carre:hover{outline:1px solid var(--f-bronze);outline-offset:1px}
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) .sac-ligne+.sac-ligne{border-top-color:var(--f-sable)}
 body.ui-refonte #arbres.fiche-aventurier .bourse-corps{background:var(--f-ivoire);border:1px solid var(--f-sable);border-radius:4px}
 body.ui-refonte #arbres.fiche-aventurier .bourse-ajout{border-color:var(--f-bronze);background:var(--f-ivoire)}
 body.ui-refonte #arbres.fiche-aventurier .inv-plus{border-radius:var(--rf-rayon)}
@@ -334,7 +334,7 @@ body.ui-refonte #arbres.fiche-aventurier .vie-lignes>.vie-ligne b{font-variant-n
 body.ui-refonte #arbres.fiche-aventurier .arbres-fleche{border-color:transparent;border-image:var(--k-bouton);background:none;border-radius:10px;box-shadow:0 2px 6px #29251f40}
 /* v1.423 — Les supports dessinés des planches d'interface (img/ui/fiche-*.webp), en neuf zones. Le bord dessiné déborde sur la marge
    intérieure (border-image-width plus large que la bordure) : aucune boîte ne change de taille, rien ne bouge. */
-body.ui-refonte #arbres.fiche-aventurier :is(.hero-card.fiche-onglet :is(.cadre-chiffres,.cadre-comps,.talent-grille.a-cases),.inv-gauche,.inv-droite,.arbre-col-groupes,.arbres-detail,.especes-place,.spherier-cadre,.vie-lignes,.bourse-corps,.arbres-sans-metier){
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.hero-card.fiche-onglet :is(.cadre-chiffres,.cadre-comps,.talent-grille.a-cases),.inv-gauche,.inv-droite,.arbre-col-groupes,.arbres-detail,.especes-place,.spherier-cadre,.vie-lignes,.bourse-corps,.arbres-sans-metier){
  border:1px solid transparent;border-image:var(--k-carte);border-radius:10px;background:none;box-shadow:none}
 /* Le centre du panneau n'est pas étiré (il faisait des traînées sur les grands panneaux) : sa couleur moyenne, unie. */
 body.ui-refonte #arbres.fiche-aventurier .vie-lignes{padding:5px}
@@ -348,7 +348,7 @@ body.ui-refonte #arbres.fiche-aventurier .arbres-onglets .vit-onglet.actif::befo
 body.ui-refonte #arbres.fiche-aventurier .place>.vide{border-color:transparent;border-image:var(--k-vide);border-radius:10px;background:none}
 body.ui-refonte #arbres.fiche-aventurier .place:hover>.vide{background:none;filter:brightness(1.05)}
 body.ui-refonte #arbres.fiche-aventurier .place.survol>.vide{border-image:none;background:#6083542e;border:2px solid var(--f-vert)}
-body.ui-refonte #arbres.fiche-aventurier :is(.sac-carte,.place)>.gear-carre{border-color:transparent;border-image:var(--k-cadre);border-radius:9px;box-shadow:none}
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.sac-carte,.place)>.gear-carre{border-color:transparent;border-image:var(--k-cadre);border-radius:9px;box-shadow:none}
 /* Titres : le filet doré à losange de part et d'autre. */
 body.ui-refonte #arbres.fiche-aventurier :is(.fiche-titre,.fiche-tete-arbre,.inv-titre,.bourse-titre)::before,
 body.ui-refonte #arbres.fiche-aventurier :is(.fiche-titre,.fiche-tete-arbre,.inv-titre,.bourse-titre)::after{background:url(img/ui/kit-losange.webp) right center/10px no-repeat,linear-gradient(90deg,transparent,var(--k-filet)) left center/calc(100% - 14px) 1.5px no-repeat}
@@ -544,11 +544,11 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv .pv-necrose .p
 body.ui-refonte main.layout>.stack>.panel.journal-panel{padding-top:14px}
 /* v1.472 — Inventaire : chaque objet porte le bouton de sa rareté en entier, contour compris (planche 877) : gris commun, vert inhabituel,
    bleu rare, violet épique, orange légendaire. */
-body.ui-refonte #arbres.fiche-aventurier :is(.sac-carte,.place)>.gear-carre{border:0;border-image:none;border-radius:11%;box-shadow:none;background:url(img/ui/kit-objet-gris.webp) center/100% 100% no-repeat}
-body.ui-refonte #arbres.fiche-aventurier :is(.sac-carte,.place)>.gear-carre.r-inhabituel{background-image:url(img/ui/kit-objet-vert.webp)}
-body.ui-refonte #arbres.fiche-aventurier :is(.sac-carte,.place)>.gear-carre.r-rare{background-image:url(img/ui/kit-objet-bleu.webp)}
-body.ui-refonte #arbres.fiche-aventurier :is(.sac-carte,.place)>.gear-carre.r-mystique{background-image:url(img/ui/kit-objet-violet.webp)}
-body.ui-refonte #arbres.fiche-aventurier :is(.sac-carte,.place)>.gear-carre.r-epique{background-image:url(img/ui/kit-objet-orange.webp)}
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.sac-carte,.place)>.gear-carre{border:0;border-image:none;border-radius:11%;box-shadow:none;background:url(img/ui/kit-objet-gris.webp) center/100% 100% no-repeat}
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.sac-carte,.place)>.gear-carre.r-inhabituel{background-image:url(img/ui/kit-objet-vert.webp)}
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.sac-carte,.place)>.gear-carre.r-rare{background-image:url(img/ui/kit-objet-bleu.webp)}
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.sac-carte,.place)>.gear-carre.r-mystique{background-image:url(img/ui/kit-objet-violet.webp)}
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.sac-carte,.place)>.gear-carre.r-epique{background-image:url(img/ui/kit-objet-orange.webp)}
 /* v1.473 — Compteur de PV : en Killam, les chiffres s'impriment 2 px au-dessus du milieu de leur boîte (encre 0 à 16 sur 20) et la barre « / »
    déborde de 3 px en haut et 5 en bas : les chiffres descendent de 2 px (le cœur ne bouge pas), la barre passe aux 3/4, relevée de 2 px, et
    rien n'est plus rogné par la boîte du texte. */
@@ -610,3 +610,8 @@ body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.ron
 /* v1.529 : la Vie et l'Endurance s'écartent des Dégâts vers le médaillon : un jour plus large, et égal, entre les trois icônes. */
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile.t-vie{translate:-16px 0}
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile.t-endu{translate:-8px 0}
+
+/* v1.530 — Le coffre de groupe au dessin de l'inventaire de l'aventurier : ses cadres, ses rangées, ses carrés sans nom (règles partagées ci-dessus). */
+#coffre-groupe .cg-inv.corps-sac.inv-fenetre{display:block;height:auto;max-height:52vh;overflow:auto;margin:0;padding:2px}
+#coffre-groupe .cg-panneau.inv-droite{overflow:visible}
+#coffre-groupe .cg-inv .sac{background:none;border:0;padding:0;border-radius:0}

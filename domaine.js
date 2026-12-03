@@ -1084,8 +1084,8 @@ function boutonCoffre(prix,faire){const b=document.createElement('button');b.typ
  const ok=coffreVue().or>=prix;b.disabled=!ok;b.title=ok?'':'Il manque '+(prix-coffreVue().or)+' or dans le coffre de groupe.';b.onclick=e=>{e.preventDefault();e.stopPropagation();if(ok)faire()};return b}
 /* v1.345 — Au dessin de la vitrine des bâtiments : le titre et son logo, des onglets en Killam, deux panneaux, des cases.
    À gauche, les onglets du coffre ; à droite, celui de l'aventurier, son jeton et son nom. */
-const coffreGroupeDialog=dialog('coffre-groupe','Coffre de Groupe','<div class="cg-cadre"><section class="cg-coffre"><div class="cg-onglets vit-onglets" id="cg-onglets"></div><div class="cg-panneau"><div class="cg-or" id="cg-or-coffre"></div><div class="dom-articles cg-grille" id="cg-coffre"></div></div></section>'
- +'<section class="cg-sac"><div class="cg-onglets vit-onglets"><h3 class="cg-qui vit-onglet actif" id="cg-qui"></h3></div><div class="cg-panneau"><div class="cg-or" id="cg-or-sac"></div><div class="dom-articles cg-grille" id="cg-sac"></div></div></section></div>');
+const coffreGroupeDialog=dialog('coffre-groupe','Coffre de Groupe','<div class="cg-cadre"><section class="cg-coffre"><div class="cg-onglets vit-onglets" id="cg-onglets"></div><div class="cg-panneau inv-droite"><div class="cg-or" id="cg-or-coffre"></div><div class="cg-inv corps-sac inv-fenetre" id="cg-coffre"></div></div></section>'
+ +'<section class="cg-sac"><div class="cg-onglets vit-onglets"><h3 class="cg-qui vit-onglet actif" id="cg-qui"></h3></div><div class="cg-panneau inv-droite"><div class="cg-or" id="cg-or-sac"></div><div class="cg-inv corps-sac inv-fenetre" id="cg-sac"></div></div></section></div>');
 {const h=coffreGroupeDialog.querySelector('h2');h.classList.add('vit-titre','cg-titre');
  const ic=document.createElementNS('http://www.w3.org/2000/svg','svg');ic.setAttribute('viewBox','0 0 24 24');ic.setAttribute('aria-hidden','true');
  ic.innerHTML='<path d="M3.5 11h17v8.5h-17zM3.5 11V9a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4v2M10.5 11v3h3v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>';
@@ -1114,9 +1114,15 @@ function acheterOnglet(a,parCoffre){const c=coffreVue();if(!agitPour(a)||c.ongle
 function ligneOrCoffre(n,txt,max,faire){const l=document.createElement('div');l.className='cg-ligne-or';l.append(ligneOr(n,null));
  const i=document.createElement('input');i.type='number';i.min='1';i.max=String(Math.max(1,max));i.value=String(Math.min(Math.max(1,max),10));i.disabled=max<1;
  const b=document.createElement('button');b.type='button';b.textContent=txt;b.disabled=max<1;b.onclick=()=>faire(i.value);l.append(i,b);return l}
-function carreCoffre(o,n,titre,faire){const p=carreInventaire(o,n);p.classList.add('a-cliquer');p.setAttribute('role','button');p.tabIndex=0;p.setAttribute('aria-label',titre);
+// v1.530 : au dessin de l'inventaire de l'aventurier — le carré seul, au support de sa rareté, sans nom dessous (sa bulle le dit).
+function carreCoffre(o,n,titre,faire){const p=carreInventaire(o,n);p.classList.remove('petit');p.classList.add('a-cliquer');p.setAttribute('role','button');p.tabIndex=0;p.setAttribute('aria-label',titre);
  p.onclick=e=>{e.preventDefault();faire(e.shiftKey)};p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();faire(e.shiftKey)}};
- const w=document.createElement('div');w.className='cat-carte dom-article';const nom=document.createElement('span');nom.className='nom-carte';nom.textContent=o.name;w.append(p,nom);return w}
+ const w=document.createElement('div');w.className='sac-carte';w.append(p);return w}
+// Les rangées du sac, comme l'inventaire : Armes, Équipements, Objets, Trésors, Restes, Ressources, chacune par rareté croissante.
+function sacCoffre(box,comptes,titre,faire){const sac=document.createElement('div');sac.className='sac gear-grille';const rang=o=>{const i=RARETES.findIndex(([k])=>k===rareteDe(o));return i<0?RARETES.length:i};
+ const lignes=CATEGORIES_SAC.map(([k,nom,f])=>{const l=document.createElement('div');l.className='sac-ligne sac-'+k;const t=document.createElement('span');t.className='sac-ligne-titre';t.textContent=nom;l.append(t);return [f,l]});
+ [...comptes].map(([id,n])=>[objetDe(id),n]).filter(([o])=>o).sort(([x],[y])=>rang(x)-rang(y)).forEach(([o,n])=>{const l=(lignes.find(([f])=>f(o))||lignes[2])[1];l.append(carreCoffre(o,n,titre(o),tous=>faire(o,tous)))});
+ lignes.forEach(([,l])=>{if(l.childElementCount>1)sac.append(l)});if(!sac.childElementCount){const v=document.createElement('span');v.className='muted';v.textContent='Vide.';sac.append(v)}box.replaceChildren(sac)}
 function dessineCoffreGroupe(){const a=actors.find(x=>x&&x.id===coffreGroupeDe);if(!a){coffreGroupeDialog.close();return}
  const c=coffreVue();if(coffreGroupeOnglet>=c.onglets)coffreGroupeOnglet=0;const tab=coffreGroupeOnglet,t=c.tabs[tab]||[];
  // Les onglets : ceux qu'on a, puis le suivant, à acheter.
@@ -1130,12 +1136,12 @@ function dessineCoffreGroupe(){const a=actors.find(x=>x&&x.id===coffreGroupeDe);
    const p2=document.createElement('button');p2.type='button';p2.textContent='Payer avec le coffre';p2.disabled=c.or<prix;p2.onclick=()=>acheterOnglet(a,true);l.append(p1,p2);og.append(l)}}
  const places=document.createElement('span');places.className='cg-places';places.textContent=placesOnglet(t)+' / '+COFFRE_PLACES;og.append(places);
  $('cg-or-coffre').replaceChildren(ligneOrCoffre(c.or,'Retirer',c.or,v=>orAuCoffre(a,v,-1)));
- const gc=$('cg-coffre');gc.replaceChildren();const comptes=new Map();t.forEach(id=>comptes.set(id,(comptes.get(id)||0)+1));
- comptes.forEach((n,id)=>{const o=objetDe(id);if(o)gc.append(carreCoffre(o,n,'Reprendre '+o.name,tous=>prendreAuCoffre(a,id,tous)))});
+ const comptes=new Map();t.forEach(id=>comptes.set(id,(comptes.get(id)||0)+1));
+ sacCoffre($('cg-coffre'),comptes,o=>'Reprendre '+o.name,(o,tous)=>prendreAuCoffre(a,o.id,tous));
  $('cg-qui').replaceChildren(jetonRond(a.image,a.name,'mini'),document.createTextNode(a.name));
  $('cg-or-sac').replaceChildren(ligneOrCoffre(orDe(a),'Déposer',orDe(a),v=>orAuCoffre(a,v,1)));
- const gs=$('cg-sac');gs.replaceChildren();const sac=new Map();(a.inventaire||[]).forEach(id=>sac.set(id,(sac.get(id)||0)+1));
- sac.forEach((n,id)=>{const o=objetDe(id);if(o)gs.append(carreCoffre(o,n,'Ranger '+o.name,tous=>deposerAuCoffre(a,o,tous)))})}
+ const sac=new Map();(a.inventaire||[]).forEach(id=>sac.set(id,(sac.get(id)||0)+1));
+ sacCoffre($('cg-sac'),sac,o=>'Ranger '+o.name,(o,tous)=>deposerAuCoffre(a,o,tous))}
 coffreGroupeDialog.addEventListener('close',()=>{clearInterval(coffreGroupeMinuterie);coffreGroupeDe=null});
 
 /* ---------- v1.019 — La vitrine des bâtiments ----------
