@@ -4847,7 +4847,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
  assert.equal(x.descriptionEtat(o,'Gardé'),'Sous la garde de Brann.');
  assert.equal(x.descriptionEtat(o,'Ciblage'),'','sans effet en jeu, rien à dire');
  assert.ok(src.includes("function bulleEtat(ancre,o,etat){")&&src.includes("function jetonsCibles(a,liste){")&&src.includes("des=null,cout=false,palier=0,points=true,cibles=null,ams=true}={}){")
-  &&src.includes("points:{pa:1,pm:0},a,cibles:typeof ciblesAttaque==='function'?ciblesAttaque(a,at.range==='distance'?'distance':'contact'):null})});")
+  &&src.includes("points:{pa:1,pm:0},a,cibles:typeof ciblesAttaque==='function'?ciblesAttaque(a,at.range==='distance'?'distance':'contact'):null,entete:")
   &&src.includes("points:t.cout||false,cibles:t.cibles?t.cibles():null,")&&page.includes("cibles:()=>ciblesDuGeste(a,code.cle,params,talent),")
   &&page.includes("points:t.cout||false,cibles:t.cibles()})};")
   &&feuille.includes(".bulle-cibles{position:absolute;")&&feuille.includes(".jeton-cible.adverse{border-color:#c2604f;"),'les jetons des cibles sur les bulles');
@@ -6519,7 +6519,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("const somme=l.filter(x=>
 assert.ok(fs.readFileSync('index.html','utf8').includes("const [x,y]=poserHorsDesSocles(px(a.x,a.y),soclesOccupes(a,size,ignorer,false,false),polys,r);"),'v1.335');
 /* v1.336 — Lancer de Dagues : la portée forcée d'un coup ne survit pas à ce coup ; la dague ne part que si le lancer part. Dés de tête sur deux lignes au-delà de 4. */
 {const ix=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8');assert.ok(ix.includes("porteeForcee=lanceAuContact?{id:a.id,range:'contact'}:null;")&&ix.includes("apres:({partis}={})=>{if(partis)lancees.forEach(o=>{if(Math.random()<.5){")
- &&ed.includes("if(n>4){des.classList.add('deux-lignes');"),'v1.336');}
+ &&ed.includes("if(n>6){des.classList.add('deux-lignes');"),'v1.336 (v1.526 : au-delà de 6)');}
 /* v1.337 — Mécaniste : Pistolet à Rivet, Diagnostic, Armure Prototype et leurs améliorations ; retours à la ligne des cartes d'amélioration. */
 {const C8=require('./combat.js'),ix=fs.readFileSync('index.html','utf8');assert.ok(['pistoletrivet','pistoletfoudre','pistoletrecharge','diagnostic','diagnosticdeux','diagnosticfoudre','armureprototype','armureprotodegats','armureprotosoin'].every(k=>C8.TALENTS_CODES[k])
  &&C8.TALENTS_CODES.armureprotosoin.pour==='armureprototype'&&ix.includes("function ditAnalyse(o){")&&ix.includes(" const dit=ditAnalyse(o);")&&ix.includes("function pistoletRivet(a,p,talent){")

@@ -5179,7 +5179,7 @@ body.ui-refonte .portrait-actif .pa-focus{display:block}
 .arbres-cols:has(.arbre-roue.arbre-frise){flex-direction:column;flex-wrap:nowrap;align-items:stretch}
 .arbres-cols:has(.arbre-roue.arbre-frise)>.arbre-col{flex:none;min-width:0;width:auto}
 /* v1.451 : PV pleins contre la Nécrose — la jonction est droite, pas arrondie au milieu de la jauge. */
-:is(.lifebar,#pv-layer .pv,#hpbar):has(>.pv-necrose.jointe)>:is(i,.lifebar-fill,#hpfill){border-top-left-radius:0!important;border-bottom-left-radius:0!important}
+:is(.lifebar,#pv-layer .pv,#hpbar):has(>.pv-necrose.jointe)>:is(i,.lifebar-fill,#hpfill){border-top-right-radius:0!important;border-bottom-right-radius:0!important}
 /* v1.451 : hors habillage, pas de Dégâts ni de DEF dans la barre sombre. */
 body:not(.ui-refonte) .portrait-actif>.pa-chiffres{display:none}
 /* v1.451, v1.454 : au survol d'une attaque, au-dessus de chaque combattant qu'elle viserait, une flèche qui monte et descend — à la couleur du
@@ -5387,5 +5387,10 @@ body>header>nav.tabs:has(button.on[data-page]:hover) .envoi-onglet,body>header>n
 @keyframes bulle-flotte{from{transform:translate(-50%,calc(-100% - 3px))}to{transform:translate(-50%,-100%)}}
 #pv-layer .debut-boutons:hover,#pv-layer .debut-marque.bulle-reaction:hover{animation-play-state:paused}
 /* v1.521 — La bulle du bouton « Tests » : les huit compétences en ronds, sur deux rangées de quatre. */
-.bulle .bulle-tests{--teinte:#4f7fb5}
-.bulle .bulle-tests .tests-ronds{display:grid;grid-template-columns:repeat(4,auto);gap:8px 10px;justify-content:center;margin-top:6px}
+.bulle .bulle-tests{--teinte:#3f7bc0}
+/* v1.526 : les deux lignes espacées, la pastille de valeur ne mord plus sur le rond d'en dessous. */
+.bulle .bulle-tests .tests-ronds{display:grid;grid-template-columns:repeat(4,auto);gap:18px 10px;justify-content:center;margin-top:6px;padding-bottom:8px}
+
+/* v1.526 : dans la bulle d'un talent, son coût en PA ou PM, en petit, au coin supérieur gauche du nom. */
+.talent-detail .talent-tete .talent-bulle-nom .cout-points{align-self:flex-start;top:-1px;gap:2px}
+.talent-detail .talent-tete .talent-bulle-nom .cout-points .pt{width:9px;height:9px}

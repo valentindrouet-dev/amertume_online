@@ -1134,7 +1134,7 @@ function texteRage(n){const p=document.createElement('p');p.className='palier-ef
  const cle=(mot,...autres)=>{const b=document.createElement('b');b.className='mot-cle';b.textContent=mot;b.style.color=[mot,...autres].map(couleur).find(Boolean)||'var(--accent)';return b};
  const x=document.createElement('b');x.textContent='+ '+n;p.append(x,' ');const ic=iconeDegats();if(ic)p.append(ic,' ');else p.append('dégâts ');
  p.append('aux ',cle('Attaques','Attaque'),' ',cle('au contact','contact','Contact'),'.');return p}
-function bulleAction(b,{nom,dit='',riche='',note='',des=null,lignes=null,points=null,a=null,cibles=null,objet=null,descr=''}){const d=document.createElement('div');d.className='talent-detail large bulle-action'+(boutonGrise(b)?' grisee':'');
+function bulleAction(b,{nom,dit='',riche='',note='',des=null,lignes=null,points=null,a=null,cibles=null,objet=null,descr='',entete=null}){const d=document.createElement('div');d.className='talent-detail large bulle-action'+(boutonGrise(b)?' grisee':'');
  const fond=getComputedStyle(b).getPropertyValue('--fond').trim();if(fond)d.style.setProperty('--teinte',fond);
  {const tb=getComputedStyle(b).getPropertyValue('--teinte-bulle').trim();if(tb)d.style.setProperty('--teinte',tb)}
  const tete=document.createElement('p');tete.className='talent-bulle-nom';const n=document.createElement('b');n.textContent=nom;tete.append(n);d.append(tete);
@@ -1151,8 +1151,19 @@ function bulleAction(b,{nom,dit='',riche='',note='',des=null,lignes=null,points=
  if(riche){const p=document.createElement('p');p.className='palier-effet';texteEnrichi(p,riche,null,a);d.append(p)}
  else if(dit){const p=document.createElement('p');p.className='palier-effet';p.textContent=dit;d.append(p)}
  if(note&&note!==dit){const p=document.createElement('p');p.className='muted';p.textContent=note;d.append(p)}
+ // v1.526 : « entete » — l'en-tête d'un talent (l'Attaque) : l'icône à gauche, le nom et « Action » dessous, les dés à droite, puis le trait.
+ if(entete)enteteCommeTalent(d,entete.logo,entete.sous);
  {const j=jetonsCibles(a,cibles);if(j)d.prepend(j)}
  horsContact(d,a);return ouvrirBulle(b,d,'bulle-talent')}
+function enteteCommeTalent(d,logo,sous){const nomP=d.querySelector(':scope>.talent-bulle-nom');if(!nomP)return;
+ const T=document.createElement('div');T.className='talent-tete';const ico=document.createElement('span');ico.className='talent-ico';if(logo)ico.append(logo);
+ const ti=document.createElement('div');ti.className='talent-titres';const so=document.createElement('p');so.className='talent-sous';so.textContent=sous||'';
+ const des=nomP.querySelector('.bulle-des');if(des){des.remove();nomP.classList.remove('avec-des')}
+ nomP.replaceWith(T);ti.append(nomP,so);T.append(ico,ti);
+ if(des){const v=document.createElement('div');v.className='talent-valeur';v.append(des);deuxLignesDes(des);T.append(v)}
+ const trait=document.createElement('div');trait.className='talent-trait';T.after(trait)}
+// v1.526 : les dés d'un coup (états compris) restent sur une ligne jusqu'à 6 icônes ; au-delà, deux lignes équilibrées.
+function deuxLignesDes(des){const pips=des&&des.querySelector('.pips'),n=pips?pips.children.length:0;if(n>6){des.classList.add('deux-lignes');pips.style.setProperty('--par-ligne',String(Math.ceil(n/2)))}}
 // Le logo de l'arme en main droite : un bouton de talent sans icône prend celui-là.
 // Les logos d'une attaque : ceux de ses armes ; à mains nues, celui que le MJ a choisi pour l'Attaque sans arme.
 function logosDeAttaque(at){const l=at&&Array.isArray(at.logos)?at.logos:[];return l.length?l:at&&at.mainsNues&&typeof catalog!=='undefined'&&catalog.logoAttaqueBase?[catalog.logoAttaqueBase]:[]}
@@ -1240,7 +1251,7 @@ function renderAttackChoices(){const boite=$('attack-choices');if(!boite)return;
   if(typeof surbrillanceCibles==='function'&&typeof ciblesAttaque==='function')surbrillanceCibles(b,()=>ciblesAttaque(a,at.range==='distance'?'distance':'contact'));
   // Sa bulle, celle d'un talent : le nom, les dés et le bonus de dégâts, rien de plus.
   surveille(b,()=>{const ap=antiApercu(a,typeof ciblesAttaque==='function'?ciblesAttaque(a,at.range==='distance'?'distance':'contact'):[]);
-   return bulleAction(b,{nom:libelle,des:voit?desEtBonus(ajouteDes(desAttaque(a,at.dice),ap.dice),bonusDe(at)+(at.useOwnDamage!==false?ap.bonus:0),at.useOwnDamage!==false,false):null,lignes:voit?[...lignesAttaque(a),...ap.lignes]:null,descr:texteAttaque(at),points:{pa:1,pm:0},a,cibles:typeof ciblesAttaque==='function'?ciblesAttaque(a,at.range==='distance'?'distance':'contact'):null})});
+   return bulleAction(b,{nom:libelle,des:voit?desEtBonus(ajouteDes(desAttaque(a,at.dice),ap.dice),bonusDe(at)+(at.useOwnDamage!==false?ap.bonus:0),at.useOwnDamage!==false,false):null,lignes:voit?[...lignesAttaque(a),...ap.lignes]:null,descr:texteAttaque(at),points:{pa:1,pm:0},a,cibles:typeof ciblesAttaque==='function'?ciblesAttaque(a,at.range==='distance'?'distance':'contact'):null,entete:{logo:(l=>l?logoAttaque(l,'talent-ico-img'):Object.assign(document.createElement('span'),{className:'glyphe',textContent:at.range==='distance'?'🏹':'⚔'}))(logosDeAttaque(at)[0]),sous:'Action'}})});
   /* Le bouton n'arme plus l'attaque : il la porte. On retient laquelle est partie —
      les dés affichés la suivent — puis le coup part aussitôt. */
   b.onclick=()=>{if(estInerte(b))return;a.activeAttack=i;
@@ -9541,8 +9552,8 @@ function enteteTalent(d,t,o={}){const nomP=d.querySelector(':scope>.talent-bulle
  // v1.103 : plus d'états à droite, seulement les dés d'un coup.
  const etats=[];
  if(des||etats.length){const v=document.createElement('div');v.className='talent-valeur';if(des)v.append(des);
-  // v1.336 : plus de 4 dés, ils passent sur deux lignes équilibrées, pour ne pas mordre sur le nom.
-  {const pips=des&&des.querySelector('.pips'),n=pips?pips.children.length:0;if(n>4){des.classList.add('deux-lignes');pips.style.setProperty('--par-ligne',String(Math.ceil(n/2)))}}
+  // v1.336 : trop de dés passent sur deux lignes équilibrées, pour ne pas mordre sur le nom (v1.526 : au-delà de 6).
+  deuxLignesDes(des);
   etats.forEach(e=>{const im=typeof imageEtat==='function'?imageEtat(e):null,s=document.createElement('span');s.className='talent-etat';s.title=e;
    if(im&&im.tagName==='IMG'){im.alt='';s.append(im)}else{s.textContent=e;s.style.color=TEINTE_ETAT_MOT[e]||''}v.append(s)});
   tete.append(v)}

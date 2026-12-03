@@ -468,8 +468,8 @@ try{
   {const r=await p.evaluate(()=>{const o={},J=document.getElementById('journal');log('Essai et Poison. 💀',{ton:'attaque',toujours:true});const li=J.lastElementChild;
     o.largeur=li.getBoundingClientRect().width>J.clientWidth*.9;o.crane=!li.textContent.includes('💀');const ic=li.querySelector('.etat-texte');
     if(ic){ic.dispatchEvent(new PointerEvent('pointerover',{bubbles:true}));const B=document.querySelector('.bulle');o.bulle=!!B&&/Poison/.test(B.textContent);ic.dispatchEvent(new PointerEvent('pointerout',{bubbles:true}));fermerBulle()}else o.bulle=false;li.remove();
-    const s=partsPV({hp:10,max:20,necrose:4,armure:2});o.pv=s.nec.l===0&&s.debut===s.nec.w&&Math.abs(s.arm.l-(s.debut+s.vert))<.02;return o});
-   dit(r.largeur&&r.crane&&r.bulle&&r.pv,'journal (v1.468) : lignes sur toute la largeur, sans vignette, pas de tête de mort, bulle d’un état au survol ; PV (v1.525) : Nécrose à gauche, Armure au bout des PV',JSON.stringify(r))}
+    const s=partsPV({hp:10,max:20,necrose:4,armure:2});o.pv=Math.abs(s.nec.l+s.nec.w-100)<.02&&s.arm.l===s.vert&&s.arm.l+s.arm.w<=s.nec.l;return o});
+   dit(r.largeur&&r.crane&&r.bulle&&r.pv,'journal (v1.468) : lignes sur toute la largeur, sans vignette, pas de tête de mort, bulle d’un état au survol ; PV (v1.526) : Armure au bout des PV, Nécrose au bout de la jauge',JSON.stringify(r))}
   // v1.466 : Dégâts et DEF de la barre d'action écrits de la même façon — même police, taille, graisse et contour (plus d'écu dessiné à part).
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();const P=document.querySelector('.map-panel>.barre-actions .pa-chiffres');if(!P)return {absent:true};
     const a=P.querySelector('.t-dmg strong'),b=P.querySelector('.t-def strong'),st=e=>{const c=getComputedStyle(e);return [c.fontFamily,c.fontSize,c.fontWeight,c.webkitTextStrokeWidth,c.color].join('|')};

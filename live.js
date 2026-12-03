@@ -1104,8 +1104,9 @@ CHAMPS_VIVANTS.push('statsVie');
 // v1.519 : hors combat, l'arbre — talents et Bonus — est rendu, sans attendre le repos ; ceux restés figés depuis un ancien combat aussi.
 {const r0=render;render=function(...x){try{if(!enCombat()&&!(typeof spectateur==='function'&&spectateur())){let n=0;actors.forEach(a=>{if(a&&a.hero&&a.actif===true){a.actif=false;n++}});if(n&&typeof scheduleSave==='function')scheduleSave()}}catch(e){}return r0.apply(this,x)}}
 {const reposerSansActif=reposer;reposer=function(a){const r=reposerSansActif.apply(this,arguments);if(a&&a.actif===true)a.actif=false;return r}}
-{const figeSansActif=figeEnCombat;figeEnCombat=function(a){const f=figeSansActif.apply(this,arguments)||(view!=='mj'&&!!a&&a.hero===true&&a.actif===true);
- if(f&&typeof annonceVerrouBuild==='function')annonceVerrouBuild();return f}}
+// v1.526 : hors combat, l'état Actif ne fige plus rien (il attend d'être levé par le MJ), et l'annonce ne paraît qu'en combat.
+{const figeSansActif=figeEnCombat;figeEnCombat=function(a){const f=figeSansActif.apply(this,arguments)||(view!=='mj'&&enCombat()&&!!a&&a.hero===true&&a.actif===true);
+ if(f&&enCombat()&&typeof annonceVerrouBuild==='function')annonceVerrouBuild();return f}}
 let verrouAnnonce=0;
 function annonceVerrouBuild(){if(performance.now()-verrouAnnonce<1500)return;verrouAnnonce=performance.now();
  const hote=document.querySelector('dialog[open]')||document.body,el=document.createElement('div');el.className='annonce-flottante annonce-info';el.setAttribute('role','status');
