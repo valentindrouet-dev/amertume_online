@@ -308,6 +308,12 @@ try{
      place(tk*1.6);o.pres=cibleCharge(h)===actors.indexOf(e);place(tk*(distanceMouvement(h,items())+6));o.loin=cibleCharge(h)===null||cibleCharge(h)!==actors.indexOf(e)}
     finally{vusPourMouvement=vp;e.x=g.x;e.y=g.y;if(g.hc)e.horsCarte=g.hc;e.vu=g.vu;e.hidden=g.hid;CHEMINS_CHARGE.clear();render()}return o});
    dit(r.absent||(r.pres&&r.loin),'Charge : hors de vue, à portée de mouvement oui, trop loin non',JSON.stringify(r))}
+  // v1.539 : Toucher Glacial — un effet de talent d'adversaire, au paramètre « des » (1 à 6).
+  {const r=await p.evaluate(()=>{const c=typeof TALENTS_CODES!=='undefined'&&TALENTS_CODES.toucherglacial;if(!c)return {absent:true};const e=actors.find(x=>!x.hero),t0=e&&e.talents;
+    catalog.talents.push({id:'essai-tg',name:'Toucher Glacial',type:'pass',effet:'toucherglacial',params:{des:3}});let porte=false,des=0;
+    try{if(e){e.talents=[...(e.talents||[]),'essai-tg'];porte=porteTalent(e,'toucherglacial');des=Number(paramsTalentDe(e,'toucherglacial').des)}}finally{if(e)e.talents=t0;catalog.talents=catalog.talents.filter(t=>t.id!=='essai-tg')}
+    return {ok:c.monstre===true&&c.type==='pass'&&/2d6 Gel/.test(c.phrase({des:2}))&&/1d6 Gel/.test(c.phrase({})),porte,des}});
+   dit(r.absent===undefined&&r.ok&&r.porte&&r.des===3,'Toucher Glacial : talent d’adversaire, x d6 Gel',JSON.stringify(r))}
   // v1.538 : Laboratoire — une recette à la Une passe en tête ; les pièces en boutons d'inventaire.
   {const r=await p.evaluate(()=>{if(typeof triUne!=='function')return {absent:true};const l=[{name:'Bêta'},{name:'Alpha'},{name:'Gamma',aLaUne:true}].sort(triUne).map(x=>x.name).join(',');
     const o=(catalog.items||[]).find(x=>x&&x.category==='potion'),b=o?vitBouton(o):null;return {l,bouton:!!b&&!!b.querySelector('.gear-carre')}});
