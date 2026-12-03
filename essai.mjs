@@ -308,6 +308,15 @@ try{
      place(tk*1.6);o.pres=cibleCharge(h)===actors.indexOf(e);place(tk*(distanceMouvement(h,items())+6));o.loin=cibleCharge(h)===null||cibleCharge(h)!==actors.indexOf(e)}
     finally{vusPourMouvement=vp;e.x=g.x;e.y=g.y;if(g.hc)e.horsCarte=g.hc;e.vu=g.vu;e.hidden=g.hid;CHEMINS_CHARGE.clear();render()}return o});
    dit(r.absent||(r.pres&&r.loin),'Charge : hors de vue, à portée de mouvement oui, trop loin non',JSON.stringify(r))}
+  // v1.537 : un Éthéré traverse un mur pendant son geste, un autre s'y arrête ; l'opportunité ne le blesse jamais ; Élixir : jusqu'au repos court.
+  {const r=await p.evaluate(()=>{const e=actors.find(x=>!x.hero&&alive(x)),h=actors.find(x=>x.hero&&alive(x)),s=mapSize();if(!e||!h||!s.width||typeof estEthere!=='function')return {absent:true};
+    const g={x:e.x,y:e.y,st:JSON.stringify(e.states)},ob=obstaclesDuPas,o={};
+    try{const mx=s.width*(e.x+10)/100;obstaclesDuPas=()=>[{contours:[[[mx-3,0],[mx+3,0],[mx+3,s.height],[mx-3,s.height]]]}];
+     moveActor(e,e.x+20,e.y);o.arrete=e.x<g.x+10;e.x=g.x;e.y=g.y;setState(e,'Éthéré',true);moveActor(e,e.x+20,e.y);o.traverse=e.x>g.x+10;
+     permetEthere(e);const av=e.hp;encaisse(e,3,h,' ⚠');o.opportunite=e.hp===av;
+     o.elixir=dureePerce({portee:'tout'})==='repos'&&dureePerce({portee:'arme'})==='combat'&&dureePerce({portee:'tout',duree:'combat'})==='combat'}
+    finally{obstaclesDuPas=ob;ethereOuvertSur=null;e.x=g.x;e.y=g.y;setState(e,'Éthéré',false);e.states=JSON.parse(g.st);render()}return o});
+   dit(r.absent||(r.arrete&&r.traverse&&r.opportunite&&r.elixir),'Éthéré : traverse les murs, jamais blessé par l’opportunité ; Élixir jusqu’au repos court',JSON.stringify(r))}
   // v1.536 : le banc d'équilibrage — un duel, une rencontre, joués par le moteur : des chiffres cohérents.
   {const r=await p.evaluate(()=>{if(typeof eqDuel!=='function')return {absent:true};const A={nom:'A',pool:[1,0,0,0,0,0,0,0],bonus:0,def:0,pv:10},B={nom:'B',pool:[1,0,0,0,0,0,0,0],bonus:0,def:2,pv:6};
     const d=eqDuel(A,B,3000),x=eqRencontre([A],[B],300),{h,m}=eqProfils();return {moy:d.moy,zero:d.zero,cote:x.cote,victoire:x.victoire,h:h.length,m:m.length}});

@@ -3630,7 +3630,7 @@ function revelePassages(a){const m=currentMap(),zones=m&&zonesDe(m),z=zoneDe(a);
    menuAuCentre(o.name,tombes.map(h=>[nomNum(h),()=>releverAvecPotion(a,o,h)]));return}
   case 'lancer':if(p.seuil==='oui'){menuAuCentre(o.name,[['Lancer',()=>lancerPotion(a,o,p)],['Tracer un seuil',()=>tracerSeuil(a,o)]]);return}lancerPotion(a,o,p);return;
   // v1.018 : percer les Intangibles jusqu'à la fin du prochain combat ; la lanterne agit portée ; soigner et purger.
-  case 'perceintangible':a.perceIntangible={portee:p.portee==='tout'?'tout':'arme',malus:Math.max(0,p.malus|0)};finPotion(a,o,a.perceIntangible.portee==='tout'?'ses coups et sorts blessent les Intangibles':'son arme blesse les Intangibles');return;
+  case 'perceintangible':a.perceIntangible={portee:p.portee==='tout'?'tout':'arme',malus:Math.max(0,p.malus|0),duree:dureePerce(p)};finPotion(a,o,a.perceIntangible.portee==='tout'?'ses coups et sorts blessent les Intangibles':'son arme blesse les Intangibles');return;
   case 'veille':log(o.name+' agit tant qu’elle est portée.',{local:true});return;
   case 'soinpurge':{const n=Math.max(1,p.quantite|0),jets=p.forme==='des'?Array.from({length:n},()=>d6()):[],gagne=applyHeal(a,jets.length?jets.reduce((s,v)=>s+v,0):n);
    if(jets.length&&typeof rollOnBoard==='function')rollOnBoard(jets.map(v=>[v,4]),a,a);if(gagne&&typeof floatNumber==='function')floatNumber(a,'+'+gagne,'gain');
@@ -3816,7 +3816,13 @@ const ethereOuvert=b=>!!ethereOuvertSur&&ethereOuvertSur.b===b&&Date.now()-ether
 {const sd=subitDegatsEtat;subitDegatsEtat=function(o,etat,...x){if(['Feu','Foudre','Gel'].includes(etat)&&estEthere(o))permetEthere(o);return sd(o,etat,...x)}}
 {const rb=rollOnBoard;rollOnBoard=function(lignes,from,to,...x){if(to&&estEthere(to)&&(lignes||[]).some(l=>(l&&l.dice||[]).some(([,c])=>c===3||c===5)))permetEthere(to);return rb(lignes,from,to,...x)}}
 // Le talent Hors d'atteinte : l'état Éthéré, tant qu'il le porte.
-{const r0=render;render=function(...x){try{actors.forEach(a=>{if(a&&!a.hero&&porteTalent(a,'horsatteinte')&&!hasState(a,'Éthéré'))setState(a,'Éthéré',true)})}catch(e){}return r0.apply(this,x)}}
+{const r0=render;render=function(...x){try{actors.forEach(a=>{if(a&&!a.hero&&(porteTalent(a,'horsatteinte')||porteTalent(a,'ethere'))&&!hasState(a,'Éthéré'))setState(a,'Éthéré',true)})}catch(e){}return r0.apply(this,x)}}
+// v1.537 : l'Élixir de seuil (« jusqu'au prochain repos court ») s'arrête au repos court.
+{const rp=reposer;reposer=function(a,...x){const r=rp(a,...x);if(a&&a.perceIntangible&&a.perceIntangible.duree==='repos')delete a.perceIntangible;return r}}
+/* v1.537 : un Éthéré traverse, pendant son geste, les zones et lignes de blocage, les portes et tous les socles, alliés comme
+   adversaires ; il ne finit pas dessus : le lâcher (settleActor) le repousse hors de la matière et des socles, comme tout le monde.
+   Une poussée (« heurte ») l'arrête comme un autre. */
+{const f=moveActor;moveActor=function(a,xp,yp,libre,ignorer,traverse,heurte,...x){return f(a,xp,yp,libre||(!heurte&&estEthere(a)),ignorer,traverse,heurte,...x)}}
 {const de0=descriptionEtat;descriptionEtat=function(o,etat){if(etat==='Tangible')return 'Les coups le blessent, même Intangible.';return de0(o,etat)}}
 // Les états d'un tour ou deux : un, ou plusieurs à la fois.
 const etatsBrefs=o=>[].concat((o&&o.sommeilBref)||[]).filter(b=>b&&typeof b.e==='string');
@@ -3882,12 +3888,13 @@ function replique(b,a){if(!enCombat()||!alive(b)||!alive(a)||b.horsCarte||a.hors
 {const f=encaisse;encaisse=function(a,n,de,...x){const src=de===undefined?auteurCoup:de;
  // v1.535 : un Éthéré ne perd rien d'un dégât physique — opportunité, épines, terrain, dés physiques lancés à part. Passent : un coup
  // déjà jugé (dés non physiques, Plasma), un dé bleu ou noir lancé à part, et les dégâts du Feu, de la Foudre et du Gel.
- if(Math.trunc(n)>0&&ethereProtege(a,src,false)&&!ethereOuvert(a)){if(typeof floatNumber==='function')floatNumber(a,'0','nul');return {perdu:0,blinde:false}}
+ // v1.537 : l'opportunité (marquée « ⚠ ») ne passe jamais, même juste après un coup non physique.
+ if(Math.trunc(n)>0&&ethereProtege(a,src,false)&&(!ethereOuvert(a)||x[0]===' ⚠')){if(typeof floatNumber==='function')floatNumber(a,'0','nul');return {perdu:0,blinde:false}}
  if(Math.trunc(n)>0&&estIntangible(a)&&!jetPerce(a)&&!percePour(a,src,false)){if(typeof floatNumber==='function')floatNumber(a,'0','nul');return {perdu:0,blinde:false}}
  return f(a,n,de,...x)}}
 // La fin du combat : les coups percés, les états brefs, les seuils de sel s'en vont.
 {const bm=basculerMode;basculerMode=function(neuf,...x){const fin=mode==='combat'&&neuf!=='combat';const r=bm(neuf,...x);
- if(fin){actors.forEach(a=>{if(!a)return;delete a.perceIntangible;etatsBrefs(a).forEach(b=>setState(a,b.e,false));delete a.sommeilBref});
+ if(fin){actors.forEach(a=>{if(!a)return;if(!(a.perceIntangible&&a.perceIntangible.duree==='repos'))delete a.perceIntangible;etatsBrefs(a).forEach(b=>setState(a,b.e,false));delete a.sommeilBref});
   const m=currentMap();if(m&&m.seuilsSel){delete m.seuilsSel;renderDangers()}}return r}}
 /* Le seuil de Sel bleu : deux clics, ses deux bouts, chacun à 3 m au plus du lanceur. Il se dessine sur la carte, en bleu. */
 const PORTEE_SEUIL=3;
