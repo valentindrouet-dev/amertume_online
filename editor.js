@@ -10317,6 +10317,8 @@ function ficheOnglet(a){const c=heroCard(a,actors.indexOf(a));c.classList.add('f
   [['analyser','reveal','🔍'],['repos','repos','⛺'],['crier','crier','📢'],['tests','tests-comp','🎲'],['fouiller','fouiller','🔦'],['crocheter','crocheter','🗝'],['echanger','echanger','🤝'],['armes','changer-armes','🗡']].forEach(([k,id,sym])=>{
    const nom=k==='tests'?'Tests de Compétence':noms[k]||k,ic=k==='tests'&&typeof logoCompetence==='function'?logoCompetence(skillNames.indexOf('Savoir')):null,c=centreAction(k,sym);
    const carte=talentCarte({name:nom,type:'act'},ic||(typeof c==='string'?Object.assign(document.createElement('span'),{className:'glyphe',textContent:c}):c)),pill=carte.firstChild;
+   // v1.528 : le support de la barre — Tests en Action (bleu), Analyser au bleu de Savoir, les autres en beige.
+   pill.classList.remove('t-act');if(k==='tests')pill.classList.add('t-act');else if(k==='analyser')pill.classList.add('u-savoir');
    pill.dataset.barreCle='#'+id;pill.setAttribute('aria-label',nom);const dit=actionSpeciale(k).texte||'';
    surveille(pill,()=>bulleAction(pill,{nom,riche:dit}));g.append(carte)});
   bu.append(tu,g0);livre.append(bu)}
@@ -10984,16 +10986,22 @@ function deposeDansBarre(cle,x,y){const a=actors[selected],B=document.querySelec
  if(c.tagName==='BUTTON'){const k2=cleBouton(c);if(k2!==cle){const prises=new Set(Object.values(P).filter(Number.isInteger));let libre=-1;for(let s=0;s<T;s++)if(s!==vers&&!prises.has(s)){libre=s;break}
   if(libre>=0)P[k2]=libre;else delete P[k2]}}
  P[cle]=vers;a.barre=P;render();scheduleSave();return true}
+// v1.528 : ce qu'on glisse a la forme d'un bouton de la barre — un carré au support de son genre, son icône au milieu.
+function fantomeBarre(cle,src){const f=document.createElement('span');f.className='fantome-barre';f.setAttribute('popover','manual');
+ const t=cle.startsWith('t:')?talent(cle.slice(2)):null,g=t?(({act:'action',abon:'bonus',mvt:'mouvement',reac:'reaction',pass:'passif',mait:'maitrise'})[t.type]||'action'):cle==='#tests-comp'?'action':cle==='#reveal'?'savoir':'autre';
+ f.dataset.genre=g;const im=src&&src.querySelector('img');if(im){const c=im.cloneNode(true);c.removeAttribute('style');f.append(c)}else{const gl=src&&src.querySelector('.glyphe');f.append(gl?gl.cloneNode(true):'')}return f}
 const objetPourBarre=o=>!!o&&!['weapon','armor','ammo','treasure','ressource','restes','herbe','cle'].includes(o.category);
 // La clé de barre de ce qu'on tire : un rond marqué (fiche), un talent de l'arbre que l'aventurier possède.
 function cleTiree(el){if(!el||!el.closest)return '';const m=el.closest('[data-barre-cle]');if(m)return m.dataset.barreCle;
  const n=el.closest('#arbres .arbre-noeud[data-id]'),q=arbresActeur;return n&&q&&(q.talents||[]).includes(n.dataset.id)?'t:'+n.dataset.id:''}
 document.addEventListener('pointerdown',e=>{if(e.button!==0)return;const cle=cleTiree(e.target);if(!cle)return;const src=e.target.closest('[data-barre-cle],.arbre-noeud');
  const x0=e.clientX,y0=e.clientY;let fant=null;
- const bouge=ev=>{if(!fant){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<8)return;fermerBulle();const r=src.getBoundingClientRect();
-   fant=src.cloneNode(true);fant.classList.add('fantome-barre');Object.assign(fant.style,{width:r.width+'px',height:r.height+'px'});(arbresDialog.open?arbresDialog:document.body).append(fant)}
+ const bouge=ev=>{if(!fant){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<8)return;fermerBulle();fant=fantomeBarre(cle,src);
+   // v1.528 : le rond suit dans la couche du dessus (au-dessus de la fenêtre), et la fenêtre s'efface : la barre sort de l'ombre.
+   if(typeof fant.showPopover==='function'){document.body.append(fant);try{fant.showPopover()}catch(x){}}else(arbresDialog.open?arbresDialog:document.body).append(fant);
+   if(arbresDialog.open)arbresDialog.classList.add('glisse-barre')}
   fant.style.left=(ev.clientX-fant.offsetWidth/2)+'px';fant.style.top=(ev.clientY-fant.offsetHeight/2)+'px'};
- const fin=ev=>{removeEventListener('pointermove',bouge);removeEventListener('pointerup',fin);removeEventListener('pointercancel',fin);if(!fant)return;fant.remove();
+ const fin=ev=>{removeEventListener('pointermove',bouge);removeEventListener('pointerup',fin);removeEventListener('pointercancel',fin);if(!fant)return;fant.remove();arbresDialog.classList.remove('glisse-barre');
   const avale=x=>{x.stopPropagation();x.preventDefault()};addEventListener('click',avale,true);setTimeout(()=>removeEventListener('click',avale,true),0);
   if(ev.type==='pointerup')deposeDansBarre(cle,ev.clientX,ev.clientY)};
  addEventListener('pointermove',bouge);addEventListener('pointerup',fin);addEventListener('pointercancel',fin)});

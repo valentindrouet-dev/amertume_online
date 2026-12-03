@@ -5396,4 +5396,21 @@ body>header>nav.tabs:has(button.on[data-page]:hover) .envoi-onglet,body>header>n
 .talent-detail .talent-tete .talent-bulle-nom .cout-points .pt{width:9px;height:9px}
 /* v1.527 : un bouton retiré de la barre ; le rond qu'on glisse vers elle suit le pointeur. */
 .barre-actions button.btn-action.hors-barre{display:none!important}
-.fantome-barre{position:fixed;z-index:10000;pointer-events:none;opacity:.88;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));margin:0}
+.fantome-barre{position:fixed;z-index:10000;pointer-events:none;opacity:.92;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));margin:0;padding:0;border:0;inset:auto;
+ width:44px;height:44px;display:grid;place-items:center;border-radius:11%;background:url(img/ui/kit-btn-autre.webp) center/100% 100% no-repeat;overflow:visible}
+.fantome-barre>img{width:68%;height:68%;object-fit:contain}.fantome-barre>.glyphe{font-size:20px}
+.fantome-barre[data-genre=action]{background-image:url(img/ui/kit-btn-action.webp)}.fantome-barre[data-genre=maitrise]{background-image:url(img/ui/kit-btn-maitrise.webp)}
+.fantome-barre[data-genre=mouvement]{background-image:url(img/ui/kit-btn-mouvement.webp)}.fantome-barre[data-genre=reaction]{background-image:url(img/ui/kit-btn-reaction.webp)}
+.fantome-barre[data-genre=bonus]{background-image:url(img/ui/kit-btn-bonus.webp)}.fantome-barre[data-genre=passif]{background-image:url(img/ui/kit-btn-passif.webp)}.fantome-barre[data-genre=savoir]{background-image:url(img/ui/kit-btn-savoir.webp)}
+/* v1.528 : pendant qu'on glisse vers la barre, la fenêtre s'efface et son voile tombe : la barre sort de l'ombre. */
+dialog#arbres.glisse-barre{opacity:.35;transition:opacity .15s}dialog#arbres.glisse-barre::backdrop{background:transparent}
+/* v1.528 : sur l'onglet Caractéristiques, les Talents et les Talents utilitaires côte à côte, à la même hauteur. */
+.fiche-onglet .fiche-livre>.fiche-talents:not(.fiche-bonus):not(.fiche-utilitaires){grid-column:1;width:auto;justify-self:stretch}
+.fiche-onglet .fiche-livre>.fiche-utilitaires{grid-column:2;width:auto;justify-self:stretch}
+.fiche-onglet .fiche-livre>.fiche-talents:not(.fiche-bonus)>.talent-grille{flex:1}
+.fiche-onglet .fiche-utilitaires .talent-rang{flex-wrap:wrap;justify-content:center}
+body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.u-savoir:not(.bonus-rond){background-image:url(img/ui/kit-btn-savoir.webp)!important}
+
+.bulle .bulle-tests .tests-ronds .comp-rond{position:relative;overflow:visible}
+.bulle .bulle-tests .tests-ronds .comp-rond[data-nom-test]:hover::after{content:attr(data-nom-test);position:absolute;left:50%;bottom:calc(100% + 4px);translate:-50% 0;white-space:nowrap;
+ padding:3px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line-strong);box-shadow:0 3px 8px rgba(0,0,0,.25);font:700 12px/1.2 system-ui;color:var(--ink);z-index:5;pointer-events:none}
