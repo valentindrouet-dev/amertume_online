@@ -308,6 +308,12 @@ try{
      place(tk*1.6);o.pres=cibleCharge(h)===actors.indexOf(e);place(tk*(distanceMouvement(h,items())+6));o.loin=cibleCharge(h)===null||cibleCharge(h)!==actors.indexOf(e)}
     finally{vusPourMouvement=vp;e.x=g.x;e.y=g.y;if(g.hc)e.horsCarte=g.hc;e.vu=g.vu;e.hidden=g.hid;CHEMINS_CHARGE.clear();render()}return o});
    dit(r.absent||(r.pres&&r.loin),'Charge : hors de vue, à portée de mouvement oui, trop loin non',JSON.stringify(r))}
+  // v1.532 : les PV restent centrés dans la jauge de la barre d'action quand seule la barre se redessine (clic sur un socle).
+  {const r=await p.evaluate(async()=>{const i=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x));if(i<0||typeof portraitActif!=='function')return {absent:true};const sel=selected;selected=i;render();
+    await new Promise(ok=>setTimeout(ok,60));portraitActif(actors[i]);await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
+    const bar=document.querySelector('.map-panel>.barre-actions .portrait-actif .pa-pv .lifebar.pv-joueur');if(!bar){selected=sel;render();return {absent:true}}
+    const tx=bar.querySelector('.lifebar-text'),B=bar.getBoundingClientRect(),rg=document.createRange();rg.selectNodeContents(tx);const T=rg.getBoundingClientRect(),o={hp:actors[i].hp,max:actors[i].max,ecart:Math.round((T.left+T.right)/2-(B.left+B.right)/2)};selected=sel;render();return o});
+   dit(r.absent||r.hp!==r.max||Math.abs(r.ecart)<=4,'PV de la barre d’action centrés après un dessin de la barre seule',JSON.stringify(r))}
   // v1.527 : un bouton lâché hors de la barre la quitte ; un passif déposé sur une place y prend un bouton ; la fiche montre les talents utilitaires.
   {const r=await p.evaluate(async()=>{const i=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x));if(i<0||typeof deposeDansBarre!=='function')return {absent:true};const a=actors[i],sel=selected,b0=a.barre,t0=a.talents,o={};
     try{selected=i;a.barre={'#crier':-1};catalog.talents.push({id:'essai-barre-pass',name:'Passif d’essai',type:'pass',famille:'',effects:'Rien.'});a.talents=[...(a.talents||[]),'essai-barre-pass'];render();await new Promise(ok=>setTimeout(ok,60));
