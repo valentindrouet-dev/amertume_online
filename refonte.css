@@ -539,6 +539,10 @@ body.ui-refonte.vue-joueurs main.layout .map-panel>.mapbar{position:fixed;z-inde
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile.avec-icone strong{-webkit-text-stroke-width:3.5px}
 body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv .lifebar-text{font:900 20px/1 'Killam',system-ui;letter-spacing:0;color:#fff;-webkit-text-stroke:3.5px #1d1a16;paint-order:stroke fill;text-shadow:none}
 /* v1.526 : la valeur de la Nécrose dans la police des PV, en vert caca clair. */
+/* v1.544 : la Radiance (dorée) et l'Armure (argent bleuté) dans la police et le contour des PV. */
+body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv :is(.pv-radiance .pv-rad-val,.pv-armure .pv-arm-val){font:900 20px/1 'Killam',system-ui;letter-spacing:0;-webkit-text-stroke:3.5px #1d1a16;paint-order:stroke fill;text-shadow:none;translate:0 2px}
+body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv .pv-radiance .pv-rad-val{color:#f2c14e}
+body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv .pv-armure .pv-arm-val{color:#d6ecf7}
 body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv .pv-necrose .pv-nec-val{font:900 20px/1 'Killam',system-ui;letter-spacing:0;color:#bfc65e;-webkit-text-stroke:3.5px #1d1a16;paint-order:stroke fill;text-shadow:none;translate:0 2px}
 /* Sans titre, le journal descend sous le fleuron. */
 body.ui-refonte main.layout>.stack>.panel.journal-panel{padding-top:14px}

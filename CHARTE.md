@@ -258,6 +258,9 @@ Le texte d'un bouton est un **verbe court**, à l'infinitif ou à l'impératif, 
 | Nécrose | `.pv-necrose` | *v1.526* : à l'extrémité droite de la jauge (le bout des PV max qu'elle ôte), le vide des PV perdus avant elle ; aura vert sombre `#34410f`→`#4e5f19` traversée de taches `#9dbb3a99`/`#c2de5a77` et d'une lueur `#b6dc4a55`→`#c8ee5acc` qui fluctuent (2,8 s, comme un terrain dangereux) ; sa valeur dans la police des PV, en vert caca clair `#bfc65e` |
 | Armure | `.pv-armure` | bleu électrique `#4fd8ff`, reflet `#b8f2ff` |
 
+*v1.544* : les valeurs de la Radiance et de l'Armure s'écrivent sur leur part, dans la police et le contour des PV (comme la Nécrose) : la Radiance en or `#f2c14e`, l'Armure en argent bleuté `#d6ecf7`. Toutes deux tombent à la fin du combat.
+
+
 **Points d'Action et de Mouvement** (`.pt.action`, `.pt.mvt`) : toujours leur icône, `img/points/pa.webp` (bleu) et `img/points/pm.webp` (brun) ; dépensé, grisé.
 
 **Mouvement gelé** (`.gele`) : sous Gel, les points de Mouvement prennent le bleu du Gel `#8fd3f7`, cerclé de `#2f8fae`.

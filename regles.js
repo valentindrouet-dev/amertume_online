@@ -170,7 +170,7 @@ REGLES_SECTIONS.push(
   rgEl('div','rg-grille',
    // v1.099 : l'Armure avec son icône, celle de {armure}.
    (c=>{const h=c.querySelector('.rg-carte-titre'),ic=typeof iconeArmure==='function'?iconeArmure():null;if(h&&ic){ic.classList.add('rg-armure-ic');h.prepend(ic,' ')}return c})(rgCarte(RG.pass,'Armure',rgEl('p','','Des points pris après le Blindage et avant les PV. Tombe à la fin du combat, et au Soin du MJ, avec la Nécrose.'))),
-   rgCarte(RG.mait,'Radiance',rgEl('p','','Le surplus d’un soin radiant monte les PV max. Perdue à la Nécrose, au Poison et au repos.')))),
+   rgCarte(RG.mait,'Radiance',rgEl('p','','Le surplus d’un soin radiant monte les PV max. Perdue à la Nécrose, au Poison, au repos et à la fin du combat.')))),
  // 8. Les aventuriers.
  ()=>rgSection('aventuriers','Les aventuriers',RG.vert,'🧝','Un aventurier a sa VIE, son Endurance, ses Dégâts, ses PV et ses compétences.',
   rgCalcul('PV max','=','VIE','×','Endurance','+','PV de classe','+','bonus','−','Nécrose','+','Radiance'),

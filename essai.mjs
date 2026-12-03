@@ -315,6 +315,12 @@ try{
      degatsOpportunite(e,[h]);o.ethere=e.hp===40&&J.children.length===n0;setState(e,'Éthéré',false);delete e.opportunitesSubies;degatsOpportunite(e,[h]);o.autre=e.hp<40}
     finally{mode=g.m;h.dmg=g.dmg;e.hp=g.hp;e.max=g.max;e.x=g.x;e.y=g.y;if(g.os)e.opportunitesSubies=g.os;else delete e.opportunitesSubies;setState(e,'Éthéré',false);render()}return o});
    dit(r.absent||(r.ethere&&r.autre),'Éthéré : pas de dégâts d’opportunité, ni au journal',JSON.stringify(r))}
+  // v1.544 : la Radiance et l'Armure s'écrivent sur la jauge ; la fin du combat les retire.
+  {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));if(!h||typeof partsPV!=='function')return {absent:true};const g={m:mode,rad:h.radiance,arm:h.armure,max:h.max,hp:h.hp},o={};
+    try{h.armure=3;const html=segmentsPV(partsPV({hp:5,max:10,armure:3,radiance:2}));o.valeurs=/pv-arm-val">3</.test(html)&&/pv-rad-val">2</.test(html);
+     mode='combat';h.radiance=2;basculerMode('exploration');o.fin=!h.armure&&!h.radiance}
+    finally{mode=g.m;if(g.arm)h.armure=g.arm;else delete h.armure;if(g.rad)h.radiance=g.rad;else delete h.radiance;h.max=g.max;h.hp=g.hp;render()}return o});
+   dit(r.absent||(r.valeurs&&r.fin),'Radiance et Armure écrites sur la jauge, retirées à la fin du combat',JSON.stringify(r))}
   // v1.543 : un Éthéré n'est pas repoussé par une attaque ; un Cri de Guerre le repousse encore.
   {const r=await p.evaluate(()=>{const e=actors.find(x=>!x.hero&&alive(x)),h=actors.find(x=>x.hero&&alive(x)),s=mapSize();if(!e||!h||!s.width||typeof estEthere!=='function')return {absent:true};
     const g={x:e.x,y:e.y},o={};try{e.x=h.x+.5;e.y=h.y;setState(e,'Éthéré',true);o.attaque=repousser(e,h,false)===null&&e.x===h.x+.5;pousseeVocale++;try{o.cri=repousser(e,h,false)!==null}finally{pousseeVocale--}}

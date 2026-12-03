@@ -3392,7 +3392,10 @@ button.btn-talent.t-abon{--fond:#2a9d8f}
 .creation-fiche-classe .creation-token-espece{position:absolute;right:16px;bottom:16px;width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid var(--teinte);box-shadow:0 2px 6px #0003}
 .token-carte .token-vitrine{color:var(--muted);right:auto;left:14px}.token-carte .token-vitrine.on{color:#f2c14e}
 /* v0.965 : la valeur de Radiance, en noir, sur la part dorée de la barre. */
-:is(.lifebar,#hpbar) .pv-radiance .pv-rad-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#000;z-index:2}
+:is(.lifebar,#hpbar) .pv-radiance .pv-rad-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f2c14e;z-index:2}
+/* v1.544 : la valeur de l'Armure sur sa part, comme celle de la Radiance et de la Nécrose, dans la police des PV (placePV) ; dorée pour la Radiance, argent bleuté pour l'Armure. */
+:is(.lifebar,#hpbar) .pv-armure .pv-arm-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#d6ecf7;z-index:2;font:600 12px/1 system-ui}
+#pv-layer .pv .pv-arm-val{display:none}
 /* v0.966 : le chiffre de Radiance a la police, la taille et la graisse des PV de sa barre (CHARTE.md § Homogénéité). */
 .lifebar .pv-radiance .pv-rad-val{font:600 12px/1 system-ui}
 .actor .lifebar .pv-radiance .pv-rad-val{font:700 11px/1 system-ui}
