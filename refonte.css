@@ -318,7 +318,7 @@ body.ui-refonte #arbres.fiche-aventurier .fiche-onglet :is(.vignette-desc,.vigne
 body.ui-refonte #arbres.fiche-aventurier .place>.vide{border-color:var(--f-bronze);border-radius:4px;background:#F5F0E599}
 body.ui-refonte #arbres.fiche-aventurier .place:hover>.vide{background:var(--f-ivoire);border-style:solid}
 body.ui-refonte #arbres.fiche-aventurier .place.survol>.vide{background:#6083542e;border:2px solid var(--f-vert)}
-body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.sac-carte,.place)>.gear-carre{border-radius:4px;box-shadow:0 1px 0 #29251f1f}
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe,.vitrine.f-herboristerie) :is(.sac-carte,.place)>.gear-carre{border-radius:4px;box-shadow:0 1px 0 #29251f1f}
 body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) .sac-carte>.gear-carre:hover{outline:1px solid var(--f-bronze);outline-offset:1px}
 body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) .sac-ligne+.sac-ligne{border-top-color:var(--f-sable)}
 body.ui-refonte #arbres.fiche-aventurier .bourse-corps{background:var(--f-ivoire);border:1px solid var(--f-sable);border-radius:4px}
@@ -348,7 +348,7 @@ body.ui-refonte #arbres.fiche-aventurier .arbres-onglets .vit-onglet.actif::befo
 body.ui-refonte #arbres.fiche-aventurier .place>.vide{border-color:transparent;border-image:var(--k-vide);border-radius:10px;background:none}
 body.ui-refonte #arbres.fiche-aventurier .place:hover>.vide{background:none;filter:brightness(1.05)}
 body.ui-refonte #arbres.fiche-aventurier .place.survol>.vide{border-image:none;background:#6083542e;border:2px solid var(--f-vert)}
-body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.sac-carte,.place)>.gear-carre{border-color:transparent;border-image:var(--k-cadre);border-radius:9px;box-shadow:none}
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe,.vitrine.f-herboristerie) :is(.sac-carte,.place)>.gear-carre{border-color:transparent;border-image:var(--k-cadre);border-radius:9px;box-shadow:none}
 /* Titres : le filet doré à losange de part et d'autre. */
 body.ui-refonte #arbres.fiche-aventurier :is(.fiche-titre,.fiche-tete-arbre,.inv-titre,.bourse-titre)::before,
 body.ui-refonte #arbres.fiche-aventurier :is(.fiche-titre,.fiche-tete-arbre,.inv-titre,.bourse-titre)::after{background:url(img/ui/kit-losange.webp) right center/10px no-repeat,linear-gradient(90deg,transparent,var(--k-filet)) left center/calc(100% - 14px) 1.5px no-repeat}
@@ -544,11 +544,11 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv .pv-necrose .p
 body.ui-refonte main.layout>.stack>.panel.journal-panel{padding-top:14px}
 /* v1.472 — Inventaire : chaque objet porte le bouton de sa rareté en entier, contour compris (planche 877) : gris commun, vert inhabituel,
    bleu rare, violet épique, orange légendaire. */
-body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.sac-carte,.place)>.gear-carre{border:0;border-image:none;border-radius:11%;box-shadow:none;background:url(img/ui/kit-objet-gris.webp) center/100% 100% no-repeat}
-body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.sac-carte,.place)>.gear-carre.r-inhabituel{background-image:url(img/ui/kit-objet-vert.webp)}
-body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.sac-carte,.place)>.gear-carre.r-rare{background-image:url(img/ui/kit-objet-bleu.webp)}
-body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.sac-carte,.place)>.gear-carre.r-mystique{background-image:url(img/ui/kit-objet-violet.webp)}
-body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.sac-carte,.place)>.gear-carre.r-epique{background-image:url(img/ui/kit-objet-orange.webp)}
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe,.vitrine.f-herboristerie) :is(.sac-carte,.place)>.gear-carre{border:0;border-image:none;border-radius:11%;box-shadow:none;background:url(img/ui/kit-objet-gris.webp) center/100% 100% no-repeat}
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe,.vitrine.f-herboristerie) :is(.sac-carte,.place)>.gear-carre.r-inhabituel{background-image:url(img/ui/kit-objet-vert.webp)}
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe,.vitrine.f-herboristerie) :is(.sac-carte,.place)>.gear-carre.r-rare{background-image:url(img/ui/kit-objet-bleu.webp)}
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe,.vitrine.f-herboristerie) :is(.sac-carte,.place)>.gear-carre.r-mystique{background-image:url(img/ui/kit-objet-violet.webp)}
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe,.vitrine.f-herboristerie) :is(.sac-carte,.place)>.gear-carre.r-epique{background-image:url(img/ui/kit-objet-orange.webp)}
 /* v1.473 — Compteur de PV : en Killam, les chiffres s'impriment 2 px au-dessus du milieu de leur boîte (encre 0 à 16 sur 20) et la barre « / »
    déborde de 3 px en haut et 5 en bas : les chiffres descendent de 2 px (le cœur ne bouge pas), la barre passe aux 3/4, relevée de 2 px, et
    rien n'est plus rogné par la boîte du texte. */
@@ -616,3 +616,13 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-ti
 #coffre-groupe .cg-inv.corps-sac.inv-fenetre{display:block;height:auto;max-height:52vh;overflow:auto;margin:0;padding:2px}
 #coffre-groupe .cg-panneau.inv-droite{overflow:visible}
 #coffre-groupe .cg-inv .sac{background:none;border:0;padding:0;border-radius:0}
+/* v1.538 — Au Laboratoire, les pièces en boutons d'inventaire (règles partagées ci-dessus) : la case n'est plus une carte, seulement le bouton et son prix. */
+.vitrine.f-herboristerie .vit-case.vit-case-bouton{background:none;border-color:transparent;box-shadow:none;padding:4px;gap:4px;position:relative}
+.vitrine.f-herboristerie .vit-case.vit-case-bouton.choisie{border-color:var(--f-vert,#608354)}
+.vitrine.f-herboristerie .vit-case-bouton .vit-bouton>.gear-carre{width:64px;height:64px;min-width:64px;min-height:64px}
+.vitrine.f-herboristerie .vit-case-bouton .vit-bouton>.gear-carre .logo-equip{width:72%;height:72%}
+.vitrine.f-herboristerie :is(.vit-autre,.vit-recette,.vit-mini) .vit-bouton>.gear-carre{width:30px;height:30px;min-width:30px;min-height:30px;padding:0}
+.vitrine.f-herboristerie :is(.vit-autre,.vit-recette,.vit-mini) .vit-bouton>.gear-carre :is(.gear-bas,.pips,.pastille-ext){display:none}
+.vitrine.f-herboristerie .vit-une-marque{position:absolute;top:2px;right:6px;color:#c79a3b;font-size:16px;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.vitrine .vit-une{margin:6px 0;padding:4px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel);font:600 13px system-ui;color:var(--ink);cursor:pointer}
+.vitrine .vit-une.on{background:#f6ebc8;border-color:#c79a3b}

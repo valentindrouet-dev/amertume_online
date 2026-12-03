@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.538","d":"2026-12-03","t":"Laboratoire : boutons et recettes à la Une"},
 {"v":"1.537","d":"2026-12-03","t":"Éthéré traverse, Élixir jusqu’au repos"},
 {"v":"1.536","d":"2026-12-03","t":"Banc d’équilibrage"},
 {"v":"1.535","d":"2026-12-03","t":"État Éthéré"},

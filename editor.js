@@ -1009,6 +1009,8 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
   {const h=normaliseHerbo(o.herbo);if(h)o.herbo=h;else delete o.herbo;
    if(h||o.category==='potion'){o.ingredients=normaliseIngredients(o.ingredients);o.gemmes=normaliseGemmesRecette(o.gemmes)}else{delete o.ingredients;delete o.gemmes}}
   if(o.herboriste===true)o.herboriste=true;else delete o.herboriste;
+  // v1.538 : « Recette à la Une » — le MJ la met en tête des recettes du Laboratoire.
+  if(o.aLaUne!==true)delete o.aLaUne;
   o.tanneur=o.tanneur===true&&o.category!=='ressource'&&o.category!=='restes';o.recette=normaliseRecette(o.recette,clesR);o.price=Math.max(0,Math.min(999999,Math.trunc(Number(o.price))||0))});
  /* v1.055 — Les Recettes : chaque pièce qui se fabrique (une recette d'herboristerie, de tannerie ou de forge) a son objet Recette,
     qui se trouve, se porte, s'échange, se range au coffre et se vend ; lu par qui a le rang voulu, il apprend la recette et

@@ -308,6 +308,10 @@ try{
      place(tk*1.6);o.pres=cibleCharge(h)===actors.indexOf(e);place(tk*(distanceMouvement(h,items())+6));o.loin=cibleCharge(h)===null||cibleCharge(h)!==actors.indexOf(e)}
     finally{vusPourMouvement=vp;e.x=g.x;e.y=g.y;if(g.hc)e.horsCarte=g.hc;e.vu=g.vu;e.hidden=g.hid;CHEMINS_CHARGE.clear();render()}return o});
    dit(r.absent||(r.pres&&r.loin),'Charge : hors de vue, à portée de mouvement oui, trop loin non',JSON.stringify(r))}
+  // v1.538 : Laboratoire — une recette à la Une passe en tête ; les pièces en boutons d'inventaire.
+  {const r=await p.evaluate(()=>{if(typeof triUne!=='function')return {absent:true};const l=[{name:'Bêta'},{name:'Alpha'},{name:'Gamma',aLaUne:true}].sort(triUne).map(x=>x.name).join(',');
+    const o=(catalog.items||[]).find(x=>x&&x.category==='potion'),b=o?vitBouton(o):null;return {l,bouton:!!b&&!!b.querySelector('.gear-carre')}});
+   dit(r.absent||(r.l==='Gamma,Alpha,Bêta'&&r.bouton),'Laboratoire : recette à la Une en tête, pièces en boutons d’inventaire',JSON.stringify(r))}
   // v1.537 : un Éthéré traverse un mur pendant son geste, un autre s'y arrête ; l'opportunité ne le blesse jamais ; Élixir : jusqu'au repos court.
   {const r=await p.evaluate(()=>{const e=actors.find(x=>!x.hero&&alive(x)),h=actors.find(x=>x.hero&&alive(x)),s=mapSize();if(!e||!h||!s.width||typeof estEthere!=='function')return {absent:true};
     const g={x:e.x,y:e.y,st:JSON.stringify(e.states)},ob=obstaclesDuPas,o={};

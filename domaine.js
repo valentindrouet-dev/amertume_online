@@ -1170,6 +1170,17 @@ const vitEl=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.classNa
 const vitCle=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function vitLogo(o,cls){const im=o?logoEquipement(o):null;if(im){if(cls)im.classList.add(cls);return im}
  const g=typeof glyphePiece==='function'?glyphePiece(itemColumn(o)):vitEl('span','glyphe','?');if(cls)g.classList.add(cls);return g}
+/* v1.538 — Au Laboratoire, chaque pièce sous la forme de son bouton d'inventaire : le carré au support de sa rareté (kit-objet-*),
+   son logo, ses dés ou sa DEF, comme dans le sac d'un aventurier. */
+function vitBouton(o,cls){const w=vitEl('span','sac-carte vit-bouton'+(cls?' '+cls:''));if(!o||typeof gearCarre!=='function'){w.append(vitLogo(o));return w}
+ const p=gearCarre(o,0,0);p.classList.remove('dispo');p.removeAttribute('role');p.removeAttribute('title');p.removeAttribute('aria-label');p.tabIndex=-1;const m=p.querySelector('.marque-porte');if(m)m.remove();w.append(p);return w}
+const auLabo=b=>!!b&&b.fonction==='herboristerie';
+const vitIcone=(b,o,cls)=>auLabo(b)?vitBouton(o):vitLogo(o,cls);
+// v1.538 : les recettes « à la Une » d'abord, puis l'ordre alphabétique.
+const triUne=(x,y)=>((y.aLaUne===true)-(x.aLaUne===true))||x.name.localeCompare(y.name,'fr');
+function basculeUne(o){if(!mjDom()||!o)return;if(o.aLaUne===true)delete o.aLaUne;else o.aLaUne=true;vitRendCorps();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))}
+function boutonUne(o){const on=o.aLaUne===true,b=vitEl('button','vit-une'+(on?' on':''),(on?'★':'☆')+' Recette à la Une');b.type='button';b.setAttribute('aria-pressed',String(on));
+ b.title=on?'Retirer des recettes à la Une':'Mettre en tête des recettes du Laboratoire';b.onclick=()=>basculeUne(o);return b}
 function vitPrix(n){const l=vitEl('span','vit-prix');l.append(vitEl('i','piece-or'),vitEl('b','',(Number(n)||0).toLocaleString('fr-FR')));return l}
 function vitBulle(el,o,dit){if(!BULLES||typeof surveille!=='function')return;
  surveille(el,()=>{const d=gearDetail(o,null,false);d.hidden=false;d.classList.add('large');if(dit){const a=vitEl('p','bulle-action non',dit);d.append(a)}ouvrirBulle(el,d,'bulle-gear')})}
@@ -1190,7 +1201,7 @@ function articlesVitrine(b,client,onglet){const f=b.fonction,inv=new Map();
    if(client&&!parCoffreVitrine()){const p=peutAcheter(client,o);r.ok=p.ok;if(!p.ok)r.raison='Il manque '+p.manque+' or.'}return r});
   if(f==='tannerie')return (catalog.items||[]).filter(o=>o&&o.tanneur===true).sort((x,y)=>rang(x)-rang(y)||alpha(x,y)).map(o=>achat(o,prixAchat(o),c=>acheterTannerie(client,o,c),'à la tannerie'));
   if(f==='herboristerie')return (catalog.items||[]).filter(o=>o&&o.herboriste===true).sort(alpha).map(o=>achat(o,prixAchat(o),c=>acheterHerbo(client,o,c),'à l’herboristerie'))}
- if(onglet==='apprendre')return potionsHerbo().filter(o=>!o.herbo.grimoire&&!(client&&recettesDe(client).includes(o.id))).sort(alpha).map(o=>{const prix=o.herbo.apprentissage,refus=client?refusHerbo(client,o,b):'';
+ if(onglet==='apprendre')return potionsHerbo().filter(o=>!o.herbo.grimoire&&!(client&&recettesDe(client).includes(o.id))).sort(triUne).map(o=>{const prix=o.herbo.apprentissage,refus=client?refusHerbo(client,o,b):'';
   const r=achat(o,prix,c=>apprendreRecette(client,o,b,c),'à l’herboristerie');r.action='Apprendre la recette';if(!client)r.raison='Il faut être à l’herboristerie pour apprendre.';else if(refus){r.ok=false;r.raison=refus}return r});
  if(!client)return [];
  if(onglet==='vendre'){
@@ -1210,7 +1221,7 @@ function recettesVitrine(b,client){if(!client)return [];const f=b.fonction,out=[
  if(f==='tannerie')(catalog.items||[]).filter(o=>o&&o.tanneur===true&&o.recette&&o.recette.length).sort((x,y)=>x.name.localeCompare(y.name,'fr')).forEach(o=>{const manque=manqueRecette(reserveAvecCoffre(),o);
   out.push({o,q:1,besoins:besoinsVitrine(client,o,false),ok:!manque.length,raison:manque.length?'Il manque '+texteRessources(Object.fromEntries(manque))+' dans la réserve.':'',faire:()=>fabriquerTannerie(client,o)})});
  const ici=o=>f==='forge'?o.herbo.forge:f==='tannerie'?o.herbo.tannerie&&!o.herbo.forge:!o.herbo.tannerie&&!o.herbo.forge;
- potionsHerbo().filter(o=>ici(o)&&recettesDe(client).includes(o.id)).forEach(o=>{const refus=refusHerbo(client,o,b),manque=manqueHerbo(client,o);
+ potionsHerbo().filter(o=>ici(o)&&recettesDe(client).includes(o.id)).sort(triUne).forEach(o=>{const refus=refusHerbo(client,o,b),manque=manqueHerbo(client,o);
   out.push({o,q:o.herbo.quantite||1,besoins:besoinsVitrine(client,o,true),ok:!refus&&!manque.length,raison:refus||(manque.length?'Il manque : '+manque.map(([n,q,v])=>(q-v)+' '+n).join(', ')+'.':''),faire:()=>fabriquerHerbo(client,o,b)})});
  return out}
 // L'habit : la fiche ordinaire, sa fonction ôtée, passe dans l'onglet Bâtiment ; la vitrine se pose devant.
@@ -1254,7 +1265,10 @@ function vitGrille(corps,b,client,onglet){const cle=b.id+'|'+onglet,tous=article
  let choisi=liste.find(x=>x.o.id===vitrine.sel[cle])||tous.find(x=>x.o.id===vitrine.sel[cle])||liste[page*PAR_PAGE_VITRINE]||liste[0]||tous[0];
  const grille=vitEl('div','vit-grille');
  liste.slice(page*PAR_PAGE_VITRINE,(page+1)*PAR_PAGE_VITRINE).forEach(x=>{const c=vitEl('button','vit-case'+(x.ok?' ok':' non')+(x===choisi?' choisie':''));c.type='button';
-  c.append(vitLogo(x.o,'vit-case-logo'));if(x.n>1)c.append(vitEl('span','vit-nombre','×'+x.n));c.append(vitEl('span','vit-case-nom',x.o.name));if(x.prix!==null)c.append(vitPrix(x.prix));
+  // v1.538 : au Laboratoire, le bouton d'inventaire de la pièce, sans nom dessous (sa bulle et la fiche de droite le disent) ; ★ pour une recette à la Une.
+  if(auLabo(b)){c.classList.add('vit-case-bouton');c.append(vitBouton(x.o));if(onglet==='apprendre'&&x.o.aLaUne===true)c.append(vitEl('span','vit-une-marque','★'))}
+  else{c.append(vitLogo(x.o,'vit-case-logo'));c.append(vitEl('span','vit-case-nom',x.o.name))}
+  if(x.n>1)c.append(vitEl('span','vit-nombre','×'+x.n));if(x.prix!==null)c.append(vitPrix(x.prix));c.setAttribute('aria-label',x.o.name);
   c.onclick=()=>{vitrine.sel[cle]=x.o.id;vitRendCorps()};vitBulle(c,x.o);grille.append(c)});
  gauche.append(grille);
  if(pages>1){const nav=vitEl('div','vit-pages'),av=vitEl('button','vit-page','‹'),ap=vitEl('button','vit-page','›');av.type=ap.type='button';av.setAttribute('aria-label','Page précédente');ap.setAttribute('aria-label','Page suivante');
@@ -1264,6 +1278,7 @@ function vitGrille(corps,b,client,onglet){const cle=b.id+'|'+onglet,tous=article
  droite.append(vitEl('h3','vit-fiche-nom',choisi.o.name));const grand=vitEl('div','vit-fiche-logo');grand.append(vitLogo(choisi.o));if(choisi.n>1)grand.append(vitEl('span','vit-nombre','×'+choisi.n));droite.append(grand);
  vitBulle(grand,choisi.o);
  if(choisi.prix!==null){const p=vitPrix(choisi.prix);p.classList.add('grand');droite.append(p)}
+ if(onglet==='apprendre'&&auLabo(b)&&mjDom())droite.append(boutonUne(choisi.o));
  if(choisi.o.notes){const d=vitEl('p','vit-fiche-texte');texteEnrichi(d,choisi.o.notes,null);droite.append(d)}
  if(choisi.sous)droite.append(choisi.sous);
  droite.append(vitEl('hr','vit-trait'));
@@ -1274,7 +1289,7 @@ function vitGrille(corps,b,client,onglet){const cle=b.id+'|'+onglet,tous=article
   ing.forEach(x=>{const r=vitEl('div','vit-ingredient'),ic=vitEl('span','vit-ing-logo');if(x.icone)ic.append(x.icone);r.append(ic,vitEl('span','vit-ing-nom',x.q+' '+x.nom));l.append(r)});droite.append(l)}return}
  const autres=tous.filter(x=>x!==choisi);
  if(autres.length){droite.append(vitEl('h4','vit-autres-titre','Autres articles'));const l=vitEl('div','vit-autres');
-  autres.forEach(x=>{const r=vitEl('button','vit-autre'+(x.ok?'':' non'));r.type='button';r.append(vitLogo(x.o,'vit-autre-logo'),vitEl('span','vit-autre-nom',x.o.name));if(x.prix!==null)r.append(vitPrix(x.prix));
+  autres.forEach(x=>{const r=vitEl('button','vit-autre'+(x.ok?'':' non'));r.type='button';r.append(vitIcone(b,x.o,'vit-autre-logo'),vitEl('span','vit-autre-nom',x.o.name));if(x.prix!==null)r.append(vitPrix(x.prix));
    r.onclick=()=>{vitrine.sel[cle]=x.o.id;const i=liste.indexOf(x);if(i>=0)vitrine.page[cle]=Math.floor(i/PAR_PAGE_VITRINE);vitRendCorps()};l.append(r)});droite.append(l)}}
 // L'établi : à gauche les recettes, à droite la choisie et ses ingrédients ; au Laboratoire, les matériaux en vente et les recettes à apprendre.
 function vitEtabli(corps,b,client){corps.className='vit-corps vit-a-etabli';const cle=b.id+'|fabriquer',liste=recettesVitrine(b,client);
@@ -1282,10 +1297,10 @@ function vitEtabli(corps,b,client){corps.className='vit-corps vit-a-etabli';cons
  if(client){const g=vitEl('aside','vit-recettes');g.append(vitEl('h4','vit-section',b.fonction==='tannerie'?'Recettes de fabrication':'Mes recettes de fabrication'));haut.append(g);
   if(!liste.length)g.append(vitEl('p','muted vit-vide',client.name+' ne connaît aucune recette.'));
   const choisi=liste.find(x=>x.o.id===vitrine.sel[cle])||liste[0];
-  liste.forEach(x=>{const r=vitEl('button','vit-recette'+(x===choisi?' choisie':'')+(x.ok?' ok':''));r.type='button';r.append(vitLogo(x.o,'vit-autre-logo'),vitEl('span','',x.o.name));
+  liste.forEach(x=>{const r=vitEl('button','vit-recette'+(x===choisi?' choisie':'')+(x.ok?' ok':''));r.type='button';r.append(vitIcone(b,x.o,'vit-autre-logo'),vitEl('span','',(x.o.aLaUne===true?'★ ':'')+x.o.name));
    r.onclick=()=>{vitrine.sel[cle]=x.o.id;vitRendCorps()};vitBulle(r,x.o);g.append(r)});
   if(choisi){const d=vitEl('div','vit-atelier'),t=vitEl('div','vit-atelier-tete'),lg=vitEl('div','vit-atelier-logo');lg.append(vitLogo(choisi.o));if(choisi.q>1)lg.append(vitEl('span','vit-nombre','×'+choisi.q));vitBulle(lg,choisi.o);
-   const txt=vitEl('div');txt.append(vitEl('h3','vit-fiche-nom',choisi.o.name));if(choisi.o.notes){const p=vitEl('p','vit-fiche-texte');texteEnrichi(p,choisi.o.notes,null);txt.append(p)}t.append(lg,txt);d.append(t);
+   const txt=vitEl('div');txt.append(vitEl('h3','vit-fiche-nom',choisi.o.name));if(choisi.o.notes){const p=vitEl('p','vit-fiche-texte');texteEnrichi(p,choisi.o.notes,null);txt.append(p)}if(auLabo(b)&&mjDom()&&choisi.o.herbo)txt.append(boutonUne(choisi.o));t.append(lg,txt);d.append(t);
    d.append(vitEl('h4','vit-section','Ingrédients requis'));const ing=vitEl('div','vit-ingredients');
    choisi.besoins.forEach(x=>{const l=vitEl('div','vit-ingredient'+(x.v>=x.q?' ok':' manque')),ic=vitEl('span','vit-ing-logo');if(x.icone)ic.append(x.icone);
     const c=vitEl('span','vit-compte',Math.min(x.v,999)+' / '+x.q);c.append(vitEl('b','',x.v>=x.q?'✓':'✕'));l.append(ic,vitEl('span','vit-ing-nom',x.q+' '+x.nom),c);ing.append(l)});
@@ -1294,11 +1309,11 @@ function vitEtabli(corps,b,client){corps.className='vit-corps vit-a-etabli';cons
  // Au Laboratoire : les matériaux de l'herboriste, d'un clic, et les recettes qu'on peut y apprendre.
  const vendus=articlesVitrine(b,client,'acheter');
  if(vendus.length){const t=vitEl('div','vit-bandeau-tete');t.append(vitEl('h4','vit-section','Matériaux en vente'));const pay=vitPayer(client,true);if(pay)t.append(pay);corps.append(t);
-  const l=vitEl('div','vit-materiaux');vendus.forEach(x=>{const c=vitEl('button','vit-mini'+(x.ok?' ok':' non'));c.type='button';c.append(vitLogo(x.o,'vit-mini-logo'),vitEl('span','vit-mini-nom',x.o.name),vitPrix(x.prix));
+  const l=vitEl('div','vit-materiaux');vendus.forEach(x=>{const c=vitEl('button','vit-mini'+(x.ok?' ok':' non'));c.type='button';c.append(vitIcone(b,x.o,'vit-mini-logo'),vitEl('span','vit-mini-nom',x.o.name),vitPrix(x.prix));
    c.onclick=()=>{if(x.ok)x.faire()};vitBulle(c,x.o,x.ok?'':x.raison);l.append(c)});corps.append(l)}
  const app=articlesVitrine(b,client,'apprendre');
  if(app.length){corps.append(vitEl('h4','vit-section','Recettes à apprendre'));const l=vitEl('div','vit-materiaux');
-  app.slice(0,5).forEach(x=>{const c=vitEl('button','vit-mini'+(x.ok?' ok':' non'));c.type='button';c.append(vitLogo(x.o,'vit-mini-logo'),vitEl('span','vit-mini-nom',x.o.name),vitPrix(x.prix));
+  app.slice(0,5).forEach(x=>{const c=vitEl('button','vit-mini'+(x.ok?' ok':' non'));c.type='button';c.append(vitIcone(b,x.o,'vit-mini-logo'),vitEl('span','vit-mini-nom',x.o.name),vitPrix(x.prix));
    c.onclick=()=>{vitrine.onglet='apprendre';vitrine.sel[b.id+'|apprendre']=x.o.id;const i=app.indexOf(x);vitrine.page[b.id+'|apprendre']=Math.floor(i/PAR_PAGE_VITRINE);vitrine.cherche[b.id+'|apprendre']='';
     document.querySelectorAll('.vit-onglet').forEach(o=>o.classList.toggle('actif',o.textContent==='Apprendre une recette'));vitRendCorps()};vitBulle(c,x.o);l.append(c)});
   const tout=vitEl('button','vit-tout-voir','Tout voir →');tout.type='button';tout.onclick=()=>{vitrine.onglet='apprendre';document.querySelectorAll('.vit-onglet').forEach(o=>o.classList.toggle('actif',o.textContent==='Apprendre une recette'));vitRendCorps()};
