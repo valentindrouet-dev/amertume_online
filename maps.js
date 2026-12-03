@@ -3821,6 +3821,11 @@ const ethereOuvert=b=>!!ethereOuvertSur&&ethereOuvertSur.b===b&&Date.now()-ether
    (le journal annonçait les dégâts prévus, alors qu'aucun PV ne tombait). */
 {const dO=degatsOpportunite;degatsOpportunite=function(a,avant,...x){if(a&&Array.isArray(avant)&&estEthere(a))avant=avant.filter(e=>!ethereProtege(a,e,false));return dO(a,avant,...x)}}
 {const oT=opportuniteAuTir;opportuniteAuTir=function(a,contacts,...x){if(a&&Array.isArray(contacts)&&estEthere(a))contacts=contacts.filter(e=>!ethereProtege(a,e,false));return oT(a,contacts,...x)}}
+/* v1.543 : un Éthéré que rien ne perce n'est pas repoussé par une attaque physique — Poussée, Boutoir, Charge… Les cris (Cri de
+   Guerre, Hurlement) et les orbes le repoussent encore. */
+let pousseeVocale=0;
+['crideguerre','hurlement'].forEach(k=>{const e=typeof TALENTS_EFFETS!=='undefined'&&TALENTS_EFFETS[k];if(!e||typeof e.fn!=='function')return;const fn=e.fn;e.fn=function(...x){pousseeVocale++;try{return fn.apply(this,x)}finally{pousseeVocale--}}});
+{const rp=repousser;repousser=function(b,a,...x){if(b&&a&&!pousseeVocale&&!lanceurOrbe&&hostiles(a,b)&&ethereProtege(b,a,true)){if(typeof floatNumber==='function')floatNumber(b,'Éthéré','nul');return null}return rp(b,a,...x)}}
 // v1.537 : l'Élixir de seuil (« jusqu'au prochain repos court ») s'arrête au repos court.
 {const rp=reposer;reposer=function(a,...x){const r=rp(a,...x);if(a&&a.perceIntangible&&a.perceIntangible.duree==='repos')delete a.perceIntangible;return r}}
 /* v1.537 : un Éthéré traverse, pendant son geste, les zones et lignes de blocage, les portes et tous les socles, alliés comme

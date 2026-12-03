@@ -315,6 +315,11 @@ try{
      degatsOpportunite(e,[h]);o.ethere=e.hp===40&&J.children.length===n0;setState(e,'Éthéré',false);delete e.opportunitesSubies;degatsOpportunite(e,[h]);o.autre=e.hp<40}
     finally{mode=g.m;h.dmg=g.dmg;e.hp=g.hp;e.max=g.max;e.x=g.x;e.y=g.y;if(g.os)e.opportunitesSubies=g.os;else delete e.opportunitesSubies;setState(e,'Éthéré',false);render()}return o});
    dit(r.absent||(r.ethere&&r.autre),'Éthéré : pas de dégâts d’opportunité, ni au journal',JSON.stringify(r))}
+  // v1.543 : un Éthéré n'est pas repoussé par une attaque ; un Cri de Guerre le repousse encore.
+  {const r=await p.evaluate(()=>{const e=actors.find(x=>!x.hero&&alive(x)),h=actors.find(x=>x.hero&&alive(x)),s=mapSize();if(!e||!h||!s.width||typeof estEthere!=='function')return {absent:true};
+    const g={x:e.x,y:e.y},o={};try{e.x=h.x+.5;e.y=h.y;setState(e,'Éthéré',true);o.attaque=repousser(e,h,false)===null&&e.x===h.x+.5;pousseeVocale++;try{o.cri=repousser(e,h,false)!==null}finally{pousseeVocale--}}
+    finally{e.x=g.x;e.y=g.y;setState(e,'Éthéré',false);render()}return o});
+   dit(r.absent||(r.attaque&&r.cri),'Éthéré : pas repoussé par une attaque, repoussé par un cri',JSON.stringify(r))}
   // v1.539 : Toucher Glacial — un effet de talent d'adversaire, au paramètre « des » (1 à 6).
   {const r=await p.evaluate(()=>{const c=typeof TALENTS_CODES!=='undefined'&&TALENTS_CODES.toucherglacial;if(!c)return {absent:true};const e=actors.find(x=>!x.hero),t0=e&&e.talents;
     catalog.talents.push({id:'essai-tg',name:'Toucher Glacial',type:'pass',effet:'toucherglacial',params:{des:3}});let porte=false,des=0;
