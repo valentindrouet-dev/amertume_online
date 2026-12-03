@@ -1287,7 +1287,8 @@ function vitGrille(corps,b,client,onglet){const cle=b.id+'|'+onglet,tous=article
  // v1.088 : à l'apprentissage, les ingrédients de la recette choisie et leur quantité, au lieu des autres recettes.
  if(onglet==='apprendre'){const ing=besoinsVitrine(client,choisi.o,true);if(ing.length){droite.append(vitEl('h4','vit-autres-titre','Ingrédients'));const l=vitEl('div','vit-ingredients');
   ing.forEach(x=>{const r=vitEl('div','vit-ingredient'),ic=vitEl('span','vit-ing-logo');if(x.icone)ic.append(x.icone);r.append(ic,vitEl('span','vit-ing-nom',x.q+' '+x.nom));l.append(r)});droite.append(l)}return}
- const autres=tous.filter(x=>x!==choisi);
+ // v1.540 : au Laboratoire, l'onglet Acheter montre la grille seule : pas de bloc « Autres articles ».
+ const autres=onglet==='acheter'&&auLabo(b)?[]:tous.filter(x=>x!==choisi);
  if(autres.length){droite.append(vitEl('h4','vit-autres-titre','Autres articles'));const l=vitEl('div','vit-autres');
   autres.forEach(x=>{const r=vitEl('button','vit-autre'+(x.ok?'':' non'));r.type='button';r.append(vitIcone(b,x.o,'vit-autre-logo'),vitEl('span','vit-autre-nom',x.o.name));if(x.prix!==null)r.append(vitPrix(x.prix));
    r.onclick=()=>{vitrine.sel[cle]=x.o.id;const i=liste.indexOf(x);if(i>=0)vitrine.page[cle]=Math.floor(i/PAR_PAGE_VITRINE);vitRendCorps()};l.append(r)});droite.append(l)}}

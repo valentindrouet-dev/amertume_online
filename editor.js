@@ -3797,8 +3797,7 @@ function bulleModele(m){const d=document.createElement('div');d.className='cat-d
  // v1.347 : au dessin des aventuriers — chaque chiffre posé sur son icône, la DEF sur son écu, les Marques sur la même ligne.
  const tuilesM=[['pv','PV',sait('pv')?m.pv||0:'?'],['def','DEF',sait('def')?defPlafonnee(defPortee===null?m.def:defPortee):'?',true],['dmg','Dég.',sait('dmg')?'+ '+(m.damage||0):'?'],['xp','XP',sait('xp')?m.xp||0:'?']].map(x=>statTile(...x));
  [['pv',0],['dmg',2],['xp',3]].forEach(([c,k])=>iconeStat(tuilesM[k],c));chiffres.append(...tuilesM);
- // v1.290 : à côté de son XP, les Marques qu'il rapporte.
- if(sait('xp'))chiffres.append(marqueGain(Number(m.xp)||0));
+ // v1.540 : les adversaires ne donnent plus de Marques : la bulle ne les montre plus à côté de son XP.
  d.append(chiffres);
  /* Ses attaques, celles de son équipement comme ses attaques spéciales : le logo, le nom, puis
     les états qu'elles infligent, les dés et le bonus de dégâts, comme sur un bouton de table. */

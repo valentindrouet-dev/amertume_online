@@ -617,10 +617,16 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-ti
 #coffre-groupe .cg-panneau.inv-droite{overflow:visible}
 #coffre-groupe .cg-inv .sac{background:none;border:0;padding:0;border-radius:0}
 /* v1.538 — Au Laboratoire, les pièces en boutons d'inventaire (règles partagées ci-dessus) : la case n'est plus une carte, seulement le bouton et son prix. */
-.vitrine.f-herboristerie .vit-case.vit-case-bouton{background:none;border-color:transparent;box-shadow:none;padding:4px;gap:4px;position:relative}
-.vitrine.f-herboristerie .vit-case.vit-case-bouton.choisie{border-color:var(--f-vert,#608354)}
-.vitrine.f-herboristerie .vit-case-bouton .vit-bouton>.gear-carre{width:64px;height:64px;min-width:64px;min-height:64px}
-.vitrine.f-herboristerie .vit-case-bouton .vit-bouton>.gear-carre .logo-equip{width:72%;height:72%}
+/* v1.540 : la grille au pas de l'inventaire de l'aventurier — 8 colonnes, 8 px d'écart, le bouton plein sa colonne, sans filets ; le prix dessous. */
+.vitrine.f-herboristerie .vit-grille:has(.vit-case-bouton){grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;align-items:start}
+.vitrine.f-herboristerie .vit-case.vit-case-bouton{min-height:0;background:none;border:0;box-shadow:none;padding:0;gap:3px;position:relative}
+.vitrine.f-herboristerie .vit-case.vit-case-bouton:hover{transform:none;box-shadow:none}
+.vitrine.f-herboristerie .vit-case-bouton .vit-bouton{display:block;width:100%}
+.vitrine.f-herboristerie .vit-case-bouton .vit-bouton>.gear-carre{box-sizing:border-box;width:100%;min-width:0;height:auto;min-height:0;aspect-ratio:1}
+.vitrine.f-herboristerie .vit-case-bouton .vit-bouton>.gear-carre :is(.logo-equip,.glyphe){width:72%;height:72%}
+.vitrine.f-herboristerie .vit-case-bouton:hover .vit-bouton>.gear-carre{outline:1px solid #B8935A;outline-offset:1px}
+.vitrine.f-herboristerie .vit-case.vit-case-bouton.choisie .vit-bouton>.gear-carre{outline:2px solid var(--green);outline-offset:1px}
+.vitrine.f-herboristerie .vit-case-bouton .vit-prix{font-size:12px}
 .vitrine.f-herboristerie :is(.vit-autre,.vit-recette,.vit-mini) .vit-bouton>.gear-carre{width:30px;height:30px;min-width:30px;min-height:30px;padding:0}
 .vitrine.f-herboristerie :is(.vit-autre,.vit-recette,.vit-mini) .vit-bouton>.gear-carre :is(.gear-bas,.pips,.pastille-ext){display:none}
 .vitrine.f-herboristerie .vit-une-marque{position:absolute;top:2px;right:6px;color:#c79a3b;font-size:16px;text-shadow:0 1px 1px rgba(0,0,0,.35)}

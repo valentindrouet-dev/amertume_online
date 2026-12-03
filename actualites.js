@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.540","d":"2026-12-03","t":"Laboratoire au pas de l’inventaire"},
 {"v":"1.539","d":"2026-12-03","t":"Toucher Glacial"},
 {"v":"1.538","d":"2026-12-03","t":"Laboratoire : boutons et recettes à la Une"},
 {"v":"1.537","d":"2026-12-03","t":"Éthéré traverse, Élixir jusqu’au repos"},
