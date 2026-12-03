@@ -308,6 +308,15 @@ try{
      place(tk*1.6);o.pres=cibleCharge(h)===actors.indexOf(e);place(tk*(distanceMouvement(h,items())+6));o.loin=cibleCharge(h)===null||cibleCharge(h)!==actors.indexOf(e)}
     finally{vusPourMouvement=vp;e.x=g.x;e.y=g.y;if(g.hc)e.horsCarte=g.hc;e.vu=g.vu;e.hidden=g.hid;CHEMINS_CHARGE.clear();render()}return o});
    dit(r.absent||(r.pres&&r.loin),'Charge : hors de vue, à portée de mouvement oui, trop loin non',JSON.stringify(r))}
+  // v1.525 : les PV chiffrés d'un aventurier, au milieu de sa jauge, ne chevauchent jamais la limite de ses PV ; la cible de la barre d'action n'est jamais estompée.
+  {const r=await p.evaluate(async()=>{const i=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x));if(i<0)return {absent:true};const a=actors[i],hp=a.hp,sel=selected,o={ok:true,vus:0};
+    try{selected=i;for(const f of [.1,.3,.45,.5,.55,.7,.95]){a.hp=Math.max(1,Math.round(a.max*f));render();await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
+      document.querySelectorAll('.lifebar.pv-joueur').forEach(bar=>{const tx=bar.querySelector(':scope>.lifebar-text'),fi=bar.querySelector(':scope>.lifebar-fill'),B=bar.getBoundingClientRect();if(!tx||!fi||!B.width||!tx.textContent.trim())return;
+       const rg=document.createRange();rg.selectNodeContents(tx);const T=rg.getBoundingClientRect(),k=B.width/bar.offsetWidth,lim=B.left+(bar.clientLeft+bar.clientWidth*((parseFloat(fi.style.left)||0)+(parseFloat(fi.style.width)||0))/100)*k;o.vus++;
+       if(T.width+16<B.width&&T.left<lim-1&&T.right>lim+1){o.ok=false;o.mal=[a.hp,a.max,T.left-B.left|0,T.right-B.left|0,lim-B.left|0,B.width|0,fi.style.left,fi.style.width,tx.style.paddingLeft,bar.parentElement.className,f]}})}}
+    finally{a.hp=hp;selected=sel;render()}
+    o.focus=![...document.styleSheets].some(sh=>{try{return [...sh.cssRules].some(r=>/pa-focus\.auto/.test(r.selectorText||'')&&/opacity/.test(r.cssText))}catch(e){return false}});return o});
+   dit(r.absent||(r.ok&&r.vus>0&&r.focus),'PV d’un aventurier : au milieu de la jauge, jamais sur la limite des PV ; cible de la barre opaque',JSON.stringify(r))}
   // v1.524 : un PNJ neutre au contact ne se frappe pas ; un clic du MJ sur son socle propose de le passer Allié ou Adverse.
   {const r=await p.evaluate(async()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&!x.pnj&&alive(x));if(!h||!e||view!=='mj')return {absent:true};
     const n=structuredClone(e);n.id=crypto.randomUUID();n.name='Passant d’essai';n.pnj=true;n.alignement='neutre';delete n.alignementJeu;n.x=h.x;n.y=h.y+.1;n.vu=true;n.hidden=false;delete n.horsCarte;actors.push(n);
@@ -459,8 +468,8 @@ try{
   {const r=await p.evaluate(()=>{const o={},J=document.getElementById('journal');log('Essai et Poison. 💀',{ton:'attaque',toujours:true});const li=J.lastElementChild;
     o.largeur=li.getBoundingClientRect().width>J.clientWidth*.9;o.crane=!li.textContent.includes('💀');const ic=li.querySelector('.etat-texte');
     if(ic){ic.dispatchEvent(new PointerEvent('pointerover',{bubbles:true}));const B=document.querySelector('.bulle');o.bulle=!!B&&/Poison/.test(B.textContent);ic.dispatchEvent(new PointerEvent('pointerout',{bubbles:true}));fermerBulle()}else o.bulle=false;li.remove();
-    const s=partsPV({hp:10,max:20,necrose:4,armure:2});o.pv=s.nec.l===s.vert&&Math.abs(s.arm.l-(s.nec.l+s.nec.w))<.02;return o});
-   dit(r.largeur&&r.crane&&r.bulle&&r.pv,'journal (v1.468) : lignes sur toute la largeur, sans vignette, pas de tête de mort, bulle d’un état au survol ; PV : Nécrose et Armure au bout des PV',JSON.stringify(r))}
+    const s=partsPV({hp:10,max:20,necrose:4,armure:2});o.pv=s.nec.l===0&&s.debut===s.nec.w&&Math.abs(s.arm.l-(s.debut+s.vert))<.02;return o});
+   dit(r.largeur&&r.crane&&r.bulle&&r.pv,'journal (v1.468) : lignes sur toute la largeur, sans vignette, pas de tête de mort, bulle d’un état au survol ; PV (v1.525) : Nécrose à gauche, Armure au bout des PV',JSON.stringify(r))}
   // v1.466 : Dégâts et DEF de la barre d'action écrits de la même façon — même police, taille, graisse et contour (plus d'écu dessiné à part).
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();const P=document.querySelector('.map-panel>.barre-actions .pa-chiffres');if(!P)return {absent:true};
     const a=P.querySelector('.t-dmg strong'),b=P.querySelector('.t-def strong'),st=e=>{const c=getComputedStyle(e);return [c.fontFamily,c.fontSize,c.fontWeight,c.webkitTextStrokeWidth,c.color].join('|')};

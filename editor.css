@@ -3265,7 +3265,10 @@ button.danger:not(.ico):hover:not(:disabled){background:color-mix(in srgb,var(--
 .arbres-detail .detail-gage-n{position:absolute;right:-5px;bottom:-5px;min-width:16px;height:16px;padding:0 3px;box-sizing:border-box;border-radius:8px;display:grid;place-items:center;background:#d2500a;color:#fff;font:800 10px/1 system-ui}
 /* v0.900 — La barre de PV : Radiance dorée, Nécrose, Armure électrique, à droite des PV. */
 :is(.lifebar,#pv-layer .pv) :is(.pv-radiance,.pv-necrose,.pv-armure){position:absolute;top:0;bottom:0;display:block}
-:is(.lifebar,#pv-layer .pv) .pv-necrose{background:repeating-linear-gradient(135deg,#8fa52a 0 3px,#bcd24a 3px 6px)}
+:is(.lifebar,#pv-layer .pv) .pv-necrose{background:radial-gradient(ellipse 60% 90% at 30% 50%,#9dbb3a99,transparent 70%),radial-gradient(ellipse 50% 80% at 75% 50%,#c2de5a77,transparent 70%),linear-gradient(90deg,#34410f,#4e5f19);background-size:220% 100%,180% 100%,100% 100%;animation:necrose-aura 2.8s ease-in-out infinite alternate}
+/* v1.525 : la Nécrose en aura verte qui fluctue, comme un terrain dangereux — plus de hachures. */
+@keyframes necrose-aura{from{background-position:0 0,100% 0,0 0;box-shadow:inset 0 0 4px 0 #b6dc4a55}to{background-position:100% 0,0 0,0 0;box-shadow:inset 0 0 10px 2px #c8ee5acc}}
+@media(prefers-reduced-motion:reduce){:is(.lifebar,#pv-layer .pv) .pv-necrose{animation:none}}
 :is(.lifebar,#pv-layer .pv) .pv-radiance{background:color-mix(in srgb,#f2c14e 30%,transparent)}
 :is(.lifebar,#pv-layer .pv) .pv-radiance-plein{display:block;height:100%;background:linear-gradient(90deg,#f2c14e,#fff3c4 50%,#f2c14e);background-size:200% 100%;box-shadow:0 0 6px #f2c14e;animation:pv-brille 2.4s linear infinite}
 :is(.lifebar,#pv-layer .pv) .pv-armure{background:linear-gradient(90deg,#4fd8ff,#b8f2ff 50%,#4fd8ff);background-size:200% 100%;box-shadow:0 0 6px #4fd8ff,inset 0 1px 0 color-mix(in srgb,#fff 70%,transparent);animation:pv-brille 1.8s linear infinite}
@@ -3398,8 +3401,7 @@ button.btn-talent.t-abon{--fond:#2a9d8f}
 #pv-layer .pv .pv-rad-val{display:none}
 /* v1.085 : la part nécrosée dit son montant, comme la Radiance ; hachures plus larges dans les colonnes et sur la fiche, comme
    au-dessus des socles de la carte. */
-.lifebar .pv-necrose{background:repeating-linear-gradient(135deg,#8fa52a 0 5px,#bcd24a 5px 10px)}
-:is(.lifebar,#hpbar) .pv-necrose .pv-nec-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#000;z-index:2}
+:is(.lifebar,#hpbar) .pv-necrose .pv-nec-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#bfc65e;z-index:2}
 .lifebar .pv-necrose .pv-nec-val{font:600 12px/1 system-ui}
 .actor .lifebar .pv-necrose .pv-nec-val{font:700 11px/1 system-ui}
 .lifebar.big .pv-necrose .pv-nec-val{font:700 15px/1 system-ui}
@@ -5177,7 +5179,7 @@ body.ui-refonte .portrait-actif .pa-focus{display:block}
 .arbres-cols:has(.arbre-roue.arbre-frise){flex-direction:column;flex-wrap:nowrap;align-items:stretch}
 .arbres-cols:has(.arbre-roue.arbre-frise)>.arbre-col{flex:none;min-width:0;width:auto}
 /* v1.451 : PV pleins contre la Nécrose — la jonction est droite, pas arrondie au milieu de la jauge. */
-:is(.lifebar,#pv-layer .pv,#hpbar):has(>.pv-necrose.jointe)>:is(i,.lifebar-fill,#hpfill){border-top-right-radius:0!important;border-bottom-right-radius:0!important}
+:is(.lifebar,#pv-layer .pv,#hpbar):has(>.pv-necrose.jointe)>:is(i,.lifebar-fill,#hpfill){border-top-left-radius:0!important;border-bottom-left-radius:0!important}
 /* v1.451 : hors habillage, pas de Dégâts ni de DEF dans la barre sombre. */
 body:not(.ui-refonte) .portrait-actif>.pa-chiffres{display:none}
 /* v1.451, v1.454 : au survol d'une attaque, au-dessus de chaque combattant qu'elle viserait, une flèche qui monte et descend — à la couleur du

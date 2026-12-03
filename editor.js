@@ -10929,3 +10929,6 @@ async function jetonLeger(url){if(typeof url!=='string'||!url.startsWith('data:i
 /* v1.481 — Le cadrage de la fiche se refait une dernière fois, tout de suite, après tout ce qui s'ajoute au rendu de l'arbre (en-tête de
    la fiche, bloc d'espèce…) : sans quoi l'arbre s'affichait d'abord trop grand, puis se recalait un instant plus tard — il tressautait. */
 {const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);if(!arbresMesure&&!arbresHBcalcul){try{arbreSansDefilement()}catch(e){}}return r}}
+
+// v1.525 : une bulle qui montre une jauge de PV y place ses chiffres comme ailleurs.
+{const ob=ouvrirBulle;ouvrirBulle=function(...x){const r=ob.apply(this,x);if(r&&typeof placePV==='function')placePV(r);return r}}

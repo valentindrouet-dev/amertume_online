@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.525","d":"2026-12-03","t":"Jauge de PV et Nécrose"},
 {"v":"1.524","d":"2026-12-03","t":"PNJ neutres hors du combat"},
 {"v":"1.523","d":"2026-12-03","t":"Soin des adversaires confirmé"},
 {"v":"1.522","d":"2026-12-03","t":"Faux départ gratuit"},
