@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.527","d":"2026-12-03","t":"Barre d’action à glisser-déposer"},
 {"v":"1.526","d":"2026-12-03","t":"Tests de Compétence, bulles, Nécrose à droite"},
 {"v":"1.525","d":"2026-12-03","t":"Jauge de PV et Nécrose"},
 {"v":"1.524","d":"2026-12-03","t":"PNJ neutres hors du combat"},

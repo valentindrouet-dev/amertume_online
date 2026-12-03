@@ -1116,6 +1116,8 @@ function annonceVerrouBuild(){if(performance.now()-verrouAnnonce<1500)return;ver
 {const figeSansLibres=figeEnCombat;figeEnCombat=function(a){if(a&&a.hero===true&&a.talentsLibres===true)return false;return figeSansLibres.apply(this,arguments)}}
 {const rendreSansLibres=peutRendreTalent;peutRendreTalent=function(a,t){if(a&&a.hero===true&&a.talentsLibres===true)return true;return rendreSansLibres.apply(this,arguments)}}
 CHAMPS_VIVANTS.push('talentsLibres');CHAMPS_ACTEUR_MJ.push('talentsLibres');
+// v1.527 : la barre d'action arrangée par son joueur — places, boutons retirés, passifs et objets ajoutés — voyage avec l'aventurier.
+CHAMPS_VIVANTS.push('barre');
 // v1.388 : la zone gratuite du départ voyage avec le combattant : une page rechargée ne la rend pas.
 CHAMPS_VIVANTS.push('origineTour');
 // v1.479 : « baremeMarques » voyage avec l'aventurier — sans lui, chaque poste le rembourserait de nouveau.

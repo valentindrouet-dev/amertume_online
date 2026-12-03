@@ -1290,6 +1290,21 @@ function renderAttackChoices(){const boite=$('attack-choices');if(!boite)return;
      y sont déjà, à côté de l'arme, qui reste. */
   if(t.code.cle!=='orbes')survol(b,t.des,t.bonus||0,false,t.logo?[t.logo]:null,orbeux(t)?etatOrbes:'');
   b.onclick=()=>{if(estInerte(b))return;t.agir()};b.reinit=t.reinit;if(t.code.cle==='orbes')boite.prepend(b);else boite.append(b)});
+ /* v1.527 — Ce qui n'a pas de bouton de lui-même : un passif d'un aventurier, ou un objet à consommer, qu'il a glissé dans sa barre
+    (sa place dans « barre ») ; chez un adversaire, tous ses talents, passifs compris. */
+ if(a){const P=a.barre&&typeof a.barre==='object'?a.barre:{},deja=new Set(gros.map(x=>x.talent&&x.talent.id));
+  boite.querySelectorAll('[data-talent]').forEach(x=>deja.add(x.dataset.talent));
+  const ids=a.hero?Object.keys(P).filter(k=>k.startsWith('t:')&&Number.isInteger(P[k])&&P[k]>=0&&(a.talents||[]).includes(k.slice(2))).map(k=>k.slice(2)):(a.talents||[]);
+  ids.filter(id=>!deja.has(id)).map(talent).filter(t=>t&&t.effet!=='bonus').forEach(t=>{const b=document.createElement('button');b.type='button';
+   b.className='btn-action btn-talent choix-attaque rond ajout-barre';b.dataset.talent=t.id;b.dataset.genre=({act:'action',abon:'bonus',mvt:'mouvement',reac:'reaction',pass:'passif',mait:'maitrise'})[t.type]||'passif';
+   const tv=talentPourElement(t,elementDe(a)),im=logoTalent(tv,'bouton');
+   if(im){const l=document.createElement('span');l.className='logos';l.append(im);b.classList.add('avec-logo');b.append(l)}else b.append(Object.assign(document.createElement('span'),{className:'glyphe',textContent:GLYPHES_TALENT[t.type]||'✦'}));
+   b.setAttribute('aria-label',nomEnClair(tv.name));surveille(b,()=>bulleTalentSur(b,t,{a,vu:x=>talentPourElement(x,elementDe(a))}));boite.append(b)});
+  if(a.hero)Object.keys(P).filter(k=>k.startsWith('o:')&&Number.isInteger(P[k])&&P[k]>=0).forEach(k=>{const o=objetDe(k.slice(2)),n=(a.inventaire||[]).filter(x=>x===k.slice(2)).length;if(!o||!n)return;
+   const b=document.createElement('button');b.type='button';b.className='btn-action choix-attaque rond ajout-barre';b.dataset.objet=o.id;b.dataset.genre='autre';
+   const im=logoEquipement(o,'bouton');if(im){const l=document.createElement('span');l.className='logos';l.append(im);b.classList.add('avec-logo');b.append(l)}else b.append(Object.assign(document.createElement('span'),{className:'glyphe',textContent:'◈'}));
+   b.append(Object.assign(document.createElement('span'),{className:'compte-rond',textContent:String(n)}));b.setAttribute('aria-label',o.name);
+   surveille(b,()=>bulleAction(b,{nom:o.name,objet:o,a}));b.onclick=()=>{if(typeof employerDepuisFiche==='function')employerDepuisFiche(a,o)};boite.append(b)})}
  if(avaitBulle)requestAnimationFrame(rouvreBulleSous);
  // v0.866 : la Cellule à Plasma suit la barre — un clic sur un token ne redessine que la barre.
  if(typeof majCellule==='function')majCellule()}
@@ -3452,6 +3467,8 @@ function talentPills(a,cases,deuxRangs){const out=document.createElement('div');
   // Chaque talent tel que le porte cet aventurier : à son élément, s'il en a un.
   const tv0=talentPourAventurier(talentPourElement(t,elementDe(a)),a),sur=logoRemplace(a,t),tv=sur?{...tv0,logo:sur}:tv0,carte=talentCarte(tv),pill=carte.firstChild;
   pill.classList.add('cliquable');pill.tabIndex=0;pill.setAttribute('aria-label',nomEnClair(tv.name)+(k>1?', palier '+k:''));
+  // v1.527 : il se glisse dans la barre d'action, passif compris.
+  if(a.hero)pill.dataset.barreCle='t:'+t.id;
   // La bulle de l'arbre : le nom, puis ses paliers en liste, I, II, III.
   const detail=bulleTalent(t,{a,vu:x=>talentPourElement(x,elementDe(a))});
   const manque=sansEffet(t);
@@ -10293,6 +10310,16 @@ function ficheOnglet(a){const c=heroCard(a,actors.indexOf(a));c.classList.add('f
  if(titreTal){titreTal.classList.add('fiche-titre');titreTal.querySelectorAll('button').forEach(b=>b.remove())}
  // v1.221 : les Talents, sans roue crantée, sous les deux colonnes et centrés ; les deux colonnes ont la même hauteur.
  if(titreTal||blocTal){const bt=el('div','fiche-talents');if(titreTal)bt.append(titreTal);if(blocTal)bt.append(blocTal);livre.append(bt)}
+ /* v1.527 : les talents utilitaires — Analyser, Repos court, Crier, Tests de Compétence, Fouiller, Crocheter, Échanger, Changer d'armes —
+    sous les Talents, à leur icône ; chacun se glisse dans la barre d'action (celui qu'on en avait retiré y revient). */
+ if(a.hero){const bu=el('div','fiche-talents fiche-utilitaires'),tu=titreTal?titreTal.cloneNode(false):el('h4','hero-sous titre-tal fiche-titre');tu.textContent='Talents utilitaires';
+  const g0=el('div','talent-grille'),g=el('div','talent-rang rang-grands'),noms=Object.fromEntries(ACTIONS_SPECIALES);g0.append(g);
+  [['analyser','reveal','🔍'],['repos','repos','⛺'],['crier','crier','📢'],['tests','tests-comp','🎲'],['fouiller','fouiller','🔦'],['crocheter','crocheter','🗝'],['echanger','echanger','🤝'],['armes','changer-armes','🗡']].forEach(([k,id,sym])=>{
+   const nom=k==='tests'?'Tests de Compétence':noms[k]||k,ic=k==='tests'&&typeof logoCompetence==='function'?logoCompetence(skillNames.indexOf('Savoir')):null,c=centreAction(k,sym);
+   const carte=talentCarte({name:nom,type:'act'},ic||(typeof c==='string'?Object.assign(document.createElement('span'),{className:'glyphe',textContent:c}):c)),pill=carte.firstChild;
+   pill.dataset.barreCle='#'+id;pill.setAttribute('aria-label',nom);const dit=actionSpeciale(k).texte||'';
+   surveille(pill,()=>bulleAction(pill,{nom,riche:dit}));g.append(carte)});
+  bu.append(tu,g0);livre.append(bu)}
  // v1.253 : les Bonus quittent le bloc des Talents pour un bloc à eux, dessous, au même titre.
  const rb=blocTal&&blocTal.querySelector(':scope>.rang-bonus');if(rb){const bb=el('div','fiche-talents fiche-bonus'),tb=titreTal?titreTal.cloneNode(false):el('h4','hero-sous titre-tal fiche-titre');tb.textContent='Arbre des Bonus';const g=el('div',blocTal.className);g.append(rb);bb.append(tb,g);livre.append(bb)}
  // v1.257 : sous les Bonus, ceux de la classe et de l'espèce, au même dessin ; v1.258 : sur une ligne, trois blocs, Classe, Espèce, Création.
@@ -10943,3 +10970,33 @@ async function jetonLeger(url){if(typeof url!=='string'||!url.startsWith('data:i
 
 // v1.525 : une bulle qui montre une jauge de PV y place ses chiffres comme ailleurs.
 {const ob=ouvrirBulle;ouvrirBulle=function(...x){const r=ob.apply(this,x);if(r&&typeof placePV==='function')placePV(r);return r}}
+
+/* v1.527 — Glisser dans la barre d'action : un talent de l'arbre ou de la fiche (passifs compris), une action utilitaire de la fiche,
+   un objet à consommer de l'inventaire. On le lâche sur une place de la barre : il la prend ; celui qui l'occupait va à la première
+   place libre. La barre est celle du combattant sélectionné, et la fenêtre doit être la sienne. La place se lit au pointeur : la barre,
+   sous une fenêtre ouverte, ne reçoit pas les évènements. */
+function deposeDansBarre(cle,x,y){const a=actors[selected],B=document.querySelector('.map-panel>.barre-actions');if(!a||!B||!cle||!controlled(selected))return false;
+ if(arbresDialog.open&&arbresActeur&&arbresActeur!==a)return false;
+ const c=[...B.querySelectorAll('[data-place]')].find(e=>{const r=e.getBoundingClientRect();return r.width>0&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});if(!c)return false;
+ const T=PLACES_1+PLACES_2,P={...(a.barre&&typeof a.barre==='object'?a.barre:{})};
+ B.querySelectorAll('button.btn-action[data-place]').forEach(b=>{const s=+b.dataset.place,k=cleBouton(b);if(s<T&&P[k]!==-1)P[k]=s});
+ const vers=+c.dataset.place;delete P[cle];
+ if(c.tagName==='BUTTON'){const k2=cleBouton(c);if(k2!==cle){const prises=new Set(Object.values(P).filter(Number.isInteger));let libre=-1;for(let s=0;s<T;s++)if(s!==vers&&!prises.has(s)){libre=s;break}
+  if(libre>=0)P[k2]=libre;else delete P[k2]}}
+ P[cle]=vers;a.barre=P;render();scheduleSave();return true}
+const objetPourBarre=o=>!!o&&!['weapon','armor','ammo','treasure','ressource','restes','herbe','cle'].includes(o.category);
+// La clé de barre de ce qu'on tire : un rond marqué (fiche), un talent de l'arbre que l'aventurier possède.
+function cleTiree(el){if(!el||!el.closest)return '';const m=el.closest('[data-barre-cle]');if(m)return m.dataset.barreCle;
+ const n=el.closest('#arbres .arbre-noeud[data-id]'),q=arbresActeur;return n&&q&&(q.talents||[]).includes(n.dataset.id)?'t:'+n.dataset.id:''}
+document.addEventListener('pointerdown',e=>{if(e.button!==0)return;const cle=cleTiree(e.target);if(!cle)return;const src=e.target.closest('[data-barre-cle],.arbre-noeud');
+ const x0=e.clientX,y0=e.clientY;let fant=null;
+ const bouge=ev=>{if(!fant){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<8)return;fermerBulle();const r=src.getBoundingClientRect();
+   fant=src.cloneNode(true);fant.classList.add('fantome-barre');Object.assign(fant.style,{width:r.width+'px',height:r.height+'px'});(arbresDialog.open?arbresDialog:document.body).append(fant)}
+  fant.style.left=(ev.clientX-fant.offsetWidth/2)+'px';fant.style.top=(ev.clientY-fant.offsetHeight/2)+'px'};
+ const fin=ev=>{removeEventListener('pointermove',bouge);removeEventListener('pointerup',fin);removeEventListener('pointercancel',fin);if(!fant)return;fant.remove();
+  const avale=x=>{x.stopPropagation();x.preventDefault()};addEventListener('click',avale,true);setTimeout(()=>removeEventListener('click',avale,true),0);
+  if(ev.type==='pointerup')deposeDansBarre(cle,ev.clientX,ev.clientY)};
+ addEventListener('pointermove',bouge);addEventListener('pointerup',fin);addEventListener('pointercancel',fin)});
+// Le glisser du MJ dans l'arbre, et celui d'un objet du sac, sont des glisser du navigateur : leur fin, lâchée sur la barre, y pose aussi.
+document.addEventListener('dragend',e=>{const t=arbreGlisse&&arbresActeur&&(arbresActeur.talents||[]).includes(arbreGlisse)?'t:'+arbreGlisse:'',
+ o=typeof objetGlisse!=='undefined'&&objetGlisse&&objetPourBarre(objetDe(objetGlisse.id))?'o:'+objetGlisse.id:'';if(t||o)deposeDansBarre(t||o,e.clientX,e.clientY)},true);

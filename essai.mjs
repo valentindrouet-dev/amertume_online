@@ -308,6 +308,15 @@ try{
      place(tk*1.6);o.pres=cibleCharge(h)===actors.indexOf(e);place(tk*(distanceMouvement(h,items())+6));o.loin=cibleCharge(h)===null||cibleCharge(h)!==actors.indexOf(e)}
     finally{vusPourMouvement=vp;e.x=g.x;e.y=g.y;if(g.hc)e.horsCarte=g.hc;e.vu=g.vu;e.hidden=g.hid;CHEMINS_CHARGE.clear();render()}return o});
    dit(r.absent||(r.pres&&r.loin),'Charge : hors de vue, à portée de mouvement oui, trop loin non',JSON.stringify(r))}
+  // v1.527 : un bouton lâché hors de la barre la quitte ; un passif déposé sur une place y prend un bouton ; la fiche montre les talents utilitaires.
+  {const r=await p.evaluate(async()=>{const i=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x));if(i<0||typeof deposeDansBarre!=='function')return {absent:true};const a=actors[i],sel=selected,b0=a.barre,t0=a.talents,o={};
+    try{selected=i;a.barre={'#crier':-1};catalog.talents.push({id:'essai-barre-pass',name:'Passif d’essai',type:'pass',famille:'',effects:'Rien.'});a.talents=[...(a.talents||[]),'essai-barre-pass'];render();await new Promise(ok=>setTimeout(ok,60));
+     o.retire=!document.getElementById('crier').offsetParent;
+     const B=document.querySelector('.map-panel>.barre-actions'),e=B&&[...B.querySelectorAll('.emplacement')].find(x=>x.getBoundingClientRect().width>0);
+     if(e){const q=e.getBoundingClientRect();o.pose=deposeDansBarre('t:essai-barre-pass',q.x+q.width/2,q.y+q.height/2);o.bouton=!!document.querySelector('.barre-actions button.ajout-barre[data-talent="essai-barre-pass"]')}else o.sansPlace=true;
+     const f=ficheOnglet(a);o.util=f.querySelectorAll('.fiche-utilitaires [data-barre-cle]').length}
+    finally{a.barre=b0;a.talents=t0;catalog.talents=catalog.talents.filter(t=>t.id!=='essai-barre-pass');selected=sel;render()}return o});
+   dit(r.absent||(r.retire&&(r.sansPlace||(r.pose&&r.bouton))&&r.util===8),'Barre d’action : retirer un bouton, y glisser un passif ; talents utilitaires sur la fiche',JSON.stringify(r))}
   // v1.525 : les PV chiffrés d'un aventurier, au milieu de sa jauge, ne chevauchent jamais la limite de ses PV ; la cible de la barre d'action n'est jamais estompée.
   {const r=await p.evaluate(async()=>{const i=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x));if(i<0)return {absent:true};const a=actors[i],hp=a.hp,sel=selected,o={ok:true,vus:0};
     try{selected=i;for(const f of [.1,.3,.45,.5,.55,.7,.95]){a.hp=Math.max(1,Math.round(a.max*f));render();await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
@@ -471,11 +480,11 @@ try{
     const s=partsPV({hp:10,max:20,necrose:4,armure:2});o.pv=Math.abs(s.nec.l+s.nec.w-100)<.02&&s.arm.l===s.vert&&s.arm.l+s.arm.w<=s.nec.l;return o});
    dit(r.largeur&&r.crane&&r.bulle&&r.pv,'journal (v1.468) : lignes sur toute la largeur, sans vignette, pas de tête de mort, bulle d’un état au survol ; PV (v1.526) : Armure au bout des PV, Nécrose au bout de la jauge',JSON.stringify(r))}
   // v1.466 : Dégâts et DEF de la barre d'action écrits de la même façon — même police, taille, graisse et contour (plus d'écu dessiné à part).
-  {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();const P=document.querySelector('.map-panel>.barre-actions .pa-chiffres');if(!P)return {absent:true};
+  {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();const P=document.querySelector('.map-panel>.barre-actions .portrait-actif');if(!P||!P.querySelector('.pa-chiffres'))return {absent:true};
     const a=P.querySelector('.t-dmg strong'),b=P.querySelector('.t-def strong'),st=e=>{const c=getComputedStyle(e);return [c.fontFamily,c.fontSize,c.fontWeight,c.webkitTextStrokeWidth,c.color].join('|')};
     const ia=P.querySelector('.t-dmg .stat-ico').getBoundingClientRect(),ib=P.querySelector('.t-def .stat-ico').getBoundingClientRect();
     return {meme:!!a&&!!b&&st(a)===st(b),sansEcu:!P.querySelector('.t-def .ecu'),icones:Math.abs(ia.height-ib.height)<1,a:a&&st(a),b:b&&st(b)}});
-   dit(r.absent||(r.meme&&r.sansEcu&&r.icones),'barre d’action : Dégâts et DEF à la même police, taille, graisse et contour, icônes de même hauteur',JSON.stringify(r))}
+   dit(r.absent||(r.meme&&r.sansEcu&&r.icones),'barre d’action : Dégâts et DEF (v1.527 : à droite de la jauge) à la même police, taille, graisse et contour, icônes de même hauteur',JSON.stringify(r))}
   // v1.476 : onglet Talents d'un aventurier qui a un Bonus et une espèce : la fenêtre ne défile pas ; améliorations deux par ligne ; talents d'espèce en carrés deux par deux.
   {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const esp=a.espece;a.espece='humain';showPage('table');arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,400));
     const D=arbresDialog,o={defile:D.scrollHeight-D.clientHeight};const am=[...D.querySelectorAll('.detail-amelioration')].map(x=>x.getBoundingClientRect());
