@@ -3082,6 +3082,8 @@ const proprioJcJ=x=>x&&x.hero?x.id:x&&x.orbeStatique&&x.orbeStatique.camp==='tro
 function memeCamp(a,b){if(!a||!b)return false;if(enJcJ()){const p=proprioJcJ(a),q=proprioJcJ(b);if(p||q)return p===q}return campDe(a)===campDe(b)}
 function hostiles(a,b){const x=campDe(a),y=campDe(b);if(!x||!y)return false;
  if(enJcJ()){const p=proprioJcJ(a),q=proprioJcJ(b);if(p||q)return a!==b&&p!==q}
+ // v1.524 : un PNJ neutre ne se frappe pas, et ne frappe pas : le MJ le passe Allié ou Adverse d'abord (le mannequin, neutre aussi, reste une cible).
+ if((x==='neutre'&&a.pnj)||(y==='neutre'&&b.pnj))return false;
  return x!==y&&(x==='troupe'||y==='troupe')}
 /* Trie des paires [combattant, place dans la liste], depuis un combattant et dans un
    cadre en pixels. On garde la place plutôt que le numéro affiché : c'est elle qui le

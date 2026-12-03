@@ -6064,7 +6064,9 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
  assert.deepEqual([h,m,al,ne,ad].map(C.campDe),['troupe','adverse','troupe','neutre','adverse'],'chacun son camp');
  assert.equal(C.alignementDe({pnj:true}),'neutre','un PNJ sans alignement lu est neutre');
  assert.equal(C.alignementDe({pnj:true,alignement:'bof'}),'neutre');
- assert.ok(C.hostiles(h,m)&&C.hostiles(h,ne)&&C.hostiles(h,ad)&&C.hostiles(al,m)&&C.hostiles(al,ne),'la troupe et ses alliés affrontent neutres et adversaires');
+ assert.ok(C.hostiles(h,m)&&C.hostiles(h,ad)&&C.hostiles(al,m),'la troupe et ses alliés affrontent les adversaires');
+ // v1.524 : un PNJ neutre ne se frappe pas, et ne frappe pas ; le mannequin, neutre aussi mais pas PNJ, reste une cible.
+ assert.ok(!C.hostiles(h,ne)&&!C.hostiles(ne,h)&&!C.hostiles(al,ne),'un PNJ neutre est hors du combat');
  assert.ok(!C.hostiles(h,al)&&!C.hostiles(ne,m)&&!C.hostiles(ad,m)&&!C.hostiles(m,m),'ni entre alliés, ni entre neutres et adversaires');
  assert.ok(C.memeCamp(h,al)&&C.memeCamp(ad,m)&&!C.memeCamp(ne,m)&&C.duCoteTroupe(al)&&!C.duCoteTroupe(ne));
  const t=C.cleanMap({foes:[{x:1,y:1,tpl:{name:'Marchand',pnj:true,alignement:'allie'}},{x:2,y:2,tpl:{name:'Loup'}}]}).foes;
