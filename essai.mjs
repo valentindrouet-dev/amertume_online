@@ -308,6 +308,10 @@ try{
      place(tk*1.6);o.pres=cibleCharge(h)===actors.indexOf(e);place(tk*(distanceMouvement(h,items())+6));o.loin=cibleCharge(h)===null||cibleCharge(h)!==actors.indexOf(e)}
     finally{vusPourMouvement=vp;e.x=g.x;e.y=g.y;if(g.hc)e.horsCarte=g.hc;e.vu=g.vu;e.hidden=g.hid;CHEMINS_CHARGE.clear();render()}return o});
    dit(r.absent||(r.pres&&r.loin),'Charge : hors de vue, à portée de mouvement oui, trop loin non',JSON.stringify(r))}
+  // v1.523 : soigner tout un camp d'adversaires demande confirmation ; refusée, personne ne bouge.
+  {const r=await p.evaluate(()=>{const e=actors.find(x=>campDe(x)==='adverse'&&!estMort(x)&&x.max>1);if(!e||view!=='mj')return {absent:true};
+    const hp=e.hp,c=window.confirm;let vu=0;try{e.hp=0;window.confirm=()=>(vu++,false);remettreCamp(false);return {demande:vu===1,reste:e.hp===0}}finally{window.confirm=c;e.hp=hp;render()}});
+   dit(r.absent||(r.demande&&r.reste),'Soin des adversaires : confirmation demandée, refus respecté',JSON.stringify(r))}
   // v1.522 : un faux départ — tiré puis lâché près de sa place — ne coûte rien et remet le socle à sa place exacte, en combat comme hors combat.
   {const prep=await p.evaluate(()=>{const i=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x));if(i<0)return null;window.__fd={sel:selected,v:view,m:mode,i};selected=i;view='player';render();const a=actors[i],t=document.querySelector('#map-view .token[data-id="'+CSS.escape(a.id)+'"]').getBoundingClientRect();return {x:t.x+t.width/2,y:t.y+t.height/2}});
    const o={};if(prep){for(const m of ['exploration','combat']){
