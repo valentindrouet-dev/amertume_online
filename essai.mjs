@@ -308,6 +308,12 @@ try{
      place(tk*1.6);o.pres=cibleCharge(h)===actors.indexOf(e);place(tk*(distanceMouvement(h,items())+6));o.loin=cibleCharge(h)===null||cibleCharge(h)!==actors.indexOf(e)}
     finally{vusPourMouvement=vp;e.x=g.x;e.y=g.y;if(g.hc)e.horsCarte=g.hc;e.vu=g.vu;e.hidden=g.hid;CHEMINS_CHARGE.clear();render()}return o});
    dit(r.absent||(r.pres&&r.loin),'Charge : hors de vue, à portée de mouvement oui, trop loin non',JSON.stringify(r))}
+  // v1.534 : le choix des talents d'un adversaire : ses talents en tête, puis l'ordre alphabétique ; des carrés.
+  {const r=await p.evaluate(()=>{const m=(catalog.monsters||[]).find(x=>(x.talents||[]).length);if(!m||typeof choixTalents!=='function')return {absent:true};const b=document.createElement('div');
+    choixTalents(b,{...m,talents:[...m.talents]},'',[ADVERSAIRES],()=>{});const vu=[...b.querySelectorAll('.pick-carte .talent-carre')].map(c=>c.getAttribute('aria-label'));
+    const l=(catalog.talents||[]).filter(t=>!estBonus(t)&&!estVide(t)&&estTalentAdversaire(t)).sort((x,y)=>(m.talents.includes(y.id)-m.talents.includes(x.id))||x.name.localeCompare(y.name,'fr')).map(t=>nomEnClair(t.name));
+    return {n:vu.length,ordre:vu.join('|')===l.join('|'),enTete:vu.slice(0,m.talents.filter(id=>l.length).length).length>0}});
+   dit(r.absent||(r.ordre&&r.enTete),'Talents d’un adversaire : les siens en tête, puis l’ordre alphabétique',JSON.stringify(r))}
   // v1.532 : les PV restent centrés dans la jauge de la barre d'action quand seule la barre se redessine (clic sur un socle).
   {const r=await p.evaluate(async()=>{const i=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x));if(i<0||typeof portraitActif!=='function')return {absent:true};const sel=selected;selected=i;render();
     await new Promise(ok=>setTimeout(ok,60));portraitActif(actors[i]);await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));

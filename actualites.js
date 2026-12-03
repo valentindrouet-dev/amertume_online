@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.534","d":"2026-12-03","t":"Talents d’un adversaire en carrés"},
 {"v":"1.533","d":"2026-12-03","t":"∞ des PM sur le bord de la bille"},
 {"v":"1.532","d":"2026-12-03","t":"PV centrés dans la barre d’action"},
 {"v":"1.531","d":"2026-12-03","t":"Coût des talents au coin de leur bulle"},

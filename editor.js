@@ -8298,7 +8298,8 @@ function choixTalents(boite,cible,filtre,familles,apres){boite.replaceChildren()
   // Le groupe des adversaires prend leurs talents, où qu'ils soient rangés ; les autres groupes ne les répètent pas.
   const liste=(catalog.talents||[]).filter(t=>!estBonus(t)&&!estVide(t)&&(famille===ADVERSAIRES&&avecAdv?estTalentAdversaire(t):talentFamily(t)===famille&&!(avecAdv&&estTalentAdversaire(t)))
    &&(!q||t.name.toLowerCase().includes(q)||(t.effects||'').toLowerCase().includes(q)))
-   .sort((a,b)=>(a.level||1)-(b.level||1)||a.name.localeCompare(b.name,'fr'));
+   // v1.534 : chez un adversaire, ses talents en tête, puis l'ordre alphabétique ; décoché, un talent y reprend sa place.
+   .sort(cible.hero?(a,b)=>(a.level||1)-(b.level||1)||a.name.localeCompare(b.name,'fr'):(a,b)=>(cible.talents.includes(b.id)-cible.talents.includes(a.id))||a.name.localeCompare(b.name,'fr'));
   if(!liste.length)continue;
   montres+=liste.length;
   const bloc=document.createElement('div');bloc.className='pick-famille';
