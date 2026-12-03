@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.521","d":"2026-12-03","t":"Tests de compétence dans la barre"},
 {"v":"1.520","d":"2026-12-03","t":"Sphères chez les joueurs"},
 {"v":"1.519","d":"2026-12-03","t":"Arbre libre hors combat"},
 {"v":"1.518","d":"2026-12-03","t":"Début de combat : gel de 3 s, tables MJ d’accord"},

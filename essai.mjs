@@ -308,6 +308,12 @@ try{
      place(tk*1.6);o.pres=cibleCharge(h)===actors.indexOf(e);place(tk*(distanceMouvement(h,items())+6));o.loin=cibleCharge(h)===null||cibleCharge(h)!==actors.indexOf(e)}
     finally{vusPourMouvement=vp;e.x=g.x;e.y=g.y;if(g.hc)e.horsCarte=g.hc;e.vu=g.vu;e.hidden=g.hid;CHEMINS_CHARGE.clear();render()}return o});
    dit(r.absent||(r.pres&&r.loin),'Charge : hors de vue, à portée de mouvement oui, trop loin non',JSON.stringify(r))}
+  // v1.521 : le bouton « Tests » de la barre d'actions ouvre les huit compétences ; un clic lance le test et referme la bulle.
+  {const r=await p.evaluate(()=>{const t=document.getElementById('tests-comp'),i=actors.findIndex(x=>x.hero&&!x.horsCarte);if(!t||i<0)return {absent:true};const sel=selected;selected=i;render();const o={visible:!t.hidden};
+    if(typeof fermerBulle==='function')fermerBulle();t.onclick();const b=document.querySelector('.bulle .bulle-tests');o.ronds=b?b.querySelectorAll('.comp-rond').length:0;
+    const j=document.getElementById('journal'),n0=j.children.length,rd=b&&[...b.querySelectorAll('.comp-rond')].find(x=>!x.classList.contains('sans-pa'));if(rd)rd.onclick();o.test=!rd||j.children.length>n0;o.ferme=!document.querySelector('.bulle .bulle-tests');
+    selected=sel;render();return o});
+   dit(r.absent||(r.visible&&r.ronds===8&&r.test&&r.ferme),'Bouton Tests : les huit compétences, un clic lance le test',JSON.stringify(r))}
   // v1.520 : chez un joueur, les déclencheurs de sphères de son aventurier comptent ; ceux d'un autre aventurier, non.
   {const r=await p.evaluate(()=>{if(typeof deGemme!=='function')return {absent:true};const hs=actors.filter(x=>x&&x.hero);if(hs.length<2)return {absent:true};const cle=Object.keys(reglesGemmes().declencheurs)[0];
     const sp=spectateur,am=aMoi,g=hs.map(h=>({r:structuredClone(h.richesses||{}),s:structuredClone(h.gemmesSuivi||{})})),o={};

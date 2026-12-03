@@ -5384,3 +5384,6 @@ body>header>nav.tabs:has(button.on[data-page]:hover) .envoi-onglet,body>header>n
 /* v1.503 — Son flottement réduit à 3 px, et il s'arrête sous la souris : la bulle se clique sans la poursuivre. */
 @keyframes bulle-flotte{from{transform:translate(-50%,calc(-100% - 3px))}to{transform:translate(-50%,-100%)}}
 #pv-layer .debut-boutons:hover,#pv-layer .debut-marque.bulle-reaction:hover{animation-play-state:paused}
+/* v1.521 — La bulle du bouton « Tests » : les huit compétences en ronds, sur deux rangées de quatre. */
+.bulle .bulle-tests{--teinte:#4f7fb5}
+.bulle .bulle-tests .tests-ronds{display:grid;grid-template-columns:repeat(4,auto);gap:8px 10px;justify-content:center;margin-top:6px}
