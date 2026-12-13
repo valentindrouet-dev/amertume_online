@@ -220,8 +220,22 @@ function retireAventure(r,aussiUtilises){const b=bilanRetrait(r),otes={};
  const n=GENRES_AVENTURE.reduce((s,[k])=>s+otes[k].size,0);log('Aventure retirée : '+r.nom+' — '+n+' élément'+(n>1?'s':'')+' ôté'+(n>1?'s':'')+(vide?'.':' ; le reste sert encore ailleurs.'),{local:true});
  renderAventures();return {otes:n,vide}}
 // Avant un retrait, la partie telle qu'elle est se garde : « Avant le dernier retrait d'aventure », dans les copies.
-function gardeAvantRetrait(){return new Promise(ok=>{try{if(typeof db==='undefined'||!db){ok();return}const tx=db.transaction('state','readwrite'),st=tx.objectStore('state'),g=st.get('session');
- g.onsuccess=()=>{if(g.result){const c=structuredClone(g.result);c.enregistreLe=Date.now();st.put(c,'copie:avant-retrait')}};tx.oncomplete=()=>ok();tx.onerror=()=>ok()}catch(e){ok()}})}
+/* v1.546 (audit) : la copie est la partie À L'INSTANT du clic, au format de l'export complet (Domaine et images compris), et non
+   la dernière sauvegarde, qui peut avoir un temps de retard. Un échec rejette la promesse : le retrait n'a pas lieu. */
+function gardeAvantRetrait(){
+ return new Promise((ok,refus)=>{
+  if(typeof db==='undefined'||!db||loading||!sessionLue||ongletPerime||sessionDeCote)
+   throw Error('La sauvegarde locale de cette fenêtre est indisponible.');
+  saveChecks();savePool();
+  const copie=sauvegardeGlobale(),erreur=verifieSauvegarde(copie);
+  if(erreur)throw Error(erreur);
+  copie.enregistreLe=Date.now();
+  // IndexedDB copie les valeurs à l’appel de put, images comprises.
+  const tx=db.transaction('state','readwrite');
+  tx.oncomplete=()=>ok();
+  tx.onerror=tx.onabort=()=>refus(Error('Écriture de la copie impossible.'));
+  tx.objectStore('state').put(copie,'copie:avant-retrait');
+ })}
 
 /* ---------- La fenêtre : l'aperçu d'un import, le bilan d'un retrait ---------- */
 const aventureDialog=dialog('aventure-fenetre','Aventure','<div id="aventure-corps"></div><label class="aventure-aussi" id="aventure-aussi-label" hidden><input type="checkbox" id="aventure-aussi"> Retirer aussi ce qui sert ailleurs</label><div class="form-actions"><button type="button" id="aventure-non">Annuler</button><button type="button" id="aventure-oui" class="primary"></button></div>');
@@ -240,7 +254,16 @@ function fenetreRetrait(r){const b=bilanRetrait(r),corps=$('aventure-corps');cor
  corps.append(...otes,...garde);if(!otes.length&&!garde.length){const p=document.createElement('p');p.className='muted';p.textContent='Plus rien de cette aventure n’est là.';corps.append(p)}
  const utilises=GENRES_AVENTURE.some(([k])=>b[k].some(x=>x.sert==='ailleurs'));$('aventure-aussi-label').hidden=!utilises;$('aventure-aussi').checked=false;
  $('aventure-oui').textContent='Retirer';
- $('aventure-oui').onclick=async()=>{const aussi=$('aventure-aussi').checked;aventureDialog.close();await gardeAvantRetrait();retireAventure(r,aussi)};
+ $('aventure-oui').onclick=async()=>{
+  const bouton=$('aventure-oui'),aussi=$('aventure-aussi').checked,id=campagneOuverte;
+  if(bouton.disabled)return;
+  bouton.disabled=true;
+  const action=bouton.onclick;
+  try{await gardeAvantRetrait()}
+  catch(e){alert('Retrait annulé. '+e.message+' Vérifie le stockage et exporte ta partie.');return}
+  finally{bouton.disabled=false}
+  if(!aventureDialog.open||bouton.onclick!==action||campagneOuverte!==id||ongletPerime)return;
+  aventureDialog.close();retireAventure(r,aussi)};
  $('aventure-non').onclick=()=>aventureDialog.close();aventureDialog.showModal()}
 
 /* ---------- Le bloc des Paramètres, sous les campagnes ---------- */

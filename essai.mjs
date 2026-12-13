@@ -315,6 +315,72 @@ try{
      degatsOpportunite(e,[h]);o.ethere=e.hp===40&&J.children.length===n0;setState(e,'Éthéré',false);delete e.opportunitesSubies;degatsOpportunite(e,[h]);o.autre=e.hp<40}
     finally{mode=g.m;h.dmg=g.dmg;e.hp=g.hp;e.max=g.max;e.x=g.x;e.y=g.y;if(g.os)e.opportunitesSubies=g.os;else delete e.opportunitesSubies;setState(e,'Éthéré',false);render()}return o});
    dit(r.absent||(r.ethere&&r.autre),'Éthéré : pas de dégâts d’opportunité, ni au journal',JSON.stringify(r))}
+  // v1.546 (audit, correctif 01) : avant un retrait d'aventure, une copie de la partie telle qu'elle est À L'INSTANT (pas la
+  // dernière sauvegarde), Domaine et images compris ; si la copie échoue, rien n'est retiré et la fenêtre reste ouverte ;
+  // la copie se reprend et rend ce qui a été retiré.
+  {const r=await p.evaluate(async()=>{if(typeof gardeAvantRetrait!=='function'||typeof fenetreRetrait!=='function'||!db)return {absent:true};
+    const attends=(ms)=>new Promise(ok=>setTimeout(ok,ms)),o={},h=actors.find(x=>x.hero),notes0=h.notes,dbv=db,TID='essai-av-talent';
+    const lisCle=c=>new Promise(ok=>{const g=db.transaction('state').objectStore('state').get(c);g.onsuccess=()=>ok(g.result);g.onerror=()=>ok(null)});
+    try{ajouteAventure({id:'essai-retrait',nom:'Aventure d’essai',talents:[{id:TID,name:'Talent d’essai',type:'pass',effects:'Rien.'}],items:[],monsters:[],maps:[]});
+     const av=aventuresImportees().find(x=>x.id==='essai-retrait');o.importee=!!av&&catalog.talents.some(t=>t.id===TID);
+     // Un changement que la sauvegarde n'a pas encore écrit : la copie doit le contenir quand même.
+     clearTimeout(saveTimer);h.notes='essai-copie-'+Date.now();const attendu=h.notes;
+     // 1. La copie échoue : rien n'est retiré, la fenêtre reste ouverte.
+     db={transaction(){throw Error('base indisponible (essai)')}};fenetreRetrait(av);document.getElementById('aventure-oui').click();await attends(150);
+     o.echecGarde=catalog.talents.some(t=>t.id===TID)&&aventureDialog.open;db=dbv;
+     // 2. Sans base du tout : refus aussi.
+     db=null;let refus=false;try{await gardeAvantRetrait()}catch(e){refus=true}db=dbv;o.sansBase=refus;
+     // 3. La copie réussit : le retrait a lieu, la copie porte l'état du clic, Domaine et images compris.
+     document.getElementById('aventure-oui').click();for(let k=0;k<40&&aventureDialog.open;k++)await attends(50);
+     o.retire=!catalog.talents.some(t=>t.id===TID)&&!aventureDialog.open;
+     const c=await lisCle('copie:avant-retrait'),hc=c&&(c.actors||[]).find(x=>x.id===h.id);
+     o.copieActuelle=!!hc&&hc.notes===attendu;o.copieDomaine=!!c&&JSON.stringify(c.domaine)===JSON.stringify(domaine);
+     o.copieImages=!!c&&(c.maps||[]).length===maps.length&&(c.maps||[]).every((m,i)=>String(m.image||'').length===String(maps[i].image||'').length);
+     o.copieTalent=!!c&&(c.catalog.talents||[]).some(t=>t.id===TID);
+     // 4. La copie se reprend : le talent retiré revient.
+     const repris=await new Promise(ok=>reprendCopie('copie:avant-retrait',(v,t)=>ok([v,t])));await attends(200);
+     o.reprise=repris[0]===true&&catalog.talents.some(t=>t.id===TID)&&actors.find(x=>x.id===h.id).notes===attendu}
+    finally{db=dbv;if(aventureDialog.open)aventureDialog.close();const av=aventuresImportees().find(x=>x.id==='essai-retrait');if(av)retireAventure(av,true);
+     const hh=actors.find(x=>x.id===h.id);if(hh){if(notes0===undefined)delete hh.notes;else hh.notes=notes0}saveNow();await attends(300)}
+    return o});
+   dit(r.absent||(r.importee&&r.echecGarde&&r.sansBase&&r.retire&&r.copieActuelle&&r.copieDomaine&&r.copieImages&&r.copieTalent&&r.reprise),
+    'Retrait d’aventure : copie obligatoire de l’état du moment (Domaine, images), refus si elle échoue, reprise possible',JSON.stringify(r))}
+  // v1.546 (audit, correctif 02) : pareil() rend exactement ce que rendait la seule comparaison JSON, sur toutes les valeurs du jeu.
+  {const r=await p.evaluate(()=>{if(typeof pareil!=='function')return {absent:true};const ref=(a,b)=>JSON.stringify(a===undefined?null:a)===JSON.stringify(b===undefined?null:b);
+    const o={a:1},vals=[undefined,null,0,-0,NaN,Infinity,-Infinity,true,false,'',1,'1','0',[],['a'],[1,2],[2,1],{},{a:1},{a:null},{a:undefined},o,[o],{x:12.5,y:40},[[1,0]],'Éthéré'];let n=0,ecarts=[];
+    for(const a of vals)for(const b of vals){n++;if(pareil(a,b)!==ref(a,b))ecarts.push(String(a)+'|'+String(b))}return {n,ecarts:ecarts.length,ex:ecarts.slice(0,3)}});
+   dit(r.absent||r.ecarts===0,'Table en ligne : comparaison accélérée identique à la comparaison d’origine',JSON.stringify(r))}
+  // v1.546 (audit, correctif 03) : changer de table — Firestore simulé. Un envoi en attente part vers la table d'où il vient (rien ne se
+  // perd) ; les réponses tardives de l'ancienne table (écriture, document, erreur) ne touchent plus la nouvelle ; aucune minuterie de
+  // l'ancienne table n'écrit dans la nouvelle ; PV en incrément, positions transmises.
+  {const r=await p.evaluate(async()=>{if(typeof brancherTable!=='function'||typeof debrancherTable!=='function')return {absent:true};
+    const attends=ms=>new Promise(ok=>setTimeout(ok,ms)),ecrits=[],ecoutes=[],attentes=[];
+    const faux=chemin=>new Proxy(function(){},{get(_,k){
+     if(k==='update')return m=>{ecrits.push({chemin,m});return new Promise((ok,ko)=>attentes.push({chemin,ok,ko}))};
+     if(k==='onSnapshot')return (f,e)=>{ecoutes.push({chemin,f,e});return ()=>{}};
+     if(k==='get')return ()=>Promise.resolve({size:0,exists:false,docs:[],forEach(){},data:()=>({})});
+     if(k==='set'||k==='delete')return ()=>Promise.resolve();
+     if(k==='id')return chemin;if(k==='then')return undefined;
+     return (...x)=>faux(chemin+'/'+String(k)+(x.length&&typeof x[0]==='string'?':'+x[0]:''))}});
+    const g={cloud,admin,fb:window.firebase,status:document.getElementById('open-live')&&document.getElementById('open-live').dataset.souci},h=actors.find(x=>x.hero&&!x.horsCarte),hx=h.x,hp=h.hp,o={};
+    try{cloud={doc:c=>faux(c)};admin=true;if(!window.firebase)window.firebase={firestore:{FieldValue:{delete:()=>'SUPPR',increment:n=>({inc:n}),serverTimestamp:()=>'HEURE'}}};
+     brancherTable('essaiA');const A='amertume_online_live/essaiA';
+     // La table A répond : son document est l'état d'ici, la table devient prête à envoyer.
+     const ea=ecoutes.find(x=>x.chemin===A);ea.f({exists:true,data:()=>JSON.parse(JSON.stringify(etatVivant()))});await attends(120);o.pret=poussePret===true;
+     // Un geste ici (déplacement + PV), son envoi attend encore… et l'on change de table aussitôt.
+     h.x=Math.min(90,hx+5);h.hp=Math.max(1,(Number(h.hp)||1)-1);pousserPlusTard();brancherTable('essaiB');const B='amertume_online_live/essaiB';
+     const versA=ecrits.filter(x=>x.chemin===A);o.envoiGarde=versA.length===1&&Object.keys(versA[0].m).some(k=>/\.x$/.test(k))&&Object.values(versA[0].m).some(v=>v&&v.inc===-1);
+     // Les réponses tardives de A : refus de l'écriture, nouveau document, erreur d'écoute.
+     {const w=attentes.find(x=>x.chemin===A);if(w)w.ko({code:'unavailable',message:'essai'})}
+     const docAvant=dernierDoc;if(liveDialog.open)liveDialog.close();admin=false;
+     ea.f({exists:true,data:()=>({actors:{},mode:'combat',round:99})});ea.e({code:'unavailable',message:'essai'});admin=true;o.erreurIgnoree=!liveDialog.open;if(liveDialog.open)liveDialog.close();await attends(120);
+     const bt=document.getElementById('open-live');o.bouton=!!bt;o.refusIgnore=!!bt&&(!bt.dataset.souci||!!g.status);o.docIgnore=dernierDoc===docAvant&&round!==99;
+     // Rien de A n'est écrit dans B, même après les délais des minuteries ; B n'est pas encore prête (pas de document reçu).
+     await attends(400);o.rienDansB=!ecrits.some(x=>x.chemin===B);o.tableB=tableId==='essaiB';
+}
+    finally{debrancherTable();cloud=g.cloud;admin=g.admin;if(g.fb===undefined)delete window.firebase;h.x=hx;h.hp=hp;render()}
+    o.ecrits=ecrits.length;o.versB=ecrits.filter(x=>/essaiB/.test(x.chemin)).map(x=>x.chemin+' '+Object.keys(x.m).slice(0,6).join(',')).join(' ; ');return o});
+   dit(r.absent||(r.pret&&r.envoiGarde&&r.refusIgnore&&r.docIgnore&&r.erreurIgnoree&&r.rienDansB&&r.tableB),'Changer de table : envoi en attente gardé, réponses tardives de l’ancienne table sans effet',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

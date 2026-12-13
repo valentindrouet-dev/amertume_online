@@ -199,7 +199,7 @@ function etatVivant(){const out={actors:{}};
  /* Une copie profonde : la référence gardée pour la différence ne doit pas suivre les
     tableaux qu'on modifie en place (états, cases, cumuls), sinon rien n'en partait. */
  return JSON.parse(JSON.stringify(out))}
-const pareil=(a,b)=>JSON.stringify(a===undefined?null:a)===JSON.stringify(b===undefined?null:b);
+const pareil=(a,b)=>a===b||JSON.stringify(a===undefined?null:a)===JSON.stringify(b===undefined?null:b);
 /* v1.370 — Le tableau du sol : d'abord des cases à leur rang (portes, objets, coffres, lumières fixes), puis des entrées en objets
    (dangers, seuils, pièges, lumières posées). solFondu pose sur « recu » ce qu'« ici » a changé depuis « ref » : case par case
    pour les rangs, en bloc pour la suite. Rend null si les rangs ne se répondent pas (une autre carte). */
@@ -243,8 +243,9 @@ function pousserEtat(){pousseTimer=null;if(!enLigne||!salleRef||sasEnAttente())r
  const ap=etatVivant(),maj=diffEtat(dernierPousse,ap);
  if(!Object.keys(maj).length)return;
  dernierPousse=ap;maj.at=firebase.firestore.FieldValue.serverTimestamp();
- salleRef.update(maj).then(()=>{const b=$('open-live');if(b&&b.dataset.souci){delete b.dataset.souci;b.title=''}})
-  .catch(e=>{dernierPousse=null;const texte='Envoi impossible. '+liveErreur(e);liveStatus(texte);if(typeof signaleErreur==='function')signaleErreur(texte,'table en ligne');
+ const destination=salleRef;
+ destination.update(maj).then(()=>{if(destination!==salleRef)return;const b=$('open-live');if(b&&b.dataset.souci){delete b.dataset.souci;b.title=''}})
+  .catch(e=>{if(destination!==salleRef)return;dernierPousse=null;const texte='Envoi impossible. '+liveErreur(e);liveStatus(texte);if(typeof signaleErreur==='function')signaleErreur(texte,'table en ligne');
    // Un refus se voit sur le bouton de la table, et se dit une fois au journal de l'appareil.
    const b=$('open-live');if(b){b.dataset.souci='1';b.title=texte}
    if(texte!==dernierRefus){dernierRefus=texte;log('Table : '+texte,{local:true})}})}
@@ -792,7 +793,16 @@ async function fermerTable(){if(!estMJ()||!tableId)return;
  for(const col of [siegesRef,journalRef,bannisRef]){if(!col)continue;
   try{let lot;do{lot=await col.limit(200).get();if(!lot.size)break;const b=cloud.batch();lot.forEach(d=>b.delete(d.ref));await b.commit()}while(lot.size===200)}catch(e){}}
  debrancherTable();localStorage.removeItem(TABLE_CLE);liveStatus('Table fermée.')}
-function debrancherTable(){document.body.classList.remove('table-attendue');if(quitteAdmis)quitteAdmis();if(quitteMonAdmis)quitteMonAdmis();quitteAdmis=quitteMonAdmis=null;admisRef=null;admis={};admisIci=true;majSas();if(quitteBrouillard)quitteBrouillard();quitteBrouillard=null;brouillardEcoute=null;brouillardTable=null;brouillardsRef=null;brouillardsPousses.clear();clearInterval(presenceTimer);presenceTimer=null;if(quitteSalle)quitteSalle();if(quitteSieges)quitteSieges();if(quitteJournal)quitteJournal();
+/* v1.546 — Changer de table, ou s'y rebrancher : un envoi encore en attente part d'abord vers la table d'où il vient (rien de
+   ce qu'on vient de faire ne se perd, même sur une reconnexion à la même table), puis les minuteries et les références de
+   l'ancienne table s'effacent, pour qu'aucune d'elles n'écrive ni n'applique quoi que ce soit dans la nouvelle. */
+function debrancherTable(){
+ // La minuterie s'annule AVANT l'envoi : pousserEtat oublie la sienne, qui sans cela partirait plus tard vers la nouvelle table.
+ const enAttente=!!pousseTimer;clearTimeout(pousseTimer);pousseTimer=null;if(enAttente&&enLigne&&salleRef)pousserEtat();
+ clearTimeout(applicationTimer);clearTimeout(renduDiffere);
+ pousseTimer=applicationTimer=renduDiffere=null;
+ dernierDoc=docPrecedent=dernierPousse=null;dernierRefus='';
+ document.body.classList.remove('table-attendue');if(quitteAdmis)quitteAdmis();if(quitteMonAdmis)quitteMonAdmis();quitteAdmis=quitteMonAdmis=null;admisRef=null;admis={};admisIci=true;majSas();if(quitteBrouillard)quitteBrouillard();quitteBrouillard=null;brouillardEcoute=null;brouillardTable=null;brouillardsRef=null;brouillardsPousses.clear();clearInterval(presenceTimer);presenceTimer=null;if(quitteSalle)quitteSalle();if(quitteSieges)quitteSieges();if(quitteJournal)quitteJournal();
  if(quitteBannis)quitteBannis();if(quitteMonBan)quitteMonBan();quitteBannis=quitteMonBan=null;bannisRef=null;bannis={};
  quitteSalle=quitteSieges=quitteJournal=null;enLigne=false;poussePret=false;tableId=null;salleRef=siegesRef=journalRef=null;journalVus=new Set();
  modeConnu=ongletConnu=false;ongletVu=null;envoiOnglet=null;donjonConnu=false;donjonVu=null;envoiDonjon=null;brouillardConnu=false;
@@ -802,10 +812,12 @@ function brancherTable(code){if(!cloud)return;debrancherTable();
  siegesRef=salleRef.collection('seats');journalRef=salleRef.collection('journal');
  enLigne=true;poussePret=false;dernierPousse=null;
  ecouterJournal();
- quitteSalle=salleRef.onSnapshot(doc=>{
+ const sourceSalle=salleRef;
+ quitteSalle=sourceSalle.onSnapshot(doc=>{
+  if(sourceSalle!==salleRef)return;
   if(!doc.exists){liveStatus('Cette table n’existe plus. Demande un nouveau lien au MJ.');debrancherTable();if(!estMJ())ouvreTable();return}
   dernierDoc=doc.data();programmerApplication()},
-  e=>{liveStatus('Écoute interrompue. '+liveErreur(e));if(!estMJ())ouvreTable();
+  e=>{if(sourceSalle!==salleRef)return;liveStatus('Écoute interrompue. '+liveErreur(e));if(!estMJ())ouvreTable();
    // Sans écoute, un joueur jouerait sur une table figée, hors combat peut-être : il se rebranche, sauf refus des règles.
    if(!estMJ()&&!(e&&e.code==='permission-denied'))setTimeout(()=>{if(tableId===code)brancherTable(code)},3000)});
  quitteSieges=siegesRef.onSnapshot(s=>{sieges={};s.forEach(d=>sieges[d.id]=d.data());
