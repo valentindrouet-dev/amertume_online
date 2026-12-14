@@ -243,3 +243,9 @@ REGLES_SECTIONS.push(
    '<b>Coffres et portes</b> : la clé, ou un test de Ruse ou de Technique. Un coffre peut aussi s’ouvrir d’un code (une case par chiffre) ou d’un mot de passe (ni casse, ni pluriel).',
    '<b>Bruit</b> : un pas s’entend à 5 m (10 m à travers une porte), une attaque au contact à 15 m, un cri à 20 m.',
    '<b>Discrétion</b> : un test de Ruse donne 50 m de pas silencieux pour 1 réussite, 100 m par réussite au-delà de la première.'])));
+// v1.547 — Combat actif (bêta) : la section ne paraît que si combat-actif.js est chargé ; retirer ce fichier la retire.
+REGLES_SECTIONS.push(()=>{if(typeof CA==='undefined')return null;const s=ms=>(ms/1000).toLocaleString('fr-FR')+' s';
+ return rgSection('combat-actif','Combat actif (bêta)',RG.rouge,'⚔','Un mode de combat en essai, que le MJ allume ou éteint pendant le combat (bouton « Combat actif »). Plus de tour à jouer : tout se passe en même temps.',
+  rgListe(['<b>Attaques</b> : chaque combattant frappe seul, sans dépenser de PA, l’adversaire le plus proche qu’il atteint — dans sa zone de contact, ou en ligne de vue à distance. Une attaque toutes les <b>'+s(CA.contact)+'</b> au contact, <b>'+s(CA.distance)+'</b> à distance, <b>'+s(CA.deuxMains)+'</b> avec une arme de contact à deux mains.',
+   '<b>Talents</b> : les talents d’Action et de Mouvement coûtent toujours leurs PA et PM. Un PA dépensé revient au bout de <b>'+s(CA.action)+'</b>, un PM au bout de <b>'+s(CA.mouvement)+'</b>.',
+   '<b>Tours</b> : un tour passe de lui-même toutes les <b>'+s(CA.tour)+'</b> : ce qui dure ou agit « par tour » (états, brûlures, régénération, talents une fois par tour, point d’Objet) suit ce rythme.']))});

@@ -381,6 +381,26 @@ try{
     finally{debrancherTable();cloud=g.cloud;admin=g.admin;if(g.fb===undefined)delete window.firebase;h.x=hx;h.hp=hp;render()}
     o.ecrits=ecrits.length;o.versB=ecrits.filter(x=>/essaiB/.test(x.chemin)).map(x=>x.chemin+' '+Object.keys(x.m).slice(0,6).join(',')).join(' ; ');return o});
    dit(r.absent||(r.pret&&r.envoiGarde&&r.refusIgnore&&r.docIgnore&&r.erreurIgnoree&&r.rienDansB&&r.tableB),'Changer de table : envoi en attente gardé, réponses tardives de l’ancienne table sans effet',JSON.stringify(r))}
+  // v1.547 : Combat actif (bêta) — éteint, rien ne bouge ; allumé, chacun frappe seul à sa cadence, sans PA, l'adversaire le plus proche à portée ; PA en 3 s, PM en 5 s ; un tour toutes les 6 s qui garde les points dépensés.
+  {const r=await p.evaluate(()=>{if(typeof caBoucle!=='function')return {absent:true};
+    const hi=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x)),h=actors[hi],e=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x)&&hostiles(h,x));if(!h||!e||!mapSize().width)return {absent:true};
+    const g={m:mode,r:round,ca:combatActif,v:view,gel:gelCombatJusqua,sel:selected,ex:e.x,ey:e.y,hc:JSON.stringify(h.checks||[0,0,0]),cg:coupGratuit,ts:tourSuivant,now:Date.now,adm:admin},o={};
+    let T=g.now(),coups=[];const avance=ms=>{for(let k=0;k<ms/250;k++){T+=250;caBoucle()}};
+    try{Date.now=()=>T;coupGratuit=(a,b)=>coups.push([a.id,b.id,T]);tourSuivant=()=>{round++;actors.forEach(a=>{a.checks=[0,0,0]})};
+     view='mj';mode='combat';gelCombatJusqua=0;e.x=h.x+.6;e.y=h.y;
+     combatActif=false;caBoucle();avance(3000);o.eteint=coups.length===0&&round===g.r;
+     combatActif=true;majMode();const b=document.getElementById('combat-actif');o.bouton=!!b&&!b.hidden&&b.nextElementSibling===document.getElementById('end-combat')&&b.classList.contains('primary');
+     o.cible=caCible(h)===e||hostiles(h,caCible(h));const cad=caCadence(h);
+     h.checks=[1,1,0];caBoucle();avance(3000);const mes=coups.filter(c=>c[0]===h.id);
+     o.frappe=mes.length>=1&&mes.every(c=>c[1]===caCible(h).id)&&mes.every((c,k)=>!k||c[2]-mes[k-1][2]>=cad);
+     o.pa=pointsUses(h,'action')===0&&pointsUses(h,'mouvement')===1;avance(2000);o.pm=pointsUses(h,'mouvement')===0;
+     const r0=round;depensePoint(h,'action');avance(1000);o.tour=round===r0+1&&pointsUses(h,'action')===1;
+     selected=hi;h.checks=[0,0,0];attack();o.manuelle=pointsUses(h,'action')===0;
+     const n=document.querySelectorAll('.annonce-flottante').length;annonceFlottante('Tour 9');o.bandeau=document.querySelectorAll('.annonce-flottante').length===n;
+     admin=true;o.table=etatVivant().fogReset.ca===1;combatActif=false;o.tableOff=etatVivant().fogReset.ca===undefined}
+    finally{Date.now=g.now;coupGratuit=g.cg;tourSuivant=g.ts;admin=g.adm;combatActif=g.ca;mode=g.m;round=g.r;view=g.v;gelCombatJusqua=g.gel;selected=g.sel;e.x=g.ex;e.y=g.ey;h.checks=JSON.parse(g.hc);majMode();render()}
+    o.coups=coups.length;return o});
+   dit(r.absent||(r.eteint&&r.bouton&&r.cible&&r.frappe&&r.pa&&r.pm&&r.tour&&r.manuelle&&r.bandeau&&r.table&&r.tableOff),'Combat actif : frappes seules à la cadence, PA 3 s, PM 5 s, tour de 6 s, attaque à la main coupée',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;
