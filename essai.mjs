@@ -396,11 +396,17 @@ try{
      o.pa=pointsUses(h,'action')===0&&pointsUses(h,'mouvement')===1;avance(2000);o.pm=pointsUses(h,'mouvement')===0;
      const r0=round;depensePoint(h,'action');avance(1000);o.tour=round===r0+1&&pointsUses(h,'action')===1;
      selected=hi;h.checks=[0,0,0];attack();o.manuelle=pointsUses(h,'action')===0;
+     // v1.549 : les roues de chargement — Attaque, bille du PA à revenir, état ; et les échéances qu'un joueur reçoit.
+     const st0=JSON.stringify(h.states||null);depensePoint(h,'action');setState(h,'Poison',true);avance(500);render();caRoues();const B=document.querySelector('.map-panel>.barre-actions'),va=x=>{const r=x&&x.querySelector(':scope>.ca-roue');return r?+r.style.getPropertyValue('--ca'):-1};
+     o.roues={attaque:va(B.querySelector('#attack-choices>button.choix-attaque:not([data-talent])')),pa:va(B.querySelector('.o-pa .pt.vide')),etat:va(B.querySelector('#targets .etat-tete'))};
+     o.roue=Object.values(o.roues).every(v=>v>=0&&v<=1);admin=true;const pq=etatVivant().fogReset.ca;admin=g.adm;caRecoit(pq);
+     o.recu=!!caVu&&caVu.E.s[h.id]===caProchain.get(h.id)&&caVu.E.r[h.id+'|action']===caRetour.get(h.id+'|action')&&caVu.E.f===caFinTour;
+     h.states=JSON.parse(st0)||h.states;if(!st0||st0==='null')delete h.states;caVu=null;
      const n=document.querySelectorAll('.annonce-flottante').length;annonceFlottante('Tour 9');o.bandeau=document.querySelectorAll('.annonce-flottante').length===n;
-     admin=true;o.table=etatVivant().fogReset.ca===1;combatActif=false;o.tableOff=etatVivant().fogReset.ca===undefined}
+     admin=true;o.table=typeof etatVivant().fogReset.ca==='object';combatActif=false;o.tableOff=etatVivant().fogReset.ca===undefined}
     finally{Date.now=g.now;coupGratuit=g.cg;[coupDeToken,volFleche,volOrbe]=g.vf;tourSuivant=g.ts;admin=g.adm;combatActif=g.ca;mode=g.m;round=g.r;view=g.v;gelCombatJusqua=g.gel;selected=g.sel;e.x=g.ex;e.y=g.ey;h.checks=JSON.parse(g.hc);majMode();render()}
     o.coups=coups.length;o.vfx=vfx===coups.length&&vfx>0;return o});
-   dit(r.absent||(r.eteint&&r.bouton&&r.cible&&r.frappe&&r.pa&&r.pm&&r.tour&&r.manuelle&&r.bandeau&&r.table&&r.tableOff&&r.vfx),'Combat actif : frappes seules, animées, à la cadence, PA 3 s, PM 5 s, tour de 6 s, attaque à la main coupée',JSON.stringify(r))}
+   dit(r.absent||(r.eteint&&r.bouton&&r.cible&&r.frappe&&r.pa&&r.pm&&r.tour&&r.manuelle&&r.bandeau&&r.table&&r.tableOff&&r.vfx&&r.roue&&r.recu),'Combat actif : frappes seules, animées, à la cadence, PA 3 s, PM 5 s, tour de 6 s, attaque à la main coupée, roues de chargement',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

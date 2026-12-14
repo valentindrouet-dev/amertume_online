@@ -8,7 +8,10 @@ const CA_CLE='amertume:combat-actif';
 // Les cadences, en millisecondes. shortcut: une seule valeur par sorte d'arme, à régler arme par arme quand la bêta le demandera.
 const CA={pas:250,tour:6000,action:3000,mouvement:5000,contact:1500,distance:2000,deuxMains:2500};
 let combatActif=(()=>{try{return localStorage.getItem(CA_CLE)==='1'}catch(e){return false}})();
-const caProchain=new Map(),caCumul=new Map();let caTour=0,caAvant=0;
+/* v1.549 — Des échéances plutôt que des compteurs : l'heure du prochain coup de chacun (caProchain), du prochain PA ou PM rendu
+   (caRetour, « id|action »), du prochain tour (caFinTour). Elles voyagent aux joueurs ; les roues de chargement les lisent. */
+const caProchain=new Map(),caRetour=new Map();let caFinTour=0,caPause=0;
+function caOublie(){caProchain.clear();caRetour.clear();caFinTour=0;caPause=0}
 const caEnCours=()=>combatActif&&enCombat();
 // Seul l'appareil qui mène le combat fait battre l'horloge : le MJ, pas un spectateur.
 const caMeneur=()=>caEnCours()&&view==='mj'&&!(typeof spectateur==='function'&&spectateur());
@@ -21,9 +24,11 @@ function caPeutFrapper(a){return a&&alive(a)&&!a.orbeStatique&&!hasState(a,'Au s
 function caCible(a){const portee=rangeOf(a);let mieux=null,d=Infinity;
  actors.forEach((b,j)=>{if(!b||b===a||!alive(b)||!hostiles(a,b)||b.orbeStatique)return;const r=reachTo(a,b,j,portee);if(r&&!r.ok)return;
   const e=Math.hypot((b.x||0)-(a.x||0),(b.y||0)-(a.y||0));if(e<d){d=e;mieux=b}});return mieux}
-function caRecharge(a,dt){['action','mouvement'].forEach(q=>{const k=a.id+'|'+q;
- if(pointsUses(a,q)<=0){caCumul.delete(k);return}
- let c=(caCumul.get(k)||0)+dt;if(c>=CA[q]){rendPoint(a,q);c-=CA[q]}caCumul.set(k,c)})}
+// Un point dépensé revient au bout de sa période ; le suivant repart de là. Rend vrai si un point est revenu.
+function caRecharge(a,t){let rendu=false;['action','mouvement'].forEach(q=>{const k=a.id+'|'+q;
+ if(pointsUses(a,q)<=0){caRetour.delete(k);return}
+ if(!caRetour.has(k)){caRetour.set(k,t+CA[q]);return}
+ if(t<caRetour.get(k))return;rendPoint(a,q);rendu=true;if(pointsUses(a,q)>0)caRetour.set(k,t+CA[q]);else caRetour.delete(k)});return rendu}
 // Le tour invisible : tourSuivant fait ce qui se fait « par tour », mais les PA et PM dépensés et le mouvement en cours se gardent.
 function caTourInvisible(){const avant=round,garde=actors.map(a=>[a,pointsUses(a,'action'),pointsUses(a,'mouvement'),a.mvtTour===avant]);
  tourSuivant();if(round===avant)return;
@@ -36,14 +41,16 @@ function caFrappe(a,b){let duree=0;const fx=(t,c)=>{if(typeof diffuserEffet==='f
   if(elem){duree=volOrbe(a,b,'',elem)||0;fx('orbe','|'+elem)}else{duree=volFleche(a,b);fx('fleche',null)}}
  if(!(duree>0)){coupGratuit(a,b);return}
  setTimeout(()=>{try{if(caMeneur()&&alive(a)&&alive(b))coupGratuit(a,b)}catch(e){if(typeof signaleErreur==='function')signaleErreur(e,'combatActif')}},duree)}
-function caBoucle(){const t=Date.now(),dt=caAvant?Math.min(1000,t-caAvant):0;caAvant=t;
- if(!caMeneur()){caProchain.clear();caCumul.clear();caTour=0;return}
- // Le temps ne compte pas pendant le gel du début de combat, un socle en main, un tir en vol ou une fenêtre ouverte.
- if(gelCombatActif()||window.socleEnMain||tirEnVol||document.querySelector('dialog[open]'))return;
- const tache=()=>{actors.forEach(a=>{if(a&&alive(a))caRecharge(a,dt)});
+function caBoucle(){const t=Date.now();
+ if(!caMeneur()){caOublie();return}
+ // Le temps ne compte pas pendant le gel du début de combat, un socle en main, un tir en vol ou une fenêtre ouverte : à la reprise, toutes les échéances reculent d'autant.
+ if(gelCombatActif()||window.socleEnMain||tirEnVol||document.querySelector('dialog[open]')){if(!caPause)caPause=t;return}
+ if(caPause){const d=t-caPause;caPause=0;[caProchain,caRetour].forEach(m=>m.forEach((v,k)=>m.set(k,v+d)));if(caFinTour)caFinTour+=d}
+ if(!caFinTour)caFinTour=t+CA.tour;
+ const tache=()=>{let rendu=false;actors.forEach(a=>{if(a&&alive(a)&&caRecharge(a,t))rendu=true});
   actors.slice().forEach(a=>{if(!caPeutFrapper(a))return;if(!caProchain.has(a.id)){caProchain.set(a.id,t+caCadence(a));return}
    if(t<caProchain.get(a.id))return;const b=caCible(a);if(!b)return;caProchain.set(a.id,t+caCadence(a));caFrappe(a,b)});
-  caTour+=dt;if(caTour>=CA.tour){caTour-=CA.tour;caTourInvisible()}};
+  if(t>=caFinTour){caFinTour=t+CA.tour;caTourInvisible()}else if(rendu){render();scheduleSave()}};
  typeof groupeRendus==='function'?groupeRendus(tache):tache()}
 setInterval(()=>{try{caBoucle()}catch(e){if(typeof signaleErreur==='function')signaleErreur(e,'combatActif')}},CA.pas);
 
@@ -51,7 +58,7 @@ setInterval(()=>{try{caBoucle()}catch(e){if(typeof signaleErreur==='function')si
 const caBouton=(()=>{const b=document.createElement('button');b.id='combat-actif';b.hidden=true;b.textContent='Combat actif';
  const fin=$('end-combat');if(fin)fin.before(b);
  b.onclick=()=>{if(view!=='mj')return;combatActif=!combatActif;try{localStorage.setItem(CA_CLE,combatActif?'1':'0')}catch(e){}
-  caProchain.clear();caCumul.clear();caTour=0;majMode();render();scheduleSave()};return b})();
+  caOublie();majMode();render();scheduleSave()};return b})();
 {const mm=majMode;majMode=function(...x){const r=mm.apply(this,x);caBouton.hidden=!enCombat()||view!=='mj';
  caBouton.classList.toggle('primary',combatActif);caBouton.setAttribute('aria-pressed',String(combatActif));
  // Plus de tour ennemi à lancer : tout le monde frappe en même temps.
@@ -64,8 +71,47 @@ majMode();
 if(typeof triaTourne==='function'){const tt=triaTourne;triaTourne=function(...x){return !caEnCours()&&tt.apply(this,x)}}
 // Pas de bandeau « Tour n » toutes les 6 s, ni chez le MJ ni chez les joueurs.
 {const af=annonceFlottante;annonceFlottante=function(texte,...x){if(caEnCours()&&/^Tour \d+$/.test(texte))return;return af.call(this,texte,...x)}}
-// Le drapeau voyage avec la table : le MJ l'écrit, un joueur le lit.
+/* Le mode et ses échéances voyagent avec la table : le MJ les écrit, un joueur les lit. Elles partent comptées depuis le dernier
+   changement (« e », l'heure du MJ, qui ne part pas) : tant que rien ne change, le document non plus ; le joueur les recale sur
+   l'heure où il reçoit le changement. shortcut: le délai du réseau (≈ 0,2 s) n'est pas compté, à corriger si les roues retardent trop. */
+let caEnvoi={json:'',e:0},caVu=null;
+function caEcheancesMJ(){return {f:caFinTour,s:Object.fromEntries(caProchain),r:Object.fromEntries(caRetour)}}
+function caPaquet(){const E=caEcheancesMJ(),json=JSON.stringify(E);if(json!==caEnvoi.json)caEnvoi={json,e:Date.now()};const e=caEnvoi.e,rel=v=>Math.round(v-e);
+ return {f:E.f?rel(E.f):0,s:Object.fromEntries(Object.entries(E.s).map(([k,v])=>[k,rel(v)])),r:Object.fromEntries(Object.entries(E.r).map(([k,v])=>[k,rel(v)]))}}
+function caRecoit(ca){if(!ca||typeof ca!=='object'){caVu=null;return}const json=JSON.stringify(ca);if(caVu&&caVu.json===json)return;
+ const ici=Date.now(),abs=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([,v])=>Number.isFinite(v)).map(([k,v])=>[k,ici+v]));
+ caVu={json,E:{f:Number.isFinite(ca.f)&&ca.f?ici+ca.f:0,s:abs(ca.s),r:abs(ca.r)}}}
+// Les échéances, à l'heure de cet appareil : celles du MJ qui mène, ou celles reçues de lui.
+function caEcheances(){return caMeneur()?caEcheancesMJ():caVu?caVu.E:{f:0,s:{},r:{}}}
 if(typeof etatVivant==='function'){const ev=etatVivant;etatVivant=function(...x){const o=ev.apply(this,x);
- if(combatActif&&o&&o.fogReset&&typeof estMJ==='function'&&estMJ())o.fogReset.ca=1;return o}}
+ if(combatActif&&o&&o.fogReset&&typeof estMJ==='function'&&estMJ())o.fogReset.ca=caPaquet();return o}}
 if(typeof appliquerSalleSeule==='function'){const as=appliquerSalleSeule;appliquerSalleSeule=function(d,...x){
- if(d&&typeof estMJ==='function'&&!estMJ())combatActif=!!(d.fogReset&&d.fogReset.ca===1);return as.call(this,d,...x)}}
+ if(d&&typeof estMJ==='function'&&!estMJ()){const ca=d.fogReset&&d.fogReset.ca;combatActif=!!ca;caRecoit(ca)}return as.call(this,d,...x)}}
+
+/* v1.549 — Les roues de chargement, à la manière des jeux de rôle en ligne : un voile sombre qui se retire dans le sens des aiguilles
+   d'une montre, sur ce qui attend son heure dans la barre du combattant sélectionné — le rond d'Attaque (prochain coup), la bille du
+   prochain PA ou PM rendu, un talent qui attend ses points ou le tour suivant (une fois par tour), et les états (le tour suivant). */
+{const st=document.createElement('style');st.textContent='.ca-roue{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;'
+ +'background:conic-gradient(transparent calc(var(--ca,0)*360deg),color-mix(in srgb,#000 55%,transparent) 0)}'
+ // Une bille dépensée est déjà sombre : elle se remplit de clair à mesure que son point revient.
+ +'.ca-roue.ca-remplit{background:conic-gradient(color-mix(in srgb,#fff 60%,transparent) calc(var(--ca,0)*360deg),transparent 0)}.ca-porte{position:relative}';document.head.append(st)}
+// Combien de temps avant que « n » points de « q » soient là, et sur quelle durée en tout ; rien s'ils y sont.
+function caAttentePoints(a,q,n,E,t){const manque=n-pointsRestants(a,q);if(!(manque>0))return null;const dl=E.r[a.id+'|'+q],p=CA[q];
+ return {reste:(dl?Math.max(0,dl-t):p)+(manque-1)*p,total:manque*p}}
+function caRoues(){const B=document.querySelector('.map-panel>.barre-actions'),a=actors[selected],poses=new Set();
+ if(B&&a&&caEnCours()){const E=caEcheances(),t=Date.now(),tour=E.f?{reste:E.f-t,total:CA.tour}:null;
+  const roue=(el,w,remplit)=>{if(!el||!w||!(w.reste>0)||!(w.total>0))return;let r=el.querySelector(':scope>.ca-roue');
+   if(!r){if(getComputedStyle(el).position==='static')el.classList.add('ca-porte');r=document.createElement('span');r.className='ca-roue'+(remplit?' ca-remplit':'');el.append(r)}
+   r.style.setProperty('--ca',Math.max(0,Math.min(1,1-w.reste/w.total)).toFixed(3));poses.add(r)};
+  if(E.s[a.id])B.querySelectorAll('#attack-choices>button.choix-attaque:not([data-talent])').forEach(b=>roue(b,{reste:E.s[a.id]-t,total:caCadence(a)}));
+  [['action','.o-pa'],['mouvement','.o-pm']].forEach(([q,o])=>{const dl=E.r[a.id+'|'+q];if(!dl)return;const w={reste:dl-t,total:CA[q]};
+   roue(B.querySelector(o+' .pt.vide'),w,true);roue(B.querySelector('.pa-billes>.pt.vide[data-sorte="'+(q==='action'?'action':'mvt')+'"]'),w,true)});
+  // Ce qui coûte des points sans être un talent : Analyser, Tests de Compétence…
+  B.querySelectorAll('button[data-cout-pa]:not([data-talent]),button[data-cout-pm]:not([data-talent])').forEach(b=>roue(b,[caAttentePoints(a,'action',+b.dataset.coutPa||0,E,t),caAttentePoints(a,'mouvement',+b.dataset.coutPm||0,E,t)].filter(Boolean).sort((x,y)=>y.reste-x.reste)[0]));
+  B.querySelectorAll('button[data-talent]').forEach(b=>{const tl=talent(b.dataset.talent);if(!tl)return;
+   const k=TYPES_LIMITES.includes(tl.type)?limiteTalent(tl):'tour',code=typeof TALENTS_CODES!=='undefined'?TALENTS_CODES[tl.effet]:null;
+   if(k==='tour'&&dejaJoue(a,tl,code)){roue(b,tour);return}
+   const c=coutTalent(tl);if(!c)return;const w=[caAttentePoints(a,'action',c.pa,E,t),caAttentePoints(a,'mouvement',c.pm,E,t)].filter(Boolean).sort((x,y)=>y.reste-x.reste)[0];roue(b,w)});
+  B.querySelectorAll('#targets .etat-tete').forEach(e=>roue(e,tour))}
+ document.querySelectorAll('.ca-roue').forEach(r=>{if(!poses.has(r))r.remove()})}
+(function caAnime(){try{if(caEnCours()||document.querySelector('.ca-roue'))caRoues()}catch(e){if(typeof signaleErreur==='function')signaleErreur(e,'roues')}requestAnimationFrame(caAnime)})();
