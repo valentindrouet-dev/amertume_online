@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.548","d":"2026-12-14","t":"Combat actif : effets visuels des coups"},
 {"v":"1.547","d":"2026-12-14","t":"Combat actif (bêta)"},
 {"v":"1.546","d":"2026-12-13","t":"Correctifs de l’audit : sauvegarde avant retrait, table en ligne"},
 {"v":"1.545","d":"2026-12-03","t":"Ping et téléportation du MJ"},
