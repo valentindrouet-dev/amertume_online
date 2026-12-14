@@ -28,13 +28,21 @@ function caRecharge(a,dt){['action','mouvement'].forEach(q=>{const k=a.id+'|'+q;
 function caTourInvisible(){const avant=round,garde=actors.map(a=>[a,pointsUses(a,'action'),pointsUses(a,'mouvement'),a.mvtTour===avant]);
  tourSuivant();if(round===avant)return;
  garde.forEach(([a,pa,pm,bouge])=>{depensePoint(a,'action',pa-pointsUses(a,'action'));depensePoint(a,'mouvement',pm-pointsUses(a,'mouvement'));if(bouge)a.mvtTour=round});render();scheduleSave()}
+/* v1.548 — Le coup se voit comme une attaque à la main, chez tous : élan et planche de l'arme au contact, flèche ou orbe à distance ;
+   les dégâts tombent à l'arrivée. */
+function caFrappe(a,b){let duree=0;const fx=(t,c)=>{if(typeof diffuserEffet==='function')diffuserEffet(t,a,b,c)};
+ if(rangeOf(a)!=='distance'){duree=coupDeToken(a,b);fx('balayage',null)}
+ else{const elem=(activeAttack(a).etats||[]).find(e=>['Feu','Gel','Foudre'].includes(e));
+  if(elem){duree=volOrbe(a,b,'',elem)||0;fx('orbe','|'+elem)}else{duree=volFleche(a,b);fx('fleche',null)}}
+ if(!(duree>0)){coupGratuit(a,b);return}
+ setTimeout(()=>{try{if(caMeneur()&&alive(a)&&alive(b))coupGratuit(a,b)}catch(e){if(typeof signaleErreur==='function')signaleErreur(e,'combatActif')}},duree)}
 function caBoucle(){const t=Date.now(),dt=caAvant?Math.min(1000,t-caAvant):0;caAvant=t;
  if(!caMeneur()){caProchain.clear();caCumul.clear();caTour=0;return}
  // Le temps ne compte pas pendant le gel du début de combat, un socle en main, un tir en vol ou une fenêtre ouverte.
  if(gelCombatActif()||window.socleEnMain||tirEnVol||document.querySelector('dialog[open]'))return;
  const tache=()=>{actors.forEach(a=>{if(a&&alive(a))caRecharge(a,dt)});
   actors.slice().forEach(a=>{if(!caPeutFrapper(a))return;if(!caProchain.has(a.id)){caProchain.set(a.id,t+caCadence(a));return}
-   if(t<caProchain.get(a.id))return;const b=caCible(a);if(!b)return;caProchain.set(a.id,t+caCadence(a));coupGratuit(a,b)});
+   if(t<caProchain.get(a.id))return;const b=caCible(a);if(!b)return;caProchain.set(a.id,t+caCadence(a));caFrappe(a,b)});
   caTour+=dt;if(caTour>=CA.tour){caTour-=CA.tour;caTourInvisible()}};
  typeof groupeRendus==='function'?groupeRendus(tache):tache()}
 setInterval(()=>{try{caBoucle()}catch(e){if(typeof signaleErreur==='function')signaleErreur(e,'combatActif')}},CA.pas);

@@ -384,9 +384,9 @@ try{
   // v1.547 : Combat actif (bêta) — éteint, rien ne bouge ; allumé, chacun frappe seul à sa cadence, sans PA, l'adversaire le plus proche à portée ; PA en 3 s, PM en 5 s ; un tour toutes les 6 s qui garde les points dépensés.
   {const r=await p.evaluate(()=>{if(typeof caBoucle!=='function')return {absent:true};
     const hi=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x)),h=actors[hi],e=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x)&&hostiles(h,x));if(!h||!e||!mapSize().width)return {absent:true};
-    const g={m:mode,r:round,ca:combatActif,v:view,gel:gelCombatJusqua,sel:selected,ex:e.x,ey:e.y,hc:JSON.stringify(h.checks||[0,0,0]),cg:coupGratuit,ts:tourSuivant,now:Date.now,adm:admin},o={};
+    const g={m:mode,r:round,ca:combatActif,v:view,gel:gelCombatJusqua,sel:selected,ex:e.x,ey:e.y,hc:JSON.stringify(h.checks||[0,0,0]),cg:coupGratuit,ts:tourSuivant,vf:[coupDeToken,volFleche,volOrbe],now:Date.now,adm:admin},o={};
     let T=g.now(),coups=[];const avance=ms=>{for(let k=0;k<ms/250;k++){T+=250;caBoucle()}};
-    try{Date.now=()=>T;coupGratuit=(a,b)=>coups.push([a.id,b.id,T]);tourSuivant=()=>{round++;actors.forEach(a=>{a.checks=[0,0,0]})};
+    let vfx=0;try{Date.now=()=>T;coupGratuit=(a,b)=>coups.push([a.id,b.id,T]);coupDeToken=volFleche=volOrbe=()=>{vfx++;return 0};tourSuivant=()=>{round++;actors.forEach(a=>{a.checks=[0,0,0]})};
      view='mj';mode='combat';gelCombatJusqua=0;e.x=h.x+.6;e.y=h.y;
      combatActif=false;caBoucle();avance(3000);o.eteint=coups.length===0&&round===g.r;
      combatActif=true;majMode();const b=document.getElementById('combat-actif');o.bouton=!!b&&!b.hidden&&b.nextElementSibling===document.getElementById('end-combat')&&b.classList.contains('primary');
@@ -398,9 +398,9 @@ try{
      selected=hi;h.checks=[0,0,0];attack();o.manuelle=pointsUses(h,'action')===0;
      const n=document.querySelectorAll('.annonce-flottante').length;annonceFlottante('Tour 9');o.bandeau=document.querySelectorAll('.annonce-flottante').length===n;
      admin=true;o.table=etatVivant().fogReset.ca===1;combatActif=false;o.tableOff=etatVivant().fogReset.ca===undefined}
-    finally{Date.now=g.now;coupGratuit=g.cg;tourSuivant=g.ts;admin=g.adm;combatActif=g.ca;mode=g.m;round=g.r;view=g.v;gelCombatJusqua=g.gel;selected=g.sel;e.x=g.ex;e.y=g.ey;h.checks=JSON.parse(g.hc);majMode();render()}
-    o.coups=coups.length;return o});
-   dit(r.absent||(r.eteint&&r.bouton&&r.cible&&r.frappe&&r.pa&&r.pm&&r.tour&&r.manuelle&&r.bandeau&&r.table&&r.tableOff),'Combat actif : frappes seules à la cadence, PA 3 s, PM 5 s, tour de 6 s, attaque à la main coupée',JSON.stringify(r))}
+    finally{Date.now=g.now;coupGratuit=g.cg;[coupDeToken,volFleche,volOrbe]=g.vf;tourSuivant=g.ts;admin=g.adm;combatActif=g.ca;mode=g.m;round=g.r;view=g.v;gelCombatJusqua=g.gel;selected=g.sel;e.x=g.ex;e.y=g.ey;h.checks=JSON.parse(g.hc);majMode();render()}
+    o.coups=coups.length;o.vfx=vfx===coups.length&&vfx>0;return o});
+   dit(r.absent||(r.eteint&&r.bouton&&r.cible&&r.frappe&&r.pa&&r.pm&&r.tour&&r.manuelle&&r.bandeau&&r.table&&r.tableOff&&r.vfx),'Combat actif : frappes seules, animées, à la cadence, PA 3 s, PM 5 s, tour de 6 s, attaque à la main coupée',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;
