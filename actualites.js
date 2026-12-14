@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.549","d":"2026-12-14","t":"Combat actif : roues de chargement"},
 {"v":"1.548","d":"2026-12-14","t":"Combat actif : effets visuels des coups"},
 {"v":"1.547","d":"2026-12-14","t":"Combat actif (bêta)"},
 {"v":"1.546","d":"2026-12-13","t":"Correctifs de l’audit : sauvegarde avant retrait, table en ligne"},
