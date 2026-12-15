@@ -407,6 +407,19 @@ try{
     finally{Date.now=g.now;coupGratuit=g.cg;[coupDeToken,volFleche,volOrbe]=g.vf;tourSuivant=g.ts;admin=g.adm;combatActif=g.ca;mode=g.m;round=g.r;view=g.v;gelCombatJusqua=g.gel;selected=g.sel;e.x=g.ex;e.y=g.ey;h.checks=JSON.parse(g.hc);majMode();render()}
     o.coups=coups.length;o.vfx=vfx===coups.length&&vfx>0;return o});
    dit(r.absent||(r.eteint&&r.bouton&&r.cible&&r.frappe&&r.pa&&r.pm&&r.tour&&r.manuelle&&r.bandeau&&r.table&&r.tableOff&&r.vfx&&r.roue&&r.recu),'Combat actif : frappes seules, animées, à la cadence, PA 3 s, PM 5 s, tour de 6 s, attaque à la main coupée, roues de chargement',JSON.stringify(r))}
+  // v1.550 : Combat actif — un clic sur le décor fait marcher le combattant sélectionné, à la distance d'un PM en 3 s ; le glisser reste au MJ.
+  {const r=await p.evaluate(()=>{if(typeof caPas!=='function')return {absent:true};const hi=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x)),h=actors[hi],s=mapSize();if(!h||!s.width)return {absent:true};
+    const g={m:mode,ca:combatActif,v:view,gel:gelCombatJusqua,sel:selected,x:h.x,y:h.y},o={};
+    try{mode='combat';combatActif=true;gelCombatJusqua=0;view='mj';selected=hi;render();
+     const R=document.getElementById('map-view').getBoundingClientRect(),cx=R.left+R.width*(h.x+6)/100,cy=R.top+R.height*h.y/100;
+     document.getElementById('map').dispatchEvent(new PointerEvent('pointerdown',{button:0,clientX:cx,clientY:cy,bubbles:true,cancelable:true}));
+     o.ordre=caMarche.has(h.id);o.vitesse=Math.abs(caVitesse(h)-distanceMouvement(h,items())/3)<1e-9;
+     const t0=performance.now(),x0=h.x,y0=h.y;caMarcheAvant=0;caPas(t0);for(let k=1;k<=5;k++)caPas(t0+k*100);
+     const fait=Math.hypot((h.x-x0)/100*s.width,(h.y-y0)/100*s.height),attendu=caVitesse(h)*tokenPx()*.5;o.fait=Math.round(fait);o.attendu=Math.round(attendu);
+     o.allure=fait>0&&fait<=attendu+1;for(let k=6;k<=200&&caMarche.size;k++)caPas(t0+k*100);o.fin=!caMarche.has(h.id);
+     o.mjGlisse=canMove(hi);view='player';o.joueurSansGlisser=!canMove(hi)}
+    finally{caMarche.clear();mode=g.m;combatActif=g.ca;view=g.v;gelCombatJusqua=g.gel;selected=g.sel;h.x=g.x;h.y=g.y;render()}return o});
+   dit(r.absent||(r.ordre&&r.vitesse&&r.allure&&r.fin&&r.mjGlisse&&r.joueurSansGlisser),'Combat actif : marche au clic, la distance d’un PM en 3 s ; glisser au MJ seul',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

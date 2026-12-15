@@ -6,7 +6,7 @@
    Tout se joue sur l'appareil du MJ ; les joueurs reçoivent le résultat par la table, et le drapeau par fogReset.ca. */
 const CA_CLE='amertume:combat-actif';
 // Les cadences, en millisecondes. shortcut: une seule valeur par sorte d'arme, à régler arme par arme quand la bêta le demandera.
-const CA={pas:250,tour:6000,action:3000,mouvement:5000,contact:1500,distance:2000,deuxMains:2500};
+const CA={pas:250,tour:6000,action:3000,mouvement:5000,contact:1500,distance:2000,deuxMains:2500,marche:3000};
 let combatActif=(()=>{try{return localStorage.getItem(CA_CLE)==='1'}catch(e){return false}})();
 /* v1.549 — Des échéances plutôt que des compteurs : l'heure du prochain coup de chacun (caProchain), du prochain PA ou PM rendu
    (caRetour, « id|action »), du prochain tour (caFinTour). Elles voyagent aux joueurs ; les roues de chargement les lisent. */
@@ -114,4 +114,35 @@ function caRoues(){const B=document.querySelector('.map-panel>.barre-actions'),a
    const c=coutTalent(tl);if(!c)return;const w=[caAttentePoints(a,'action',c.pa,E,t),caAttentePoints(a,'mouvement',c.pm,E,t)].filter(Boolean).sort((x,y)=>y.reste-x.reste)[0];roue(b,w)});
   B.querySelectorAll('#targets .etat-tete').forEach(e=>roue(e,tour))}
  document.querySelectorAll('.ca-roue').forEach(r=>{if(!poses.has(r))r.remove()})}
-(function caAnime(){try{if(caEnCours()||document.querySelector('.ca-roue'))caRoues()}catch(e){if(typeof signaleErreur==='function')signaleErreur(e,'roues')}requestAnimationFrame(caAnime)})();
+/* v1.550 — En Combat actif, on marche au clic : un clic sur le décor envoie le combattant sélectionné (le sien, pour un joueur ; n'importe
+   lequel, pour le MJ) vers ce point, à sa vitesse : la distance d'un PM — espèce, objets, Gel compris (distanceMouvement) — en 3 s,
+   soit 3 m/s pour 9 m. Il longe les murs et s'arrête devant un adversaire, comme un socle glissé (moveActor). Marcher ne coûte rien
+   pour l'instant. Chaque appareil fait marcher ceux qu'il mène ; la position part à la table comme pendant un glisser. Le glisser des
+   socles reste au MJ. shortcut: ni opportunité, ni piège, ni terrain dangereux en chemin — à brancher quand la marche aura ses règles. */
+const caMarche=new Map();let caMarcheAvant=0,caMarcheRendu=0;
+const caVitesse=a=>Math.max(0,distanceMouvement(a,items()))*1000/CA.marche;
+function caPeutMarcher(a){return !!a&&alive(a)&&!a.horsCarte&&!hasState(a,'Au sol')&&!hasState(a,'Sommeil')&&!gelImmobile(a)&&!gelDebut(a)&&!(typeof tenuParPiege==='function'&&tenuParPiege(a))}
+function caArrive(a){caMarche.delete(a.id);settleActor(a);afterMove(a);render();scheduleSave()}
+function caPas(t){const dt=caMarcheAvant?Math.min(100,t-caMarcheAvant):0;caMarcheAvant=t;if(!caMarche.size)return;
+ if(!caEnCours()){caMarche.clear();return}
+ const size=mapSize(),m=tokenPx();if(!size.width||!dt||gelCombatActif())return;let bouge=false;
+ caMarche.forEach((but,id)=>{const a=actors.find(o=>o&&o.id===id);if(!a){caMarche.delete(id);return}if(!caPeutMarcher(a)){caArrive(a);return}
+  const d=Math.hypot((but.x-a.x)/100*size.width,(but.y-a.y)/100*size.height),pas=caVitesse(a)*m*dt/1000;
+  if(d<.5||!(pas>0)){caArrive(a);return}
+  const k=Math.min(1,pas/d),av={x:a.x,y:a.y};moveActor(a,a.x+(but.x-a.x)*k,a.y+(but.y-a.y)*k,false,null,true);
+  const fait=Math.hypot((a.x-av.x)/100*size.width,(a.y-av.y)/100*size.height);bouge=bouge||fait>0;
+  // Contre un mur ou un adversaire, il n'avance plus : il s'arrête là.
+  if(k>=1||(fait<pas*.2&&++but.bute>3)){caArrive(a);return}if(fait>=pas*.2)but.bute=0;
+  const el=document.querySelector('#map-view .token[data-id="'+CSS.escape(id)+'"]');if(el){el.style.left=a.x+'%';el.style.top=a.y+'%';if(typeof suitLaJauge==='function')suitLaJauge(el)}});
+ if(!bouge)return;
+ figeCadre(()=>{if(typeof vueEnGeste==='function')vueEnGeste();if(typeof visibilitesEnGeste==='function')visibilitesEnGeste();updateRing();updateSight();if(typeof renderEnjamber==='function')renderEnjamber();if(typeof renderNuit==='function'){renderHalos();renderNuit()}});
+ if(t-caMarcheRendu>250){caMarcheRendu=t;render()}
+ if(typeof pousserBientot==='function')pousserBientot()}
+$('map').addEventListener('pointerdown',e=>{if(!caEnCours()||e.button!==0||e.altKey||e.shiftKey||e.metaKey||e.ctrlKey||/\bpage-/.test(document.body.className))return;
+ if(e.target.closest&&e.target.closest('.token, #map-doors, #map-fenetres, #map-coffres, #map-pieges'))return;
+ if((typeof placementEnCours!=='undefined'&&placementEnCours)||(typeof choixCourse!=='undefined'&&choixCourse)||talentEnCours||(typeof apercuZone!=='undefined'&&apercuZone)||(typeof zoneLancerIds!=='undefined'&&zoneLancerIds))return;
+ const a=actors[selected];if(!a||!controlled(selected)||!caPeutMarcher(a))return;
+ e.preventDefault();e.stopImmediatePropagation();const q=mapPct(e);caMarche.set(a.id,{x:q.x,y:q.y,bute:0})},{capture:true});
+// Le clic remplace le glisser chez les joueurs ; le MJ garde le sien, pour placer à la main.
+{const cm=canMove;canMove=function(i,...x){if(caEnCours()&&view!=='mj')return false;return cm.call(this,i,...x)}}
+(function caAnime(){try{caPas(performance.now());if(caEnCours()||document.querySelector('.ca-roue'))caRoues()}catch(e){if(typeof signaleErreur==='function')signaleErreur(e,'roues')}requestAnimationFrame(caAnime)})();
