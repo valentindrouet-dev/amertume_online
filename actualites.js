@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.553","d":"2026-12-15","t":"Résurrection corrigée"},
 {"v":"1.552","d":"2026-12-15","t":"Ressusciter : icône Vie"},
 {"v":"1.551","d":"2026-12-15","t":"Ressusciter depuis la vignette"},
 {"v":"1.550","d":"2026-12-15","t":"Combat actif : marche au clic"},
