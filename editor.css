@@ -5446,3 +5446,4 @@ body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.u-
 #hero-grid>.vignette-rez-porte{justify-self:start;max-width:100%;position:relative;display:grid}
 .vignette-rez-porte>.hero-vignette{width:max-content;max-width:100%}
 .vignette-rez-porte>.vignette-rez{position:absolute;top:6px;right:6px;z-index:2;font-size:20px;padding:4px 6px;color:var(--red-mat)}
+.vignette-rez-porte>.vignette-rez img{display:block;width:30px;height:30px;object-fit:contain}

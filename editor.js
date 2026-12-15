@@ -10390,7 +10390,9 @@ function vignetteHeros(a,i){const c=document.createElement('div');c.className='a
  c.addEventListener('drop',e=>{if(!ficheGlissee||ficheGlissee===a)return;e.preventDefault();e.stopPropagation();const apres=c.classList.contains('cible-apres');c.classList.remove('cible-avant','cible-apres');deplaceFiche(ficheGlissee,a,apres)});
  /* v1.551 — Chez le MJ, un aventurier mort se ressuscite d'ici : un cœur au coin de sa vignette. Il se pose à côté de la carte, dans une
     enveloppe, pour échapper à son gris. */
- if(view==='mj'&&estMort(a)&&a.poussiere!==true){const w=document.createElement('div');w.className='vignette-rez-porte';const r=document.createElement('button');r.type='button';r.className='ico vignette-rez';r.textContent='❤';
+ if(view==='mj'&&estMort(a)&&a.poussiere!==true){const w=document.createElement('div');w.className='vignette-rez-porte';const r=document.createElement('button');r.type='button';r.className='ico vignette-rez';
+  // v1.552 : l'icône des planches nommée « Vie » ; sans elle, le cœur.
+  {const l=iconeNommee('Vie');if(l){const im=document.createElement('img');im.alt='';im.draggable=false;poseLogo(im,l);r.append(im)}else r.textContent='❤'}
   r.title='Ressusciter '+a.name;r.setAttribute('aria-label',r.title);r.onclick=e=>{e.stopPropagation();ressusciter(a)};w.append(c,r);return w}
  return c}
 // v1.195 : l'image d'une sphère, partout où elle paraît (img/ressource_*), suit l'icône que le MJ lui a choisie dans l'onglet Sphères.
