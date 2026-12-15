@@ -422,10 +422,10 @@ try{
    dit(r.absent||(r.ordre&&r.vitesse&&r.allure&&r.fin&&r.mjGlisse&&r.joueurSansGlisser),'Combat actif : marche au clic, la distance d’un PM en 3 s ; glisser au MJ seul',JSON.stringify(r))}
   // v1.551 : chez le MJ, un cœur sur la vignette d'un aventurier mort le ressuscite ; rien chez un joueur.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero);if(!h||typeof vignetteHeros!=='function')return {absent:true};const g={vie:h.vie,hp:h.hp,v:view,st:JSON.stringify(h.states||[]),hc:h.horsCarte},o={};
-    try{h.vie=0;view='player';o.joueur=!vignetteHeros(h,0).querySelector('.vignette-rez');view='mj';const w=vignetteHeros(h,0),b=w.querySelector('.vignette-rez');o.mj=!!b&&!!w.querySelector('.hero-vignette.mort');
-     if(b)b.click();o.rez=h.vie===1&&!estMort(h)&&h.hp===h.max}
+    try{h.vie=0;h.hp=0;setState(h,'Coma',true);view='player';o.joueur=!vignetteHeros(h,0).querySelector('.vignette-rez');view='mj';const w=vignetteHeros(h,0),b=w.querySelector('.vignette-rez');o.mj=!!b&&!!w.querySelector('.hero-vignette.mort');
+     if(b)b.click();o.rez=h.vie===(Number(h.vieMax)||3)&&!estMort(h)&&h.hp===h.max&&h.hp>0&&!hasState(h,'Coma')}
     finally{h.vie=g.vie;h.hp=g.hp;view=g.v;h.states=JSON.parse(g.st);h.horsCarte=g.hc;renderHeroes();render()}return o});
-   dit(r.absent||(r.joueur&&r.mj&&r.rez),'Vignette d’un aventurier mort : cœur pour ressusciter, chez le MJ seul',JSON.stringify(r))}
+   dit(r.absent||(r.joueur&&r.mj&&r.rez),'Vignette d’un aventurier mort : cœur pour ressusciter (VIE au maximum, sans Coma), chez le MJ seul',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

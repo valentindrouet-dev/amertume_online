@@ -1903,9 +1903,11 @@ function bougeRichesse(signe){const a=richessesActeur,f=$('richesses-form').elem
  poseCompte(a.richesses,k,(a.richesses[k]||0)+n);richessesDialog.close();
  if(typeof renderHeroes==='function')renderHeroes();rendrePlusTard();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))}
 $('richesses-form').onsubmit=e=>{e.preventDefault();bougeRichesse(1)};$('richesses-retirer').onclick=()=>bougeRichesse(-1);$('richesses-vider').onclick=()=>bougeRichesse(0);
-// Ressusciter, chez le MJ : une VIE, ses PV au complet, de retour sur la carte, sans état.
+// Ressusciter, chez le MJ : toute sa VIE (comme un repos long), ses PV au complet, de retour sur la carte, sans état.
 function ressusciter(a){if(view!=='mj'||!estMort(a)||a.poussiere===true)return;
- a.vie=1;a.comaVie=false;a.horsCarte=false;a.states=[];a.cumuls={};a.bleed=0;if(typeof leveNecrose==='function')leveNecrose(a);if(typeof recalculerPV==='function')recalculerPV(a);a.hp=a.max;
+ a.vie=Number(a.vieMax)||BASE_HEROS.vieMax;a.comaVie=false;a.horsCarte=false;a.states=[];a.cumuls={};a.bleed=0;if(typeof leveNecrose==='function')leveNecrose(a);if(typeof recalculerPV==='function')recalculerPV(a);a.hp=a.max;
+ // v1.553 : recalculerPV, lu à 0 PV, venait de reposer le Coma ; le laisser rendait la VIE au premier coup.
+ setState(a,'Coma',false);
  renderHeroes();render();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))}
 // Le genre en symbole, puis l'espèce : à gauche de la classe, sur la page Aventuriers comme à la table.
 function origineAventurier(a){const g=a.sexe==='Femme'?'♀':a.sexe==='Homme'?'♂':'',r=String(a.race||'').trim();if(!g&&!r)return null;
