@@ -677,11 +677,12 @@ button.comp-rond{cursor:pointer}button.comp-rond:hover{background:rgba(var(--tin
 .cat-pill.gear-carre.petit .exemplaires{top:1px;right:3px;font-size:9px}
 /* v2.006 : une armure ou un bouclier — son logo sur tout le carré, derrière ; l'écu de DEF en grand (un quart du carré) dans le coin
    inférieur droit, par-dessus ; l'effet, s'il y en a un, dans le coin inférieur gauche. */
-.cat-pill.gear-carre.k-armor>.logo-equip,.cat-pill.gear-carre.k-armor>.glyphe{position:absolute;left:3px;top:3px;width:calc(100% - 6px);height:calc(100% - 6px);margin:0;object-fit:contain;z-index:0}
-.cat-pill.gear-carre.k-armor>.glyphe{display:grid;place-items:center;font-size:44px}
-.cat-pill.gear-carre.petit.k-armor>.glyphe{font-size:32px}
+.cat-pill.gear-carre.k-armor>.logo-equip,.cat-pill.gear-carre.k-armor>.glyphe{position:absolute;inset:0;width:86%;height:86%;margin:auto;object-fit:contain;z-index:0}
+.cat-pill.gear-carre.k-armor>.glyphe{display:grid;place-items:center;font-size:38px}
+.cat-pill.gear-carre.petit.k-armor>.glyphe{font-size:27px}
 .cat-pill.gear-carre.k-armor>.gear-bas{display:contents}
-.cat-pill.gear-carre.k-armor>.gear-bas>.ecu{position:absolute;right:2px;bottom:2px;width:42%;height:50%;z-index:1;filter:drop-shadow(0 1px 1px #0006)}
+/* v2.007 : l'écu garde sa forme (229 × 277) et n'a plus d'ombre portée — un filtre faisait flouter l'image sur Safari. */
+.cat-pill.gear-carre.k-armor>.gear-bas>.ecu{position:absolute;right:2px;bottom:2px;width:46%;height:auto;aspect-ratio:229/277;z-index:1}
 .cat-pill.gear-carre.k-armor>.gear-bas>.effet-pastille{position:absolute;left:3px;bottom:3px;z-index:1}
 .cat-pill.gear-carre.inv-pioche:hover{box-shadow:0 0 0 2px var(--ink) inset}
 .inv-adv .gear-carre{position:relative}
@@ -2289,6 +2290,8 @@ button.btn-action.rond:disabled img,button.btn-action.rond.inerte img{filter:gra
 /* Une pièce portée : son icône un peu plus bas, ses dés ou sa DEF légèrement devant elle. Un anneau ou
    une amulette ne montre que son icône. */
 .corps-sac>.corps .cat-pill.gear-carre>:is(.marque-porte,.gear-bas,.pips){display:none}
+/* v2.007 : une armure, un bouclier — portés ou dans le sac — montrent leur écu de DEF, comme partout ailleurs. */
+.corps-sac .cat-pill.gear-carre.k-armor>.gear-bas{display:contents}
 /* L'inventaire : six icônes par ligne, toujours ; elles gardent leurs 36 pixels tant que la place le permet. */
 .corps-sac>.sac .sac-ligne{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;justify-items:center}
 .corps-sac>.sac .sac-ligne-titre{grid-column:1 / -1;justify-self:start}
@@ -3716,7 +3719,9 @@ h3.cg-qui{display:flex;align-items:center;gap:8px;flex:0 1 auto;cursor:default}h
 /* v1.045 — La bulle d'une pièce : en tête l'icône, le nom (Killam) et sa sorte en italique, la valeur à droite ; un trait, puis le reste. */
 .gear-detail .gear-tete{display:flex;align-items:center;gap:12px;margin:0 0 8px}
 .gear-detail .gear-ico{flex:0 0 64px;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
-.gear-detail .gear-ico img{width:100%;height:100%;object-fit:contain}.gear-detail .gear-ico .glyphe{font-size:30px;line-height:1}
+.gear-detail .gear-ico img{width:100%;height:100%;object-fit:contain}
+/* v2.007 : la DEF d'une armure dans sa bulle, comme sur son bouton : l'écu devant l'icône, en bas à droite. */
+.gear-detail .gear-ico{position:relative}.gear-detail .gear-ico>.ecu{position:absolute;right:-4px;bottom:-4px;width:46%;height:auto;aspect-ratio:229/277;z-index:1}.gear-detail .gear-ico .glyphe{font-size:30px;line-height:1}
 .gear-detail .gear-titres{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .gear-detail .gear-titres .gear-nom{margin:0;font:700 20px/1.2 'Killam',Georgia,serif}
 .gear-detail .gear-titres .gear-sous{margin:0;font:italic 14.5px/1.3 system-ui;color:var(--muted)}
@@ -3729,7 +3734,7 @@ h3.cg-qui{display:flex;align-items:center;gap:8px;flex:0 1 auto;cursor:default}h
 /* v1.077 : au journal, les jetons de qui l'a laissée tomber chevauchent le coin bas droit de la bulle : elle garde sa taille. */
 .bulle .gear-detail .sources-butin{position:absolute;top:auto;bottom:-12px;right:-12px;margin:0}
 /* v1.046 — Le nom (sauf très long) et la sorte d'une pièce tiennent sur une ligne : la bulle s'élargit pour eux. */
-.bulle:has(.gear-tete){max-width:min(480px,94vw)}
+.bulle:has(.gear-tete){max-width:min(560px,94vw)}
 .gear-detail .gear-titres .gear-nom{white-space:nowrap}.gear-detail .gear-titres .gear-nom.nom-long{white-space:normal}
 .gear-detail .gear-titres .gear-sous{white-space:nowrap}
 /* Le corps ne pousse pas la bulle : seule la tête — nom, sorte, valeur — la fait s'élargir au-delà de 300 px. */

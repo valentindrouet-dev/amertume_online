@@ -4948,9 +4948,11 @@ function affineEcus(){ecusEnAttente=false;if(!ecuPret)return;const r=(window.dev
   if(!b.width||!b.height)return;const l=Math.round(b.width*r),h=Math.round(b.height*r);
   /* Assez grand, l'écu dessiné reste net : on le laisse. v1.143 : sur la fiche et les cartes d'aventurier, parmi les autres
      caractéristiques, le chiffre prend leur taille — 0,74 de celui de l'écu — et l'écu se redessine toujours à sa taille. */
-  const k=im.closest('.stat-row.en-icones')?CHIFFRE_ECU_FICHE:1;
+  const k=im.closest('.stat-row.en-icones')?CHIFFRE_ECU_FICHE:im.closest('.k-armor')?CHIFFRE_ECU_ARMURE:1;
   im.dataset.px=l+'x'+h;if(l*2<ECU_LARGEUR||k!==1)im.src=ecuAjuste(t,l,h,k)})}
 const CHIFFRE_ECU_FICHE=.74;
+// v2.007 : sur le bouton et dans la bulle d'une armure, le chiffre un peu plus petit dans l'écu.
+const CHIFFRE_ECU_ARMURE=.8;
 function affineEcusBientot(){if(ecusEnAttente)return;ecusEnAttente=true;requestAnimationFrame(affineEcus)}
 // v1.125 : la carte et la barre de mouvement n'ont pas d'écu — leurs socles, calques et compteurs, qui bougent à chaque pas, ne réveillent plus l'affinage.
 new MutationObserver(ms=>{const m=$('map'),el=r=>r.target.nodeType===1?r.target:r.target.parentElement,sansEcu=r=>(m&&m.contains(r.target))||!!(el(r)&&el(r).closest('#barre-mouvement,#barre-mvt-bonus'));

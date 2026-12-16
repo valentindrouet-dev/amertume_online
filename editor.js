@@ -9565,6 +9565,8 @@ function sortePiece(o){const c=o&&o.category;
  if(String(o.name||'').length>28)nom.classList.add('nom-long');
  const compo=d.querySelector(':scope > .gear-composant'),sorte=compo?compo.textContent:sortePiece(o);if(compo)compo.remove();
  if(sorte){const p=document.createElement('p');p.className='gear-sous';p.textContent=sorte;titres.append(p)}
+ // v2.007 : la DEF d'une armure passe sur son icône, en bas à droite, comme sur son bouton ; plus de ligne à part en bas.
+ {const def=d.querySelector(':scope > .gear-def'),e=def&&def.querySelector('.ecu');if(e){ico.append(e);def.remove()}}
  tete.append(ico,titres);
  const val=d.querySelector(':scope > .gear-valeur');if(val){val.classList.add('gear-prix');tete.append(val)}
  d.prepend(tete);if(d.children.length>1){const t=document.createElement('div');t.className='gear-trait';tete.after(t)}}catch(e){}return d}}

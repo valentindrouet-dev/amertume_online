@@ -481,6 +481,10 @@ try{
      combatV2=false;render();const d2=document.querySelector('.pa-def .stat-tile');o.eteint=!!d2&&!d2.querySelector('.def-blocage,img[data-fond-ecu]');}
     finally{combatV2=g.v2;selected=g.sel;a.armures=JSON.parse(g.ar)||[];delete w.defRouge;delete w.defNoire;if(g.ro)w.defRouge=g.ro;if(g.no)w.defNoire=g.no;if(g.bl)w.blocage=g.bl;else delete w.blocage;catalog.logosBonus=g.lb;render()}return o});
    dit(r.absent||(r.barre&&r.icone&&r.eteint),'Barre d’action : DEF de Combat v2 à sa couleur, Blocage, icône de DEF ; éteint, comme avant',JSON.stringify(r))}
+  // v2.007 : la bulle d'une armure porte son écu sur l'icône, plus de ligne de DEF en bas ; le prix reste dans la bulle.
+  {const r=await p.evaluate(()=>{const w=items().find(o=>o&&o.category==='armor'&&o.def>0);if(!w||typeof gearDetail!=='function')return {absent:true};
+    const d=gearDetail(w,null,false);return {ecu:!!d.querySelector('.gear-tete .gear-ico>.ecu'),ligne:!d.querySelector(':scope > .gear-def')}});
+   dit(r.absent||(r.ecu&&r.ligne),'Bulle d’armure : écu de DEF sur l’icône, plus de ligne de DEF à part',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;
