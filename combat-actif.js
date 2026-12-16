@@ -90,7 +90,7 @@ if(typeof etatVivant==='function'){const ev=etatVivant;etatVivant=function(...x)
  if(combatV2&&o&&o.fogReset&&typeof estMJ==='function'&&estMJ()){o.fogReset.v2=1;if(combatActif)o.fogReset.ca=caPaquet()}return o}}
 if(typeof appliquerSalleSeule==='function'){const as=appliquerSalleSeule;appliquerSalleSeule=function(d,...x){
  if(d&&typeof estMJ==='function'&&!estMJ()){const ca=d.fogReset&&d.fogReset.ca,v2=!!(d.fogReset&&d.fogReset.v2===1);combatActif=!!ca;caRecoit(ca);
-  if(v2!==combatV2){combatV2=v2;if(typeof renderHeroes==='function')renderHeroes()}}return as.call(this,d,...x)}}
+  if(v2!==combatV2){combatV2=v2;if(typeof renderHeroes==='function')renderHeroes();rafraichitEcus()}}return as.call(this,d,...x)}}
 
 /* v1.549 — Les roues de chargement, à la manière des jeux de rôle en ligne : un voile sombre qui se retire dans le sens des aiguilles
    d'une montre, sur ce qui attend son heure dans la barre du combattant sélectionné — le rond d'Attaque (prochain coup), la bille du
@@ -156,7 +156,7 @@ $('map').addEventListener('pointerdown',e=>{if(!caEnCours()||e.button!==0||e.alt
    à ranger dans la partie si le MJ change d'appareil en cours de campagne. */
 {const blocPerf=$('bloc-perf');if(blocPerf){const r=document.createElement('div');r.className='reglage';r.id='bloc-combat-v2';r.hidden=true;
  r.innerHTML='<div><strong>Combat v2 (bêta)</strong></div><button id="combat-v2-switch"></button>';blocPerf.after(r);
- $('combat-v2-switch').onclick=()=>{if(view!=='mj')return;combatV2=!combatV2;try{localStorage.setItem('amertume:combat-v2',combatV2?'1':'0')}catch(e){}
+ $('combat-v2-switch').onclick=()=>{if(view!=='mj')return;combatV2=!combatV2;rafraichitEcus();try{localStorage.setItem('amertume:combat-v2',combatV2?'1':'0')}catch(e){}
   caOublie();majMode();renderSettings();render();if(typeof renderHeroes==='function')renderHeroes();scheduleSave()}}
  const rs=renderSettings;renderSettings=function(...x){const r=rs.apply(this,x),b=$('bloc-combat-v2');
   if(b){b.hidden=view!=='mj';$('combat-v2-switch').textContent=combatV2?'Désactiver':'Activer';$('combat-v2-switch').classList.toggle('primary',combatV2)}return r}}

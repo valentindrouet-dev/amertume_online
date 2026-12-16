@@ -456,6 +456,15 @@ try{
      o.apres=b.previousElementSibling&&b.previousElementSibling.dataset.page==='bestiary';showPage('table',false);view='player';majOnglets();o.joueur=b.hidden}
     finally{view=g.v;majOnglets();render()}return o});
    dit(r.absent||(r.page&&r.pastilles&&r.noire&&r.colonnes&&r.apres&&r.joueur),'Simu : onglet du MJ après le Bestiaire, deux combattants, DEF actuelle et DEF v2 ; caché aux joueurs',JSON.stringify(r))}
+  // v2.003 : la planche des écus de DEF, découpée d'office ; sous Combat v2, l'écu d'une couleur prend l'icône que le MJ lui donne, éteint l'écu bleu.
+  {const r=await p.evaluate(async()=>{if(typeof fondEcu!=='function')return {absent:true};const g={v2:combatV2,lb:catalog.logosBonus},o={};
+    try{const pl=plancheDe('planches/DEF.webp');o.planche=!!pl&&pl.cases.length===18&&pl.icones[17].nom==='DEF noire 6';
+     catalog.logosBonus={...(g.lb||{}),defrouge:'planches/DEF.webp#2'};combatV2=true;fondEcu('2 rouge');
+     for(let k=0;k<40&&!(fondEcu('2 rouge').dataset||{}).id;k++)await new Promise(f=>setTimeout(f,100));
+     o.rouge=fondEcu('2 rouge').dataset.id==='planches/DEF.webp#2'&&fondEcu('2')===ecuVide&&ecuDef('2 rouge')!==ecuDef('2');
+     combatV2=false;o.eteint=fondEcu('2 rouge')===ecuVide}
+    finally{combatV2=g.v2;catalog.logosBonus=g.lb;rafraichitEcus()}return o});
+   dit(r.absent||(r.planche&&r.rouge&&r.eteint),'Écus de DEF : planche découpée, icône par couleur sous Combat v2, écu bleu éteint',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

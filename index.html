@@ -4902,11 +4902,11 @@ function descriptionEtat(o,etat){const n=compteEtat(o,etat),des=(k,c)=>k+' dé'+
    peint sert, et tout se redessine dès qu'ils arrivent. */
 const ECU_LARGEUR=229,ECU_HAUTEUR=277;   // la moitié de l'image peinte : net jusqu'au triple de la taille affichée
 const ecusDessines=new Map();let ecuVide=null,ecuPret=false,ecuAttend=false;
-function ecuDef(valeur){const n=Number(valeur),texte=String(Number.isFinite(n)?Math.trunc(n):valeur);
+function ecuDef(valeur){const n=Number(valeur),nu=String(Number.isFinite(n)?Math.trunc(n):valeur),fond=ecuPret?fondEcu(nu):ecuVide,texte=nu+cleFond(fond);
  if(ecusDessines.has(texte))return ecusDessines.get(texte);
  if(!ecuPret){preparerEcus();return imgUrl('BONUS_DEF.webp')}
  const c=document.createElement('canvas');c.width=ECU_LARGEUR;c.height=ECU_HAUTEUR;const ctx=c.getContext('2d');
- ctx.drawImage(ecuVide,0,0,ECU_LARGEUR,ECU_HAUTEUR);chiffreEcu(ctx,texte,ECU_LARGEUR,ECU_HAUTEUR);
+ ctx.drawImage(fond,0,0,ECU_LARGEUR,ECU_HAUTEUR);chiffreEcu(ctx,nu,ECU_LARGEUR,ECU_HAUTEUR);
  const url=c.toDataURL('image/png');ecusDessines.set(texte,url);return url}
 // Le chiffre sur un écu de L × H : mesuré à cent pixels, puis mis à l'échelle de la hauteur voulue — ou de la largeur, s'il est trop large.
 function chiffreEcu(ctx,texte,L,H,k=1){
@@ -4928,14 +4928,14 @@ function chiffreEcu(ctx,texte,L,H,k=1){
    l'autre selon où elle tombe. Chaque petit écu est donc redessiné à sa taille exacte en pixels
    d'écran : l'écu vide réduit de moitié en moitié, le chiffre tracé directement à cette taille. */
 const ecusAjustes=new Map(),videsReduits=new Map();
-function videReduit(l,h){const cle=l+'x'+h;if(videsReduits.has(cle))return videsReduits.get(cle);
- let src=ecuVide,w=ecuVide.naturalWidth,ht=ecuVide.naturalHeight;
+function videReduit(l,h,fond=ecuVide){const cle=l+'x'+h+cleFond(fond);if(videsReduits.has(cle))return videsReduits.get(cle);
+ let src=fond,w=fond.naturalWidth||fond.width,ht=fond.naturalHeight||fond.height;
  while(w/2>=l*2){const c=document.createElement('canvas');c.width=Math.round(w/2);c.height=Math.round(ht/2);
   const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);src=c;w=c.width;ht=c.height}
  videsReduits.set(cle,src);return src}
-function ecuAjuste(texte,l,h,k=1){const cle=texte+'@'+l+'x'+h+'@'+k;if(ecusAjustes.has(cle))return ecusAjustes.get(cle);
+function ecuAjuste(texte,l,h,k=1){const fond=fondEcu(texte),cle=texte+'@'+l+'x'+h+'@'+k+cleFond(fond);if(ecusAjustes.has(cle))return ecusAjustes.get(cle);
  const c=document.createElement('canvas');c.width=l;c.height=h;const ctx=c.getContext('2d');ctx.imageSmoothingQuality='high';
- ctx.drawImage(videReduit(l,h),0,0,l,h);chiffreEcu(ctx,texte,l,h,k);
+ ctx.drawImage(videReduit(l,h,fond),0,0,l,h);chiffreEcu(ctx,texte,l,h,k);
  const url=c.toDataURL('image/png');ecusAjustes.set(cle,url);return url}
 let ecusEnAttente=false;
 // Toutes les mesures d'abord, puis toutes les images : alternées, chaque image changée forçait une nouvelle mesure de la page.
@@ -4959,6 +4959,19 @@ function preparerEcus(){if(ecuAttend||ecuPret)return;ecuAttend=true;
  Promise.all([police,image]).then(([,im])=>{if(!im)return;ecuVide=im;ecuPret=true;ecusDessines.clear();
   // Tout ce qui portait un écu peint le reprend dessiné.
   render();if(typeof renderCatalogPages==='function')renderCatalogPages()})}
+/* v2.003 : sous Combat v2, l'écu de chaque couleur de DEF prend l'icône que le MJ lui donne (Icônes des caracs : DEF blanche,
+   rouge, noire), tirée en grand de sa planche ; sans icône choisie, Combat v2 éteint, ou le temps qu'elle se charge, l'écu bleu. */
+const fondsEcu=new Map(),cleFond=f=>f&&f.dataset&&f.dataset.id?'|'+f.dataset.id:'';
+function fondEcu(texte){if(!combatV2||!ecuVide||typeof catalog==='undefined'||!catalog||typeof iconeDe!=='function')return ecuVide;
+ const m=/^\d+( rouge| noire)?(?: \+\d+)?$/.exec(String(texte));if(!m)return ecuVide;
+ const id=(catalog.logosBonus||{})['def'+(m[1]?m[1].trim():'blanche')],i=id&&iconeDe(id);if(!i)return ecuVide;
+ if(fondsEcu.has(id))return fondsEcu.get(id)||ecuVide;fondsEcu.set(id,null);
+ chargePlanche(i.planche.fichier).then(im=>{const W=im.naturalWidth,H=im.naturalHeight,[x,y,w,h]=i.cas,sw=w*W,sh=h*H,c=document.createElement('canvas');
+  c.width=ecuVide.naturalWidth;c.height=ecuVide.naturalHeight;const k=Math.min(c.width/sw,c.height/sh);c.dataset.id=id;
+  const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,x*W,y*H,sw,sh,(c.width-sw*k)/2,(c.height-sh*k)/2,sw*k,sh*k);
+  fondsEcu.set(id,c);rafraichitEcus()}).catch(()=>{});return ecuVide}
+// Tout écu affiché reprend son dessin : un fond qui arrive, une icône changée, Combat v2 allumé ou éteint.
+function rafraichitEcus(){if(!ecuPret)return;ecusListe.clear();document.querySelectorAll('.ecu img').forEach(im=>{const t=String(im.parentElement.getAttribute('aria-label')||'').replace(/^DEF\s*/,'');if(!t)return;delete im.dataset.px;im.src=ecuDef(t)});affineEcusBientot()}
 /* v1.080 : l'écu de la liste des combattants, gardé d'un rendu à l'autre tant que la DEF ne change pas : il ne se redécode plus,
    et garde sa version ajustée à sa taille. */
 const ecusListe=new Map();

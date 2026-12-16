@@ -814,6 +814,10 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
  if(!c.semisForge.includes('planche-mecaniste2')){if(!Array.isArray(c.planches))c.planches=[];
   if(!c.planches.some(x=>x&&x.fichier==='planches/MECANISTE 2.webp'))c.planches.push({fichier:'planches/MECANISTE 2.webp',lignes:1,colonnes:1,cases:[[0,0,1,1]],icones:[{nom:'Pistolet à Rivet',cat:'mecaniste'}]});
   c.semisForge.push('planche-mecaniste2')}
+ // v2.003 : la planche des écus de DEF, découpée d'office — six formes, chacune en blanche, rouge et noire.
+ if(!c.semisForge.includes('planche-def')){if(!Array.isArray(c.planches))c.planches=[];const f='planches/DEF.webp',coul=['blanche','rouge','noire'];
+  if(!c.planches.some(x=>x&&x.fichier===f))c.planches.push({fichier:f,lignes:6,colonnes:3,cases:[[0.0575,0.01804,0.25592,0.14487],[0.36979,0.01804,0.25817,0.14543],[0.68658,0.01804,0.25817,0.14487],[0.05299,0.17249,0.26381,0.14882],[0.36753,0.17249,0.26494,0.14882],[0.68207,0.17249,0.26607,0.14938],[0.04059,0.32807,0.292,0.1522],[0.354,0.32751,0.292,0.15276],[0.66967,0.32751,0.29087,0.15276],[0.04961,0.48985,0.26945,0.12289],[0.36528,0.48985,0.26832,0.12289],[0.67982,0.48985,0.26945,0.12289],[0.06426,0.62176,0.24126,0.16234],[0.3788,0.62176,0.24126,0.16291],[0.69335,0.62176,0.24239,0.16234],[0.04284,0.78692,0.28185,0.19504],[0.35851,0.78692,0.28185,0.19504],[0.67418,0.78692,0.28298,0.19504]],icones:Array.from({length:18},(_,i)=>({nom:'DEF '+coul[i%3]+' '+(Math.floor(i/3)+1),cat:'divers'}))});
+  c.semisForge.push('planche-def')}
  if(!c.semisForge.includes('deluge-action-bonus')){(c.talents||[]).forEach(t=>{if(t&&t.effet==='delugegratuit')t.effects='Déluge devient une Action Bonus.'});c.semisForge.push('deluge-action-bonus')}
  /* v1.308 : Corps de Feu devient un passif à lui — jamais Feu, Feu aux adversaires qui arrivent au contact ; ses améliorations Corps
     élémentaire et Brise (Feu) prennent les siennes : Feu à qui l'attaque au contact, DEF ignorée des adversaires avec Feu. */
@@ -2335,6 +2339,8 @@ function openIconesCompetences(){if(view!=='mj')return;const l=iconesCompetences
  const selGroupes=(label,key,value)=>'<label>'+label+'<select name="'+key+'" data-paresseux="1"><option value="">— aucun —</option>'+(value?'<option value="'+esc(value)+'" selected>'+esc(nomLogo(value))+'</option>':'')+'</select></label>';
  const lb=catalog.logosBonus||{};
  $('competences-icones-corps').innerHTML='<h3 class="reglage-titre icones-titre">Caractéristiques</h3>'+CARACS_ICONES.map(([k,n])=>selGrille(selGroupes(esc(n),'carac-'+k,lb[k]||'',groupes))).join('')
+  // v2.003 : l'écu de chaque couleur de DEF, sous Combat v2.
+  +'<h3 class="reglage-titre icones-titre">Écus de DEF (Combat v2)</h3>'+[['defblanche','DEF blanche'],['defrouge','DEF rouge'],['defnoire','DEF noire']].map(([k,n])=>selGrille(selGroupes(n,'carac-'+k,lb[k]||'',groupes))).join('')
   +'<h3 class="reglage-titre icones-titre">Compétences</h3>'+skillNames.map((n,k)=>selGrille(selGroupes(esc(n),'comp'+k,l[k]||'',groupes))).join('')
   +'<h3 class="reglage-titre icones-titre">États</h3>'+selGrille(selGroupes('Gardé','etat-garde',(catalog.logosEtats||{})['Gardé']||'',groupes))+selGrille(selGroupes('Furie','etat-furie',(catalog.logosEtats||{})['Furie']||'',groupes))+selGrille(selGroupes('Rage','etat-rage',(catalog.logosEtats||{})['Rage']||'',groupes))+selGrille(selGroupes('Éthéré','etat-ethere',(catalog.logosEtats||{})['Éthéré']||'',groupes))+selGrille(selGroupes('Armure','etat-armure',catalog.logoArmure||'',groupes))
   // v1.204 : les six boutons d'une vignette de la page Aventuriers.
@@ -2361,7 +2367,7 @@ function openIconesCompetences(){if(view!=='mj')return;const l=iconesCompetences
    o[r[2]]=x;catalog.actionsSpeciales=normaliseActionsSpeciales(o)}
   else if(!m&&!c)return;
   else if(m){const icones=iconesCompetences();icones[+m[1]]=e.target.value;catalog.iconesCompetences=normaliseIconesCompetences(icones)}
-  else{const o={...(catalog.logosBonus||{})};if(e.target.value)o[c[1]]=e.target.value;else delete o[c[1]];catalog.logosBonus=o}
+  else{const o={...(catalog.logosBonus||{})};if(e.target.value)o[c[1]]=e.target.value;else delete o[c[1]];catalog.logosBonus=o;if(c[1].startsWith('def'))rafraichitEcus()}
   scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'));renderHeroes();render()};
  $('competences-icones-corps').querySelectorAll('select[data-paresseux]').forEach(sl=>{
   sl._remplir=()=>{if(!sl.dataset.paresseux)return;delete sl.dataset.paresseux;const v=sl.value,choisi=sl.querySelector('option[selected]');
