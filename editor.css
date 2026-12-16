@@ -675,6 +675,14 @@ button.comp-rond{cursor:pointer}button.comp-rond:hover{background:rgba(var(--tin
 .cat-pill.gear-carre.petit .die-sq,.cat-pill.gear-carre.petit .pips .etat-inflige{flex-basis:12px;width:12px;height:12px}
 .cat-pill.gear-carre.petit .ecu{width:12px;height:14px}.cat-pill.gear-carre.petit .ecu b{font-size:7px}
 .cat-pill.gear-carre.petit .exemplaires{top:1px;right:3px;font-size:9px}
+/* v2.006 : une armure ou un bouclier — son logo sur tout le carré, derrière ; l'écu de DEF en grand (un quart du carré) dans le coin
+   inférieur droit, par-dessus ; l'effet, s'il y en a un, dans le coin inférieur gauche. */
+.cat-pill.gear-carre.k-armor>.logo-equip,.cat-pill.gear-carre.k-armor>.glyphe{position:absolute;left:3px;top:3px;width:calc(100% - 6px);height:calc(100% - 6px);margin:0;object-fit:contain;z-index:0}
+.cat-pill.gear-carre.k-armor>.glyphe{display:grid;place-items:center;font-size:44px}
+.cat-pill.gear-carre.petit.k-armor>.glyphe{font-size:32px}
+.cat-pill.gear-carre.k-armor>.gear-bas{display:contents}
+.cat-pill.gear-carre.k-armor>.gear-bas>.ecu{position:absolute;right:2px;bottom:2px;width:42%;height:50%;z-index:1;filter:drop-shadow(0 1px 1px #0006)}
+.cat-pill.gear-carre.k-armor>.gear-bas>.effet-pastille{position:absolute;left:3px;bottom:3px;z-index:1}
 .cat-pill.gear-carre.inv-pioche:hover{box-shadow:0 0 0 2px var(--ink) inset}
 .inv-adv .gear-carre{position:relative}
 .inv-adv .retirer-sac{position:absolute;top:-7px;right:-7px;width:18px;height:18px;padding:0;margin:0;border-radius:50%;border:2px solid var(--panel);background:#c0392b;color:#fff;font:700 10px/1 system-ui;display:grid;place-items:center;opacity:0;transform:scale(.8);transition:opacity .12s,transform .12s;z-index:3;cursor:pointer;box-shadow:0 1px 3px #0006}
