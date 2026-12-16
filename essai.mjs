@@ -465,6 +465,13 @@ try{
      combatV2=false;o.eteint=fondEcu('2 rouge')===ecuVide}
     finally{combatV2=g.v2;catalog.logosBonus=g.lb;rafraichitEcus()}return o});
    dit(r.absent||(r.planche&&r.rouge&&r.eteint),'Écus de DEF : planche découpée, icône par couleur sous Combat v2, écu bleu éteint',JSON.stringify(r))}
+  // v2.004 : un écu se redessine à la taille du zoom à deux doigts, et ne pâlit plus quand la DEF vient de l'équipement.
+  {const r=await p.evaluate(async()=>{if(typeof redessineEcus!=='function'||!window.visualViewport)return {absent:true};const a=actors.find(x=>x&&x.hero),c=ficheOnglet(a),o={};document.body.append(c);
+    try{await new Promise(f=>setTimeout(f,500));const e=c.querySelector('.ecu'),im=e&&e.querySelector('img');if(!im||!im.dataset.px)return {absent:true};const [l]=im.dataset.px.split('x').map(Number);
+     e.classList.add('verrou');o.opaque=getComputedStyle(e).opacity==='1';
+     Object.defineProperty(visualViewport,'scale',{get:()=>2,configurable:true});redessineEcus();await new Promise(f=>setTimeout(f,300));o.zoom=Number(im.dataset.px.split('x')[0])===l*2}
+    finally{delete visualViewport.scale;c.remove();redessineEcus()}return o});
+   dit(r.absent||(r.opaque&&r.zoom),'Écu de DEF : net sous le zoom à deux doigts, jamais pâli',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

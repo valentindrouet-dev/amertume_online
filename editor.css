@@ -852,7 +852,8 @@ button.choix-attaque.on:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,2
 .ecu.modifiable{cursor:text}
 /* La DEF d'un aventurier s'explique en infobulle, mais ne se clique pas : le curseur ne
    doit donc promettre aucun geste. */
-.ecu.verrou{opacity:.85;cursor:default}
+/* v2.004 : plus d'opacité réduite — l'écu blanc de Combat v2 en sortait délavé, gris. */
+.ecu.verrou{cursor:default}
 .champ-vif{box-sizing:border-box;font:inherit;max-width:100%;padding:2px 5px;text-align:center;
  border:1px solid var(--accent);border-radius:6px;background:var(--field);color:var(--ink)}
 .champ-vif.petit{font:600 12px/1.3 system-ui}

@@ -4939,7 +4939,8 @@ function ecuAjuste(texte,l,h,k=1){const fond=fondEcu(texte),cle=texte+'@'+l+'x'+
  const url=c.toDataURL('image/png');ecusAjustes.set(cle,url);return url}
 let ecusEnAttente=false;
 // Toutes les mesures d'abord, puis toutes les images : alternées, chaque image changée forçait une nouvelle mesure de la page.
-function affineEcus(){ecusEnAttente=false;if(!ecuPret)return;const r=window.devicePixelRatio||1;
+// v2.004 : le zoom à deux doigts compte aussi — sans lui, l'écu dessiné à sa taille d'avant le zoom s'étirait, pixelisé.
+function affineEcus(){ecusEnAttente=false;if(!ecuPret)return;const r=(window.devicePixelRatio||1)*Math.max(1,(window.visualViewport&&visualViewport.scale)||1);
  [...document.querySelectorAll('.ecu img:not([data-px])')].map(im=>[im,im.getBoundingClientRect()]).forEach(([im,b])=>{const t=String(im.parentElement.getAttribute('aria-label')||'').replace(/^DEF\s*/,'');if(!t)return;
   if(!b.width||!b.height)return;const l=Math.round(b.width*r),h=Math.round(b.height*r);
   /* Assez grand, l'écu dessiné reste net : on le laisse. v1.143 : sur la fiche et les cartes d'aventurier, parmi les autres
@@ -4952,7 +4953,10 @@ function affineEcusBientot(){if(ecusEnAttente)return;ecusEnAttente=true;requestA
 new MutationObserver(ms=>{const m=$('map'),el=r=>r.target.nodeType===1?r.target:r.target.parentElement,sansEcu=r=>(m&&m.contains(r.target))||!!(el(r)&&el(r).closest('#barre-mouvement,#barre-mvt-bonus'));
  if(ms.every(sansEcu))return;affineEcusBientot()}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','aria-label']});
 // Le zoom du navigateur change la taille en pixels : tout se redessine.
-window.addEventListener('resize',()=>{document.querySelectorAll('.ecu img[data-px]').forEach(im=>{delete im.dataset.px;im.src=ecuDef(String(im.parentElement.getAttribute('aria-label')||'').replace(/^DEF\s*/,''))});affineEcusBientot()});
+const redessineEcus=()=>{document.querySelectorAll('.ecu img[data-px]').forEach(im=>{delete im.dataset.px;im.src=ecuDef(String(im.parentElement.getAttribute('aria-label')||'').replace(/^DEF\s*/,''))});affineEcusBientot()};
+window.addEventListener('resize',redessineEcus);
+// Un pincement envoie des dizaines d'événements : on redessine une fois, quand il s'arrête.
+{let t=0;if(window.visualViewport)visualViewport.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(redessineEcus,250)})}
 function preparerEcus(){if(ecuAttend||ecuPret)return;ecuAttend=true;
  const police=document.fonts&&document.fonts.load?document.fonts.load('700 100px Killam'):Promise.resolve();
  const image=new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=imgUrl('BONUS_DEF.webp')});
