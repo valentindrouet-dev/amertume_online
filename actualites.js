@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"2.005","d":"2026-12-16","t":"DEF de Combat v2 dans la barre d'action"},
 {"v":"2.004","d":"2026-12-16","t":"Écu de DEF net et franc"},
 {"v":"2.003","d":"2026-12-16","t":"Écus de DEF par couleur"},
 {"v":"2.002","d":"2026-12-16","t":"DEF noire, Simu en pastilles"},
