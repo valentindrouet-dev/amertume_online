@@ -53,14 +53,14 @@ function defPlafonnee(def){return Math.max(0,Math.min(DEF_MAX,Math.trunc(Number(
 function passeDef([v,c],def,solidite=false){return (c===5&&solidite!=='noir')||(c===2&&!solidite)||v>=6||v>defPlafonnee(def)}
 /* v2.001 — Combat v2 : la DEF se lance. « r » est le coup joué sans DEF (def 0) : la cible lance autant de dés que sa DEF (0 à 6) et
    ôte leur somme, plus son Blocage, aux dégâts. Blanche, elle n'ôte rien aux dés Lourds (rouges) ni Mortels (noirs) ; rouge, elle ôte
-   aussi les Lourds. Le bonus de Dégâts se réduit comme les dés blancs ; la Saignée, jamais. Solidité rend les Lourds réductibles, et les
+   aussi les Lourds ; noire (v2.002), les Lourds et les Mortels. Le bonus de Dégâts se réduit comme les dés blancs ; la Saignée, jamais. Solidité rend les Lourds réductibles, et les
    Mortels, améliorée. « r.v2 » (hors des champs comptés) dit ce qui a été lancé, pour la piste et le journal. */
-function defLancee(r,{des=0,rouge=false,blocage=0,solidite=false,ethere=false,roll}){const n=defPlafonnee(des),b=Math.max(0,Math.trunc(Number(blocage))||0);
+function defLancee(r,{des=0,rouge=false,noire=false,blocage=0,solidite=false,ethere=false,roll}){const n=defPlafonnee(des),b=Math.max(0,Math.trunc(Number(blocage))||0);
  if(!r||r.failed||(!n&&!b))return r;const jets=Array.from({length:n},()=>roll());
- const fixe=(r.dice||[]).reduce((t,[v,c])=>t+(v!==r.failleFace&&((c===5&&solidite!=='noir')||(c===2&&!rouge&&!solidite&&!ethere))?v:0),0);
+ const fixe=(r.dice||[]).reduce((t,[v,c])=>t+(v!==r.failleFace&&((c===5&&!noire&&solidite!=='noir')||(c===2&&!rouge&&!noire&&!solidite&&!ethere))?v:0),0);
  const reduit=Math.min(Math.max(0,r.damage-(r.bleed||0)-fixe),jets.reduce((t,v)=>t+v,0)+b);
  return Object.defineProperties({...r,damage:r.damage-reduit},{mystique:{value:r.mystique,enumerable:false},detail:{value:{...(r.detail||{}),bloque:reduit},enumerable:false},
-  v2:{value:{def:0,defV2:{des:jets,rouge:!!rouge,blocage:b,reduit}},enumerable:false}})}
+  v2:{value:{def:0,defV2:{des:jets,rouge:!!rouge&&!noire,noire:!!noire,blocage:b,reduit}},enumerable:false}})}
 /* Portée : le rayon de contact vaut 3 tailles de token en diamètre. Les positions
    sont en pourcentage de la carte, converties en pixels avec sa taille affichée. */
 function mapPoint(a,size){return [a.x/100*size.width,a.y/100*size.height]}

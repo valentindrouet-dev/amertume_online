@@ -558,13 +558,17 @@ function defOf(a){if(a&&a.orbeStatique)return 0;const d=defenseOf(a,items())+bon
    Éteint, rien ne change. Les joueurs le reçoivent de la table (combat-actif.js). */
 let combatV2=(()=>{try{return localStorage.getItem('amertume:combat-v2')==='1'}catch(e){return false}})();
 const blocageDe=o=>Math.max(0,Math.min(20,Math.trunc(Number(o&&o.blocage))||0));
-// La couleur et le Blocage de la DEF : rouge si une pièce portée l'est, les Blocages s'additionnent ; un adversaire sans armure, ceux de sa fiche.
+// La couleur de la DEF d'une pièce ou d'une fiche : « » (blanche), « rouge », « noire » (v2.002).
+const couleurDef=o=>o&&o.defNoire===true?'noire':o&&o.defRouge===true?'rouge':'';
+function poseCouleurDef(o,c){delete o.defRouge;delete o.defNoire;if(c==='rouge')o.defRouge=true;else if(c==='noire')o.defNoire=true}
+// La couleur et le Blocage de la DEF : la plus forte des pièces portées (noire, puis rouge), les Blocages s'additionnent ; un adversaire sans armure, ceux de sa fiche.
 function defV2De(a){const l=items(),p=[...armuresDe(a),a&&a.shieldId].filter(Boolean).map(id=>l.find(o=>o&&o.id===id)).filter(Boolean),src=p.length||(a&&a.hero)?p:[a];
- return {rouge:src.some(o=>o&&o.defRouge===true),blocage:src.reduce((t,o)=>t+blocageDe(o),0)}}
-// Ce que dit l'écu : « 2 », et en Combat v2 « 2 rouge +3 » — chiffre rouge, Blocage en petit.
-const ecuTexte=(n,rouge,b)=>String(n)+(rouge?' rouge':'')+(b>0?' +'+b:'');
-function defAffichee(a){if(!combatV2)return defOf(a);const v=defV2De(a);return ecuTexte(defOf(a),v.rouge,v.blocage)}
-function defPiece(o){return combatV2?ecuTexte(Number(o.def)||0,o.defRouge===true,blocageDe(o)):(o.def||0)}
+ const noire=src.some(o=>couleurDef(o)==='noire'),rouge=!noire&&src.some(o=>couleurDef(o)==='rouge');
+ return {couleur:noire?'noire':rouge?'rouge':'',rouge,noire,blocage:src.reduce((t,o)=>t+blocageDe(o),0)}}
+// Ce que dit l'écu : « 2 », et en Combat v2 « 2 rouge +3 », « 2 noire » — chiffre de la couleur, Blocage en petit.
+const ecuTexte=(n,couleur,b)=>String(n)+(couleur?' '+couleur:'')+(b>0?' +'+b:'');
+function defAffichee(a){if(!combatV2)return defOf(a);const v=defV2De(a);return ecuTexte(defOf(a),v.couleur,v.blocage)}
+function defPiece(o){return combatV2?ecuTexte(Number(o.def)||0,couleurDef(o),blocageDe(o)):(o.def||0)}
 /* ---------- Les caractéristiques telles qu'elles jouent ----------
    La fiche, plus les nœuds de bonus appris dans l'arbre, plus ce qu'un Meneur allié
    confère à portée. La fiche garde ses valeurs propres : c'est à la lecture que tout s'ajoute. */
@@ -1350,8 +1354,8 @@ function logAttaque(a,b,logo,corps,detail,suite,talent){if(!rejeuJournal)reveleA
   if(detail.bonus)plus('+ '+detail.bonus+' de bonus');
   if(detail.saignee)plus('+ '+detail.saignee+' de saignée');
   // v2.001 : la DEF lancée (Combat v2) — ses dés, blancs ou rouges, et le Blocage, ôtés.
-  if(detail.defV2&&Array.isArray(detail.defV2.des)){const x=detail.defV2;plus('−');x.des.forEach(v=>{const s=document.createElement('span');const c=x.rouge?2:0;s.className='j-de'+(DARK_DIE.includes(c)?' dark':'');
-    s.style.setProperty('--die',colors[c]);s.textContent=v;s.title='DEF '+(x.rouge?'rouge':'blanche');d.append(s)});if(x.blocage)plus((x.des.length?'− ':'')+x.blocage+' de Blocage');}
+  if(detail.defV2&&Array.isArray(detail.defV2.des)){const x=detail.defV2;plus('−');x.des.forEach(v=>{const s=document.createElement('span');const c=x.noire?5:x.rouge?2:0;s.className='j-de'+(DARK_DIE.includes(c)?' dark':'');
+    s.style.setProperty('--die',colors[c]);s.textContent=v;s.title='DEF '+(x.noire?'noire':x.rouge?'rouge':'blanche');d.append(s)});if(x.blocage)plus((x.des.length?'− ':'')+x.blocage+' de Blocage');}
   if(detail.double)plus('× 2 — Brise','double');
   plus('= '+detail.total+' Dégâts','total');{const tot=d.lastElementChild,ic=typeof iconeDegats==='function'?iconeDegats():null;if(ic){tot.textContent='= '+detail.total+' ';tot.append(ic)}}
   deg.title='Le détail des dés et du bonus';deg.tabIndex=0;
@@ -4907,7 +4911,7 @@ function ecuDef(valeur){const n=Number(valeur),texte=String(Number.isFinite(n)?M
 // Le chiffre sur un écu de L × H : mesuré à cent pixels, puis mis à l'échelle de la hauteur voulue — ou de la largeur, s'il est trop large.
 function chiffreEcu(ctx,texte,L,H,k=1){
  // v2.001 : « 2 rouge +3 » (Combat v2) — le chiffre en rouge, le Blocage en petit au pied de l'écu.
- const v2=/^(\d+)( rouge)?(?: \+(\d+))?$/.exec(String(texte));if(v2&&(v2[2]||v2[3])){texte=v2[1];if(v2[3]){const f=H*.38*k;ctx.font='700 '+f.toFixed(2)+'px Killam';ctx.textAlign='right';ctx.textBaseline='alphabetic';
+ const v2=/^(\d+)( rouge| noire)?(?: \+(\d+))?$/.exec(String(texte));if(v2&&(v2[2]||v2[3])){texte=v2[1];if(v2[3]){const f=H*.38*k;ctx.font='700 '+f.toFixed(2)+'px Killam';ctx.textAlign='right';ctx.textBaseline='alphabetic';
   ctx.lineJoin='round';ctx.lineWidth=f*.2;ctx.strokeStyle='#1d1a16';ctx.strokeText('+'+v2[3],L*.99,H*.97);ctx.fillStyle='#fff';ctx.fillText('+'+v2[3],L*.99,H*.97)}}
  ctx.font='700 100px Killam';const m=ctx.measureText(texte);
  const haut=(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)/100,large=(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)/100;
@@ -4918,7 +4922,7 @@ function chiffreEcu(ctx,texte,L,H,k=1){
  /* v1.141 : le chiffre en blanc, cerné de sombre, comme ceux des autres caractéristiques de la fiche (#1d1a16, un trait de
     0,185 fois la taille du chiffre, sous le blanc). */
  const x=L*.493,y=H*.483+(mm.actualBoundingBoxAscent-mm.actualBoundingBoxDescent)/2;
- ctx.lineJoin='round';ctx.lineWidth=F*.185;ctx.strokeStyle='#1d1a16';ctx.strokeText(texte,x,y);ctx.fillStyle=v2&&v2[2]?'#e5483b':'#fff';ctx.fillText(texte,x,y)}
+ const noire=!!v2&&v2[2]===' noire';ctx.lineJoin='round';ctx.lineWidth=F*.185;ctx.strokeStyle=noire?'#f6e9d8':'#1d1a16';ctx.strokeText(texte,x,y);ctx.fillStyle=noire?'#2a2622':v2&&v2[2]?'#e5483b':'#fff';ctx.fillText(texte,x,y)}
 /* Un petit écu — la liste des combattants, les vignettes — sortait gris et flou : le navigateur
    réduit mal une image dix fois plus grande que sa place, et le résultat change d'une ligne à
    l'autre selon où elle tombe. Chaque petit écu est donc redessiné à sa taille exacte en pixels

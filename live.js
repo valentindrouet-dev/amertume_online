@@ -582,7 +582,7 @@ logAttaque=function(a,b,logo,corps,detail,suite,talent){logAttaqueLocal(a,b,logo
  const d=detail?{des:codeDes(detail.dice),origine:Number.isInteger(detail.origine)?detail.origine:null,
   faille:Number.isInteger(detail.faille)?detail.faille:null,...(Array.isArray(detail.plasma)?{plasma:detail.plasma.slice(0,6).map(v=>Math.trunc(Number(v))||0)}:{}),bonus:detail.bonus||0,saignee:detail.saignee||0,def:Number.isInteger(detail.def)?detail.def:null,solidite:!!detail.solidite,double:!!detail.double,total:detail.total||0}:null;
  // v2.001 : la DEF lancée de Combat v2 (ses dés, sa couleur, son Blocage).
- if(d&&detail.defV2&&Array.isArray(detail.defV2.des))d.defV2={des:detail.defV2.des.slice(0,6).map(v=>Math.trunc(Number(v))||0),rouge:!!detail.defV2.rouge,blocage:Math.trunc(Number(detail.defV2.blocage))||0};
+ if(d&&detail.defV2&&Array.isArray(detail.defV2.des))d.defV2={des:detail.defV2.des.slice(0,6).map(v=>Math.trunc(Number(v))||0),rouge:!!detail.defV2.rouge,noire:!!detail.defV2.noire,blocage:Math.trunc(Number(detail.defV2.blocage))||0};
  diffuser({genre:'attaque',a:fiche(a),b:fiche(b),logo:logo?String(logo).slice(0,40):null,corps:String(corps).slice(0,60),detail:d,suite:suite?String(suite).slice(0,200):null})};
 /* Les mots qui montent au-dessus des socles — dégâts, Gardé, Échec, Révélé — se voient sur toutes les tables : l'appareil
    qui agit les envoie avec le journal, comme les effets. Ce qui se calcule en appliquant la table reçue reste chez soi, et un
@@ -643,7 +643,7 @@ function poserLigne(rec){if(!rec||typeof rec!=='object')return;
   else if(rec.effet==='piegecarte'&&typeof explosionPiege==='function'){const m=typeof currentMap==='function'?currentMap():null,p=m&&(m.pieges||[])[Number(rec.logo)];if(p)explosionPiege(centrePiege(p))}return}
  if(rec.genre==='attaque'){const r=rec.detail&&typeof rec.detail==='object'?rec.detail:null;
   const d=r?{...(Array.isArray(r.plasma)?{plasma:r.plasma.slice(0,6)}:{}),dice:decodeDes(Array.isArray(r.des)?r.des:[]),origine:r.origine,faille:r.faille,bonus:r.bonus,saignee:r.saignee,def:Number.isInteger(r.def)?r.def:null,solidite:!!r.solidite,double:!!r.double,total:r.total}:null;
-  if(d&&r.defV2&&typeof r.defV2==='object'&&Array.isArray(r.defV2.des))d.defV2={des:r.defV2.des.slice(0,6).map(v=>Math.trunc(Number(v))||0),rouge:!!r.defV2.rouge,blocage:Math.trunc(Number(r.defV2.blocage))||0};
+  if(d&&r.defV2&&typeof r.defV2==='object'&&Array.isArray(r.defV2.des))d.defV2={des:r.defV2.des.slice(0,6).map(v=>Math.trunc(Number(v))||0),rouge:!!r.defV2.rouge,noire:!!r.defV2.noire,blocage:Math.trunc(Number(r.defV2.blocage))||0};
   logAttaqueLocal(acteurDuJournal(rec.a),acteurDuJournal(rec.b),typeof rec.logo==='string'?rec.logo:'',String(rec.corps||''),d,rec.suite?String(rec.suite):'')}
  else logLocal(String(rec.texte||''),{badge:rec.badge?String(rec.badge):undefined,ton:typeof rec.ton==='string'?rec.ton:undefined,bilan:rec.detail&&typeof rec.detail==='object'&&rec.detail.bilan||undefined,
   sources:rec.detail&&typeof rec.detail==='object'&&Array.isArray(rec.detail.sources)?rec.detail.sources:undefined})}

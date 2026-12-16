@@ -5629,7 +5629,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("if(gm){gm.classList.add(
 /* v1.143 — Sur la fiche et les cartes d'aventurier, l'écu de DEF à la taille des autres icônes, son chiffre à celle des autres chiffres. */
 assert.ok(fs.readFileSync('index.html','utf8').includes("const k=im.closest('.stat-row.en-icones')?CHIFFRE_ECU_FICHE:1;")&&fs.readFileSync('editor.css','utf8').includes('.stat-row.en-icones .stat-tile .ecu{width:36px;height:44px}'),'v1.143');
 /* v1.141 — Le chiffre de l'écu de DEF en blanc, cerné de sombre. */
-assert.ok(fs.readFileSync('index.html','utf8').includes("ctx.lineJoin='round';ctx.lineWidth=F*.185;ctx.strokeStyle='#1d1a16';ctx.strokeText(texte,x,y);ctx.fillStyle=v2&&v2[2]?'#e5483b':'#fff';ctx.fillText(texte,x,y)}"),'v1.141');
+assert.ok(fs.readFileSync('index.html','utf8').includes("ctx.lineJoin='round';ctx.lineWidth=F*.185;ctx.strokeStyle=noire?'#f6e9d8':'#1d1a16';ctx.strokeText(texte,x,y);ctx.fillStyle=noire?'#2a2622':v2&&v2[2]?'#e5483b':'#fff';ctx.fillText(texte,x,y)}"),'v1.141');
 /* v1.140 — L'écu de DEF partout au nouveau bouclier ; PA et PM à leurs bulles ; plus de bonus dans les arbres de talents. */
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("if(Array.isArray(c.semisForge)&&!c.semisForge.includes('sans-bonus-arbres')){c.talents=(c.talents||[]).filter(t=>!(t&&t.effet==='bonus'&&t.spherier!==true));")
  &&ed.includes("if(carac==='pa'||carac==='pm'){el=document.createElement('img');el.src=imgUrl('points/'+carac+'.webp');")&&fs.readFileSync('index.html','utf8').includes("im.src=imgUrl('BONUS_DEF.webp')});"),'v1.140');}

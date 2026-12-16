@@ -5453,6 +5453,26 @@ body.page-simu .intro,body.page-simu .mj-tools,body.page-simu main.layout,body.p
 #simu-page .cat-panel{max-width:1100px}
 #simu-page .simu-camps{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
 #simu-page .eq-bloc>select{margin:0 0 10px;max-width:100%}
-#simu-page .edit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;align-items:end}
-#simu-page .edit-grid>label:not(.field-check){display:grid;gap:4px;color:var(--muted)}
-#simu-page .edit-grid input[type=number]{width:100%}
+/* v2.002 : les dés en pastilles teintées (.die-pick, comme l'objet) ; Dégâts, Vitesse, PV, DEF, Blocage en pastilles pâles à leur icône,
+   un mot dessous ; la couleur de DEF en trois écus, le choisi cerclé d'or. */
+#simu-page .eq-bloc{display:flex;flex-direction:column;gap:8px}
+#simu-page .eq-bloc>h3{margin:0}
+#simu-page .etiquette{margin:6px 0 0;font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase}
+#simu-page .mini-pool{margin:0;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+#simu-page .simu-ligne{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:9px}
+#simu-page .simu-champ{display:grid;gap:3px;justify-items:stretch}
+#simu-page .simu-champ>span{text-align:center;font-size:12px;color:var(--muted)}
+#simu-page .simu-ligne .die-pick{background:color-mix(in srgb,var(--teinte) 22%,var(--panel-2));border:1px solid color-mix(in srgb,var(--teinte) 45%,var(--panel-2));box-shadow:none}
+#simu-page .simu-ligne .die-pick .die-sq{display:grid;place-items:center;background:none}
+#simu-page .simu-ligne .die-pick .die-sq>:is(img,svg,span){width:22px;height:22px;object-fit:contain}
+#simu-page .simu-ligne .die-pick input{color:var(--ink)}
+#simu-page .simu-ligne .die-pick button{background:color-mix(in srgb,var(--teinte) 16%,var(--panel));color:var(--ink);border:1px solid color-mix(in srgb,var(--teinte) 40%,var(--panel-2))}
+#simu-page .simu-ligne .die-pick button:hover{background:color-mix(in srgb,var(--teinte) 32%,var(--panel))}
+#simu-page .simu-horloge{display:grid;place-items:center;font-size:17px;line-height:1}
+#simu-page .simu-couleurs{display:flex;gap:8px}
+#simu-page .simu-couleur{flex:1;display:grid;justify-items:center;gap:3px;padding:6px 4px;margin:0;border:1px solid var(--line);border-radius:11px;background:var(--panel-2);color:var(--muted);font-size:12px;cursor:pointer}
+#simu-page .simu-couleur .ecu{width:34px;height:38px}
+#simu-page .simu-couleur .ecu img{width:100%;height:100%;object-fit:contain}
+#simu-page .simu-couleur.on{border-color:#c99a3c;box-shadow:0 0 0 2px #c99a3c66;color:var(--ink);font-weight:700}
+#simu-page .simu-couleur:not(.on):hover{border-color:var(--line-strong)}
+#simu-page .simu-fort td{font-weight:800;color:var(--ink)}

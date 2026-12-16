@@ -430,12 +430,14 @@ try{
    dit(r.absent||(r.joueur&&r.mj&&r.rez),'Vignette d’un aventurier mort : cœur pour ressusciter (VIE au maximum, sans Coma), chez le MJ seul',JSON.stringify(r))}
   // v2.001 : Combat v2 — la DEF lancée. Éteint, la DEF reste un seuil ; allumé, ses dés (blancs ou rouges) et le Blocage ôtent aux dégâts, la piste et le journal le montrent, la table le porte aux joueurs.
   {const r=await p.evaluate(()=>{if(typeof defLancee!=='function')return {absent:true};const e=actors.find(x=>x&&!x.hero);if(!e)return {absent:true};
-    const g={v2:combatV2,adm:admin,ar:JSON.stringify(e.armures||null),sh:e.shieldId,def:e.def,ro:e.defRouge,bl:e.blocage},o={};const jour=document.getElementById('journal'),n0=jour.children.length;
+    const g={v2:combatV2,adm:admin,ar:JSON.stringify(e.armures||null),sh:e.shieldId,def:e.def,ro:e.defRouge,no:e.defNoire,bl:e.blocage},o={};const jour=document.getElementById('journal'),n0=jour.children.length;
     const coup=extra=>resolveAttack({dice:[[5,0],[3,2]],def:1,dmg:2,round:1,criticalColor:0,roll:()=>4,cible:e,...extra});
-    try{e.armures=[];e.shieldId='';delete e.defRouge;delete e.blocage;
+    try{e.armures=[];e.shieldId='';delete e.defRouge;delete e.defNoire;delete e.blocage;
      combatV2=false;const v1=coup();o.seuil=v1.damage===10&&!v1.v2&&defPiece({def:2,defRouge:true,blocage:3})===2;
      combatV2=true;const w=coup();o.blanche=w.damage===6&&w.v2.defV2.des.join()==='4'&&w.detail.bloque===4;
-     e.defRouge=true;o.rouge=coup().damage===6;delete e.defRouge;e.blocage=2;o.blocage=coup().damage===4;
+     e.defRouge=true;o.rouge=coup().damage===6;
+     // v2.002 : la DEF noire réduit aussi les Mortels ; la rouge, les Lourds seulement.
+     const lm={dice:[[3,2],[2,5]],dmg:0};o.noire=coup(lm).damage===2;delete e.defRouge;o.noire=o.noire&&coup(lm).damage===5;e.defNoire=true;o.noire=o.noire&&coup(lm).damage===1&&defPiece({def:2,defNoire:true})==='2 noire';delete e.defNoire;e.blocage=2;o.blocage=coup().damage===4;
      o.ecu=defPiece({def:2,defRouge:true,blocage:3})==='2 rouge +3'&&defAffichee(e)===ecuTexte(defOf(e),false,2);
      // Une DEF ignorée (Au sol, Brise) ne lance rien, Blocage compris.
      o.ignoree=resolveAttack({dice:[[5,0]],def:0,dmg:0,round:1,criticalColor:0,roll:()=>4,cible:e}).damage===5||defOf(e)===0;
@@ -443,15 +445,17 @@ try{
      const li=[...jour.querySelectorAll('.j-attaque')].pop(),d=li&&li._rec&&li._rec.detail;o.journal=!!d&&d.def===0&&d.defV2&&d.defV2.blocage===0&&d.defV2.des[0]===4;
      admin=true;o.table=etatVivant().fogReset.v2===1;combatV2=false;o.tableOff=etatVivant().fogReset.v2===undefined;
      while(jour.children.length>n0)jour.lastElementChild.remove()}
-    finally{combatV2=g.v2;admin=g.adm;e.armures=JSON.parse(g.ar)||[];e.shieldId=g.sh;e.def=g.def;if(g.ro)e.defRouge=g.ro;else delete e.defRouge;if(g.bl)e.blocage=g.bl;else delete e.blocage;render()}return o});
-   dit(r.absent||(r.seuil&&r.blanche&&r.rouge&&r.blocage&&r.ecu&&r.ignoree&&r.journal&&r.table&&r.tableOff),'Combat v2 : DEF lancée (blanche, rouge, Blocage), écu, journal, table ; éteint, la DEF reste un seuil',JSON.stringify(r))}
+    finally{combatV2=g.v2;admin=g.adm;e.armures=JSON.parse(g.ar)||[];e.shieldId=g.sh;e.def=g.def;if(g.ro)e.defRouge=g.ro;else delete e.defRouge;if(g.no)e.defNoire=g.no;else delete e.defNoire;if(g.bl)e.blocage=g.bl;else delete e.blocage;render()}return o});
+   dit(r.absent||(r.seuil&&r.blanche&&r.rouge&&r.noire&&r.blocage&&r.ecu&&r.ignoree&&r.journal&&r.table&&r.tableOff),'Combat v2 : DEF lancée (blanche, rouge, noire, Blocage), écu, journal, table ; éteint, la DEF reste un seuil',JSON.stringify(r))}
   // v2.001 : Simu — l'onglet du MJ, deux combattants, deux tableaux (DEF actuelle et DEF v2) ; caché aux joueurs.
   {const r=await p.evaluate(()=>{const b=document.querySelector('#tabs button[data-page="simu"],button[data-page="simu"]');if(!b)return {absent:true};const g={v:view},o={};
     try{view='mj';showPage('simu',false);const pg=document.getElementById('simu-page');o.page=!!pg&&getComputedStyle(pg).display!=='none'&&pg.querySelectorAll('.eq-bloc').length===2&&pg.querySelectorAll('.eq-table').length===2;
+     o.pastilles=pg.querySelectorAll('.eq-bloc .mini-pool .die-pick').length===2*EQ_COULEURS.length&&pg.querySelectorAll('.simu-couleur').length===6;
+     {const avant=simu.B.couleur;pg.querySelectorAll('.eq-bloc')[1].querySelectorAll('.simu-couleur')[2].click();o.noire=simu.B.couleur==='noire'&&pg.querySelectorAll('.eq-bloc')[1].querySelector('.simu-couleur.on').textContent==='DEF noire';simu.B.couleur=avant}
      o.colonnes=[...pg.querySelectorAll('.eq-table thead th')].map(t=>t.textContent).join('|').includes('DEF actuelle|DEF v2');
      o.apres=b.previousElementSibling&&b.previousElementSibling.dataset.page==='bestiary';showPage('table',false);view='player';majOnglets();o.joueur=b.hidden}
     finally{view=g.v;majOnglets();render()}return o});
-   dit(r.absent||(r.page&&r.colonnes&&r.apres&&r.joueur),'Simu : onglet du MJ après le Bestiaire, deux combattants, DEF actuelle et DEF v2 ; caché aux joueurs',JSON.stringify(r))}
+   dit(r.absent||(r.page&&r.pastilles&&r.noire&&r.colonnes&&r.apres&&r.joueur),'Simu : onglet du MJ après le Bestiaire, deux combattants, DEF actuelle et DEF v2 ; caché aux joueurs',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

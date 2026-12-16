@@ -1,5 +1,5 @@
 /* v2.001 — Simu : le laboratoire d'équilibrage du MJ. Deux combattants face à face — une arme de l'Armurerie, un aventurier de la table
-   ou un monstre du Bestiaire, puis tout se règle à la main : dés, bonus de Dégâts, vitesse, PV, DEF, couleur, Blocage. Chaque coup est
+   ou un monstre du Bestiaire, puis tout se règle à la main : dés, bonus de Dégâts, vitesse, PV, DEF, couleur (blanche, rouge, noire), Blocage. Chaque coup est
    joué par le moteur (resolveAttack, comme le banc d'équilibrage du Bestiaire), sous la DEF actuelle (un seuil) et sous la DEF lancée de
    Combat v2 (defLancee), côte à côte : dégâts moyens, DPS, temps pour abattre, dans les deux sens. Sans talents ni états qui durent. */
 const simuPage=document.createElement('main');simuPage.id='simu-page';document.body.append(simuPage);
@@ -12,11 +12,11 @@ function simuSources(){const l=items(),armes=l.filter(o=>o&&o.category==='weapon
  const heros=actors.filter(a=>a&&a.hero),monstres=(catalog.monsters||[]).filter(m=>m&&!m.pnj).sort((x,y)=>String(x.name).localeCompare(String(y.name),'fr'));
  return {armes,heros,monstres}}
 // Ce qu'un combattant apporte : son attaque de base et sa défense.
-function simuProfil(a){const p=eqProfil(a,''),v=defV2De(a);return {pool:p.pool.slice(),bonus:p.bonus,vitesse:caCadence(a)/1000,pv:p.pv,def:p.def,rouge:v.rouge,blocage:v.blocage}}
+function simuProfil(a){const p=eqProfil(a,''),v=defV2De(a);return {pool:p.pool.slice(),bonus:p.bonus,vitesse:caCadence(a)/1000,pv:p.pv,def:p.def,couleur:v.couleur,blocage:v.blocage}}
 // Un coup, sous l'une ou l'autre DEF.
 function simuCoup(at,ci,v2){const dice=[];EQ_COULEURS.forEach(c=>{for(let k=0;k<(at.pool[c]|0);k++)dice.push([eqDe(),c])});if(!dice.length)return {d:0,echec:false,crit:false};
  try{let r=resolveAttack({dice,def:v2?0:ci.def,dmg:at.bonus,round:1,criticalColor:criticalColor(at.pool),roll:eqDe});
-  if(v2)r=defLancee(r,{des:ci.def,rouge:ci.rouge,blocage:ci.blocage,roll:eqDe});return {d:r.failed?0:Math.max(0,r.damage|0),echec:!!r.failed,crit:!!r.critical}}
+  if(v2)r=defLancee(r,{des:ci.def,rouge:ci.couleur==='rouge',noire:ci.couleur==='noire',blocage:ci.blocage,roll:eqDe});return {d:r.failed?0:Math.max(0,r.damage|0),echec:!!r.failed,crit:!!r.critical}}
  catch(e){return {d:0,echec:false,crit:false}}}
 function simuDuel(at,ci,v2){let s=0,zero=0,ech=0,crit=0;for(let i=0;i<SIMU_N;i++){const c=simuCoup(at,ci,v2);s+=c.d;if(!c.d)zero++;if(c.echec)ech++;if(c.crit)crit++}
  const moy=s/SIMU_N,coups=[];if(moy>0)for(let i=0;i<SIMU_ABATTRE;i++){let pv=ci.pv,k=0;while(pv>0&&k<EQ_TOURS_MAX){pv-=simuCoup(at,ci,v2).d;k++}coups.push(pv>0?EQ_TOURS_MAX+1:k)}
@@ -34,13 +34,28 @@ function simuCamp(cle,titre){const P=simu[cle],{armes,heros,monstres}=simuSource
   else if(k.startsWith('h:')){const a=actors.find(o=>o&&o.id===id);if(a)Object.assign(P,simuProfil(a),{nom:a.name})}
   else if(k.startsWith('m:')){const m=(catalog.monsters||[]).find(o=>o&&o.id===id);if(m)try{Object.assign(P,simuProfil(fromMonster(m,true)),{nom:m.name})}catch(e){}}
   renderSimu()};
- const grille=el('div','edit-grid'),nombre=(lib,get,set,min,max,pas)=>{const l=el('label');l.append(lib);const i=document.createElement('input');i.type='number';i.min=String(min);i.max=String(max);if(pas)i.step=String(pas);i.value=String(get());
-  i.oninput=()=>{const v=Number(i.value);if(Number.isFinite(v)){set(Math.max(min,Math.min(max,v)));simuCalculeBientot()}};l.append(i);grille.append(l)};
- EQ_COULEURS.forEach(c=>nombre(types[c],()=>P.pool[c]|0,v=>{P.pool[c]=Math.round(v)},0,12));
- nombre('Bonus de Dégâts',()=>P.bonus,v=>{P.bonus=Math.round(v)},0,99);nombre('Vitesse (s)',()=>P.vitesse,v=>{P.vitesse=v},.1,30,.1);
- nombre('PV',()=>P.pv,v=>{P.pv=Math.round(v)},1,9999);nombre('DEF',()=>P.def,v=>{P.def=Math.round(v)},0,DEF_MAX);nombre('Blocage',()=>P.blocage,v=>{P.blocage=Math.round(v)},0,20);
- const rouge=el('label','field-check'),cb=document.createElement('input');cb.type='checkbox';cb.checked=!!P.rouge;cb.onchange=()=>{P.rouge=cb.checked;simuCalculeBientot()};rouge.append(cb,'DEF rouge');grille.append(rouge);
- sec.append(el('h3','',titre),choix,grille);return sec}
+ // v2.002 : des pastilles au dessin des dés (la face, la teinte, − / champ / +) ; les autres chiffres portent leur icône.
+ const pastille=(teinte,clair,icone,nom,get,set,min,max,pas=1)=>{const d=el('div','die-pick'+(clair?' clair':''));d.style.setProperty('--teinte',teinte);d.title=nom;
+  const sq=el('i','die-sq');sq.setAttribute('aria-hidden','true');if(typeof icone==='string')sq.style.setProperty('--face',icone);else if(icone)sq.append(icone);
+  const i=document.createElement('input');i.type='number';i.min=String(min);i.max=String(max);i.step=String(pas);i.value=String(get());i.setAttribute('aria-label',nom);
+  const pose=v=>{if(!Number.isFinite(v))return;v=Math.max(min,Math.min(max,Math.round(v/pas)*pas));v=Math.round(v*10)/10;set(v);simuCalculeBientot();return v};
+  i.oninput=()=>pose(Number(i.value));i.onchange=()=>{i.value=String(get())};
+  const bouton=(t,k)=>{const b=el('button','',t);b.type='button';b.setAttribute('aria-label',nom+(k<0?' : moins':' : plus'));b.onclick=()=>{i.value=String(pose(get()+k*pas))};return b};
+  d.append(sq,bouton('−',-1),i,bouton('+',1));return d};
+ const legende=(p,lib)=>{const f=el('div','simu-champ');f.append(p,el('span','',lib));return f};
+ const des=el('div','mini-pool');EQ_COULEURS.forEach(c=>des.append(pastille(colors[c],!DARK_DIE.includes(c),dieFace(c),types[c],()=>P.pool[c]|0,v=>{P.pool[c]=v},0,12)));
+ const teinte=k=>'rgb('+STAT_TINTS[k]+')',ico=c=>logoBonus({carac:c}),horloge=el('span','simu-horloge','⏱');
+ const attaque=el('div','simu-ligne');attaque.append(legende(pastille(teinte('dmg'),false,iconeDegats(),'Bonus de Dégâts',()=>P.bonus,v=>{P.bonus=v},0,99),'Bonus de Dégâts'),
+  legende(pastille(teinte('pa'),false,horloge,'Vitesse (s)',()=>P.vitesse,v=>{P.vitesse=v},.1,30,.1),'Vitesse (s)'));
+ const defense=el('div','simu-ligne');defense.append(legende(pastille(teinte('pv'),false,ico('pv'),'PV',()=>P.pv,v=>{P.pv=v},1,9999),'PV'),
+  legende(pastille(teinte('def'),false,ico('def'),'DEF',()=>P.def,v=>{P.def=v;majEcus()},0,DEF_MAX),'DEF'),
+  legende(pastille(teinte('def'),false,ico('def'),'Blocage',()=>P.blocage,v=>{P.blocage=v},0,20),'Blocage'));
+ // La couleur de la DEF : trois écus, celui choisi cerclé d'or.
+ const couleurs=el('div','simu-couleurs');couleurs.setAttribute('role','radiogroup');couleurs.setAttribute('aria-label','Couleur de DEF');
+ const majEcus=()=>couleurs.replaceChildren(...COULEURS_DEF.map(([c,lib])=>{const b=el('button','simu-couleur'+((P.couleur||'')===c?' on':''));b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String((P.couleur||'')===c));
+  b.append(shieldBadge(ecuTexte(Math.max(1,P.def|0),c,0)),el('span','','DEF '+lib.toLowerCase()));b.onclick=()=>{P.couleur=c;majEcus();simuCalculeBientot()};return b}));
+ majEcus();
+ sec.append(el('h3','',titre),choix,el('p','etiquette','Attaque'),des,attaque,el('p','etiquette','Défense'),defense,couleurs);return sec}
 let simuMinuterie=0;
 function simuCalculeBientot(){clearTimeout(simuMinuterie);simuMinuterie=setTimeout(simuCalcule,150)}
 function simuCalcule(){const out=$('simu-resultats');if(!out)return;const A=simu.A,B=simu.B,el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
@@ -48,11 +63,11 @@ function simuCalcule(){const out=$('simu-resultats');if(!out)return;const A=simu
   t.innerHTML='<caption></caption><thead><tr><th></th><th>DEF actuelle</th><th>DEF v2</th></tr></thead><tbody></tbody>';t.caption.textContent=(at.nom||'A')+' frappe '+(ci.nom||'B');
   [['Dégâts moyens par coup',r=>eqNb(r.moy)],['Coups à 0',r=>eqPct(r.zero)],['Échecs · critiques',r=>eqPct(r.echec)+' · '+eqPct(r.crit)],['Dégâts par seconde',r=>eqNb(r.dps)],
    ['Coups pour abattre ('+ci.pv+' PV)',r=>r.coups===null?'jamais':eqNb(r.coups)],['Temps pour abattre',r=>s(r.temps)]]
-   .forEach(([k,f])=>{const tr=t.tBodies[0].insertRow();tr.insertCell().textContent=k;tr.insertCell().textContent=f(r1);tr.insertCell().textContent=f(r2)});return t};
+   .forEach(([k,f])=>{const tr=t.tBodies[0].insertRow();if(k==='Dégâts par seconde')tr.className='simu-fort';tr.insertCell().textContent=k;tr.insertCell().textContent=f(r1);tr.insertCell().textContent=f(r2)});return t};
  out.replaceChildren(tableau(A,B),tableau(B,A))}
 function renderSimu(){const {armes,heros,monstres}=simuSources();
  // Au premier passage : la première arme contre le premier monstre.
- const vide=()=>({nom:'',source:'',pool:[0,0,0,0,0,0,0,0],bonus:0,vitesse:CA.contact/1000,pv:20,def:0,rouge:false,blocage:0});
+ const vide=()=>({nom:'',source:'',pool:[0,0,0,0,0,0,0,0],bonus:0,vitesse:CA.contact/1000,pv:20,def:0,couleur:'',blocage:0});
  if(!simu.A){simu.A=vide();if(armes[0]){const w=armes[0];Object.assign(simu.A,{source:'w:'+w.id,nom:w.name,pool:diceToPool(w.dice),vitesse:simuVitesse(w)})}}
  if(!simu.B){simu.B=vide();const m=monstres[0];if(m)try{Object.assign(simu.B,simuProfil(fromMonster(m,true)),{source:'m:'+m.id,nom:m.name})}catch(e){}}
  const p=document.createElement('section');p.className='cat-panel panel';const h=document.createElement('header');h.className='cat-head';h.innerHTML='<h2>Simu</h2>';
