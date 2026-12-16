@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"2.001","d":"2026-12-16","t":"Combat v2 : DEF lancée, cadences, Simu"},
 {"v":"1.553","d":"2026-12-15","t":"Résurrection corrigée"},
 {"v":"1.552","d":"2026-12-15","t":"Ressusciter : icône Vie"},
 {"v":"1.551","d":"2026-12-15","t":"Ressusciter depuis la vignette"},
