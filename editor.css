@@ -5447,3 +5447,12 @@ body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.u-
 .vignette-rez-porte>.hero-vignette{width:max-content;max-width:100%}
 .vignette-rez-porte>.vignette-rez{position:absolute;top:6px;right:6px;z-index:2;font-size:20px;padding:4px 6px;color:var(--red-mat)}
 .vignette-rez-porte>.vignette-rez img{display:block;width:30px;height:30px;object-fit:contain}
+/* v2.001 — Simu (MJ) : la page, au dessin du banc d'équilibrage ; les deux combattants côte à côte. */
+body.page-simu .intro,body.page-simu .mj-tools,body.page-simu main.layout,body.page-simu #save-status,body.page-simu footer{display:none!important}
+#simu-page{display:none;padding:16px 28px 26px}body.page-simu #simu-page{display:block}
+#simu-page .cat-panel{max-width:1100px}
+#simu-page .simu-camps{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+#simu-page .eq-bloc>select{margin:0 0 10px;max-width:100%}
+#simu-page .edit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;align-items:end}
+#simu-page .edit-grid>label:not(.field-check){display:grid;gap:4px;color:var(--muted)}
+#simu-page .edit-grid input[type=number]{width:100%}

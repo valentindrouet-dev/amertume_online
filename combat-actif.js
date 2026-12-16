@@ -3,16 +3,19 @@
    Allumé par le MJ, en combat : plus de tour à cliquer. Chaque combattant frappe seul, à la cadence de son arme, l'adversaire le plus
    proche qu'il atteint (sa zone de contact, ou sa ligne de vue à distance) ; l'attaque ne coûte plus de PA. Les PA et PM dépensés
    reviennent avec le temps ; un tour passe de lui-même toutes les 6 s, pour ce qui dure « par tour » (états, brûlures, régénération).
-   Tout se joue sur l'appareil du MJ ; les joueurs reçoivent le résultat par la table, et le drapeau par fogReset.ca. */
+   Tout se joue sur l'appareil du MJ ; les joueurs reçoivent le résultat par la table, et le drapeau par fogReset.ca.
+   v2.001 — Tout ceci, et la DEF lancée, n'existe que sous l'interrupteur « Combat v2 » du MJ (Paramètres, « combatV2 », index.html) :
+   éteint, le bouton s'en va et le combat est celui d'avant le Combat actif. Les joueurs le reçoivent par fogReset.v2. */
 const CA_CLE='amertume:combat-actif';
 // Les cadences, en millisecondes. shortcut: une seule valeur par sorte d'arme, à régler arme par arme quand la bêta le demandera.
-const CA={pas:250,tour:6000,action:3000,mouvement:5000,contact:1500,distance:2000,deuxMains:2500,marche:3000};
+// v2.001 : 2 s pour une arme à une main, 3 s à distance, 3,5 s à deux mains.
+const CA={pas:250,tour:6000,action:3000,mouvement:5000,contact:2000,distance:3000,deuxMains:3500,marche:3000};
 let combatActif=(()=>{try{return localStorage.getItem(CA_CLE)==='1'}catch(e){return false}})();
 /* v1.549 — Des échéances plutôt que des compteurs : l'heure du prochain coup de chacun (caProchain), du prochain PA ou PM rendu
    (caRetour, « id|action »), du prochain tour (caFinTour). Elles voyagent aux joueurs ; les roues de chargement les lisent. */
 const caProchain=new Map(),caRetour=new Map();let caFinTour=0,caPause=0;
 function caOublie(){caProchain.clear();caRetour.clear();caFinTour=0;caPause=0}
-const caEnCours=()=>combatActif&&enCombat();
+const caEnCours=()=>combatV2&&combatActif&&enCombat();
 // Seul l'appareil qui mène le combat fait battre l'horloge : le MJ, pas un spectateur.
 const caMeneur=()=>caEnCours()&&view==='mj'&&!(typeof spectateur==='function'&&spectateur());
 // shortcut: « deux mains » = une arme de contact à deux mains équipée, même si l'adversaire frappe d'une autre variante ; à affiner avec les vitesses par arme.
@@ -59,7 +62,7 @@ const caBouton=(()=>{const b=document.createElement('button');b.id='combat-actif
  const fin=$('end-combat');if(fin)fin.before(b);
  b.onclick=()=>{if(view!=='mj')return;combatActif=!combatActif;try{localStorage.setItem(CA_CLE,combatActif?'1':'0')}catch(e){}
   caOublie();majMode();render();scheduleSave()};return b})();
-{const mm=majMode;majMode=function(...x){const r=mm.apply(this,x);caBouton.hidden=!enCombat()||view!=='mj';
+{const mm=majMode;majMode=function(...x){const r=mm.apply(this,x);caBouton.hidden=!combatV2||!enCombat()||view!=='mj';
  caBouton.classList.toggle('primary',combatActif);caBouton.setAttribute('aria-pressed',String(combatActif));
  // Plus de tour ennemi à lancer : tout le monde frappe en même temps.
  const te=$('tour-ennemi');if(te&&caEnCours())te.hidden=true;return r}}
@@ -84,9 +87,10 @@ function caRecoit(ca){if(!ca||typeof ca!=='object'){caVu=null;return}const json=
 // Les échéances, à l'heure de cet appareil : celles du MJ qui mène, ou celles reçues de lui.
 function caEcheances(){return caMeneur()?caEcheancesMJ():caVu?caVu.E:{f:0,s:{},r:{}}}
 if(typeof etatVivant==='function'){const ev=etatVivant;etatVivant=function(...x){const o=ev.apply(this,x);
- if(combatActif&&o&&o.fogReset&&typeof estMJ==='function'&&estMJ())o.fogReset.ca=caPaquet();return o}}
+ if(combatV2&&o&&o.fogReset&&typeof estMJ==='function'&&estMJ()){o.fogReset.v2=1;if(combatActif)o.fogReset.ca=caPaquet()}return o}}
 if(typeof appliquerSalleSeule==='function'){const as=appliquerSalleSeule;appliquerSalleSeule=function(d,...x){
- if(d&&typeof estMJ==='function'&&!estMJ()){const ca=d.fogReset&&d.fogReset.ca;combatActif=!!ca;caRecoit(ca)}return as.call(this,d,...x)}}
+ if(d&&typeof estMJ==='function'&&!estMJ()){const ca=d.fogReset&&d.fogReset.ca,v2=!!(d.fogReset&&d.fogReset.v2===1);combatActif=!!ca;caRecoit(ca);
+  if(v2!==combatV2){combatV2=v2;if(typeof renderHeroes==='function')renderHeroes()}}return as.call(this,d,...x)}}
 
 /* v1.549 — Les roues de chargement, à la manière des jeux de rôle en ligne : un voile sombre qui se retire dans le sens des aiguilles
    d'une montre, sur ce qui attend son heure dans la barre du combattant sélectionné — le rond d'Attaque (prochain coup), la bille du
@@ -146,3 +150,30 @@ $('map').addEventListener('pointerdown',e=>{if(!caEnCours()||e.button!==0||e.alt
 // Le clic remplace le glisser chez les joueurs ; le MJ garde le sien, pour placer à la main.
 {const cm=canMove;canMove=function(i,...x){if(caEnCours()&&view!=='mj')return false;return cm.call(this,i,...x)}}
 (function caAnime(){try{caPas(performance.now());if(caEnCours()||document.querySelector('.ca-roue'))caRoues()}catch(e){if(typeof signaleErreur==='function')signaleErreur(e,'roues')}requestAnimationFrame(caAnime)})();
+
+/* v2.001 — L'interrupteur « Combat v2 », chez le MJ, dans les Paramètres : un réglage de son appareil, que la table porte aux joueurs.
+   Éteint (par défaut), le Combat actif s'arrête et la DEF redevient un seuil. shortcut: retenu par l'appareil du MJ, pas par la partie ;
+   à ranger dans la partie si le MJ change d'appareil en cours de campagne. */
+{const blocPerf=$('bloc-perf');if(blocPerf){const r=document.createElement('div');r.className='reglage';r.id='bloc-combat-v2';r.hidden=true;
+ r.innerHTML='<div><strong>Combat v2 (bêta)</strong></div><button id="combat-v2-switch"></button>';blocPerf.after(r);
+ $('combat-v2-switch').onclick=()=>{if(view!=='mj')return;combatV2=!combatV2;try{localStorage.setItem('amertume:combat-v2',combatV2?'1':'0')}catch(e){}
+  caOublie();majMode();renderSettings();render();if(typeof renderHeroes==='function')renderHeroes();scheduleSave()}}
+ const rs=renderSettings;renderSettings=function(...x){const r=rs.apply(this,x),b=$('bloc-combat-v2');
+  if(b){b.hidden=view!=='mj';$('combat-v2-switch').textContent=combatV2?'Désactiver':'Activer';$('combat-v2-switch').classList.toggle('primary',combatV2)}return r}}
+/* La DEF lancée : un coup contre une cible connue (« cible ») se joue sans DEF, puis la cible lance ses dés de DEF (defLancee, combat.js).
+   Une DEF ignorée (Au sol, Brise…) ne lance rien, Blocage compris. shortcut: les dés isolés des talents (Repli violet, ronces, Fongicide,
+   dés bleus) gardent le seuil ; à passer à la DEF lancée quand on reprendra les talents. */
+const caV2Des=new WeakMap();
+{const ra=resolveAttack;resolveAttack=function(o,...x){if(!combatV2||!o||!o.cible)return ra.call(this,o,...x);
+ const b=o.cible,ignoree=!(Number(o.def)>0)&&defOf(b)>0,r=ra.call(this,{...o,def:0},...x);if(ignoree)return r;const v=defV2De(b);
+ const out=defLancee(r,{des:o.def,rouge:v.rouge,blocage:v.blocage,solidite:o.solidite,ethere:o.ethere,roll:o.rollDef||o.roll});if(out&&out.v2)caV2Des.set(out.dice,out.v2.defV2);return out}}
+/* Ce qu'on montre du coup : ses dés (le même tableau, « r.dice ») retrouvent la DEF lancée. Plus aucun dé barré par la DEF ; sur la piste,
+   une seconde ligne, celle de la cible : ses dés de DEF, blancs ou rouges, et son Blocage en bonus ; au journal, les mêmes dans la bulle. */
+function caV2Detail(o){const x=o&&Array.isArray(o.dice)&&caV2Des.get(o.dice);return x?{...o,def:0,defV2:x}:o}
+{const lo=logAttaque;logAttaque=function(a,b,logo,corps,detail,...x){return lo.call(this,a,b,logo,corps,caV2Detail(detail),...x)}}
+{const rb=rollOnBoard;rollOnBoard=function(lignes,from,to,...x){
+ if(Array.isArray(lignes)&&lignes.some(l=>l&&!l.v2fait&&Array.isArray(l.dice)&&caV2Des.has(l.dice)))lignes=lignes.flatMap(l=>{const v=l&&!l.v2fait&&Array.isArray(l.dice)&&caV2Des.get(l.dice);if(!v)return [l];
+  const L={...l,def:0,v2fait:true};return v.des.length?[L,{dice:v.des.map(d=>[d,v.rouge?2:0]),bonus:v.blocage,de:l.vers||to,vers:l.de||from}]:[L]});
+ return rb.call(this,lignes,from,to,...x)}}
+// La couleur et le Blocage d'un adversaire de la fiche voyagent avec lui : un joueur qui frappe doit les connaître.
+if(typeof CHAMPS_VIVANTS!=='undefined')CHAMPS_VIVANTS.push('defRouge','blocage');

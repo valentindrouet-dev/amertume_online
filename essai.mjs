@@ -384,10 +384,12 @@ try{
   // v1.547 : Combat actif (bêta) — éteint, rien ne bouge ; allumé, chacun frappe seul à sa cadence, sans PA, l'adversaire le plus proche à portée ; PA en 3 s, PM en 5 s ; un tour toutes les 6 s qui garde les points dépensés.
   {const r=await p.evaluate(()=>{if(typeof caBoucle!=='function')return {absent:true};
     const hi=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x)),h=actors[hi],e=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x)&&hostiles(h,x));if(!h||!e||!mapSize().width)return {absent:true};
-    const g={m:mode,r:round,ca:combatActif,v:view,gel:gelCombatJusqua,sel:selected,ex:e.x,ey:e.y,hc:JSON.stringify(h.checks||[0,0,0]),cg:coupGratuit,ts:tourSuivant,vf:[coupDeToken,volFleche,volOrbe],now:Date.now,adm:admin},o={};
+    const g={m:mode,r:round,ca:combatActif,v:view,gel:gelCombatJusqua,sel:selected,ex:e.x,ey:e.y,hc:JSON.stringify(h.checks||[0,0,0]),cg:coupGratuit,ts:tourSuivant,vf:[coupDeToken,volFleche,volOrbe],now:Date.now,adm:admin,v2:combatV2},o={};
     let T=g.now(),coups=[];const avance=ms=>{for(let k=0;k<ms/250;k++){T+=250;caBoucle()}};
     let vfx=0;try{Date.now=()=>T;coupGratuit=(a,b)=>coups.push([a.id,b.id,T]);coupDeToken=volFleche=volOrbe=()=>{vfx++;return 0};tourSuivant=()=>{round++;actors.forEach(a=>{a.checks=[0,0,0]})};
      view='mj';mode='combat';gelCombatJusqua=0;e.x=h.x+.6;e.y=h.y;
+     // v2.001 : sans l'interrupteur Combat v2, le Combat actif ne joue pas, même allumé, et son bouton ne paraît pas.
+     combatV2=false;combatActif=true;majMode();caBoucle();avance(3000);o.sansV2=coups.length===0&&round===g.r&&document.getElementById('combat-actif').hidden;combatV2=true;
      combatActif=false;caBoucle();avance(3000);o.eteint=coups.length===0&&round===g.r;
      combatActif=true;majMode();const b=document.getElementById('combat-actif');o.bouton=!!b&&!b.hidden&&b.nextElementSibling===document.getElementById('end-combat')&&b.classList.contains('primary');
      o.cible=caCible(h)===e||hostiles(h,caCible(h));const cad=caCadence(h);
@@ -404,13 +406,13 @@ try{
      h.states=JSON.parse(st0)||h.states;if(!st0||st0==='null')delete h.states;caVu=null;
      const n=document.querySelectorAll('.annonce-flottante').length;annonceFlottante('Tour 9');o.bandeau=document.querySelectorAll('.annonce-flottante').length===n;
      admin=true;o.table=typeof etatVivant().fogReset.ca==='object';combatActif=false;o.tableOff=etatVivant().fogReset.ca===undefined}
-    finally{Date.now=g.now;coupGratuit=g.cg;[coupDeToken,volFleche,volOrbe]=g.vf;tourSuivant=g.ts;admin=g.adm;combatActif=g.ca;mode=g.m;round=g.r;view=g.v;gelCombatJusqua=g.gel;selected=g.sel;e.x=g.ex;e.y=g.ey;h.checks=JSON.parse(g.hc);majMode();render()}
+    finally{Date.now=g.now;coupGratuit=g.cg;[coupDeToken,volFleche,volOrbe]=g.vf;tourSuivant=g.ts;admin=g.adm;combatActif=g.ca;combatV2=g.v2;mode=g.m;round=g.r;view=g.v;gelCombatJusqua=g.gel;selected=g.sel;e.x=g.ex;e.y=g.ey;h.checks=JSON.parse(g.hc);majMode();render()}
     o.coups=coups.length;o.vfx=vfx===coups.length&&vfx>0;return o});
-   dit(r.absent||(r.eteint&&r.bouton&&r.cible&&r.frappe&&r.pa&&r.pm&&r.tour&&r.manuelle&&r.bandeau&&r.table&&r.tableOff&&r.vfx&&r.roue&&r.recu),'Combat actif : frappes seules, animées, à la cadence, PA 3 s, PM 5 s, tour de 6 s, attaque à la main coupée, roues de chargement',JSON.stringify(r))}
+   dit(r.absent||(r.sansV2&&r.eteint&&r.bouton&&r.cible&&r.frappe&&r.pa&&r.pm&&r.tour&&r.manuelle&&r.bandeau&&r.table&&r.tableOff&&r.vfx&&r.roue&&r.recu),'Combat actif : frappes seules, animées, à la cadence, PA 3 s, PM 5 s, tour de 6 s, attaque à la main coupée, roues de chargement',JSON.stringify(r))}
   // v1.550 : Combat actif — un clic sur le décor fait marcher le combattant sélectionné, à la distance d'un PM en 3 s ; le glisser reste au MJ.
   {const r=await p.evaluate(()=>{if(typeof caPas!=='function')return {absent:true};const hi=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x)),h=actors[hi],s=mapSize();if(!h||!s.width)return {absent:true};
-    const g={m:mode,ca:combatActif,v:view,gel:gelCombatJusqua,sel:selected,x:h.x,y:h.y},o={};
-    try{mode='combat';combatActif=true;gelCombatJusqua=0;view='mj';selected=hi;render();
+    const g={m:mode,ca:combatActif,v:view,gel:gelCombatJusqua,sel:selected,x:h.x,y:h.y,v2:combatV2},o={};
+    try{mode='combat';combatActif=true;combatV2=true;gelCombatJusqua=0;view='mj';selected=hi;render();
      const R=document.getElementById('map-view').getBoundingClientRect(),cx=R.left+R.width*(h.x+6)/100,cy=R.top+R.height*h.y/100;
      document.getElementById('map').dispatchEvent(new PointerEvent('pointerdown',{button:0,clientX:cx,clientY:cy,bubbles:true,cancelable:true}));
      o.ordre=caMarche.has(h.id);o.vitesse=Math.abs(caVitesse(h)-distanceMouvement(h,items())/3)<1e-9;
@@ -418,7 +420,7 @@ try{
      const fait=Math.hypot((h.x-x0)/100*s.width,(h.y-y0)/100*s.height),attendu=caVitesse(h)*tokenPx()*.5;o.fait=Math.round(fait);o.attendu=Math.round(attendu);
      o.allure=fait>0&&fait<=attendu+1;for(let k=6;k<=200&&caMarche.size;k++)caPas(t0+k*100);o.fin=!caMarche.has(h.id);
      o.mjGlisse=canMove(hi);view='player';o.joueurSansGlisser=!canMove(hi)}
-    finally{caMarche.clear();mode=g.m;combatActif=g.ca;view=g.v;gelCombatJusqua=g.gel;selected=g.sel;h.x=g.x;h.y=g.y;render()}return o});
+    finally{caMarche.clear();mode=g.m;combatActif=g.ca;combatV2=g.v2;view=g.v;gelCombatJusqua=g.gel;selected=g.sel;h.x=g.x;h.y=g.y;render()}return o});
    dit(r.absent||(r.ordre&&r.vitesse&&r.allure&&r.fin&&r.mjGlisse&&r.joueurSansGlisser),'Combat actif : marche au clic, la distance d’un PM en 3 s ; glisser au MJ seul',JSON.stringify(r))}
   // v1.551 : chez le MJ, un cœur sur la vignette d'un aventurier mort le ressuscite ; rien chez un joueur.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero);if(!h||typeof vignetteHeros!=='function')return {absent:true};const g={vie:h.vie,hp:h.hp,v:view,st:JSON.stringify(h.states||[]),hc:h.horsCarte},o={};
@@ -426,6 +428,30 @@ try{
      if(b)b.click();o.rez=h.vie===(Number(h.vieMax)||3)&&!estMort(h)&&h.hp===h.max&&h.hp>0&&!hasState(h,'Coma')}
     finally{h.vie=g.vie;h.hp=g.hp;view=g.v;h.states=JSON.parse(g.st);h.horsCarte=g.hc;renderHeroes();render()}return o});
    dit(r.absent||(r.joueur&&r.mj&&r.rez),'Vignette d’un aventurier mort : cœur pour ressusciter (VIE au maximum, sans Coma), chez le MJ seul',JSON.stringify(r))}
+  // v2.001 : Combat v2 — la DEF lancée. Éteint, la DEF reste un seuil ; allumé, ses dés (blancs ou rouges) et le Blocage ôtent aux dégâts, la piste et le journal le montrent, la table le porte aux joueurs.
+  {const r=await p.evaluate(()=>{if(typeof defLancee!=='function')return {absent:true};const e=actors.find(x=>x&&!x.hero);if(!e)return {absent:true};
+    const g={v2:combatV2,adm:admin,ar:JSON.stringify(e.armures||null),sh:e.shieldId,def:e.def,ro:e.defRouge,bl:e.blocage},o={};const jour=document.getElementById('journal'),n0=jour.children.length;
+    const coup=extra=>resolveAttack({dice:[[5,0],[3,2]],def:1,dmg:2,round:1,criticalColor:0,roll:()=>4,cible:e,...extra});
+    try{e.armures=[];e.shieldId='';delete e.defRouge;delete e.blocage;
+     combatV2=false;const v1=coup();o.seuil=v1.damage===10&&!v1.v2&&defPiece({def:2,defRouge:true,blocage:3})===2;
+     combatV2=true;const w=coup();o.blanche=w.damage===6&&w.v2.defV2.des.join()==='4'&&w.detail.bloque===4;
+     e.defRouge=true;o.rouge=coup().damage===6;delete e.defRouge;e.blocage=2;o.blocage=coup().damage===4;
+     o.ecu=defPiece({def:2,defRouge:true,blocage:3})==='2 rouge +3'&&defAffichee(e)===ecuTexte(defOf(e),false,2);
+     // Une DEF ignorée (Au sol, Brise) ne lance rien, Blocage compris.
+     o.ignoree=resolveAttack({dice:[[5,0]],def:0,dmg:0,round:1,criticalColor:0,roll:()=>4,cible:e}).damage===5||defOf(e)===0;
+     const h=actors.find(x=>x&&x.hero);logAttaque(h,e,'','4 Dégâts.',{dice:w.dice,origine:2,bonus:2,saignee:0,faille:null,def:1,solidite:false,double:false,total:4},'',false);
+     const li=[...jour.querySelectorAll('.j-attaque')].pop(),d=li&&li._rec&&li._rec.detail;o.journal=!!d&&d.def===0&&d.defV2&&d.defV2.blocage===0&&d.defV2.des[0]===4;
+     admin=true;o.table=etatVivant().fogReset.v2===1;combatV2=false;o.tableOff=etatVivant().fogReset.v2===undefined;
+     while(jour.children.length>n0)jour.lastElementChild.remove()}
+    finally{combatV2=g.v2;admin=g.adm;e.armures=JSON.parse(g.ar)||[];e.shieldId=g.sh;e.def=g.def;if(g.ro)e.defRouge=g.ro;else delete e.defRouge;if(g.bl)e.blocage=g.bl;else delete e.blocage;render()}return o});
+   dit(r.absent||(r.seuil&&r.blanche&&r.rouge&&r.blocage&&r.ecu&&r.ignoree&&r.journal&&r.table&&r.tableOff),'Combat v2 : DEF lancée (blanche, rouge, Blocage), écu, journal, table ; éteint, la DEF reste un seuil',JSON.stringify(r))}
+  // v2.001 : Simu — l'onglet du MJ, deux combattants, deux tableaux (DEF actuelle et DEF v2) ; caché aux joueurs.
+  {const r=await p.evaluate(()=>{const b=document.querySelector('#tabs button[data-page="simu"],button[data-page="simu"]');if(!b)return {absent:true};const g={v:view},o={};
+    try{view='mj';showPage('simu',false);const pg=document.getElementById('simu-page');o.page=!!pg&&getComputedStyle(pg).display!=='none'&&pg.querySelectorAll('.eq-bloc').length===2&&pg.querySelectorAll('.eq-table').length===2;
+     o.colonnes=[...pg.querySelectorAll('.eq-table thead th')].map(t=>t.textContent).join('|').includes('DEF actuelle|DEF v2');
+     o.apres=b.previousElementSibling&&b.previousElementSibling.dataset.page==='bestiary';showPage('table',false);view='player';majOnglets();o.joueur=b.hidden}
+    finally{view=g.v;majOnglets();render()}return o});
+   dit(r.absent||(r.page&&r.colonnes&&r.apres&&r.joueur),'Simu : onglet du MJ après le Bestiaire, deux combattants, DEF actuelle et DEF v2 ; caché aux joueurs',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

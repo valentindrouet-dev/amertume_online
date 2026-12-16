@@ -1725,7 +1725,7 @@ function majFiche(carte,a){if(!carte)return;
  // Sur la fiche, le « + » serre un peu la valeur des dégâts : une espace fine.
  ecrire('.stat-tile.t-dmg strong','+\u202F'+degatsAffiches(a));{const t=carte.querySelector('.stat-tile.t-dmg');if(t)t.classList.toggle('en-hausse',degatsEnHausse(a))}ecrire('.stat-tile.t-xp strong',a.xp||0);
  ecrire('.chip-niveau','Niveau '+a.level);ecrire('.classe-niv',' niv. '+a.level);ecrire('.chip-xp',(a.xp||0)+' XP');{const m=c.querySelector('.chip-marques');if(m){m.replaceChildren(iconeMarque('marque-ico'),xpDisponible(a,catalog.talents)+' / '+marquesGagnees(a))}}
- majEcu(carte.querySelector('.stat-tile.t-def .ecu'),defOf(a));
+ majEcu(carte.querySelector('.stat-tile.t-def .ecu'),defAffichee(a));
  carte.querySelectorAll('.comp-rond').forEach((r,k)=>{const v=r.querySelector('.comp-val');if(v){v.textContent=valeurCompetence(a,k);v.classList.toggle('haute',valeurCompetence(a,k)>1)}
   r.setAttribute('aria-label',skillNames[k]+' '+valeurCompetence(a,k))})}
 /* Rendre modifiables les tuiles d'une rangée : la grosse valeur, et le plafond
@@ -2036,7 +2036,7 @@ function heroCard(a,i){const c=document.createElement('article');c.className='he
  // valeur en gros, une teinte par caractéristique, l'écu pour la DEF.
  const chiffres=document.createElement('div');chiffres.className='stat-row';
  const tuiles=[['vie','Vie',vieAffichee(a),false,a.vieMax??a.vie],['endu','Endu',enduAffichee(a)],
-  ['pv','PV max',a.max],['def','DEF',defOf(a),true],['dmg','Dég.','+\u202F'+degatsAffiches(a)],['xp','XP',a.xp||0]]
+  ['pv','PV max',a.max],['def','DEF',defAffichee(a),true],['dmg','Dég.','+\u202F'+degatsAffiches(a)],['xp','XP',a.xp||0]]
   .map(t=>statTile(...t));
  tuiles[4].classList.toggle('en-hausse',degatsEnHausse(a));
  // La Vie sous son maximum se teinte de rouge, et redevient blanche au maximum.
@@ -2425,7 +2425,7 @@ function gearPill(o){const col=itemColumn(o);
  const p=document.createElement('span');p.className='cat-pill k-'+col+' r-'+rareteDe(o)+(o.consumable?' consommable':'')+(o.invention?' invention':'')+(o.horsService?' hors-service':'');
  const logo=logoEquipement(o);if(logo)p.append(logo);
  const nom=document.createElement('span');nom.className='nom';nom.textContent=o.name;p.append(nom);
- if(col==='armor')p.append(shieldBadge(o.def||0));
+ if(col==='armor')p.append(shieldBadge(defPiece(o)));
  else if(col==='object'){const t=document.createElement('span');t.className='tag';
   t.textContent=(o.effects||o.notes||'—').slice(0,22);p.append(t)}
  else p.append(dicePips(o.dice,o.etat));
@@ -2592,7 +2592,7 @@ function gearCarre(o,n,portes){const col=itemColumn(o),equipable=o.category==='w
     armure de corps ou un bouclier —, puis l'icône de son effet : l'état qu'elle rend, barré
     quand elle en protège. Un anneau sans DEF ne porte plus d'écu à zéro. */
  if(col==='armor'){const bas=document.createElement('span');bas.className='gear-bas';
-  if((Number(o.def)||0)>0||['torse','shield'].includes(emplacementDe(o)))bas.append(shieldBadge(o.def||0));
+  if((Number(o.def)||0)>0||['torse','shield'].includes(emplacementDe(o)))bas.append(shieldBadge(defPiece(o)));
   const eff=pastilleEffet(o);if(eff)bas.append(eff);
   if(bas.children.length)p.append(bas)}
  // Les dés d'une arme ; un reste, une ressource ou un trésor n'en ont pas, et rien ne s'ajoute sous leur logo.
@@ -2690,7 +2690,7 @@ function gearDetail(o,a,enJeu){const col=itemColumn(o),d=document.createElement(
  if(col==='melee'||col==='ranged'){const p=document.createElement('p');p.className='gear-des';p.append(dicePips(o.dice,o.etat,col==='ranged'&&!o.lancer));
   if(a&&(a.inventaire||[]).includes(o.id)&&o.sansBonusDegats!==true){const b=document.createElement('b');b.className='bonus';b.textContent='+ '+degatsDe(a);p.append(b);const ico=iconeDegats();if(ico)p.append(ico)}
   d.append(p)}
- else if(col==='armor'&&((Number(o.def)||0)>0||['torse','shield'].includes(emplacementDe(o)))){const p=document.createElement('p');p.className='gear-def';p.append(shieldBadge(o.def||0));d.append(p)}
+ else if(col==='armor'&&((Number(o.def)||0)>0||['torse','shield'].includes(emplacementDe(o)))){const p=document.createElement('p');p.className='gear-def';p.append(shieldBadge(defPiece(o)));d.append(p)}
  // Une munition : le dé qu'elle ajoute, et l'état qu'elle inflige ; à côté, combien l'aventurier en a.
  if(o.category==='ammo'){const p=document.createElement('p');p.className='gear-des';
   if(keys.includes(o.munDe))p.append(dicePips({[o.munDe]:1},o.etat));else if(o.etat)p.append(etatPastille(o.etat));
@@ -3580,6 +3580,9 @@ function tableMasse(boite,liste){
   {cle:'des',nom:'Dés',type:'vue',pour:o=>arme(o)||(o.category==='ammo'&&!!(o.munDe||o.etat)),tri:o=>arme(o)?totalDes(o):o.munDe?1:0,
    montre:o=>arme(o)?dicePips(o.dice,o.etat,!!o.ranged):dicePips(o.munDe?{[o.munDe]:1}:{},o.etat)},
   {cle:'def',nom:'DEF',type:'nombre',max:DEF_MAX,pour:armure,lit:o=>Number(o.def)||0,ecrit:(o,v)=>{o.def=defPlafonnee(Math.round(v))}},
+  // v2.001 (Combat v2) : la couleur de la DEF et le Blocage.
+  ...(combatV2?[{cle:'defRouge',nom:'DEF rouge',type:'choix',opts:[['','Blanche'],['1','Rouge']],pour:armure,lit:o=>o.defRouge===true?'1':'',ecrit:(o,v)=>{if(v==='1')o.defRouge=true;else delete o.defRouge}},
+   {cle:'blocage',nom:'Blocage',type:'nombre',max:20,pour:armure,lit:o=>blocageDe(o),ecrit:(o,v)=>{const b=blocageDe({blocage:Math.round(v)});if(b)o.blocage=b;else delete o.blocage}}]:[]),
   {cle:'effet',nom:'Effet',type:'vue',pour:o=>!!(objetCode(o)||(o.bonus&&o.bonus.length)||(!arme(o)&&o.etat)),tri:o=>(objetCode(o)||{}).nom||(o.bonus&&o.bonus.length?'Bonus':o.etat||''),montre:o=>{const s=document.createElement('span');s.className='masse-effet';
    const pe=pastilleEffet(o);if(pe)s.append(pe);
    const txt=[phraseDeObjet(o).replace(/<[^>]+>/g,''),...normaliseBonusEquip(o.bonus).map(b=>'+'+b.valeur+' '+(b.carac==='comp'?(COMPETENCES[Number(b.comp)]||''):(NOM_CARAC[b.carac]||b.carac)))].filter(Boolean).join(' · ');
@@ -3799,7 +3802,7 @@ function bulleModele(m){const d=document.createElement('div');d.className='cat-d
  const eq=equipeAdversaire({...m,hero:false,inventaire:[...(m.inventaire||[])]});
  const defPortee=equippedDef(eq,catalog.items),chiffres=document.createElement('div');chiffres.className='stat-row en-icones';
  // v1.347 : au dessin des aventuriers — chaque chiffre posé sur son icône, la DEF sur son écu, les Marques sur la même ligne.
- const tuilesM=[['pv','PV',sait('pv')?m.pv||0:'?'],['def','DEF',sait('def')?defPlafonnee(defPortee===null?m.def:defPortee):'?',true],['dmg','Dég.',sait('dmg')?'+ '+(m.damage||0):'?'],['xp','XP',sait('xp')?m.xp||0:'?']].map(x=>statTile(...x));
+ const tuilesM=[['pv','PV',sait('pv')?m.pv||0:'?'],['def','DEF',sait('def')?(x=>combatV2?ecuTexte(x,defV2De(eq).rouge,defV2De(eq).blocage):x)(defPlafonnee(defPortee===null?m.def:defPortee)):'?',true],['dmg','Dég.',sait('dmg')?'+ '+(m.damage||0):'?'],['xp','XP',sait('xp')?m.xp||0:'?']].map(x=>statTile(...x));
  [['pv',0],['dmg',2],['xp',3]].forEach(([c,k])=>iconeStat(tuilesM[k],c));chiffres.append(...tuilesM);
  // v1.540 : les adversaires ne donnent plus de Marques : la bulle ne les montre plus à côté de son XP.
  d.append(chiffres);
@@ -3847,7 +3850,7 @@ function bulleCombattant(o){const d=document.createElement('div');d.className='c
  const nom=document.createElement('p');nom.className='best-bulle-nom';nom.textContent=typeof nomNum==='function'?nomNum(o):o.name;tete.append(nom);d.append(tete);
  // Les chiffres comme sur la fiche de la table : chacun devant son icône, PV, DEF, dégâts, XP ; puis la vie sur toute la largeur.
  const chiffres=document.createElement('div');chiffres.className='stat-row en-icones';
- const tuiles=[['pv','PV',sait('pv')?o.hp:'?',false],['def','DEF',sait('def')?defOf(o):'?',true],['dmg','Dég.',sait('dmg')?'+ '+degatsDe(o):'?'],['xp','XP',sait('xp')?Math.trunc(Number(o.xp))||0:'?']].map(x=>statTile(...x));
+ const tuiles=[['pv','PV',sait('pv')?o.hp:'?',false],['def','DEF',sait('def')?defAffichee(o):'?',true],['dmg','Dég.',sait('dmg')?'+ '+degatsDe(o):'?'],['xp','XP',sait('xp')?Math.trunc(Number(o.xp))||0:'?']].map(x=>statTile(...x));
  [['pv',0],['dmg',2],['xp',3]].forEach(([c,k])=>iconeStat(tuiles[k],c));tuiles[0].classList.toggle('sous-max',sait('pv')&&(Number(o.hp)||0)<(Number(o.max)||0));
  chiffres.append(...tuiles);d.append(chiffres);
  const vie=document.createElement('div');vie.className='bulle-comb-vie';vie.innerHTML=lifebar(ratio(o),sait('pv')?o.hp+' / '+o.max+' PV':'? PV',!!o.hero,o.pnj?alignementDe(o):'',o);d.append(vie);
@@ -3971,6 +3974,9 @@ function tableMasseBestiaire(boite,liste){
   {cle:'pv',nom:'PV',type:'nombre',max:99999,lit:m=>Number(m.pv)||0,ecrit:(m,v)=>{m.pv=entier(1,99999)(v)}},
   // Sa DEF à lui : une armure qu'il possède décide à sa place, comme au formulaire.
   {cle:'def',nom:'DEF',type:'nombre',max:DEF_MAX,lit:m=>Number(m.def)||0,ecrit:(m,v)=>{m.def=entier(0,DEF_MAX)(v)}},
+  // v2.001 (Combat v2) : la couleur de sa DEF et son Blocage, quand il ne porte pas d'armure.
+  ...(combatV2?[{cle:'defRouge',nom:'DEF rouge',type:'choix',opts:[['','Blanche'],['1','Rouge']],lit:m=>m.defRouge===true?'1':'',ecrit:(m,v)=>{if(v==='1')m.defRouge=true;else delete m.defRouge}},
+   {cle:'blocage',nom:'Blocage',type:'nombre',max:20,lit:m=>blocageDe(m),ecrit:(m,v)=>{const b=blocageDe({blocage:Math.round(v)});if(b)m.blocage=b;else delete m.blocage}}]:[]),
   {cle:'damage',nom:'Dégâts',type:'nombre',max:999,lit:m=>Number(m.damage)||0,ecrit:(m,v)=>{m.damage=entier(0,999)(v)}},
   {cle:'xp',nom:'XP',type:'nombre',max:999999,lit:m=>Number(m.xp)||0,ecrit:(m,v)=>{m.xp=entier(0,999999)(v)}},
   // Attaques spéciales, talents et inventaire : un aperçu, et un clic ouvre leur panneau.
@@ -7077,7 +7083,7 @@ function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&
     ou rendu s'y voit aussitôt. Les PV max se recalculent ici, sans attendre la table. */
  if(a){const r=document.createElement('div');r.className='stat-row en-icones cadre-chiffres arbres-chiffres';r.style.setProperty('--classe',typeof actorTint==='function'?actorTint(a):encre||'#8a7a63');
   const pvMax=pvMaximum(catalog.classes,a,catalog.talents,catalog.items)+(Number(a.auraPv)||0);
-  const t=[['vie','Vie',vieAffichee(a)],['endu','Endu',enduAffichee(a)],['pv','PV max',pvMax],['def','DEF',defOf(a),true],['dmg','Dég.','+ '+degatsDe(a)],['xp','XP',a.xp||0]].map(x=>statTile(...x));
+  const t=[['vie','Vie',vieAffichee(a)],['endu','Endu',enduAffichee(a)],['pv','PV max',pvMax],['def','DEF',defAffichee(a),true],['dmg','Dég.','+ '+degatsDe(a)],['xp','XP',a.xp||0]].map(x=>statTile(...x));
   [['vie',0],['endu',1],['pv',2],['dmg',4],['xp',5]].forEach(([c,k])=>iconeStat(t[k],c));t[0].classList.toggle('sous-max',vieEntamee(a));bullesChiffres(a,t);r.append(...t);tete.append(r)}
  // L'élément du Mystique, au-dessus de l'arbre : le MJ le choisit, le joueur le lit.
  if(elementaire)tete.append(choixElement(a,classe));
@@ -8112,7 +8118,7 @@ function piecesUniques(a,soi){if(!a||!Array.isArray(a.inventaire))return;const u
  a.inventaire=a.inventaire.filter(id=>!tenue(id));['weapons','armures'].forEach(k=>{if(Array.isArray(a[k]))a[k]=a[k].filter(id=>!tenue(id))});if(a.shieldId&&tenue(a.shieldId))a.shieldId=''}
 // v0.969 : l'Extension, la Nature et la Forge d'un adversaire passent de sa fiche au modèle, et du modèle à la table.
 function modeleEnPlus(o){return {...(typeof extensionValide==='function'&&extensionValide(o&&o.extension)?{extension:o.extension}:{}),...(o&&(o.nature==='mortvivant'||o.nature==='mecanique')?{nature:o.nature}:{}),...(normaliseFamillesMonstre(o&&o.familles).length?{familles:normaliseFamillesMonstre(o.familles)}:{}),...(o&&o.forge&&typeof o.forge==='object'?{forge:structuredClone(o.forge)}:{})}}
-function profilDuModele(m){return {template:m.id,points:{action:pointsDuModele(m).pa||1,mouvement:pointsDuModele(m).pm||1,objet:1},name:m.name,role:m.family||'Adversaire',sexe:m.sexe||'',race:m.race||'',hp:m.pv,max:m.pv,def:m.def,...(m.defBonus>0?{defBonus:m.defBonus}:{}),dmg:m.damage,xp:m.xp,type:m.type,socle:m.socle,menace:m.menace,...(m.priorite?{priorite:m.priorite}:{}),esquive:esquiveDe(m),rapide:!!m.rapide,...(m.nyctalope===false?{nyctalope:false}:{}),...(mouvementPropre({mouvement:m.mouvement})!==DISTANCE_MOUVEMENT?{mouvement:mouvementPropre({mouvement:m.mouvement})}:{}),notes:m.notes||'',talents:[...(m.talents||[])],attacks:structuredClone(m.attacks||[]),image:m.image||null,...modeleEnPlus(m),weapons:[...(m.weapons||[])],armures:[...armuresDe(m)],shieldId:m.shieldId||'',...(quantitesRestes(m.quantites,m.inventaire)?{quantites:quantitesRestes(m.quantites,m.inventaire)}:{}),inventaire:[...(m.inventaire||[])],butin:normaliseButin(m.butin),bourse:normaliseBourse(m.bourse),...(m.pnj?{pnj:true,alignement:alignementDe(m),...(m.unique===true?{unique:true}:{})}:{})}}
+function profilDuModele(m){return {template:m.id,points:{action:pointsDuModele(m).pa||1,mouvement:pointsDuModele(m).pm||1,objet:1},name:m.name,role:m.family||'Adversaire',sexe:m.sexe||'',race:m.race||'',hp:m.pv,max:m.pv,def:m.def,...(m.defBonus>0?{defBonus:m.defBonus}:{}),...(m.defRouge===true?{defRouge:true}:{}),...(blocageDe(m)?{blocage:blocageDe(m)}:{}),dmg:m.damage,xp:m.xp,type:m.type,socle:m.socle,menace:m.menace,...(m.priorite?{priorite:m.priorite}:{}),esquive:esquiveDe(m),rapide:!!m.rapide,...(m.nyctalope===false?{nyctalope:false}:{}),...(mouvementPropre({mouvement:m.mouvement})!==DISTANCE_MOUVEMENT?{mouvement:mouvementPropre({mouvement:m.mouvement})}:{}),notes:m.notes||'',talents:[...(m.talents||[])],attacks:structuredClone(m.attacks||[]),image:m.image||null,...modeleEnPlus(m),weapons:[...(m.weapons||[])],armures:[...armuresDe(m)],shieldId:m.shieldId||'',...(quantitesRestes(m.quantites,m.inventaire)?{quantites:quantitesRestes(m.quantites,m.inventaire)}:{}),inventaire:[...(m.inventaire||[])],butin:normaliseButin(m.butin),bourse:normaliseBourse(m.bourse),...(m.pnj?{pnj:true,alignement:alignementDe(m),...(m.unique===true?{unique:true}:{})}:{})}}
 function fromMonster(m,soi){const a=baseActor(false);Object.assign(a,profilDuModele(m));if(soi!==true)piecesUniques(a,soi);equipeAdversaire(a);a.activeAttack=0;a.pool=poolOf(a);return a}
 function openActor(index=null,hero=true,template=null,neuf=false,pnj=false){if(view!=='mj')return;
  if(index!==null&&!actors[index])return;saveChecks();savePool();editing=index;templateIndex=template;templateNeuf=!!neuf&&template===null&&!hero;draft=structuredClone(template!==null?fromMonster(catalog.monsters[template],true):index===null?baseActor(hero):actors[index]);if(templateNeuf&&pnj)Object.assign(draft,{name:'Nouveau PNJ',role:'PNJ',pnj:true,alignement:'neutre'});attackDraft=structuredClone(draft.attacks);$('actor-error').textContent='';$('delete-actor').hidden=index===null;$('save-template').hidden=draft.hero||templateNeuf;
@@ -8377,7 +8383,7 @@ function pvDeFiche(a,f){const vivant=editing!==null&&templateIndex===null?actors
 /* Le plafond qu'une fiche d'aventurier affiche et enregistre : celui du jeu, espèce, points de création, talents et équipement
    compris, plus l'aura d'un Meneur. Vie × Endurance + classe seuls le minoraient : enregistrer la fiche rabotait les PV d'autant. */
 function pvMaxFiche(a,vie,role,race){return Math.max(1,pvMaximum(catalog.classes,{...a,vie,role,race},catalog.talents,catalog.items)+(Number(a.auraPv)||0))}
-function toMonster(a){return {...pointsDuModele({pa:pointsMax(a,'action',true),pm:pointsMax(a,'mouvement',true)}),id:crypto.randomUUID(),name:a.name,family:a.role,sexe:a.sexe,race:a.race,pv:a.max,def:a.def,...(a.defBonus>0?{defBonus:a.defBonus}:{}),damage:a.dmg,xp:a.xp,type:a.type,socle:a.socle,menace:a.menace,...(a.priorite?{priorite:a.priorite}:{}),rapide:a.rapide,esquive:a.esquive,...(a.nyctalope===false?{nyctalope:false}:{}),...(mouvementPropre({mouvement:a.mouvement})!==DISTANCE_MOUVEMENT?{mouvement:mouvementPropre({mouvement:a.mouvement})}:{}),notes:a.notes,talents:[...(a.talents||[])],attacks:structuredClone(a.attacks),image:a.image||null,...modeleEnPlus(a),weapons:[...(a.weapons||[])],armures:[...armuresDe(a)],shieldId:a.shieldId||'',...(quantitesRestes(a.quantites,a.inventaire)?{quantites:quantitesRestes(a.quantites,a.inventaire)}:{}),inventaire:[...(a.inventaire||[])],butin:normaliseButin(a.butin,a.inventaire),bourse:normaliseBourse(a.bourse),...(a.pnj?{pnj:true,alignement:alignementDe({pnj:true,alignement:a.alignement}),...(a.unique===true?{unique:true}:{})}:{})}}
+function toMonster(a){return {...pointsDuModele({pa:pointsMax(a,'action',true),pm:pointsMax(a,'mouvement',true)}),id:crypto.randomUUID(),name:a.name,family:a.role,sexe:a.sexe,race:a.race,pv:a.max,def:a.def,...(a.defRouge===true?{defRouge:true}:{}),...(blocageDe(a)?{blocage:blocageDe(a)}:{}),...(a.defBonus>0?{defBonus:a.defBonus}:{}),damage:a.dmg,xp:a.xp,type:a.type,socle:a.socle,menace:a.menace,...(a.priorite?{priorite:a.priorite}:{}),rapide:a.rapide,esquive:a.esquive,...(a.nyctalope===false?{nyctalope:false}:{}),...(mouvementPropre({mouvement:a.mouvement})!==DISTANCE_MOUVEMENT?{mouvement:mouvementPropre({mouvement:a.mouvement})}:{}),notes:a.notes,talents:[...(a.talents||[])],attacks:structuredClone(a.attacks),image:a.image||null,...modeleEnPlus(a),weapons:[...(a.weapons||[])],armures:[...armuresDe(a)],shieldId:a.shieldId||'',...(quantitesRestes(a.quantites,a.inventaire)?{quantites:quantitesRestes(a.quantites,a.inventaire)}:{}),inventaire:[...(a.inventaire||[])],butin:normaliseButin(a.butin,a.inventaire),bourse:normaliseBourse(a.bourse),...(a.pnj?{pnj:true,alignement:alignementDe({pnj:true,alignement:a.alignement}),...(a.unique===true?{unique:true}:{})}:{})}}
 /* Une créature posée sur la table garde le lien vers son modèle : corriger les PV maximum
    au bestiaire corrige ceux qui combattent déjà. Une créature blessée garde sa blessure,
    une créature intacte reste intacte. Les créatures d'avant ce lien sont rattrapées par
@@ -8779,6 +8785,8 @@ function itemDepuisForm(base){const f=$('item-form').elements,a={...base};
  if(f.rarete)a.rarete=rareteDe({rarete:f.rarete.value});
  if($('item-bonus'))a.bonus=lireBonusItem();
  for(const k of ['qty','price','hands','def','lumiere'])if(f[k])a[k]=num(f[k].value,0,k==='def'?DEF_MAX:k==='lumiere'?40:999999);
+ if(f.defRouge){if(f.defRouge.checked)a.defRouge=true;else delete a.defRouge}
+ if(f.blocage){const b=num(f.blocage.value,0,20);if(b)a.blocage=b;else delete a.blocage}
  if(c==='herbe'&&f['drop_plantes']){const d=normaliseDrops(Object.fromEntries(famillesToutes().map(([k])=>[k,f['drop_'+k]?f['drop_'+k].value:0])));if(Object.keys(d).length)a.drops=d;else delete a.drops}
  if(f.bonusMouvementOn){if(f.bonusMouvementOn.checked)a.bonusMouvement=Math.max(.5,Math.min(40,Number(f.bonusMouvement.value)||1));else delete a.bonusMouvement}
  // « consommable » n'a plus de case : c'est l'usage qui le dit, plus haut.
@@ -8832,6 +8840,8 @@ function dessineItem(){const a=itemDraft,arme=a.category==='weapon',armure=a.cat
   +(arme||armure?sel('Genre','accord',accordDe(a),ACCORDS):'')
   +sel('Extension','extension',extensionValide(a.extension),[['','— aucune —'],...EXTENSIONS])
   +(armure?field('DEF','def',a.def||0,'number','min="0" max="'+DEF_MAX+'"')
+   // v2.001 (Combat v2) : la DEF rouge réduit aussi les dés Lourds ; le Blocage s'ajoute aux dés de DEF.
+   +(combatV2?'<label class="field-check"><input name="defRouge" type="checkbox" '+(a.defRouge===true?'checked':'')+'>DEF rouge</label>'+field('Blocage','blocage',blocageDe(a),'number','min="0" max="20"'):'')
    +sel('Emplacement','slot',emplacementDe(a),[...EMPLACEMENTS.map(([k,n,p])=>[k,n+(p>1?' ('+p+')':'')]),['shield','Bouclier — une main']]):'')
   +(arme||armure?'':field('Quantité','qty',a.qty||1,'number','min="1" max="9999"'))
   +field('Lumière (m)','lumiere',lumiereDe(a),'number','min="0" max="40"')
@@ -9044,7 +9054,7 @@ function renderScenePicker(){const corps=$('scene-picker-body');if(!corps)return
   liste.forEach(([a,i])=>corps.append(ligneScene(a.name,a.image,
    a.hp+' / '+a.max+' PV · '+(a.role||'Aventurier'),
    ()=>placerAventurier(i,libre(),false),(x,y)=>placerAventurier(i,{x,y},true),
-   {hero:true,pv:a.hp,part:ratio(a),def:defOf(a)})));
+   {hero:true,pv:a.hp,part:ratio(a),def:defAffichee(a)})));
   if(!liste.length)corps.append(videScene(q?'Aucun aventurier de ce nom.':'La troupe est vide.'))}}
 /* Poser un modèle : au hasard du centre pour un clic, au point exact pour un glissement.
    Dans les deux cas la créature est repoussée hors des murs avant d'apparaître. */
