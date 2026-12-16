@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"2.003","d":"2026-12-16","t":"Écus de DEF par couleur"},
 {"v":"2.002","d":"2026-12-16","t":"DEF noire, Simu en pastilles"},
 {"v":"2.001","d":"2026-12-16","t":"Combat v2 : DEF lancée, cadences, Simu"},
 {"v":"1.553","d":"2026-12-15","t":"Résurrection corrigée"},
