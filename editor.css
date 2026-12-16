@@ -2299,6 +2299,11 @@ button.btn-action.rond:disabled img,button.btn-action.rond.inerte img{filter:gra
 .stat-row.en-icones .stat-ico{display:block;width:44px;height:44px;object-fit:contain}
 .stat-row.en-icones .stat-tile.avec-icone strong{position:relative;z-index:1;margin:0;color:#fff;font:900 27px/1 'Killam',system-ui;letter-spacing:0;padding:0;
  -webkit-text-stroke:5px #1d1a16;paint-order:stroke fill;white-space:nowrap}
+/* v2.005 : la DEF de Combat v2 dans la barre d'action — chiffre rouge ou noir comme sur l'écu dessiné, Blocage en petit au pied. */
+.stat-row.en-icones .stat-tile strong.def-rouge{color:#e5483b}
+.stat-row.en-icones .stat-tile strong.def-noire{color:#2a2622;-webkit-text-stroke-color:#f6e9d8}
+.stat-row.en-icones .stat-tile.t-def:has(.def-blocage){position:relative}
+.stat-row.en-icones .stat-tile small.def-blocage{display:block;position:absolute;right:0;bottom:2px;z-index:2;margin:0;color:#fff;font:900 14px/1 'Killam',system-ui;-webkit-text-stroke:3px #1d1a16;paint-order:stroke fill}
 .stat-row.en-icones .stat-tile.t-xp strong::after{content:'xp';display:block;margin-top:-3px;text-align:center;font-size:13px;line-height:1;-webkit-text-stroke:3.5px #1d1a16}
 .stat-row.en-icones .stat-tile.t-xp strong{transform:translateY(5px)}
 /* La DEF plus petite : son chiffre de la taille des autres. */

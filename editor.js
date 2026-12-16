@@ -6108,6 +6108,8 @@ function logoBonus(p){const carac=(p&&p.carac)||'pv';let el=null;
  {const fixe=logoBonusFixe(carac),im=fixe&&logoImage(fixe,LOGOS_TOUS);if(im){im.classList.add('logo-bonus');return im}}
  // v1.140 : un point d'Action, un point de Mouvement — la bulle bleue, la bulle brune, celles du jeu.
  if(carac==='pa'||carac==='pm'){el=document.createElement('img');el.src=imgUrl('points/'+carac+'.webp');el.alt='';el.draggable=false;el.classList.add('logo-bonus');return el}
+ // v2.005 : sous Combat v2, l'icône de la DEF est l'écu de la DEF blanche, s'il est choisi.
+ if(carac==='def'&&combatV2){const l=(typeof catalog!=='undefined'&&catalog.logosBonus||{}).defblanche,im=l&&logoImage(l,LOGOS_TOUS);if(im){im.classList.add('logo-bonus');return im}}
  if(carac==='def'||carac==='armure'){el=document.createElement('img');el.src=imgUrl(carac==='def'?'BONUS_DEF.webp':'weapon_armure.png');el.alt='';el.draggable=false;el.classList.add('logo-bonus');return el}
 // v1.306 : un état infligé à un adversaire prend l'image de cet état, comme l'état gagné.
  if(carac==='etatadv')return logoBonus({...p,carac:'etat',etat:etatAdvBonus(p)});

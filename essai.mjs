@@ -472,6 +472,15 @@ try{
      Object.defineProperty(visualViewport,'scale',{get:()=>2,configurable:true});redessineEcus();await new Promise(f=>setTimeout(f,300));o.zoom=Number(im.dataset.px.split('x')[0])===l*2}
     finally{delete visualViewport.scale;c.remove();redessineEcus()}return o});
    dit(r.absent||(r.opaque&&r.zoom),'Écu de DEF : net sous le zoom à deux doigts, jamais pâli',JSON.stringify(r))}
+  // v2.005 : sous Combat v2, la DEF de la barre d'action prend l'écu de sa couleur, son chiffre à sa couleur, le Blocage en petit ; l'icône de la DEF, l'écu blanc.
+  {const r=await p.evaluate(()=>{const i=actors.findIndex(x=>x&&x.hero&&!x.horsCarte),a=actors[i],w=items().find(o=>o&&o.category==='armor'&&o.def>0);if(!a||!w||typeof urlFondEcu!=='function')return {absent:true};
+    const g={v2:combatV2,sel:selected,ar:JSON.stringify(a.armures||null),ro:w.defRouge,no:w.defNoire,bl:w.blocage,lb:catalog.logosBonus},o={};
+    try{a.armures=[w.id];poseCouleurDef(w,'rouge');w.blocage=2;selected=i;combatV2=true;catalog.logosBonus={...(g.lb||{}),defblanche:'planches/DEF.webp#1'};render();
+     const d=document.querySelector('.pa-def .stat-tile');o.barre=!!d&&!!d.querySelector('strong.def-rouge')&&d.querySelector('strong').textContent===String(defOf(a))&&d.querySelector('.def-blocage').textContent==='+2'&&d.querySelector('img[data-fond-ecu]').dataset.fondEcu===defAffichee(a);
+     const ic=logoBonus({carac:'def'});o.icone=!!ic&&ic.tagName==='IMG'&&!String(ic.src).includes('BONUS_DEF');
+     combatV2=false;render();const d2=document.querySelector('.pa-def .stat-tile');o.eteint=!!d2&&!d2.querySelector('.def-blocage,img[data-fond-ecu]');}
+    finally{combatV2=g.v2;selected=g.sel;a.armures=JSON.parse(g.ar)||[];delete w.defRouge;delete w.defNoire;if(g.ro)w.defRouge=g.ro;if(g.no)w.defNoire=g.no;if(g.bl)w.blocage=g.bl;else delete w.blocage;catalog.logosBonus=g.lb;render()}return o});
+   dit(r.absent||(r.barre&&r.icone&&r.eteint),'Barre d’action : DEF de Combat v2 à sa couleur, Blocage, icône de DEF ; éteint, comme avant',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;
