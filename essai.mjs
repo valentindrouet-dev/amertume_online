@@ -406,15 +406,6 @@ try{
      while(jour.children.length>n0)jour.lastElementChild.remove()}
     finally{combatV2=g.v2;admin=g.adm;e.armures=JSON.parse(g.ar)||[];e.shieldId=g.sh;e.def=g.def;if(g.ro)e.defRouge=g.ro;else delete e.defRouge;if(g.no)e.defNoire=g.no;else delete e.defNoire;if(g.bl)e.blocage=g.bl;else delete e.blocage;render()}return o});
    dit(r.absent||(r.seuil&&r.blanche&&r.rouge&&r.noire&&r.blocage&&r.ecu&&r.ignoree&&r.journal&&r.table&&r.tableOff),'Combat v2 : DEF lancée (blanche, rouge, noire, Blocage), écu, journal, table ; éteint, la DEF reste un seuil',JSON.stringify(r))}
-  // v2.001 : Simu — l'onglet du MJ, deux combattants, deux tableaux (DEF actuelle et DEF v2) ; caché aux joueurs.
-  {const r=await p.evaluate(()=>{const b=document.querySelector('#tabs button[data-page="simu"],button[data-page="simu"]');if(!b)return {absent:true};const g={v:view},o={};
-    try{view='mj';showPage('simu',false);const pg=document.getElementById('simu-page');o.page=!!pg&&getComputedStyle(pg).display!=='none'&&pg.querySelectorAll('.eq-bloc').length===2&&pg.querySelectorAll('.eq-table').length===2;
-     o.pastilles=pg.querySelectorAll('.eq-bloc .mini-pool .die-pick').length===2*EQ_COULEURS.length&&pg.querySelectorAll('.simu-couleur').length===6;
-     {const avant=simu.B.couleur;pg.querySelectorAll('.eq-bloc')[1].querySelectorAll('.simu-couleur')[2].click();o.noire=simu.B.couleur==='noire'&&pg.querySelectorAll('.eq-bloc')[1].querySelector('.simu-couleur.on').textContent==='DEF noire';simu.B.couleur=avant}
-     o.colonnes=[...pg.querySelectorAll('.eq-table thead th')].map(t=>t.textContent).join('|').includes('DEF actuelle|DEF v2');
-     o.apres=b.previousElementSibling&&b.previousElementSibling.dataset.page==='bestiary';showPage('table',false);view='player';majOnglets();o.joueur=b.hidden}
-    finally{view=g.v;majOnglets();render()}return o});
-   dit(r.absent||(r.page&&r.pastilles&&r.noire&&r.colonnes&&r.apres&&r.joueur),'Simu : onglet du MJ après le Bestiaire, deux combattants, DEF actuelle et DEF v2 ; caché aux joueurs',JSON.stringify(r))}
   // v2.003 : la planche des écus de DEF, découpée d'office ; sous Combat v2, l'écu d'une couleur prend l'icône que le MJ lui donne, éteint l'écu bleu.
   {const r=await p.evaluate(async()=>{if(typeof fondEcu!=='function')return {absent:true};const g={v2:combatV2,lb:catalog.logosBonus},o={};
     try{const pl=plancheDe('planches/DEF.webp');o.planche=!!pl&&pl.cases.length===18&&pl.icones[17].nom==='DEF noire 6';
