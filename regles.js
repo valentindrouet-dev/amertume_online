@@ -57,10 +57,10 @@ const REGLES_SECTIONS=[];
 Object.assign(REGLES_DES,{
  0:'Aucun effet particulier. Il passe la DEF si sa face la dépasse.',
  1:'Retiré avant tout calcul si sa face est celle d’un autre dé lancé : il ne compte alors ni pour l’échec, ni pour le critique, ni pour les dégâts.',
- 2:'Passe <b>toujours</b> la DEF, sauf contre Solidité.',
+ 2:'Passe <b>toujours</b> la DEF.',
  3:'Sa valeur <b>double</b> si un autre dé gardé montre la même face (les dés de Plasma comptent).',
  4:'Ne frappe jamais : il sert aux <b>soins</b> (Vie, potions, repos…).',
- 5:'Passe <b>toujours</b> la DEF, même sous Solidité. Ses 1 ne comptent pas pour l’échec.',
+ 5:'Passe <b>toujours</b> la DEF. Ses 1 ne comptent pas pour l’échec.',
  6:'Sa valeur est multipliée par le numéro du tour, <b>×3 au plus</b>.',
  7:'Passe la DEF si sa face la dépasse, et inflige alors <b>Poison</b> de la valeur de sa face à la cible, en plus de ses dégâts. Ses 1 ne comptent pas pour l’échec.',
  8:'Lancé à chaque attaque d’un porteur de Faille : <b>tous les dés tombés sur sa face</b> sortent du compte. Il ne blesse jamais.'});
@@ -103,7 +103,7 @@ REGLES_SECTIONS.push(
    rgCarte(RG.crit,'4. Faille',rgEl('p','','Si l’attaquant porte Faille, le dé rose écarte tous les dés de sa face.')),
    // v2.001 : sous Combat v2, la DEF se lance (voir la section Combat v2).
    typeof combatV2!=='undefined'&&combatV2?rgCarte(RG.pass,'5. DEF (Combat v2)',rgEl('p','',rgHtml('La DEF n’écarte plus de dé : tous comptent. La cible lance ensuite ses <b>dés de DEF</b> et en ôte la somme, plus son <b>Blocage</b>, aux dégâts.'))):
-   rgCarte(RG.pass,'5. DEF',rgEl('p','',rgHtml('Un dé ne compte que si sa face <b>dépasse la DEF</b> (0 à '+rgN(typeof DEF_MAX!=='undefined'&&DEF_MAX,6)+'). Un <b>6</b> passe <b>toujours</b> et inflige ses 6 dégâts, même contre DEF 6. Le Lourd et le Mortel passent toujours, sauf sous <b>Solidité</b> (le Lourd ; le Mortel aussi, améliorée).'))),
+   rgCarte(RG.pass,'5. DEF',rgEl('p','',rgHtml('Un dé ne compte que si sa face <b>dépasse la DEF</b> (0 à '+rgN(typeof DEF_MAX!=='undefined'&&DEF_MAX,6)+'). Un <b>6</b> passe <b>toujours</b> et inflige ses 6 dégâts, même contre DEF 6. Le Lourd et le Mortel passent toujours.'))),
    rgCarte(RG.vert,'6. Total',rgEl('p','',rgHtml('Somme des dés qui passent (Mystique doublé, Phase multiplié). Si <b>au moins un dé passe</b>, on ajoute le <b>bonus de Dégâts</b> et la <b>Saignée</b> de la cible.')))),
   rgEl('h3','','Exemple'),
   rgCalcul(rgDe(0,5),rgDe(2,2),rgDe(3,4),rgDe(3,4),'→','DEF 3'),
@@ -164,6 +164,7 @@ REGLES_SECTIONS.push(
    '<b>Attisement</b> (Mystique, Action bonus) : un adversaire visible avec Feu subit FEU 1. Améliorations : FEU 1d6 à la place ; il subit ensuite aussitôt les dégâts de son Feu.',
    '<b>Bouclier de Feu</b> (Mystique, Réaction) : contre l’Attaque ou l’orbe d’un adversaire. 1 Orbe consommé (sans orbe restant, le tour suivant commence avec −1 Orbe) ; ses dés bleus réduisent d’autant les dégâts subis. Le choix se fait avant les dégâts d’une Attaque ou d’un orbe adverse ; ni les talents ni les opportunités ne l’ouvrent. L’adversaire au contact subit FEU 1. Améliorations : nombre d’Orbes au choix ; l’attaquant subit aussi leurs dégâts ; +1 PM Bonus.',
    '<b>Carapace</b> : chaque combat commence avec Endurance × Armure (× 2, améliorée) ; l’allié Gardé peut la recevoir aussi.',
+   '<b>Solidité</b> (v2.010) : chaque combat commence avec un bonus d’Armure égal à l’ENDU (ENDU 8 : Armure 8) ; améliorations : l’allié Gardé reçoit aussi ce bonus ; l’Armure de Solidité est doublée (ENDU 8 : Armure 16). Elle ne fait plus bloquer de dés à la DEF.',
    '<b>Mouvement forcé</b> (Provocation…) : jamais plus loin que le mouvement du provoqué, ses PM compris ; trop loin, il fait ce mouvement vers le porteur, puis s’arrête. Immobilisé, il ne bouge pas.',
    '<b>Fin</b> : tous les états tombent (sauf Coma et ceux d’une pièce portée), l’Armure aussi ; le repos court redevient possible.'])),
  // 7. Les états.
@@ -250,7 +251,7 @@ REGLES_SECTIONS.push(
 REGLES_SECTIONS.push(()=>{if(typeof CA==='undefined')return null;const s=ms=>(ms/1000).toLocaleString('fr-FR')+' s';
  return rgSection('combat-actif','Combat v2 (bêta)',RG.rouge,'⚔','Ce que change l’interrupteur « Combat v2 » du MJ, dans les Paramètres'+(typeof combatV2!=='undefined'&&combatV2?' (allumé)':' (éteint : rien de ceci ne joue)')+'.',
   rgListe(['<b>DEF lancée</b> : la DEF n’écarte plus de dé. Au moment de subir les dégâts, la cible lance autant de dés que sa DEF (1 à '+rgN(typeof DEF_MAX!=='undefined'&&DEF_MAX,6)+'), additionne leurs faces et les ôte aux dégâts du coup. Une DEF ignorée (Au sol, Brise…) ne lance rien.',
-   '<b>DEF blanche</b> : elle réduit les dés Simples, Légers, Mystiques, de Phase et de Poison, et le bonus de Dégâts ; jamais les dés Lourds (rouges) ni Mortels (noirs). <b>DEF rouge</b> : elle réduit aussi les dés Lourds. <b>DEF noire</b> : elle réduit aussi les Lourds et les Mortels. La Saignée ne se réduit pas. Solidité rend les Lourds réductibles (et les Mortels, améliorée).',
+   '<b>DEF blanche</b> : elle réduit les dés Simples, Légers, Mystiques, de Phase et de Poison, et le bonus de Dégâts ; jamais les dés Lourds (rouges) ni Mortels (noirs). <b>DEF rouge</b> : elle réduit aussi les dés Lourds. <b>DEF noire</b> : elle réduit aussi les Lourds et les Mortels. La Saignée ne se réduit pas.',
    '<b>Blocage</b> : un nombre fixe qui s’ajoute à la somme des dés de DEF. « DEF 1 +2 » : un dé de DEF, plus 2.',
    '<b>Ce qu’on porte</b> : les dés de DEF des pièces s’additionnent, la couleur la plus forte l’emporte (noire, puis rouge, puis blanche), les Blocages s’additionnent. Un adversaire sans armure garde ceux de sa fiche. Sur l’écu, le chiffre est rouge pour une DEF rouge, noir pour une DEF noire, le Blocage en petit dessous.',
    '<b>Combat actif</b> : un mode que le MJ allume ou éteint (bouton « Combat actif », en combat comme en exploration). Allumé, le combat dure tant qu’un monstre vivant est révélé aux joueurs et s’arrête quand il n’en reste plus : les boutons « Début du combat » et « Fin du combat » s’effacent (sauf sur une carte JcJ). Plus de tour à jouer : tout se passe en même temps.','<b>Attaques</b> : chaque combattant frappe seul, sans dépenser de PA, l’adversaire le plus proche qu’il atteint — dans sa zone de contact, ou en ligne de vue à distance. Une attaque toutes les <b>'+s(CA.contact)+'</b> au contact, <b>'+s(CA.distance)+'</b> à distance, <b>'+s(CA.deuxMains)+'</b> avec une arme de contact à deux mains.',

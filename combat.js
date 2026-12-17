@@ -2462,9 +2462,10 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
  /* Solidité : une amélioration. La DEF du porteur écarte aussi les dés Lourds — le rouge,
     qui l'ignore chez tout autre. Le Mortel, noir, passe toujours en entier. */
  solidite:{cle:'solidite',nom:'Solidité',type:'ame',
-  aide:'Amélioration : la DEF du porteur écarte aussi les dés rouges (Lourds), qui d’ordinaire l’ignorent.',
+  // v2.010 : Solidité devient un bonus d'Armure : ENDU au début de chaque combat (index.html, armureSolidite).
+  aide:'Passif : le porteur commence chaque combat avec un bonus d’Armure égal à son ENDU.',
   params:[],
-  phrase(){return 'La DEF du porteur écarte aussi les <b>dés de dégâts mortels</b> (rouges).'}},
+  phrase(){return 'Vous commencez chaque combat avec un bonus d’<b>Armure</b> égal à votre <b>ENDU</b>.'}},
  // v1.127 : Inspiration (Mystique) — une Action : test de Mysticisme ; autant d'orbes en plus ce tour que de réussites.
  inspiration:{cle:'inspiration',nom:'Inspiration',type:'act',bouton:'Inspiration',
   aide:'Action, en combat : le porteur fait un test de Mysticisme et gagne, pour ce tour, autant d’Orbes que de réussites.',params:[],
@@ -2500,11 +2501,11 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   phrase(){return 'Votre allié <b>Gardé</b> gagne votre <b>Carapace</b>.'}},
  // v1.105 : les améliorations de Solidité — l'allié Gardé écarte aussi les rouges ; la DEF du porteur, aussi les noirs.
  soliditegarde:{cle:'soliditegarde',nom:'Solidité — Allié Gardé',court:'Allié Gardé',type:'ame',
-  aide:'Amélioration de Solidité : la DEF de l’allié Gardé du porteur écarte aussi les dés rouges (Lourds).',params:[],
-  phrase(){return 'Votre allié <b>Gardé</b> bloque aussi les <b>dés rouges</b> (lourds).'}},
- soliditenoir:{cle:'soliditenoir',nom:'Solidité — Dés noirs',court:'Dés noirs',type:'ame',
-  aide:'Amélioration de Solidité : la DEF du porteur écarte aussi les dés noirs (Mortels).',params:[],
-  phrase(){return 'Votre DEF bloque aussi les <b>dés noirs</b> (mortels).'}},
+  aide:'Amélioration de Solidité : l’allié qui reçoit Gardé reçoit aussi le bonus d’Armure de Solidité du porteur, une fois par combat.',params:[],
+  phrase(){return 'Votre allié <b>Gardé</b> reçoit également votre bonus d’<b>Armure</b> de Solidité.'}},
+ soliditenoir:{cle:'soliditenoir',nom:'Solidité — Double',court:'Double',type:'ame',
+  aide:'Amélioration de Solidité : l’Armure reçue au début du combat est doublée (ENDU × 2).',params:[],
+  phrase(){return 'Vous doublez l’<b>Armure</b> reçue par Solidité au début du combat.'}},
  /* Provocation : un adversaire en vue s'avance au contact du porteur, rien de plus. Ses
     améliorations y ajoutent le coup (Provocation — attaque) et la chute (Provocation — au sol). */
  provocation:{cle:'provocation',nom:'Provocation',type:'act',bouton:'📣 Provocation',attaque:true,

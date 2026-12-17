@@ -2265,7 +2265,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  assert.equal(r({dice:[[3,1],[3,1]],def:2,dmg:5,roll:j}).damage,0);                 // Plus un dé : ni bonus, ni DEF.
  const s=C.TALENTS_CODES.solidite;
  assert.ok(s&&s.type==='ame'&&!s.params.length&&s.requiert===undefined,'Solidité : une amélioration libre');
- assert.match(C.phraseTalent('solidite',{}),/écarte aussi les <b>dés de dégâts mortels<\/b> \(rouges\)/);
+ assert.match(C.phraseTalent('solidite',{}),/bonus d’<b>Armure<\/b> égal à votre <b>ENDU<\/b>/); // v2.010 : Solidité donne de l'Armure
  assert.equal(C.effetParNom('Solidité'),'solidite');
  assert.ok(C.porteEffet([{code:s,params:{}}],'solidite'));
  assert.ok(page.includes("const solide=soliditeDe(b);")

@@ -23,11 +23,14 @@ const caMeneur=()=>caEnCours()&&view==='mj'&&!(typeof spectateur==='function'&&s
 // shortcut: « deux mains » = une arme de contact à deux mains équipée, même si l'adversaire frappe d'une autre variante ; à affiner avec les vitesses par arme.
 function caCadence(a){if(rangeOf(a)==='distance')return CA.distance;
  const l=items();return (a.weapons||[]).map(id=>l.find(w=>w&&w.id===id)).some(w=>w&&w.category==='weapon'&&w.ranged!==true&&weaponHands(w)===2)?CA.deuxMains:CA.contact}
-function caPeutFrapper(a){return a&&alive(a)&&!a.orbeStatique&&!hasState(a,'Au sol')&&!hasState(a,'Sommeil')&&!gelDebut(a)
+/* v2.010 — Seuls les monstres révélés (vus des aventuriers, pas cachés par le MJ : adversaireRevele) prennent part au combat : les autres
+   du donjon ne frappent, ne marchent ni ne servent de cible. Alliés et PNJ ne changent pas. */
+const caEnJeu=a=>!!a&&(a.hero||campDe(a)!=='adverse'||adversaireRevele(a));
+function caPeutFrapper(a){return a&&caEnJeu(a)&&alive(a)&&!a.orbeStatique&&!hasState(a,'Au sol')&&!hasState(a,'Sommeil')&&!gelDebut(a)
  &&!(typeof enCombatPour==='function'&&!enCombatPour(a))&&attackChoices(a,items()).length>0}
 // L'adversaire le plus proche que l'arme atteint maintenant, ou rien.
 function caCible(a,portee=rangeOf(a)){let mieux=null,d=Infinity;
- actors.forEach((b,j)=>{if(!b||b===a||!alive(b)||!hostiles(a,b)||b.orbeStatique)return;const r=reachTo(a,b,j,portee);if(r&&!r.ok)return;
+ actors.forEach((b,j)=>{if(!b||b===a||!alive(b)||!hostiles(a,b)||b.orbeStatique||!caEnJeu(b))return;const r=reachTo(a,b,j,portee);if(r&&!r.ok)return;
   const e=Math.hypot((b.x||0)-(a.x||0),(b.y||0)-(a.y||0));if(e<d){d=e;mieux=b}});return mieux}
 /* v2.009 — Les adversaires se battent en bande. Chacun vise comme au tour par tour (triaCible : sa Menace, sinon le plus proche).
    Par aventurier visé, deux au plus vont le bloquer au contact — d'abord ceux qui n'ont pas d'arme à distance, puis les plus proches ;

@@ -504,9 +504,13 @@ try{
      if(places.length<3)return {absent:true,places:places.length};
      const c=caChoix(G[0]);o.fronde=!!c&&c.b===h&&c.k===1;
      caPiloteT=0;caPilote(performance.now()+1e6);o.bloqueurs=G.filter(x=>caBloque.has(x.id)).length;o.marchent=G.filter(x=>caBloque.has(x.id)&&caMarche.has(x.id)).length;o.tireurs=G.filter(x=>!caBloque.has(x.id)&&!caMarche.has(x.id)).length;
-     const b0=G.find(x=>caBloque.has(x.id));{const dx=(b0.x-h.x)/100*s.width,dy=(b0.y-h.y)/100*s.height,n=Math.hypot(dx,dy)||1,r=tokenOf(h)/2+tokenOf(b0)/2;b0.x=h.x+dx/n*r/s.width*100;b0.y=h.y+dy/n*r/s.height*100}const c2=caChoix(b0);o.coutelas=!!c2&&c2.k===0&&reachTo(b0,h,j,'contact').ok}
+     const b0=G.find(x=>caBloque.has(x.id));{const dx=(b0.x-h.x)/100*s.width,dy=(b0.y-h.y)/100*s.height,n=Math.hypot(dx,dy)||1,r=tokenOf(h)/2+tokenOf(b0)/2;b0.x=h.x+dx/n*r/s.width*100;b0.y=h.y+dy/n*r/s.height*100}const c2=caChoix(b0);o.coutelas=!!c2&&c2.k===0&&reachTo(b0,h,j,'contact').ok
+     // v2.010 : un monstre pas révélé ne frappe pas et n'est pas visé ; Solidité donne ENDU × 2 d'Armure (Double), plus rien à la DEF.
+     G[2].vu=false;o.cache=!caPeutFrapper(G[2])&&caCible(h,'distance')!==G[2]&&caCible(h,'contact')!==G[2];
+     const tc=talentsCodes;talentsCodes=x=>x===h?[{code:TALENTS_CODES.solidite,params:{},talent:{name:'Solidité'}},{code:TALENTS_CODES.soliditenoir,params:{},talent:{}}]:[];
+     try{o.solidite=armureSolidite(h)===enduAffichee(h)*2&&enduAffichee(h)>0&&soliditeDe(h)===false}finally{talentsCodes=tc}}
     finally{caMarche.clear();caBloque.clear();actors.length=g.n;actors.forEach((a,k)=>{if(g.hc[k]===undefined)delete a.horsCarte;else a.horsCarte=g.hc[k]});mode=g.m;view=g.v;gelCombatJusqua=g.gel;combatActif=g.ca;combatV2=g.v2;render()}return o});
-   dit(r.absent||(r.fronde&&r.bloqueurs===2&&r.marchent===2&&r.tireurs===1&&r.coutelas),'Combat actif : l’adversaire tire en vue, frappe au contact ; deux vont bloquer, les autres tirent',JSON.stringify(r))}
+   dit(r.absent||(r.fronde&&r.bloqueurs===2&&r.marchent===2&&r.tireurs===1&&r.coutelas&&r.cache&&r.solidite),'Combat actif : l’adversaire tire en vue, frappe au contact ; deux vont bloquer, les autres tirent ; monstres pas révélés hors jeu ; Solidité en Armure',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

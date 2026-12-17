@@ -31,6 +31,7 @@ const CHAMPS_ACTEUR_MJ=['vu','revealed','hidden','numero','element','pnj','align
 CHAMPS_ACTEUR_MJ.push('enAttente');CHAMPS_VIVANTS.push('enAttente');
 // v0.915 : le Charme retient qui l'a charmé ; Sang Féerique, le combat où il a servi.
 CHAMPS_VIVANTS.push('charmePar','sangFeerique');
+CHAMPS_VIVANTS.push('soliditeRecue'); // v2.010 : l'Armure de Solidité donnée au Gardé, une fois par combat
 // v1.009 : les opérations d'un aventurier sur le Coffre de Groupe, que l'appareil du MJ verse une fois.
 CHAMPS_VIVANTS.push('coffreOps');
 // v1.010 : la demande de combat d'un joueur — son coup est parti contre un adversaire révélé, hors combat : l'appareil du MJ le lance.

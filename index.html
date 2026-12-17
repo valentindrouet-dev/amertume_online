@@ -2690,6 +2690,8 @@ function designerProtege(a,j,second){const o=actors[j];if(!o)return '';
  if(second)a.garde2=o.id;else a.garde=o.id;floatNumber(o,'Gardé','nul');
  // v1.105 : Carapace — Allié Gardé ; le Gardé reçoit l'Armure de la Carapace du Gardien, une fois par combat.
  {const c=talentsCodes(a);if(enCombat()&&porteEffet(c,'carapace')&&porteEffet(c,'carapacegarde')&&o.carapaceRecue!==numeroCombat){const n=armureCarapace(a);if(n>0){donneArmure(o,n);o.carapaceRecue=numeroCombat}}}
+ // v2.010 : Solidité — Allié Gardé, de même.
+ {const c=talentsCodes(a);if(enCombat()&&porteEffet(c,'solidite')&&porteEffet(c,'soliditegarde')&&o.soliditeRecue!==numeroCombat){const n=armureSolidite(a);if(n>0){donneArmure(o,n);o.soliditeRecue=numeroCombat}}}
  // v1.090 : Gardien — Onde ; le Gardé reçoit aussi Onde.
  if(porteEffet(talentsCodes(a),'gardienonde')&&infligeEtat(o,'Onde')===true)floatNumber(o,'+Onde','gain');
  return nomNum(a)+' garde '+nomNum(o)+'.'}
@@ -3568,10 +3570,14 @@ function rapprocher(b,a,maxM){const size=mapSize();if(!size.width)return false;
    Allié Gardé) ; 'noir', le Lourd et le Mortel (Solidité — Dés noirs). */
 /* v1.105 — Carapace : l'Armure que le porteur reçoit au début de chaque combat, Endurance × 1, ou × 2 avec Carapace — Double. */
 function armureCarapace(a){const c=a&&typeof talentsCodes==='function'?talentsCodes(a):[];if(!porteEffet(c,'carapace'))return 0;return enduAffichee(a)*(porteEffet(c,'carapacedouble')?2:1)}
+// v2.010 — Solidité : ENDU en Armure au début de chaque combat, × 2 avec Solidité — Double (clé « soliditenoir »).
+function armureSolidite(a){const c=a&&typeof talentsCodes==='function'?talentsCodes(a):[];if(!porteEffet(c,'solidite'))return 0;return enduAffichee(a)*(porteEffet(c,'soliditenoir')?2:1)}
+function soliditeDepart(a){if(!a||!alive(a)||a.horsCarte)return;const n=armureSolidite(a);if(n>0){donneArmure(a,n);
+ const x=talentsCodes(a).find(t=>t.code.cle==='solidite');log(nomNum(a)+' · '+(x&&x.talent.name||'Solidité')+' : +'+n+' Armure.',{ton:'talent'})}}
 function carapaceDepart(a){if(!a||!alive(a)||a.horsCarte)return;const n=armureCarapace(a);if(n>0){donneArmure(a,n);
  const x=talentsCodes(a).find(t=>t.code.cle==='carapace');log(nomNum(a)+' · '+(x&&x.talent.name||'Carapace')+' : +'+n+' Armure.',{ton:'talent'})}}
 {const bm=basculerMode;basculerMode=function(neuf,...x){const commence=mode!=='combat'&&neuf==='combat',spect=typeof spectateur==='function'&&spectateur();
- const r=bm(neuf,...x);if(commence&&!spect&&mode==='combat'){actors.forEach(carapaceDepart);actors.forEach(bonusDepart)}return r}}
+ const r=bm(neuf,...x);if(commence&&!spect&&mode==='combat'){actors.forEach(soliditeDepart);actors.forEach(carapaceDepart);actors.forEach(bonusDepart)}return r}}
 /* v1.137 — Les bonus « au début du combat » : l'Armure et les états que l'aventurier a appris, posés quand le combat commence ;
    un état qui se cumule prend autant de crans. Et les mètres de mouvement des bonus, ajoutés à chaque mouvement. */
 function bonusDepart(a){if(!a||!alive(a)||a.horsCarte)return;const d=bonusDebutCombat(talentsCodes(a)),dit=[];
@@ -3614,9 +3620,8 @@ function mainSecourable(a,p,talent){const nom=talent&&talent.name||'Main Secoura
  return nomNum(a)+' · '+nom+' : '+dits.join(', ')+'.'}
 // v1.108 : sur une carte PvP, le combat ne finit pas de lui-même tant que deux aventuriers tiennent debout sur la carte.
 {const fca=finDeCombatAuto;finDeCombatAuto=function(...x){if(typeof carteJcJ==='function'&&carteJcJ()&&actors.filter(a=>a&&a.hero&&alive(a)&&!a.horsCarte).length>1)return;return fca.apply(this,x)}}
-function soliditeDe(b){if(!b||typeof talentsCodes!=='function')return false;const c=talentsCodes(b);
- if(porteEffet(c,'solidite'))return porteEffet(c,'soliditenoir')?'noir':true;
- return hasState(b,'Gardé')&&actors.some(g=>g&&g!==b&&alive(g)&&(g.garde===b.id||g.garde2===b.id)&&porteEffet(talentsCodes(g),'solidite')&&porteEffet(talentsCodes(g),'soliditegarde'))}
+// v2.010 : Solidité ne fait plus rien écarter à la DEF ; elle donne de l'Armure (armureSolidite). Le moteur garde l'option « solidite ».
+function soliditeDe(b){return false}
 function provocGarde(a,b,talent){if(!a||!b||!alive(b)||!porteEffet(talentsCodes(a),'provocgarde'))return;
  const o=[a.garde,a.garde2].filter(Boolean).map(id=>actors.find(x=>x&&x.id===id)).find(x=>x&&alive(x)&&hasState(x,'Gardé')&&!hasState(x,'Au sol')&&allieAuContact(x,b));if(!o)return;
  // Son arme de contact s'il en a une, sinon l'attaque qu'il tient : le coup vérifie lui-même sa portée.
