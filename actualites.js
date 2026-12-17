@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"2.008","d":"2026-12-17","t":"Combat actif hors combat, armures du sac, quantités"},
 {"v":"2.007","d":"2026-12-16","t":"Armures : écu net, DEF dans la bulle"},
 {"v":"2.006","d":"2026-12-16","t":"Armures et boucliers : logo plein, grand écu"},
 {"v":"2.005","d":"2026-12-16","t":"DEF de Combat v2 dans la barre d'action"},
