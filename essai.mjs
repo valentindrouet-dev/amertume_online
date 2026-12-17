@@ -485,6 +485,13 @@ try{
   {const r=await p.evaluate(()=>{const w=items().find(o=>o&&o.category==='armor'&&o.def>0);if(!w||typeof gearDetail!=='function')return {absent:true};
     const d=gearDetail(w,null,false);return {ecu:!!d.querySelector('.gear-tete .gear-ico>.ecu'),ligne:!d.querySelector(':scope > .gear-def')}});
    dit(r.absent||(r.ecu&&r.ligne),'Bulle d’armure : écu de DEF sur l’icône, plus de ligne de DEF à part',JSON.stringify(r))}
+  // v2.008 : Combat actif allumé, hors combat aussi : le bouton reste au MJ, « Début / Fin du combat » s'effacent ; le chiffre de l'écu de planche est centré.
+  {const r=await p.evaluate(()=>{if(typeof caSuitMonstres!=='function'||typeof chiffreEcu!=='function')return {absent:true};const g={v2:combatV2,ca:combatActif},o={};
+    try{combatV2=true;combatActif=true;majMode();o.boutons=!$('combat-actif').hidden&&$('start-combat').hidden&&$('end-combat').hidden;
+     const c=document.createElement('canvas');c.width=116;c.height=140;const x=c.getContext('2d');chiffreEcu(x,'7',116,140,1,[.1,.1,.9,.9]);const d=x.getImageData(0,0,116,140).data;let x0=116,x1=0;
+     for(let i=0;i<116*140;i++)if(d[i*4+3]>100){const xx=i%116;if(xx<x0)x0=xx;if(xx>x1)x1=xx}o.centre=Math.abs((x0+x1)/2/116-.5)<.04}
+    finally{combatV2=g.v2;combatActif=g.ca;majMode()}return o});
+   dit(r.absent||(r.boutons&&r.centre),'Combat actif hors combat : bouton au MJ, Début et Fin du combat effacés ; chiffre d’écu centré',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

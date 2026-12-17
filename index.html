@@ -4557,7 +4557,8 @@ function finDeCombatAuto(){if(!enCombat()||(typeof loading!=='undefined'&&loadin
     seconde passe — pour lire le coup —, puis le combat finit pour tous. Une minuterie seule ne suffisait pas : un onglet caché
     la retarde jusqu'à une minute, et une autre page la suspendait. */
  if(adversairesDebout()>0){combatEngage=true;finCombatDepuis=0;return}
- if(!combatEngage)return;
+ // v2.008 : Combat actif allumé, plus de monstre révélé debout, plus de combat — même ouvert à la main.
+ if(!combatEngage&&!(typeof caSuitMonstres==='function'&&caSuitMonstres()))return;
  if(typeof adversairesDeboutTable==='function'&&adversairesDeboutTable()>0){finCombatDepuis=0;return}
  if(!finCombatDepuis){finCombatDepuis=Date.now();if(!finCombatPrevue)finCombatPrevue=setTimeout(()=>{finCombatPrevue=0;finDeCombatAuto()},1050);return}
  if(Date.now()-finCombatDepuis>=1000){finCombatDepuis=0;basculerMode('exploration',true)}}
@@ -4909,22 +4910,25 @@ function ecuDef(valeur){const n=Number(valeur),nu=String(Number.isFinite(n)?Math
  if(ecusDessines.has(texte))return ecusDessines.get(texte);
  if(!ecuPret){preparerEcus();return imgUrl('BONUS_DEF.webp')}
  const c=document.createElement('canvas');c.width=ECU_LARGEUR;c.height=ECU_HAUTEUR;const ctx=c.getContext('2d');
- ctx.drawImage(fond,0,0,ECU_LARGEUR,ECU_HAUTEUR);chiffreEcu(ctx,nu,ECU_LARGEUR,ECU_HAUTEUR);
+ ctx.drawImage(fond,0,0,ECU_LARGEUR,ECU_HAUTEUR);chiffreEcu(ctx,nu,ECU_LARGEUR,ECU_HAUTEUR,1,fond._boite);
  const url=c.toDataURL('image/png');ecusDessines.set(texte,url);return url}
 // Le chiffre sur un écu de L × H : mesuré à cent pixels, puis mis à l'échelle de la hauteur voulue — ou de la largeur, s'il est trop large.
-function chiffreEcu(ctx,texte,L,H,k=1){
+function chiffreEcu(ctx,texte,L,H,k=1,boite=null){
  // v2.001 : « 2 rouge +3 » (Combat v2) — le chiffre en rouge, le Blocage en petit au pied de l'écu.
  const v2=/^(\d+)( rouge| noire)?(?: \+(\d+))?$/.exec(String(texte));if(v2&&(v2[2]||v2[3])){texte=v2[1];if(v2[3]){const f=H*.38*k;ctx.font='700 '+f.toFixed(2)+'px Killam';ctx.textAlign='right';ctx.textBaseline='alphabetic';
   ctx.lineJoin='round';ctx.lineWidth=f*.2;ctx.strokeStyle='#1d1a16';ctx.strokeText('+'+v2[3],L*.99,H*.97);ctx.fillStyle='#fff';ctx.fillText('+'+v2[3],L*.99,H*.97)}}
  ctx.font='700 100px Killam';const m=ctx.measureText(texte);
  const haut=(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)/100,large=(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)/100;
- const F=Math.min(H*.604*k/Math.max(.01,haut),L*.56*k/Math.max(.01,large));
+ /* v2.008 : sur un écu tiré d'une planche, le chiffre se règle sur l'écu lui-même (« boite » : son encre, en fractions), pas sur
+    le carré de l'image : un peu plus petit, et centré sur l'encre du chiffre, au milieu de l'écu, à 46 % de sa hauteur. */
+ const bw=boite?(boite[2]-boite[0])*L:L,bh=boite?(boite[3]-boite[1])*H:H;
+ const F=boite?Math.min(bh*.46*k/Math.max(.01,haut),bw*.5*k/Math.max(.01,large)):Math.min(H*.604*k/Math.max(.01,haut),L*.56*k/Math.max(.01,large));
  ctx.font='700 '+F.toFixed(2)+'px Killam';const mm=ctx.measureText(texte);
  ctx.fillStyle='#000';ctx.textAlign='center';ctx.textBaseline='alphabetic';
  // Le centre de l'encre à 48,3 % de la hauteur, 49,3 % de la largeur : là où sont les chiffres peints.
  /* v1.141 : le chiffre en blanc, cerné de sombre, comme ceux des autres caractéristiques de la fiche (#1d1a16, un trait de
     0,185 fois la taille du chiffre, sous le blanc). */
- const x=L*.493,y=H*.483+(mm.actualBoundingBoxAscent-mm.actualBoundingBoxDescent)/2;
+ const x=boite?L*(boite[0]+boite[2])/2+(mm.width+mm.actualBoundingBoxLeft-mm.actualBoundingBoxRight)/2:L*.493,y=(boite?H*(boite[1]+(boite[3]-boite[1])*.46):H*.483)+(mm.actualBoundingBoxAscent-mm.actualBoundingBoxDescent)/2;
  const noire=!!v2&&v2[2]===' noire';ctx.lineJoin='round';ctx.lineWidth=F*.185;ctx.strokeStyle=noire?'#f6e9d8':'#1d1a16';ctx.strokeText(texte,x,y);ctx.fillStyle=noire?'#2a2622':v2&&v2[2]?'#e5483b':'#fff';ctx.fillText(texte,x,y)}
 /* Un petit écu — la liste des combattants, les vignettes — sortait gris et flou : le navigateur
    réduit mal une image dix fois plus grande que sa place, et le résultat change d'une ligne à
@@ -4938,7 +4942,7 @@ function videReduit(l,h,fond=ecuVide){const cle=l+'x'+h+cleFond(fond);if(videsRe
  videsReduits.set(cle,src);return src}
 function ecuAjuste(texte,l,h,k=1){const fond=fondEcu(texte),cle=texte+'@'+l+'x'+h+'@'+k+cleFond(fond);if(ecusAjustes.has(cle))return ecusAjustes.get(cle);
  const c=document.createElement('canvas');c.width=l;c.height=h;const ctx=c.getContext('2d');ctx.imageSmoothingQuality='high';
- ctx.drawImage(videReduit(l,h,fond),0,0,l,h);chiffreEcu(ctx,texte,l,h,k);
+ ctx.drawImage(videReduit(l,h,fond),0,0,l,h);chiffreEcu(ctx,texte,l,h,k,fond._boite);
  const url=c.toDataURL('image/png');ecusAjustes.set(cle,url);return url}
 let ecusEnAttente=false;
 // Toutes les mesures d'abord, puis toutes les images : alternées, chaque image changée forçait une nouvelle mesure de la page.
@@ -4978,6 +4982,10 @@ function fondEcu(texte){if(!combatV2||!ecuVide||typeof catalog==='undefined'||!c
  chargePlanche(i.planche.fichier).then(im=>{const W=im.naturalWidth,H=im.naturalHeight,[x,y,w,h]=i.cas,sw=w*W,sh=h*H,c=document.createElement('canvas');
   c.width=ecuVide.naturalWidth;c.height=ecuVide.naturalHeight;const k=Math.min(c.width/sw,c.height/sh);c.dataset.id=id;
   const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,x*W,y*H,sw,sh,(c.width-sw*k)/2,(c.height-sh*k)/2,sw*k,sh*k);
+  // v2.008 : l'encre de l'écu (ses pixels visibles), en fractions de l'image, pour y centrer le chiffre.
+  try{const d=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;
+   for(let yy=0;yy<c.height;yy++)for(let xx=0;xx<c.width;xx++)if(d[(yy*c.width+xx)*4+3]>40){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}
+   if(x1>x0&&y1>y0)c._boite=[x0/c.width,y0/c.height,(x1+1)/c.width,(y1+1)/c.height]}catch(e){}
   fondsEcu.set(id,c);rafraichitEcus()}).catch(()=>{});return ecuVide}
 // L'écu vide d'une DEF, sans chiffre : la barre d'action écrit le sien en texte par-dessus.
 function urlFondEcu(texte){const f=ecuVide?fondEcu(texte):null;if(!f||!cleFond(f))return imgUrl('BONUS_DEF.webp');return f._url||(f._url=f.toDataURL('image/png'))}
@@ -7342,7 +7350,9 @@ function exigeCombat(a){if(enCombat())return false;
  basculerMode('combat',true);return false}
 function veilleCombat(){if((typeof loading!=='undefined'&&loading)||(typeof spectateur==='function'&&spectateur()))return;
  if(!enCombat()){const l=adversairesRevelesDebout();toleresHorsCombat.forEach(id=>{if(!l.some(o=>o.id===id))toleresHorsCombat.delete(id)});
-  if(l.some(o=>!toleresHorsCombat.has(o.id)))basculerMode('combat',true);return}
+  // v2.008 : Combat actif allumé, un monstre révélé debout lance le combat, même si le MJ l'avait fermé à la main.
+  const strict=typeof caSuitMonstres==='function'&&caSuitMonstres();
+  if(l.some(o=>strict||!toleresHorsCombat.has(o.id)))basculerMode('combat',true);return}
  finDeCombatAuto()}
 setInterval(veilleCombat,1000);
 /* v1.358 — Mannequin : neutre (combat.js, alignementDe) ; ni l'attaquer ni le voir ne lance le combat ; aucune sphère ne tombe

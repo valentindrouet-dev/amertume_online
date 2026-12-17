@@ -16,6 +16,8 @@ let combatActif=(()=>{try{return localStorage.getItem(CA_CLE)==='1'}catch(e){ret
 const caProchain=new Map(),caRetour=new Map();let caFinTour=0,caPause=0;
 function caOublie(){caProchain.clear();caRetour.clear();caFinTour=0;caPause=0}
 const caEnCours=()=>combatV2&&combatActif&&enCombat();
+// v2.008 : le mode allumé, en combat ou non — la marche au clic et le combat réglé sur les monstres révélés en dépendent.
+const caMode=()=>combatV2&&combatActif;
 // Seul l'appareil qui mène le combat fait battre l'horloge : le MJ, pas un spectateur.
 const caMeneur=()=>caEnCours()&&view==='mj'&&!(typeof spectateur==='function'&&spectateur());
 // shortcut: « deux mains » = une arme de contact à deux mains équipée, même si l'adversaire frappe d'une autre variante ; à affiner avec les vitesses par arme.
@@ -62,7 +64,11 @@ const caBouton=(()=>{const b=document.createElement('button');b.id='combat-actif
  const fin=$('end-combat');if(fin)fin.before(b);
  b.onclick=()=>{if(view!=='mj')return;combatActif=!combatActif;try{localStorage.setItem(CA_CLE,combatActif?'1':'0')}catch(e){}
   caOublie();majMode();render();scheduleSave()};return b})();
-{const mm=majMode;majMode=function(...x){const r=mm.apply(this,x);caBouton.hidden=!combatV2||!enCombat()||view!=='mj';
+/* v2.008 : le bouton reste au MJ hors combat aussi. Mode allumé, le combat suit les monstres révélés (veilleCombat, finDeCombatAuto) :
+   « Début » et « Fin du combat » n'ont plus lieu d'être, sauf sur une carte JcJ, où personne n'est adversaire. */
+const caSuitMonstres=()=>caMode()&&!(typeof carteJcJ==='function'&&carteJcJ());
+{const mm=majMode;majMode=function(...x){const r=mm.apply(this,x);caBouton.hidden=!combatV2||view!=='mj';
+ if(caSuitMonstres())['start-combat','end-combat'].forEach(id=>{const b=$(id);if(b)b.hidden=true});
  caBouton.classList.toggle('primary',combatActif);caBouton.setAttribute('aria-pressed',String(combatActif));
  // Plus de tour ennemi à lancer : tout le monde frappe en même temps.
  const te=$('tour-ennemi');if(te&&caEnCours())te.hidden=true;return r}}
@@ -128,7 +134,7 @@ const caVitesse=a=>Math.max(0,distanceMouvement(a,items()))*1000/CA.marche;
 function caPeutMarcher(a){return !!a&&alive(a)&&!a.horsCarte&&!hasState(a,'Au sol')&&!hasState(a,'Sommeil')&&!gelImmobile(a)&&!gelDebut(a)&&!(typeof tenuParPiege==='function'&&tenuParPiege(a))}
 function caArrive(a){caMarche.delete(a.id);settleActor(a);afterMove(a);render();scheduleSave()}
 function caPas(t){const dt=caMarcheAvant?Math.min(100,t-caMarcheAvant):0;caMarcheAvant=t;if(!caMarche.size)return;
- if(!caEnCours()){caMarche.clear();return}
+ if(!caMode()){caMarche.clear();return}
  const size=mapSize(),m=tokenPx();if(!size.width||!dt||gelCombatActif())return;let bouge=false;
  caMarche.forEach((but,id)=>{const a=actors.find(o=>o&&o.id===id);if(!a){caMarche.delete(id);return}if(!caPeutMarcher(a)){caArrive(a);return}
   const d=Math.hypot((but.x-a.x)/100*size.width,(but.y-a.y)/100*size.height),pas=caVitesse(a)*m*dt/1000;
@@ -142,13 +148,13 @@ function caPas(t){const dt=caMarcheAvant?Math.min(100,t-caMarcheAvant):0;caMarch
  figeCadre(()=>{if(typeof vueEnGeste==='function')vueEnGeste();if(typeof visibilitesEnGeste==='function')visibilitesEnGeste();updateRing();updateSight();if(typeof renderEnjamber==='function')renderEnjamber();if(typeof renderNuit==='function'){renderHalos();renderNuit()}});
  if(t-caMarcheRendu>250){caMarcheRendu=t;render()}
  if(typeof pousserBientot==='function')pousserBientot()}
-$('map').addEventListener('pointerdown',e=>{if(!caEnCours()||e.button!==0||e.altKey||e.shiftKey||e.metaKey||e.ctrlKey||/\bpage-/.test(document.body.className))return;
+$('map').addEventListener('pointerdown',e=>{if(!caMode()||e.button!==0||e.altKey||e.shiftKey||e.metaKey||e.ctrlKey||/\bpage-/.test(document.body.className))return;
  if(e.target.closest&&e.target.closest('.token, #map-doors, #map-fenetres, #map-coffres, #map-pieges'))return;
  if((typeof placementEnCours!=='undefined'&&placementEnCours)||(typeof choixCourse!=='undefined'&&choixCourse)||talentEnCours||(typeof apercuZone!=='undefined'&&apercuZone)||(typeof zoneLancerIds!=='undefined'&&zoneLancerIds))return;
  const a=actors[selected];if(!a||!controlled(selected)||!caPeutMarcher(a))return;
  e.preventDefault();e.stopImmediatePropagation();const q=mapPct(e);caMarche.set(a.id,{x:q.x,y:q.y,bute:0})},{capture:true});
-// Le clic remplace le glisser chez les joueurs ; le MJ garde le sien, pour placer à la main.
-{const cm=canMove;canMove=function(i,...x){if(caEnCours()&&view!=='mj')return false;return cm.call(this,i,...x)}}
+// Le clic remplace le glisser chez les joueurs ; le MJ garde le sien, pour placer à la main. v2.008 : hors combat aussi, le mode allumé.
+{const cm=canMove;canMove=function(i,...x){if(caMode()&&view!=='mj')return false;return cm.call(this,i,...x)}}
 (function caAnime(){try{caPas(performance.now());if(caEnCours()||document.querySelector('.ca-roue'))caRoues()}catch(e){if(typeof signaleErreur==='function')signaleErreur(e,'roues')}requestAnimationFrame(caAnime)})();
 
 /* v2.001 — L'interrupteur « Combat v2 », chez le MJ, dans les Paramètres : un réglage de son appareil, que la table porte aux joueurs.
