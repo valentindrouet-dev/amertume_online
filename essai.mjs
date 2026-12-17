@@ -492,6 +492,21 @@ try{
      for(let i=0;i<116*140;i++)if(d[i*4+3]>100){const xx=i%116;if(xx<x0)x0=xx;if(xx>x1)x1=xx}o.centre=Math.abs((x0+x1)/2/116-.5)<.04}
     finally{combatV2=g.v2;combatActif=g.ca;majMode()}return o});
    dit(r.absent||(r.boutons&&r.centre),'Combat actif hors combat : bouton au MJ, Début et Fin du combat effacés ; chiffre d’écu centré',JSON.stringify(r))}
+  // v2.009 : Combat actif — un adversaire frappe de l'arme qui porte (fronde en vue, coutelas au contact) ; deux au plus par aventurier vont au contact, les autres tirent.
+  {const r=await p.evaluate(()=>{if(typeof caPilote!=='function')return {absent:true};
+    const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x)&&hostiles(h,x)),s=mapSize(),T=tokenPx();if(!h||!e||!s.width)return {absent:true};
+    const g={m:mode,v:view,gel:gelCombatJusqua,ca:combatActif,v2:combatV2,n:actors.length,hc:actors.map(a=>a.horsCarte)},o={};
+    try{mode='combat';view='mj';combatV2=true;combatActif=true;gelCombatJusqua=0;actors.forEach(a=>{if(a!==h)a.horsCarte=true});
+     const gob=k=>{const x=JSON.parse(JSON.stringify(e));Object.assign(x,{id:'essai-gob'+k,name:'Gobelin '+k,weapons:[],attacks:[{name:'Coutelas',range:'contact',dice:[2,0,0,0,0]},{name:'Fronde',range:'distance',dice:[1,0,0,0,0]}],vu:true,hidden:false,horsCarte:false,states:[],menace:''});delete x.activeAttack;delete x.priorite;return x};
+     const G=[0,1,2].map(gob);actors.push(...G);const j=actors.indexOf(h);
+     // Une place en vue de l'aventurier, à 4 socles, pour chacun.
+     const places=[];for(let k=0;k<16&&places.length<3;k++){const ang=k/16*Math.PI*2,x=h.x+Math.cos(ang)*T*4/s.width*100,y=h.y+Math.sin(ang)*T*4/s.height*100;G[places.length].x=x;G[places.length].y=y;if(x>2&&x<98&&y>2&&y<98&&reachTo(G[places.length],h,j,'distance').ok&&!reachTo(G[places.length],h,j,'contact').ok)places.push([x,y])}
+     if(places.length<3)return {absent:true,places:places.length};
+     const c=caChoix(G[0]);o.fronde=!!c&&c.b===h&&c.k===1;
+     caPiloteT=0;caPilote(performance.now()+1e6);o.bloqueurs=G.filter(x=>caBloque.has(x.id)).length;o.marchent=G.filter(x=>caBloque.has(x.id)&&caMarche.has(x.id)).length;o.tireurs=G.filter(x=>!caBloque.has(x.id)&&!caMarche.has(x.id)).length;
+     const b0=G.find(x=>caBloque.has(x.id));{const dx=(b0.x-h.x)/100*s.width,dy=(b0.y-h.y)/100*s.height,n=Math.hypot(dx,dy)||1,r=tokenOf(h)/2+tokenOf(b0)/2;b0.x=h.x+dx/n*r/s.width*100;b0.y=h.y+dy/n*r/s.height*100}const c2=caChoix(b0);o.coutelas=!!c2&&c2.k===0&&reachTo(b0,h,j,'contact').ok}
+    finally{caMarche.clear();caBloque.clear();actors.length=g.n;actors.forEach((a,k)=>{if(g.hc[k]===undefined)delete a.horsCarte;else a.horsCarte=g.hc[k]});mode=g.m;view=g.v;gelCombatJusqua=g.gel;combatActif=g.ca;combatV2=g.v2;render()}return o});
+   dit(r.absent||(r.fronde&&r.bloqueurs===2&&r.marchent===2&&r.tireurs===1&&r.coutelas),'Combat actif : l’adversaire tire en vue, frappe au contact ; deux vont bloquer, les autres tirent',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

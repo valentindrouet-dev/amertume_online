@@ -14,7 +14,7 @@ let combatActif=(()=>{try{return localStorage.getItem(CA_CLE)==='1'}catch(e){ret
 /* v1.549 — Des échéances plutôt que des compteurs : l'heure du prochain coup de chacun (caProchain), du prochain PA ou PM rendu
    (caRetour, « id|action »), du prochain tour (caFinTour). Elles voyagent aux joueurs ; les roues de chargement les lisent. */
 const caProchain=new Map(),caRetour=new Map();let caFinTour=0,caPause=0;
-function caOublie(){caProchain.clear();caRetour.clear();caFinTour=0;caPause=0}
+function caOublie(){caProchain.clear();caRetour.clear();caFinTour=0;caPause=0;caBloque.clear();caPiloteT=0;caMarche.forEach((v,k)=>{if(v.ia)caMarche.delete(k)})}
 const caEnCours=()=>combatV2&&combatActif&&enCombat();
 // v2.008 : le mode allumé, en combat ou non — la marche au clic et le combat réglé sur les monstres révélés en dépendent.
 const caMode=()=>combatV2&&combatActif;
@@ -26,9 +26,36 @@ function caCadence(a){if(rangeOf(a)==='distance')return CA.distance;
 function caPeutFrapper(a){return a&&alive(a)&&!a.orbeStatique&&!hasState(a,'Au sol')&&!hasState(a,'Sommeil')&&!gelDebut(a)
  &&!(typeof enCombatPour==='function'&&!enCombatPour(a))&&attackChoices(a,items()).length>0}
 // L'adversaire le plus proche que l'arme atteint maintenant, ou rien.
-function caCible(a){const portee=rangeOf(a);let mieux=null,d=Infinity;
+function caCible(a,portee=rangeOf(a)){let mieux=null,d=Infinity;
  actors.forEach((b,j)=>{if(!b||b===a||!alive(b)||!hostiles(a,b)||b.orbeStatique)return;const r=reachTo(a,b,j,portee);if(r&&!r.ok)return;
   const e=Math.hypot((b.x||0)-(a.x||0),(b.y||0)-(a.y||0));if(e<d){d=e;mieux=b}});return mieux}
+/* v2.009 — Les adversaires se battent en bande. Chacun vise comme au tour par tour (triaCible : sa Menace, sinon le plus proche).
+   Par aventurier visé, deux au plus vont le bloquer au contact — d'abord ceux qui n'ont pas d'arme à distance, puis les plus proches ;
+   les autres tirent, et marchent vers lui tant qu'ils ne l'ont pas en vue. La priorité réglée au bestiaire (« contact », « distance »)
+   l'emporte. Chaque coup part de l'arme qui porte (caChoix). shortcut: deux bloqueurs par aventurier, ni repli ni prise de champ du tireur. */
+const CA_BLOQUEURS=2,caBloque=new Set();let caPiloteT=0;
+const caSorte=at=>(at&&at.range||'contact')==='distance'?'distance':'contact';
+// Le coup d'un adversaire : l'arme de son rôle si elle atteint quelqu'un, sinon l'autre ; elle devient l'attaque en main. Un aventurier garde la sienne.
+function caChoix(a){if(a.hero){const b=caCible(a);return b&&{b}}
+ const l=attackChoices(a,items()),ordre=a.priorite==='contact'||caBloque.has(a.id)?['contact','distance']:['distance','contact'];
+ for(const s of ordre){const k=l.findIndex(at=>caSorte(at)===s);if(k<0||(s==='distance'&&blinded(a)))continue;const b=caCible(a,s);if(b)return {b,k}}return null}
+// Vers la cible, par le chemin qui contourne murs et socles (ses coudes seulement), puis droit sur elle : on s'arrête devant.
+function caVers(m,b,size){const e=(cheminVersContact(m,b,size)||[]).slice(1),dir=(p,q)=>Math.sign(Math.round(q[0]-p[0]))+','+Math.sign(Math.round(q[1]-p[1]));
+ const suite=e.filter((p,i)=>i===e.length-1||!i||dir(e[i-1],p)!==dir(p,e[i+1])).map(([x,y])=>({x:x/size.width*100,y:y/size.height*100}));
+ suite.push({x:b.x,y:b.y});caMarche.set(m.id,{...suite.shift(),bute:0,suite,ia:true,bx:b.x,by:b.y})}
+function caPilote(t){if(t<caPiloteT||typeof triaAdversaires!=='function')return;caPiloteT=t+500;const size=mapSize();if(!size.width)return;
+ const vise=new Map(),px=(o,p)=>Math.hypot((o.x-p.x)/100*size.width,(o.y-p.y)/100*size.height);
+ triaAdversaires().forEach(m=>{const ordre=caMarche.get(m.id);if(window.socleEnMain===m.id||(ordre&&!ordre.ia)||!caPeutMarcher(m)||!caPeutFrapper(m))return;
+  const j=triaCible(m);if(j===null)return;const l=attackChoices(m,items()),C=l.some(at=>caSorte(at)==='contact'),D=l.some(at=>caSorte(at)==='distance');
+  if(!vise.has(j))vise.set(j,[]);vise.get(j).push({m,j,tire:D&&!(m.priorite==='contact'&&C),frappe:C&&!(m.priorite==='distance'&&D),d:px(m,actors[j])})});
+ const avant=new Set(caBloque);caBloque.clear();
+ vise.forEach(g=>{const bloc=g.filter(o=>o.frappe&&(!o.tire||avant.has(o.m.id)));
+  g.filter(o=>o.frappe&&o.tire&&!avant.has(o.m.id)).sort((x,y)=>x.d-y.d).forEach(o=>{if(bloc.length<CA_BLOQUEURS)bloc.push(o)});
+  bloc.forEach(o=>caBloque.add(o.m.id));
+  g.forEach(({m,j})=>{const b=actors[j],arrive=caBloque.has(m.id)?triaContact(m,j):triaVue(m,j),ordre=caMarche.get(m.id);
+   if(arrive){if(ordre)caMarche.delete(m.id);return}
+   // Le chemin se refait quand la cible a bougé d'un demi-socle, ou qu'il n'y en a plus.
+   if(!ordre||px(b,{x:ordre.bx,y:ordre.by})>tokenOf(b)/2)caVers(m,b,size)})})}
 // Un point dépensé revient au bout de sa période ; le suivant repart de là. Rend vrai si un point est revenu.
 function caRecharge(a,t){let rendu=false;['action','mouvement'].forEach(q=>{const k=a.id+'|'+q;
  if(pointsUses(a,q)<=0){caRetour.delete(k);return}
@@ -53,8 +80,9 @@ function caBoucle(){const t=Date.now();
  if(caPause){const d=t-caPause;caPause=0;[caProchain,caRetour].forEach(m=>m.forEach((v,k)=>m.set(k,v+d)));if(caFinTour)caFinTour+=d}
  if(!caFinTour)caFinTour=t+CA.tour;
  const tache=()=>{let rendu=false;actors.forEach(a=>{if(a&&alive(a)&&caRecharge(a,t))rendu=true});
+  caPilote(t);
   actors.slice().forEach(a=>{if(!caPeutFrapper(a))return;if(!caProchain.has(a.id)){caProchain.set(a.id,t+caCadence(a));return}
-   if(t<caProchain.get(a.id))return;const b=caCible(a);if(!b)return;caProchain.set(a.id,t+caCadence(a));caFrappe(a,b)});
+   if(t<caProchain.get(a.id))return;const c=caChoix(a);if(!c)return;if(c.k!==undefined)a.activeAttack=c.k;caProchain.set(a.id,t+caCadence(a));caFrappe(a,c.b)});
   if(t>=caFinTour){caFinTour=t+CA.tour;caTourInvisible()}else if(rendu){render();scheduleSave()}};
  typeof groupeRendus==='function'?groupeRendus(tache):tache()}
 setInterval(()=>{try{caBoucle()}catch(e){if(typeof signaleErreur==='function')signaleErreur(e,'combatActif')}},CA.pas);
@@ -138,11 +166,15 @@ function caPas(t){const dt=caMarcheAvant?Math.min(100,t-caMarcheAvant):0;caMarch
  const size=mapSize(),m=tokenPx();if(!size.width||!dt||gelCombatActif())return;let bouge=false;
  caMarche.forEach((but,id)=>{const a=actors.find(o=>o&&o.id===id);if(!a){caMarche.delete(id);return}if(!caPeutMarcher(a)){caArrive(a);return}
   const d=Math.hypot((but.x-a.x)/100*size.width,(but.y-a.y)/100*size.height),pas=caVitesse(a)*m*dt/1000;
+  if(window.socleEnMain===id){caMarche.delete(id);return}
+  // v2.009 : un chemin d'adversaire, étape après étape.
+  if(d<.5&&but.suite&&but.suite.length){Object.assign(but,but.suite.shift(),{bute:0});return}
   if(d<.5||!(pas>0)){caArrive(a);return}
   const k=Math.min(1,pas/d),av={x:a.x,y:a.y};moveActor(a,a.x+(but.x-a.x)*k,a.y+(but.y-a.y)*k,false,null,true);
   const fait=Math.hypot((a.x-av.x)/100*size.width,(a.y-av.y)/100*size.height);bouge=bouge||fait>0;
   // Contre un mur ou un adversaire, il n'avance plus : il s'arrête là.
-  if(k>=1||(fait<pas*.2&&++but.bute>3)){caArrive(a);return}if(fait>=pas*.2)but.bute=0;
+  if(k>=1&&but.suite&&but.suite.length){Object.assign(but,but.suite.shift(),{bute:0})}
+  else if(k>=1||(fait<pas*.2&&++but.bute>3)){caArrive(a);return}if(fait>=pas*.2)but.bute=0;
   const el=document.querySelector('#map-view .token[data-id="'+CSS.escape(id)+'"]');if(el){el.style.left=a.x+'%';el.style.top=a.y+'%';if(typeof suitLaJauge==='function')suitLaJauge(el)}});
  if(!bouge)return;
  figeCadre(()=>{if(typeof vueEnGeste==='function')vueEnGeste();if(typeof visibilitesEnGeste==='function')visibilitesEnGeste();updateRing();updateSight();if(typeof renderEnjamber==='function')renderEnjamber();if(typeof renderNuit==='function'){renderHalos();renderNuit()}});
