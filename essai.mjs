@@ -384,14 +384,14 @@ try{
   // v1.547 : Combat actif (bêta) — éteint, rien ne bouge ; allumé, chacun frappe seul à sa cadence, sans PA, l'adversaire le plus proche à portée ; PA en 3 s, PM en 5 s ; un tour toutes les 6 s qui garde les points dépensés.
   {const r=await p.evaluate(()=>{if(typeof caBoucle!=='function')return {absent:true};
     const hi=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x)),h=actors[hi],e=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x)&&hostiles(h,x));if(!h||!e||!mapSize().width)return {absent:true};
-    const g={m:mode,r:round,ca:combatActif,v:view,gel:gelCombatJusqua,sel:selected,ex:e.x,ey:e.y,hc:JSON.stringify(h.checks||[0,0,0]),cg:coupGratuit,ts:tourSuivant,vf:[coupDeToken,volFleche,volOrbe],now:Date.now,adm:admin,v2:combatV2},o={};
+    const g={m:mode,r:round,ca:combatActif,v:view,gel:gelCombatJusqua,sel:selected,ex:e.x,ey:e.y,hc:JSON.stringify(h.checks||[0,0,0]),cg:coupGratuit,ts:tourSuivant,vf:[coupDeToken,volFleche,volOrbe],now:Date.now,adm:admin,v2:combatV2,eng:e.engageCombat,vu:e.vu,hid:e.hidden},o={};
     let T=g.now(),coups=[];const avance=ms=>{for(let k=0;k<ms/250;k++){T+=250;caBoucle()}};
     let vfx=0;try{Date.now=()=>T;coupGratuit=(a,b)=>coups.push([a.id,b.id,T]);coupDeToken=volFleche=volOrbe=()=>{vfx++;return 0};tourSuivant=()=>{round++;actors.forEach(a=>{a.checks=[0,0,0]})};
-     view='mj';mode='combat';gelCombatJusqua=0;e.x=h.x+.6;e.y=h.y;
+     view='mj';mode='combat';gelCombatJusqua=0;e.x=h.x+.6;e.y=h.y;e.vu=true;e.hidden=false;e.engageCombat=numeroCombat;
      // v2.001 : sans l'interrupteur Combat v2, le Combat actif ne joue pas, même allumé, et son bouton ne paraît pas.
-     combatV2=false;combatActif=true;majMode();caBoucle();avance(3000);o.sansV2=coups.length===0&&round===g.r&&document.getElementById('combat-actif').hidden;combatV2=true;
+     combatV2=false;combatActif=true;majMode();caBoucle();avance(3000);o.sansV2=coups.length===0&&round===g.r&&!document.body.classList.contains('temps-reel');combatV2=true;
      combatActif=false;caBoucle();avance(3000);o.eteint=coups.length===0&&round===g.r;
-     combatActif=true;majMode();const b=document.getElementById('combat-actif');o.bouton=!!b&&!b.hidden&&b.nextElementSibling===document.getElementById('end-combat')&&b.classList.contains('primary');
+     combatActif=true;majMode();o.bouton=!document.getElementById('combat-actif')&&document.body.classList.contains('temps-reel')&&getComputedStyle(document.querySelector('.turn-actions')).display==='none'&&getComputedStyle(document.getElementById('round')).display==='none'&&!document.getElementById('end-combat').hidden;
      o.cible=caCible(h)===e||hostiles(h,caCible(h));const cad=caCadence(h);
      h.checks=[1,1,0];caBoucle();avance(3000);const mes=coups.filter(c=>c[0]===h.id);
      o.frappe=mes.length>=1&&mes.every(c=>c[1]===caCible(h).id)&&mes.every((c,k)=>!k||c[2]-mes[k-1][2]>=cad);
@@ -406,9 +406,9 @@ try{
      h.states=JSON.parse(st0)||h.states;if(!st0||st0==='null')delete h.states;caVu=null;
      const n=document.querySelectorAll('.annonce-flottante').length;annonceFlottante('Tour 9');o.bandeau=document.querySelectorAll('.annonce-flottante').length===n;
      admin=true;o.table=typeof etatVivant().fogReset.ca==='object';combatActif=false;o.tableOff=etatVivant().fogReset.ca===undefined}
-    finally{Date.now=g.now;coupGratuit=g.cg;[coupDeToken,volFleche,volOrbe]=g.vf;tourSuivant=g.ts;admin=g.adm;combatActif=g.ca;combatV2=g.v2;mode=g.m;round=g.r;view=g.v;gelCombatJusqua=g.gel;selected=g.sel;e.x=g.ex;e.y=g.ey;h.checks=JSON.parse(g.hc);majMode();render()}
+    finally{Date.now=g.now;coupGratuit=g.cg;[coupDeToken,volFleche,volOrbe]=g.vf;tourSuivant=g.ts;admin=g.adm;combatActif=g.ca;combatV2=g.v2;mode=g.m;round=g.r;view=g.v;gelCombatJusqua=g.gel;selected=g.sel;e.x=g.ex;e.y=g.ey;e.vu=g.vu;e.hidden=g.hid;if(g.eng===undefined)delete e.engageCombat;else e.engageCombat=g.eng;h.checks=JSON.parse(g.hc);majMode();render()}
     o.coups=coups.length;o.vfx=vfx===coups.length&&vfx>0;return o});
-   dit(r.absent||(r.sansV2&&r.eteint&&r.bouton&&r.cible&&r.frappe&&r.pa&&r.pm&&r.tour&&r.manuelle&&r.bandeau&&r.table&&r.tableOff&&r.vfx&&r.roue&&r.recu),'Combat actif : frappes seules, animées, à la cadence, PA 3 s, PM 5 s, tour de 6 s, attaque à la main coupée, roues de chargement',JSON.stringify(r))}
+   dit(r.absent||(r.sansV2&&r.eteint&&r.bouton&&r.cible&&r.frappe&&r.pa&&r.pm&&r.tour&&r.manuelle&&r.bandeau&&r.table&&r.tableOff&&r.vfx&&r.roue&&r.recu),'Combat actif : frappes seules, animées, à la cadence, PA 3 s, PM 5 s, tour de 6 s, attaque à la main coupée, roues de chargement ; cadre du tour réduit à « Fin du combat »',JSON.stringify(r))}
   // v1.550 : Combat actif — un clic sur le décor fait marcher le combattant sélectionné, à la distance d'un PM en 3 s ; le glisser reste au MJ.
   {const r=await p.evaluate(()=>{if(typeof caPas!=='function')return {absent:true};const hi=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x)),h=actors[hi],s=mapSize();if(!h||!s.width)return {absent:true};
     const g={m:mode,ca:combatActif,v:view,gel:gelCombatJusqua,sel:selected,x:h.x,y:h.y,v2:combatV2},o={};
@@ -486,18 +486,18 @@ try{
     const d=gearDetail(w,null,false);return {ecu:!!d.querySelector('.gear-tete .gear-ico>.ecu'),ligne:!d.querySelector(':scope > .gear-def')}});
    dit(r.absent||(r.ecu&&r.ligne),'Bulle d’armure : écu de DEF sur l’icône, plus de ligne de DEF à part',JSON.stringify(r))}
   // v2.008 : Combat actif allumé, hors combat aussi : le bouton reste au MJ, « Début / Fin du combat » s'effacent ; le chiffre de l'écu de planche est centré.
-  {const r=await p.evaluate(()=>{if(typeof caSuitMonstres!=='function'||typeof chiffreEcu!=='function')return {absent:true};const g={v2:combatV2,ca:combatActif},o={};
-    try{combatV2=true;combatActif=true;majMode();o.boutons=!$('combat-actif').hidden&&$('start-combat').hidden&&$('end-combat').hidden;
+  {const r=await p.evaluate(()=>{if(typeof caMarqueEngages!=='function'||typeof chiffreEcu!=='function')return {absent:true};const g={v2:combatV2,ca:combatActif,m:mode,v:view},o={};
+    try{combatV2=true;combatActif=true;mode='exploration';view='mj';majMode();o.boutons=!$('combat-actif')&&!$('start-combat').hidden&&$('end-combat').hidden&&!document.body.classList.contains('temps-reel');
      const c=document.createElement('canvas');c.width=116;c.height=140;const x=c.getContext('2d');chiffreEcu(x,'7',116,140,1,[.1,.1,.9,.9]);const d=x.getImageData(0,0,116,140).data;let x0=116,x1=0;
      for(let i=0;i<116*140;i++)if(d[i*4+3]>100){const xx=i%116;if(xx<x0)x0=xx;if(xx>x1)x1=xx}o.centre=Math.abs((x0+x1)/2/116-.5)<.04}
-    finally{combatV2=g.v2;combatActif=g.ca;majMode()}return o});
-   dit(r.absent||(r.boutons&&r.centre),'Combat actif hors combat : bouton au MJ, Début et Fin du combat effacés ; chiffre d’écu centré',JSON.stringify(r))}
+    finally{combatV2=g.v2;combatActif=g.ca;mode=g.m;view=g.v;majMode()}return o});
+   dit(r.absent||(r.boutons&&r.centre),'Combat v2 hors combat : plus de bouton « Combat actif », « Début du combat » au MJ ; chiffre d’écu centré',JSON.stringify(r))}
   // v2.009 : Combat actif — un adversaire frappe de l'arme qui porte (fronde en vue, coutelas au contact) ; deux au plus par aventurier vont au contact, les autres tirent.
   {const r=await p.evaluate(()=>{if(typeof caPilote!=='function')return {absent:true};
     const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x)&&hostiles(h,x)),s=mapSize(),T=tokenPx();if(!h||!e||!s.width)return {absent:true};
     const g={m:mode,v:view,gel:gelCombatJusqua,ca:combatActif,v2:combatV2,n:actors.length,hc:actors.map(a=>a.horsCarte)},o={};
     try{mode='combat';view='mj';combatV2=true;combatActif=true;gelCombatJusqua=0;actors.forEach(a=>{if(a!==h)a.horsCarte=true});
-     const gob=k=>{const x=JSON.parse(JSON.stringify(e));Object.assign(x,{id:'essai-gob'+k,name:'Gobelin '+k,weapons:[],attacks:[{name:'Coutelas',range:'contact',dice:[2,0,0,0,0]},{name:'Fronde',range:'distance',dice:[1,0,0,0,0]}],vu:true,hidden:false,horsCarte:false,states:[],menace:''});delete x.activeAttack;delete x.priorite;return x};
+     const gob=k=>{const x=JSON.parse(JSON.stringify(e));Object.assign(x,{id:'essai-gob'+k,name:'Gobelin '+k,weapons:[],attacks:[{name:'Coutelas',range:'contact',dice:[2,0,0,0,0]},{name:'Fronde',range:'distance',dice:[1,0,0,0,0]}],vu:true,hidden:false,horsCarte:false,states:[],menace:'',engageCombat:numeroCombat});delete x.activeAttack;delete x.priorite;return x};
      const G=[0,1,2].map(gob);actors.push(...G);const j=actors.indexOf(h);
      // Une place en vue de l'aventurier, à 4 socles, pour chacun.
      const places=[];for(let k=0;k<16&&places.length<3;k++){const ang=k/16*Math.PI*2,x=h.x+Math.cos(ang)*T*4/s.width*100,y=h.y+Math.sin(ang)*T*4/s.height*100;G[places.length].x=x;G[places.length].y=y;if(x>2&&x<98&&y>2&&y<98&&reachTo(G[places.length],h,j,'distance').ok&&!reachTo(G[places.length],h,j,'contact').ok)places.push([x,y])}
@@ -506,11 +506,24 @@ try{
      caPiloteT=0;caPilote(performance.now()+1e6);o.bloqueurs=G.filter(x=>caBloque.has(x.id)).length;o.marchent=G.filter(x=>caBloque.has(x.id)&&caMarche.has(x.id)).length;o.tireurs=G.filter(x=>!caBloque.has(x.id)&&!caMarche.has(x.id)).length;
      const b0=G.find(x=>caBloque.has(x.id));{const dx=(b0.x-h.x)/100*s.width,dy=(b0.y-h.y)/100*s.height,n=Math.hypot(dx,dy)||1,r=tokenOf(h)/2+tokenOf(b0)/2;b0.x=h.x+dx/n*r/s.width*100;b0.y=h.y+dy/n*r/s.height*100}const c2=caChoix(b0);o.coutelas=!!c2&&c2.k===0&&reachTo(b0,h,j,'contact').ok
      // v2.010 : un monstre pas révélé ne frappe pas et n'est pas visé ; Solidité donne ENDU × 2 d'Armure (Double), plus rien à la DEF.
-     G[2].vu=false;o.cache=!caPeutFrapper(G[2])&&caCible(h,'distance')!==G[2]&&caCible(h,'contact')!==G[2];
+     G[2].vu=false;G[1].engageCombat=numeroCombat-1;o.cache=[G[1],G[2]].every(x=>!caPeutFrapper(x)&&caCible(h,'distance')!==x&&caCible(h,'contact')!==x);
      const tc=talentsCodes;talentsCodes=x=>x===h?[{code:TALENTS_CODES.solidite,params:{},talent:{name:'Solidité'}},{code:TALENTS_CODES.soliditenoir,params:{},talent:{}}]:[];
      try{o.solidite=armureSolidite(h)===enduAffichee(h)*2&&enduAffichee(h)>0&&soliditeDe(h)===false}finally{talentsCodes=tc}}
     finally{caMarche.clear();caBloque.clear();actors.length=g.n;actors.forEach((a,k)=>{if(g.hc[k]===undefined)delete a.horsCarte;else a.horsCarte=g.hc[k]});mode=g.m;view=g.v;gelCombatJusqua=g.gel;combatActif=g.ca;combatV2=g.v2;render()}return o});
    dit(r.absent||(r.fronde&&r.bloqueurs===2&&r.marchent===2&&r.tireurs===1&&r.coutelas&&r.cache&&r.solidite),'Combat actif : l’adversaire tire en vue, frappe au contact ; deux vont bloquer, les autres tirent ; monstres pas révélés hors jeu ; Solidité en Armure',JSON.stringify(r))}
+  // v2.011 : Combat v2 — le combat s'ouvre sur un monstre que la troupe voit (pas sur un souvenir) ; seuls les monstres vus pendant ce combat comptent pour sa fin.
+  {const r=await p.evaluate(()=>{if(typeof caMarqueEngages!=='function')return {absent:true};const l=actors.filter(x=>!x.hero&&campDe(x)==='adverse'&&!x.horsCarte&&!x.orbeStatique);if(l.length<1)return {absent:true};
+    const m=l[0],autres=actors.filter(x=>x!==m&&!x.hero&&campDe(x)==='adverse');
+    const g={m:mode,v2:combatV2,ca:combatActif,nc:numeroCombat,bm:basculerMode,tv:troupeVoit,tol:new Set(toleresHorsCombat),sv:actors.map(x=>[x,x.vu,x.hidden,x.hp,x.engageCombat])},o={};let appel=null;
+    try{combatV2=true;combatActif=true;mode='exploration';toleresHorsCombat.clear();basculerMode=n=>{appel=n};
+     autres.forEach(x=>{x.vu=true;x.hidden=false});m.vu=true;m.hidden=false;m.hp=Math.max(1,m.hp||1);
+     troupeVoit=()=>false;veilleCombat();o.souvenir=appel===null;
+     troupeVoit=x=>x===m;veilleCombat();o.ouvre=appel==='combat';
+     mode='combat';numeroCombat=g.nc+50;o.engages=adversairesDebout()===1&&m.engageCombat===numeroCombat&&autres.every(x=>x.engageCombat!==numeroCombat);
+     troupeVoit=()=>false;o.reste=adversairesDebout()===1;m.hp=0;o.fin=adversairesDebout()===0}
+    finally{basculerMode=g.bm;troupeVoit=g.tv;mode=g.m;combatV2=g.v2;combatActif=g.ca;numeroCombat=g.nc;toleresHorsCombat=g.tol;
+     g.sv.forEach(([x,vu,hid,hp,eng])=>{x.vu=vu;x.hidden=hid;x.hp=hp;if(eng===undefined)delete x.engageCombat;else x.engageCombat=eng});majMode();render()}return o});
+   dit(r.absent||(r.souvenir&&r.ouvre&&r.engages&&r.reste&&r.fin),'Combat v2 : ouvert sur un monstre en vue, pas sur un souvenir ; fini quand les monstres vus pendant le combat sont morts',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

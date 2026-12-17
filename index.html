@@ -4562,8 +4562,7 @@ function finDeCombatAuto(){if(!enCombat()||(typeof loading!=='undefined'&&loadin
     seconde passe — pour lire le coup —, puis le combat finit pour tous. Une minuterie seule ne suffisait pas : un onglet caché
     la retarde jusqu'à une minute, et une autre page la suspendait. */
  if(adversairesDebout()>0){combatEngage=true;finCombatDepuis=0;return}
- // v2.008 : Combat actif allumé, plus de monstre révélé debout, plus de combat — même ouvert à la main.
- if(!combatEngage&&!(typeof caSuitMonstres==='function'&&caSuitMonstres()))return;
+ if(!combatEngage)return;
  if(typeof adversairesDeboutTable==='function'&&adversairesDeboutTable()>0){finCombatDepuis=0;return}
  if(!finCombatDepuis){finCombatDepuis=Date.now();if(!finCombatPrevue)finCombatPrevue=setTimeout(()=>{finCombatPrevue=0;finDeCombatAuto()},1050);return}
  if(Date.now()-finCombatDepuis>=1000){finCombatDepuis=0;basculerMode('exploration',true)}}
@@ -7355,9 +7354,9 @@ function exigeCombat(a){if(enCombat())return false;
  basculerMode('combat',true);return false}
 function veilleCombat(){if((typeof loading!=='undefined'&&loading)||(typeof spectateur==='function'&&spectateur()))return;
  if(!enCombat()){const l=adversairesRevelesDebout();toleresHorsCombat.forEach(id=>{if(!l.some(o=>o.id===id))toleresHorsCombat.delete(id)});
-  // v2.008 : Combat actif allumé, un monstre révélé debout lance le combat, même si le MJ l'avait fermé à la main.
-  const strict=typeof caSuitMonstres==='function'&&caSuitMonstres();
-  if(l.some(o=>strict||!toleresHorsCombat.has(o.id)))basculerMode('combat',true);return}
+  // v2.011 : Combat v2, le combat ne s'ouvre que sur un monstre que la troupe voit, pas sur un souvenir de la carte.
+  const v=combatV2&&typeof troupeVoit==='function'?l.filter(troupeVoit):l;
+  if(v.some(o=>!toleresHorsCombat.has(o.id)))basculerMode('combat',true);return}
  finDeCombatAuto()}
 setInterval(veilleCombat,1000);
 /* v1.358 — Mannequin : neutre (combat.js, alignementDe) ; ni l'attaquer ni le voir ne lance le combat ; aucune sphère ne tombe

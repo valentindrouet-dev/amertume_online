@@ -6,11 +6,12 @@
    Tout se joue sur l'appareil du MJ ; les joueurs reçoivent le résultat par la table, et le drapeau par fogReset.ca.
    v2.001 — Tout ceci, et la DEF lancée, n'existe que sous l'interrupteur « Combat v2 » du MJ (Paramètres, « combatV2 », index.html) :
    éteint, le bouton s'en va et le combat est celui d'avant le Combat actif. Les joueurs le reçoivent par fogReset.v2. */
-const CA_CLE='amertume:combat-actif';
 // Les cadences, en millisecondes. shortcut: une seule valeur par sorte d'arme, à régler arme par arme quand la bêta le demandera.
 // v2.001 : 2 s pour une arme à une main, 3 s à distance, 3,5 s à deux mains.
 const CA={pas:250,tour:6000,action:3000,mouvement:5000,contact:2000,distance:3000,deuxMains:3500,marche:3000};
-let combatActif=(()=>{try{return localStorage.getItem(CA_CLE)==='1'}catch(e){return false}})();
+/* v2.011 — Un seul interrupteur : « Combat v2 » allumé, le combat se joue toujours en temps réel. Le bouton « Combat actif » n'est plus ;
+   chez un joueur, le drapeau arrive par fogReset.ca. L'ancien réglage de l'appareil (« amertume:combat-actif ») n'est plus lu. */
+let combatActif=combatV2;
 /* v1.549 — Des échéances plutôt que des compteurs : l'heure du prochain coup de chacun (caProchain), du prochain PA ou PM rendu
    (caRetour, « id|action »), du prochain tour (caFinTour). Elles voyagent aux joueurs ; les roues de chargement les lisent. */
 const caProchain=new Map(),caRetour=new Map();let caFinTour=0,caPause=0;
@@ -25,7 +26,12 @@ function caCadence(a){if(rangeOf(a)==='distance')return CA.distance;
  const l=items();return (a.weapons||[]).map(id=>l.find(w=>w&&w.id===id)).some(w=>w&&w.category==='weapon'&&w.ranged!==true&&weaponHands(w)===2)?CA.deuxMains:CA.contact}
 /* v2.010 — Seuls les monstres révélés (vus des aventuriers, pas cachés par le MJ : adversaireRevele) prennent part au combat : les autres
    du donjon ne frappent, ne marchent ni ne servent de cible. Alliés et PNJ ne changent pas. */
-const caEnJeu=a=>!!a&&(a.hero||campDe(a)!=='adverse'||adversaireRevele(a));
+/* v2.011 : « vu » est un souvenir de toute la carte ; ne compte que ce que la troupe voit pendant ce combat. Un monstre vu une fois reste
+   engagé jusqu'à la fin du combat (« engageCombat » = numeroCombat), même s'il sort du champ. */
+const caEngage=a=>!!a&&a.engageCombat===numeroCombat&&adversaireRevele(a);
+function caMarqueEngages(){if(!combatV2||!enCombat()||(typeof spectateur==='function'&&spectateur())||typeof troupeVoit!=='function')return;
+ actors.forEach(a=>{if(a&&a.engageCombat!==numeroCombat&&adversaireRevele(a)&&troupeVoit(a))a.engageCombat=numeroCombat})}
+const caEnJeu=a=>!!a&&(a.hero||campDe(a)!=='adverse'||caEngage(a));
 function caPeutFrapper(a){return a&&caEnJeu(a)&&alive(a)&&!a.orbeStatique&&!hasState(a,'Au sol')&&!hasState(a,'Sommeil')&&!gelDebut(a)
  &&!(typeof enCombatPour==='function'&&!enCombatPour(a))&&attackChoices(a,items()).length>0}
 // L'adversaire le plus proche que l'arme atteint maintenant, ou rien.
@@ -78,6 +84,7 @@ function caFrappe(a,b){let duree=0;const fx=(t,c)=>{if(typeof diffuserEffet==='f
  setTimeout(()=>{try{if(caMeneur()&&alive(a)&&alive(b))coupGratuit(a,b)}catch(e){if(typeof signaleErreur==='function')signaleErreur(e,'combatActif')}},duree)}
 function caBoucle(){const t=Date.now();
  if(!caMeneur()){caOublie();return}
+ caMarqueEngages();
  // Le temps ne compte pas pendant le gel du début de combat, un socle en main, un tir en vol ou une fenêtre ouverte : à la reprise, toutes les échéances reculent d'autant.
  if(gelCombatActif()||window.socleEnMain||tirEnVol||document.querySelector('dialog[open]')){if(!caPause)caPause=t;return}
  if(caPause){const d=t-caPause;caPause=0;[caProchain,caRetour].forEach(m=>m.forEach((v,k)=>m.set(k,v+d)));if(caFinTour)caFinTour+=d}
@@ -90,19 +97,10 @@ function caBoucle(){const t=Date.now();
  typeof groupeRendus==='function'?groupeRendus(tache):tache()}
 setInterval(()=>{try{caBoucle()}catch(e){if(typeof signaleErreur==='function')signaleErreur(e,'combatActif')}},CA.pas);
 
-// Le bouton, au MJ, dans le cadre du tour, en combat : bouton du site, principal quand le mode est allumé.
-const caBouton=(()=>{const b=document.createElement('button');b.id='combat-actif';b.hidden=true;b.textContent='Combat actif';
- const fin=$('end-combat');if(fin)fin.before(b);
- b.onclick=()=>{if(view!=='mj')return;combatActif=!combatActif;try{localStorage.setItem(CA_CLE,combatActif?'1':'0')}catch(e){}
-  caOublie();majMode();render();scheduleSave()};return b})();
-/* v2.008 : le bouton reste au MJ hors combat aussi. Mode allumé, le combat suit les monstres révélés (veilleCombat, finDeCombatAuto) :
-   « Début » et « Fin du combat » n'ont plus lieu d'être, sauf sur une carte JcJ, où personne n'est adversaire. */
-const caSuitMonstres=()=>caMode()&&!(typeof carteJcJ==='function'&&carteJcJ());
-{const mm=majMode;majMode=function(...x){const r=mm.apply(this,x);caBouton.hidden=!combatV2||view!=='mj';
- if(caSuitMonstres())['start-combat','end-combat'].forEach(id=>{const b=$(id);if(b)b.hidden=true});
- caBouton.classList.toggle('primary',combatActif);caBouton.setAttribute('aria-pressed',String(combatActif));
- // Plus de tour ennemi à lancer : tout le monde frappe en même temps.
- const te=$('tour-ennemi');if(te&&caEnCours())te.hidden=true;return r}}
+/* v2.011 — En temps réel, le cadre du combat ne garde que « Début du combat » (hors combat) et « Fin du combat » (en combat) : ni numéro
+   de tour (il en passe un toutes les 6 s), ni « Tour suivant », ni ↺, ni « Tour ennemi ». */
+{const st=document.createElement('style');st.textContent='body.temps-reel :is(#round,#tour-ennemi,.turn-actions){display:none!important}';document.head.append(st)}
+{const mm=majMode;majMode=function(...x){const r=mm.apply(this,x);document.body.classList.toggle('temps-reel',caEnCours());return r}}
 majMode();
 // Une attaque à la main ne part pas : elles partent seules. Celles qu'un talent fait porter, si (il a réglé ses PA).
 {const at=attack;attack=function(opts={},...x){if(caEnCours()&&!(opts&&opts.talentCtx)&&!talentEnCours){
@@ -196,8 +194,8 @@ $('map').addEventListener('pointerdown',e=>{if(!caMode()||e.button!==0||e.altKey
    Éteint (par défaut), le Combat actif s'arrête et la DEF redevient un seuil. shortcut: retenu par l'appareil du MJ, pas par la partie ;
    à ranger dans la partie si le MJ change d'appareil en cours de campagne. */
 {const blocPerf=$('bloc-perf');if(blocPerf){const r=document.createElement('div');r.className='reglage';r.id='bloc-combat-v2';r.hidden=true;
- r.innerHTML='<div><strong>Combat v2 (bêta)</strong></div><button id="combat-v2-switch"></button>';blocPerf.after(r);
- $('combat-v2-switch').onclick=()=>{if(view!=='mj')return;combatV2=!combatV2;rafraichitEcus();try{localStorage.setItem('amertume:combat-v2',combatV2?'1':'0')}catch(e){}
+ r.innerHTML='<div><strong>Combat v2 (bêta)</strong> : combat en temps réel et DEF lancée</div><button id="combat-v2-switch"></button>';blocPerf.after(r);
+ $('combat-v2-switch').onclick=()=>{if(view!=='mj')return;combatV2=!combatV2;combatActif=combatV2;rafraichitEcus();try{localStorage.setItem('amertume:combat-v2',combatV2?'1':'0')}catch(e){}
   caOublie();majMode();renderSettings();render();if(typeof renderHeroes==='function')renderHeroes();scheduleSave()}}
  const rs=renderSettings;renderSettings=function(...x){const r=rs.apply(this,x),b=$('bloc-combat-v2');
   if(b){b.hidden=view!=='mj';$('combat-v2-switch').textContent=combatV2?'Désactiver':'Activer';$('combat-v2-switch').classList.toggle('primary',combatV2)}return r}}
@@ -217,4 +215,9 @@ function caV2Detail(o){const x=o&&Array.isArray(o.dice)&&caV2Des.get(o.dice);ret
   const L={...l,def:0,v2fait:true};return v.des.length?[L,{dice:v.des.map(d=>[d,v.noire?5:v.rouge?2:0]),bonus:v.blocage,de:l.vers||to,vers:l.de||from}]:[L]});
  return rb.call(this,lignes,from,to,...x)}}
 // La couleur et le Blocage d'un adversaire de la fiche voyagent avec lui : un joueur qui frappe doit les connaître.
-if(typeof CHAMPS_VIVANTS!=='undefined')CHAMPS_VIVANTS.push('defRouge','defNoire','blocage');
+if(typeof CHAMPS_VIVANTS!=='undefined')CHAMPS_VIVANTS.push('defRouge','defNoire','blocage','engageCombat');
+/* v2.011 — La fin du combat, en temps réel : quand plus un monstre engagé n'est debout (pas les monstres aperçus ailleurs sur la carte).
+   Le combat ouvert à la main sans monstre en vue attend « Fin du combat » (combatEngage, index.html). */
+{const ad=adversairesDebout;adversairesDebout=function(...x){if(!combatV2)return ad.apply(this,x);caMarqueEngages();return actors.filter(a=>caEngage(a)).length}}
+if(typeof adversairesDeboutTable==='function'){const at=adversairesDeboutTable;adversairesDeboutTable=function(...x){if(!combatV2)return at.apply(this,x);
+ if(!enLigne||!dernierDoc||!dernierDoc.actors)return 0;return Object.entries(dernierDoc.actors).filter(([id,e])=>{const a=actors.find(o=>o&&o.id===id);return caEngage(a)&&e&&Number(e.hp)>0}).length}}
