@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"2.012","d":"2026-12-17","t":"Combat actif retiré"},
 {"v":"2.011","d":"2026-12-17","t":"Combat en temps réel remis à plat"},
 {"v":"2.010","d":"2026-12-17","t":"Solidité en Armure, monstres cachés au repos"},
 {"v":"2.009","d":"2026-12-17","t":"Des gobelins qui se battent en bande"},
