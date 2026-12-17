@@ -6,8 +6,9 @@ const simuPage=document.createElement('main');simuPage.id='simu-page';document.b
 // L'onglet, après le Bestiaire ; le MJ seul le voit (il n'est pas parmi les onglets qu'on ouvre aux joueurs).
 PAGES.push('simu');{const b=document.createElement('button');b.dataset.page='simu';b.textContent='Simu';b.onclick=()=>showPage('simu');const be=tabs.querySelector('button[data-page="bestiary"]');if(be)be.after(b);else tabs.append(b);if(typeof majOnglets==='function')majOnglets()}
 const SIMU_N=4000,SIMU_ABATTRE=1000;
-// La vitesse d'une arme : celle du Combat actif, selon sa sorte.
-const simuVitesse=w=>(w&&w.ranged===true?CA.distance:w&&weaponHands(w)===2?CA.deuxMains:CA.contact)/1000;
+// La vitesse d'une arme, selon sa sorte, en millisecondes : 2 s à une main, 3 s à distance, 3,5 s à deux mains.
+const SIMU_CADENCES={contact:2000,distance:3000,deuxMains:3500};
+const simuVitesse=w=>(w&&w.ranged===true?SIMU_CADENCES.distance:w&&weaponHands(w)===2?SIMU_CADENCES.deuxMains:SIMU_CADENCES.contact)/1000;
 function simuSources(){const l=items(),armes=l.filter(o=>o&&o.category==='weapon'&&o.dice).sort((x,y)=>String(x.name).localeCompare(String(y.name),'fr'));
  const heros=actors.filter(a=>a&&a.hero),monstres=(catalog.monsters||[]).filter(m=>m&&!m.pnj).sort((x,y)=>String(x.name).localeCompare(String(y.name),'fr'));
  return {armes,heros,monstres}}
@@ -67,7 +68,7 @@ function simuCalcule(){const out=$('simu-resultats');if(!out)return;const A=simu
  out.replaceChildren(tableau(A,B),tableau(B,A))}
 function renderSimu(){const {armes,heros,monstres}=simuSources();
  // Au premier passage : la première arme contre le premier monstre.
- const vide=()=>({nom:'',source:'',pool:[0,0,0,0,0,0,0,0],bonus:0,vitesse:CA.contact/1000,pv:20,def:0,couleur:'',blocage:0});
+ const vide=()=>({nom:'',source:'',pool:[0,0,0,0,0,0,0,0],bonus:0,vitesse:SIMU_CADENCES.contact/1000,pv:20,def:0,couleur:'',blocage:0});
  if(!simu.A){simu.A=vide();if(armes[0]){const w=armes[0];Object.assign(simu.A,{source:'w:'+w.id,nom:w.name,pool:diceToPool(w.dice),vitesse:simuVitesse(w)})}}
  if(!simu.B){simu.B=vide();const m=monstres[0];if(m)try{Object.assign(simu.B,simuProfil(fromMonster(m,true)),{source:'m:'+m.id,nom:m.name})}catch(e){}}
  const p=document.createElement('section');p.className='cat-panel panel';const h=document.createElement('header');h.className='cat-head';h.innerHTML='<h2>Simu</h2>';

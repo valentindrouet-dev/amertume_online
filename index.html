@@ -554,8 +554,8 @@ function rangeOf(a){return porteeForcee&&a&&porteeForcee.id===a.id?porteeForcee.
 /* La DEF qu'une Brise a retirée pour de bon se retranche de tout le reste, sans passer sous zéro.
    Elle ne dépasse jamais 6 : à 6, plus aucune face ne la passe. */
 function defOf(a){if(a&&a.orbeStatique)return 0;const d=defenseOf(a,items())+bonusFiche(a).def+auraMeneur(a,'def');return defPlafonnee(a&&a.defBrisee>0?d-a.defBrisee:d)}
-/* v2.001 — Combat v2 (bêta) : un interrupteur du MJ (Paramètres) range tout ce qui change le combat — le Combat actif et la DEF lancée.
-   Éteint, rien ne change. Les joueurs le reçoivent de la table (combat-actif.js). */
+/* v2.001 — Combat v2 (bêta) : un interrupteur du MJ (Paramètres) pour la DEF lancée.
+   Éteint, rien ne change. Les joueurs le reçoivent de la table (combat-v2.js). */
 let combatV2=(()=>{try{return localStorage.getItem('amertume:combat-v2')==='1'}catch(e){return false}})();
 const blocageDe=o=>Math.max(0,Math.min(20,Math.trunc(Number(o&&o.blocage))||0));
 // La couleur de la DEF d'une pièce ou d'une fiche : « » (blanche), « rouge », « noire » (v2.002).
@@ -7354,9 +7354,7 @@ function exigeCombat(a){if(enCombat())return false;
  basculerMode('combat',true);return false}
 function veilleCombat(){if((typeof loading!=='undefined'&&loading)||(typeof spectateur==='function'&&spectateur()))return;
  if(!enCombat()){const l=adversairesRevelesDebout();toleresHorsCombat.forEach(id=>{if(!l.some(o=>o.id===id))toleresHorsCombat.delete(id)});
-  // v2.011 : Combat v2, le combat ne s'ouvre que sur un monstre que la troupe voit, pas sur un souvenir de la carte.
-  const v=combatV2&&typeof troupeVoit==='function'?l.filter(troupeVoit):l;
-  if(v.some(o=>!toleresHorsCombat.has(o.id)))basculerMode('combat',true);return}
+  if(l.some(o=>!toleresHorsCombat.has(o.id)))basculerMode('combat',true);return}
  finDeCombatAuto()}
 setInterval(veilleCombat,1000);
 /* v1.358 — Mannequin : neutre (combat.js, alignementDe) ; ni l'attaquer ni le voir ne lance le combat ; aucune sphère ne tombe
@@ -7467,4 +7465,4 @@ function evanouitBille(parent,cls,ref){if(!parent||calmeVfx())return;const g=doc
   let k=actors[owner]&&controlled(owner)?owner:actors.findIndex((a,j)=>a&&a.hero&&controlled(j));if(k>=0){selected=k;markOnly(k)}}}catch(e){}return r0.apply(this,x)}}
 </script><script src="./catalog.js?v=2.011"></script><script src="./planches-calcul.js?v=2.011"></script><script src="./planches.js?v=2.011"></script><script src="./actualites.js?v=2.011"></script><script src="./editor.js?v=2.011"></script><script src="./maps.js?v=2.011"></script><script src="./domaine.js?v=2.011"></script><script src="./regles.js?v=2.011"></script><script src="./gemmes.js?v=2.011"></script><script src="./import-adversaires.js?v=2.011"></script><script src="./campagnes.js?v=2.011"></script><script src="./firebase-config.js?v=2.011"></script><script src="./shared-data.js?v=2.011"></script><script src="./shared.js?v=2.011"></script>
 <script src="./live.js?v=2.011"></script>
-<script src="./ia-tour.js?v=2.011"></script><script src="./combat-actif.js?v=2.011"></script><script src="./simu.js?v=2.011"></script></body></html>
+<script src="./ia-tour.js?v=2.011"></script><script src="./combat-v2.js?v=2.011"></script><script src="./simu.js?v=2.011"></script></body></html>
