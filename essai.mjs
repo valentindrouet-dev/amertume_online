@@ -448,6 +448,13 @@ try{
      talentsCodes=x=>x===h?[{code:TALENTS_CODES.solidite,params:{},talent:{name:'Solidité'}},{code:TALENTS_CODES.soliditenoir,params:{},talent:{}}]:[];o.double=armureSolidite(h)===enduAffichee(h)*2&&soliditeDe(h)===false}
     finally{talentsCodes=tc}return o});
    dit(r.absent||(r.simple&&r.double),'Solidité : ENDU en Armure au début du combat, doublée par l’amélioration',JSON.stringify(r))}
+  // v1.556 : deux adversaires posés d'un même modèle portent tous deux sa pièce forgée ; seul le premier peut la lâcher en butin.
+  {const r=await p.evaluate(()=>{const w=(catalog.items||[]).find(x=>x&&x.category==='weapon'),m0=(catalog.monsters||[])[0];if(!w||!m0||typeof fromMonster!=='function')return {absent:true};
+    const cf=catalog.chambreForte,m={...structuredClone(m0),inventaire:[w.id],weapons:[w.id]},o={};let a1=null;
+    try{catalog.chambreForte=[{id:w.id}];a1=fromMonster(m);actors.push(a1);const a2=fromMonster(m);
+     o.armes=(a1.weapons||[]).includes(w.id)&&(a2.weapons||[]).includes(w.id)&&attackChoices(a2,items()).length>0;o.butin=(a2.butin||{})[w.id]===0&&(a1.butin||{})[w.id]!==0}
+    finally{catalog.chambreForte=cf;if(a1)actors.splice(actors.indexOf(a1),1)}return o});
+   dit(r.absent||(r.armes&&r.butin),'Pièce forgée : chaque exemplaire d’un modèle la porte, un seul la lâche',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

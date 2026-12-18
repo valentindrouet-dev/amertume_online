@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.556","d":"2026-12-18","t":"Pièce forgée portée par chaque adversaire d'un même modèle"},
 {"v":"1.555","d":"2026-12-17","t":"Simu retirée"},
 {"v":"2.012","d":"2026-12-17","t":"Combat actif retiré"},
 {"v":"2.011","d":"2026-12-17","t":"Combat en temps réel remis à plat"},
