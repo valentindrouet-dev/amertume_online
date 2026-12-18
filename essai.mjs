@@ -455,6 +455,16 @@ try{
      o.armes=(a1.weapons||[]).includes(w.id)&&(a2.weapons||[]).includes(w.id)&&attackChoices(a2,items()).length>0;o.butin=(a2.butin||{})[w.id]===0&&(a1.butin||{})[w.id]!==0}
     finally{catalog.chambreForte=cf;if(a1)actors.splice(actors.indexOf(a1),1)}return o});
    dit(r.absent||(r.armes&&r.butin),'Pièce forgée : chaque exemplaire d’un modèle la porte, un seul la lâche',JSON.stringify(r))}
+  // v1.557 : la barre d'XP d'un aventurier remplie à la part de son niveau ; le chiffre de DEF centré sur l'encre d'un écu de planche ; la « / » des PV dans la jauge.
+  {const r=await p.evaluate(async()=>{const i=actors.findIndex(x=>x&&x.hero&&!x.horsCarte);if(i<0||typeof centreDefBarre!=='function')return {absent:true};const h=actors[i],xp0=h.xp,sel=selected,o={};
+    try{h.xp=Math.round((seuilsXp()[1]||100)/2);selected=i;render();await new Promise(f=>setTimeout(f,200));const b=document.querySelector('.map-panel>.barre-xp,.map-panel>.barre-actions>.barre-xp'),x=xpDuNiveau(h);
+     o.xp=!!b&&!b.hidden&&Math.abs(parseFloat(b.style.getPropertyValue('--xp'))-x.dans/x.pour*100)<.1;
+     const s=document.querySelector('.pa-def strong'),im=document.querySelector('.pa-def .stat-ico');if(s&&im&&im.offsetWidth){const c=document.createElement('canvas');c.width=457;c.height=553;c._boite=[.05,.1,.65,.7];c.dataset.id='x';
+      const ff=fondEcu;try{fondEcu=()=>c;im.dataset.fondEcu='3';centreDefBarre(document.querySelector('.map-panel>.barre-actions'))}finally{fondEcu=ff}const [dx,dy]=s.style.translate.split(' ').map(parseFloat);o.def=dx<-3&&dy<-2}else o.def=true;
+     {const m=mode,c0=structuredClone(h.checks);try{mode='combat';h.checks=[1,1,1];render();o.tests=!$('tests-comp')||$('tests-comp').hidden||$('tests-comp').classList.contains('inerte')||$('tests-comp').getAttribute('aria-disabled')==='true'}finally{mode=m;h.checks=c0;render()}}
+     const sep=document.querySelector('.pa-pv .pv-sep'),pv=document.querySelector('.pa-pv .lifebar');if(sep&&pv&&pv.offsetHeight){const a=sep.getBoundingClientRect(),q=pv.getBoundingClientRect();o.sep=a.top>q.top+1&&a.bottom<q.bottom-1}else o.sep=true}
+    finally{h.xp=xp0;selected=sel;render()}return o});
+   dit(r.absent||(r.xp&&r.def&&r.sep&&r.tests),'Barre d’XP remplie au niveau en cours ; DEF centrée sur l’écu ; « / » des PV dans la jauge ; Tests grisé sans PA',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;
