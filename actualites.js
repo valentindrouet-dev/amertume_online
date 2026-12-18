@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.563","d":"2026-12-18","t":"L'arbre du Magicien"},
 {"v":"1.562","d":"2026-12-18","t":"Le Magicien"},
 {"v":"1.561","d":"2026-12-18","t":"Il ne reste que les Éclats"},
 {"v":"1.560","d":"2026-12-18","t":"Marque de la jauge d'XP : plus haute, Marques à dépenser, orangé"},

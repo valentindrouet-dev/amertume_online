@@ -483,9 +483,9 @@ try{
     const a=structuredClone(actors.find(x=>x.hero));a.id=crypto.randomUUID();a.role='Magicien';a.talents=T.filter(t=>t.effet!=='traitarcaniquerouge').map(t=>t.id);a.grimoire=['talent-magicien-trame','x','talent-magicien-trame'];a.arcanes=5000;a.arcanesPrets=9999;
     normalizeActor(a);const o={g:grimoireDe(a).join(),arc:a.arcanes,prets:a.arcanesPrets};o.barre=boutonsTalents(a).some(b=>b.code.cle==='forcertrame');a.grimoire=[];o.sans=boutonsTalents(a).some(b=>b.code.cle==='forcertrame');
     const res=resolveAttack({dice:[[4,3],[4,0],[2,3]],def:0,dmg:0,roll:()=>1});o.doubles=res.doublesBleus;a.arcanes=0;const ff=floatNumber;try{floatNumber=()=>{};gagneArcanes(a,res)}finally{floatNumber=ff}o.gain=a.arcanes;
-    o.faille=etatsTalentsCoup(a,actors.find(x=>!x.hero),res).includes('Faille');o.blanc=JSON.stringify(desTrait(a));a.talents.push('talent-magicien-trait-rouge');o.rouge=JSON.stringify(desTrait(a));return o});
-   dit(r.absent||(r.g==='talent-magicien-trame'&&r.arc===999&&r.prets===999&&r.barre&&!r.sans&&r.doubles===1&&r.gain===1&&r.faille&&r.blanc==='{"blue":1,"white":1}'&&r.rouge==='{"blue":1,"red":1}'),
-    'Magicien : Grimoire, Arcanes des dés Bleus doublés, Faille Permanente, Trait Arcanique',JSON.stringify(r))}
+    o.faille=etatsTalentsCoup(a,actors.find(x=>!x.hero),res).includes('Faille');o.arbre=nbArbres('Magicien')===1&&(talentFlottant('Magicien')||{}).effet==='grimoirearcanique'&&T.every(t=>t.effects);o.blanc=JSON.stringify(desTrait(a));a.talents.push('talent-magicien-trait-rouge');o.rouge=JSON.stringify(desTrait(a));return o});
+   dit(r.absent||(r.g==='talent-magicien-trame'&&r.arc===999&&r.prets===999&&r.barre&&!r.sans&&r.doubles===1&&r.gain===1&&r.faille&&r.blanc==='{"blue":1,"white":1}'&&r.rouge==='{"blue":1,"red":1}'&&r.arbre),
+    'Magicien : un arbre, le Grimoire en maîtrise ; Arcanes des dés Bleus doublés, Faille Permanente, Trait Arcanique',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

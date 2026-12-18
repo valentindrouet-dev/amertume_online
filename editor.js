@@ -186,7 +186,8 @@ function migreArbres(c){const T=(c.talents||[]).filter(Boolean),fam=t=>(t.famill
  T.forEach(b=>{if(ancien(b)){delete b.chemin;b.horsArbre=true;change=true}});
  /* Une fois, au passage à l'arbre libre : les maîtrises quittent l'arbre, où elles trônaient au-dessus
     des colonnes. Une maîtrise créée ensuite s'y range comme tout talent. */
- if(c.arbresLibres!==1){T.forEach(t=>{if(t.type==='mait'&&classes.has(fam(t))&&!t.horsArbre&&!aCase(t)){t.horsArbre=true;t.prerequis=''}});c.arbresLibres=1;change=true}
+ // v1.563 : « arbresLibres » sert depuis v1.116 au Placement libre, cette passe revient donc à chaque lecture : le gros rond de maîtrise (« flottant ») n'en sort plus.
+ if(c.arbresLibres!==1){T.forEach(t=>{if(t.type==='mait'&&t.flottant!==true&&classes.has(fam(t))&&!t.horsArbre&&!aCase(t)){t.horsArbre=true;t.prerequis=''}});c.arbresLibres=1;change=true}
  if(c.cheminsCaches!==undefined){delete c.cheminsCaches;change=true}
  /* Une fois, au passage au sphérier : un bonus posé sur une ligne (« de>vers ») devient un petit rond
     sur un chemin libre de « de », les diagonales d'abord ; une amélioration reliée depuis un talent en
@@ -956,6 +957,15 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
  /* Les arbres d'avant, en épine et diagonales, passent sur la grille : une fois, là où aucun talent
     n'a encore de case. Leurs chemins fermés deviennent des lignes absentes. */
  migreArbres(c);
+ /* v1.563 — L'arbre du Magicien, une fois : un seul arbre (comme les autres classes), le Grimoire dans le gros rond de maîtrise,
+    et le texte de chaque talent semé, s'il est encore vide. */
+ if(!c.semisForge.includes('magicien-arbre')&&Array.isArray(c.talents)&&Array.isArray(c.semisForge)){const M=c.talents.filter(t=>t&&t.famille==='Magicien');
+  c.nbArbres=c.nbArbres&&typeof c.nbArbres==='object'&&!Array.isArray(c.nbArbres)?c.nbArbres:{};
+  if(((c.voies||{}).Magicien||[]).filter(Boolean).length<2)c.nbArbres.Magicien=1;
+  const g=M.find(t=>t.effet==='grimoirearcanique');
+  if(g&&!M.some(t=>t.flottant===true)){Object.assign(g,{voie:'',prerequis:'',flottant:true,flottantPose:true});['horsArbre','pos','liens','chemin','branche'].forEach(k=>delete g[k])}
+  M.forEach(t=>{const k=typeof TALENTS_CODES!=='undefined'&&TALENTS_CODES[t.effet];if(k&&!t.effects&&k.phrase)t.effects=k.phrase().replace(/<[^>]+>/g,'')});
+  c.semisForge.push('magicien-arbre')}
  c.talents.forEach(t=>{if(!t)return;
   // Sa case dans la grille de son arbre, et les deux lignes au plus qui en partent, vers des talents qui existent.
   const p=t.pos;if(p&&typeof p==='object'&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&Math.abs(p.x)<=60&&Math.abs(p.y)<=120)t.pos={x:p.x,y:p.y};else delete t.pos;
