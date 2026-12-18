@@ -3696,7 +3696,7 @@ assert.ok(fs.readFileSync('editor.css','utf8').includes("#heroes-page .cat-actio
 /* v0.711 — Cinq planches Artisanat et leur catégorie ; dans la grille des logos d'un objet, une planche par groupe replié,
    son nom et sa première icône en tête. */
 {const pl=fs.readFileSync('planches.js','utf8'),ed=fs.readFileSync('editor.js','utf8');
- assert.ok(['Construction','Cuisine','Forge','Mécanique 1','Mécanique 2'].every(n=>fs.existsSync('img/planches/Artisanat - '+n+'.webp'))&&pl.includes("['gardien','Gardien'],['artisanat','Artisanat'],['mecaniste','Mécaniste'],['especes','Espèces'],['etats','États'],['herboristerie','Herboristerie'],['destructeur','Destructeur']];")
+ assert.ok(['Construction','Cuisine','Forge','Mécanique 1','Mécanique 2'].every(n=>fs.existsSync('img/planches/Artisanat - '+n+'.webp'))&&pl.includes("['gardien','Gardien'],['artisanat','Artisanat'],['mecaniste','Mécaniste'],['especes','Espèces'],['etats','États'],['herboristerie','Herboristerie'],['destructeur','Destructeur'],['arcaniste','Arcaniste']];")
   &&pl.includes("CATS_ICONES.find(([,n])=>cleTalent(n)===cleTalent(nomPlanche(f).split(/\\s+-\\s+/)[0]))")&&pl.includes("groupe(nomPlanche(f),l.sort((x,y)=>x[0]-y[0]).map(x=>x[1]),true,true)")
   &&ed.includes("...iconesPlanches('divers'),...iconesPlanches('artisanat'),"),'planches Artisanat et grille repliée');}
 /* v0.710 — Trois points de compétence ; une arme de contact en main renvoie les munitions au sac ; l'équipement de départ
@@ -3965,7 +3965,7 @@ assert.ok(fs.readFileSync('editor.css','utf8').includes("#heroes-page .cat-actio
 {const idx=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8');
  assert.ok(idx.includes("function poolOf(a){return diceToPool(desAttaque(a,activeAttack(a).dice))")&&ed.includes("des:voit?desEtBonus(ajouteDes(desAttaque(a,at.dice),ap.dice),")&&ed.includes("survol(b,desAttaque(a,at.dice),"),'les dés des talents dans les bulles');}
 /* v0.675 — La planche GARDIEN et sa catégorie. */
-assert.ok(fs.existsSync('img/planches/GARDIEN.webp')&&fs.readFileSync('planches.js','utf8').includes("['gardien','Gardien'],['artisanat','Artisanat'],['mecaniste','Mécaniste'],['especes','Espèces'],['etats','États'],['herboristerie','Herboristerie'],['destructeur','Destructeur']]"),'la planche GARDIEN');
+assert.ok(fs.existsSync('img/planches/GARDIEN.webp')&&fs.readFileSync('planches.js','utf8').includes("['gardien','Gardien'],['artisanat','Artisanat'],['mecaniste','Mécaniste'],['especes','Espèces'],['etats','États'],['herboristerie','Herboristerie'],['destructeur','Destructeur'],['arcaniste','Arcaniste']]"),'la planche GARDIEN');
 /* v0.674 — Gardien : Boutoir et Coup de Bouclier, avec leurs améliorations. */
 {const C10=require('./combat.js'),idx=fs.readFileSync('index.html','utf8');
  [['boutoirtous','boutoir'],['boutoirimpact','boutoir'],['coupbouclierplus','coupbouclier'],['coupboucliernoir','coupbouclier']].forEach(([k,p])=>assert.equal(C10.TALENTS_CODES[k].pour,p,k));
@@ -4080,7 +4080,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("const cands=vusPourMouv
  assert.ok(carto.includes("function hitboxSous(p){")&&carto.includes("if(hb&&(!dessous||dessous.kind==='start'||dessous.kind==='matiere'||(dessous.kind==='lumiere'&&!surCoeur)))dessous=hb}")
   &&carto.includes("mapTool='select';mapSel={kind:'declencheur',i,k};")&&fs.readFileSync('editor.css','utf8').includes('.hitbox.selected{z-index:3}'),'la hitbox se reprend');
  assert.ok(/function pickNow\(i\)\{[\s\S]*?renderEnjamber\(\);\n return true\}/.test(idx),'les ronds Enjamber suivent le token choisi');
- assert.ok(pl.includes("['ombrelame','Ombrelame'],['actions','Actions'],['gardien','Gardien'],['artisanat','Artisanat'],['mecaniste','Mécaniste'],['especes','Espèces'],['etats','États'],['herboristerie','Herboristerie'],['destructeur','Destructeur']]")&&pl.includes("{nom:'',cat:catNom}")&&fs.existsSync('img/planches/OMBRELAME.webp'),'la planche OMBRELAME');}
+ assert.ok(pl.includes("['ombrelame','Ombrelame'],['actions','Actions'],['gardien','Gardien'],['artisanat','Artisanat'],['mecaniste','Mécaniste'],['especes','Espèces'],['etats','États'],['herboristerie','Herboristerie'],['destructeur','Destructeur'],['arcaniste','Arcaniste']]")&&pl.includes("{nom:'',cat:catNom}")&&fs.existsSync('img/planches/OMBRELAME.webp'),'la planche OMBRELAME');}
 /* v0.646 — Sorti du fond d'un piège par un test réussi, l'aventurier regagne la place d'où le piège l'avait happé, ou à défaut le
    premier point libre hors du piège. */
 {const carto=fs.readFileSync('maps.js','utf8');
@@ -5006,7 +5006,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
 {const C=require('./combat.js'),src=fs.readFileSync('editor.js','utf8'),feuille=fs.readFileSync('editor.css','utf8'),page=fs.readFileSync('index.html','utf8');
  assert.equal(C.TALENTS_CODES.lamevent.nom,'Coupure');assert.equal(C.effetParNom('Lamevent'),'lamevent');assert.equal(C.effetParNom('Ombrelame'),'lamevent');
  assert.ok(!page.includes('Lamevent')&&src.includes("function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];migreOmbrelame(c);")
-  &&src.includes("a.role=ombrelame(a.role);")&&fs.readFileSync('catalog.js','utf8').includes('"name": "Ombrelame"'),'le nouveau nom, et la conversion des données');
+  &&src.includes("a.role=arcaniste(ombrelame(a.role));")&&fs.readFileSync('catalog.js','utf8').includes('"name": "Ombrelame"'),'le nouveau nom, et la conversion des données');
  assert.ok(src.includes("if(i>=0&&l.length>1)openArbresClasse(l[(i+sens+l.length)%l.length])};arbresDialog.append(b);return b});")&&src.includes("noteArbres('');renderArbres();if(!arbresDialog.open)arbresDialog.showModal()}")
   &&feuille.includes('#arbres .arbres-fleche{position:fixed;'),'les flèches');
  assert.ok(src.includes("cadre.onclick=e=>{if(!e.target.closest('.cat-carte,button'))openArbresClasse(famille)}")&&feuille.includes('.talents-cadre{padding:10px;'),'le cadre des talents');}
@@ -5375,7 +5375,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("[...ESPECES].sort((x,y)=
 /* v0.892 — Les talents d'espèce dans la même grille que les autres groupes. */
 assert.ok(fs.readFileSync('editor.css','utf8').includes('.talent-rangee.espece-rangee{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));'),'v0.892');
 /* v0.891 — La planche d'icônes des espèces, et sa catégorie. */
-assert.ok(fs.existsSync('img/planches/ESPECES.webp')&&fs.readFileSync('planches.js','utf8').includes("['mecaniste','Mécaniste'],['especes','Espèces'],['etats','États'],['herboristerie','Herboristerie'],['destructeur','Destructeur']];"),'v0.891');
+assert.ok(fs.existsSync('img/planches/ESPECES.webp')&&fs.readFileSync('planches.js','utf8').includes("['mecaniste','Mécaniste'],['especes','Espèces'],['etats','États'],['herboristerie','Herboristerie'],['destructeur','Destructeur'],['arcaniste','Arcaniste']];"),'v0.891');
 /* v0.890 — L'arbre d'espèce : un bouton au nom de l'espèce, ses talents en deux rangées, leur description au panneau. */
 {const ed=fs.readFileSync('editor.js','utf8');
  assert.ok(ed.includes("arbresEspeceBtn.onclick=()=>{arbresEspece=!arbresEspece;")&&ed.includes("ge.className='arbres-cols arbres-cols-espece';")&&ed.includes("const tous=tEsp.length?tEsp:colonnesArbre(classe)"),'v0.890');}
@@ -6490,7 +6490,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
  assert.deepEqual(C.normalisePaliersActeur(a),{o:2},'le palier retenu reste écrit, pour quand les paliers reviendront');}
 console.log('2137 vérifications passées : dimensions PNG/JPEG/WebP, catalogue, dégâts, édition de fiche, contact, ligne de vue et matière exacte.');
 /* v1.324 — La planche DESTRUCTEUR 2 et la catégorie Destructeur. */
-assert.ok(fs.existsSync('img/planches/DESTRUCTEUR 2.webp')&&fs.readFileSync('planches.js','utf8').includes("['destructeur','Destructeur']]"),'v1.324');
+assert.ok(fs.existsSync('img/planches/DESTRUCTEUR 2.webp')&&fs.readFileSync('planches.js','utf8').includes("['destructeur','Destructeur'],['arcaniste','Arcaniste']]"),'v1.324 (v1.565 : Arcaniste)');
 /* v1.325 — {vie} en minuscules dit la Vie du combattant ; {Vie} et [Vie] gardent l'icône de l'état. */
 assert.ok(fs.readFileSync('editor.js','utf8').includes("et=c<0&&!(d[1]!==undefined&&k===k.toLowerCase()&&variableTalent(k))?etatAccolade(k):null"),'v1.325');
 /* v1.326 — Modifier en masse : Objets, Indices, Notes de MJ, Pièges et Coffres de la carte ouverte, en tableau. */
@@ -6526,7 +6526,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("const [x,y]=poserHorsDe
  &&C8.TALENTS_CODES.armureprotosoin.pour==='armureprototype'&&ix.includes("function ditAnalyse(o){")&&ix.includes(" const dit=ditAnalyse(o);")&&ix.includes("function pistoletRivet(a,p,talent){")
  &&fs.readFileSync('editor.css','utf8').includes(".arbres-detail .detail-amelioration p:not(.detail-am-nom){white-space:pre-line}"),'v1.337');}
 /* v1.338 — Le sous-type d'un talent de Mécaniste (Gadget, Invention), éditable et lu sous son nom. */
-{const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("const SOUS_TYPES_TALENT=[['gadget','Gadget'],['invention','Invention'],['sort','Sort']];")&&ed.includes("const parts=[talentType(t)[2]];if(sousTypeTalent(t))parts.push(sousTypeTalent(t));")&&ed.includes('<label id="soustype-champ"'),'v1.338 (v1.562 : « Sort » pour le Magicien)');}
+{const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("const SOUS_TYPES_TALENT=[['gadget','Gadget'],['invention','Invention'],['sort','Sort']];")&&ed.includes("const parts=[talentType(t)[2]];if(sousTypeTalent(t))parts.push(sousTypeTalent(t));")&&ed.includes('<label id="soustype-champ"'),'v1.338 (v1.562 : « Sort » pour l’Arcaniste)');}
 /* v1.339 — Un 6 passe toujours la DEF, même 6. */
 assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').passeDef([5,0],5)&&fs.readFileSync('regles.js','utf8').includes("Un <b>6</b> passe <b>toujours</b>"),'v1.339');
 /* v1.340 — Cellule — Régénération ; Clé à Molette en Action bonus ; planche MECANISTE 2 ; recharge du Pistolet sur dégâts infligés. */

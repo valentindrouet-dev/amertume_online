@@ -2614,7 +2614,7 @@ Object.assign(TALENTS_CODES,{
    s'écrit « Talent — court », d'un seul modèle pour toutes ; l'ancien nom reste connu, pour retrouver
    l'effet d'un talent nommé d'après lui. Celles qui ne sont liées à aucun talent en particulier restent
    seules, sous leur propre nom. */
-/* v1.562 — Le Magicien. Grimoire Arcanique : 3 emplacements, un sort s'y inscrit hors combat (3 s) et rejoint la barre ; Arcaniste : chaque
+/* v1.562 — L'Arcaniste (d'abord « Magicien »). Grimoire Arcanique : 3 emplacements, un sort s'y inscrit hors combat (3 s) et rejoint la barre ; Arcaniste : chaque
    dé Bleu qui double avec un autre dé vaut 1 Arcane, à ajouter en dés Bleus au prochain sort ; Trait Arcanique, Faille Permanente, et le
    premier sort, Forcer la Trame. Les sorts sont des talents au sous-type « Sort » (editor.js), joués par index.html. */
 Object.assign(TALENTS_CODES,{
@@ -3690,7 +3690,7 @@ function bonusEquipement(a,items){const out=bonusVide();
 // Tout ce qui s'ajoute à la fiche : les nœuds appris, et l'équipement porté.
 /* Ce qu'une classe donne à ses aventuriers en compétences, dès le niveau 1 : un point dans chacune de
    ces trois, en plus de la fiche, comme son bonus de PV. */
-const COMPETENCES_CLASSE={Gardien:['Robustesse','Savoir','Force'],Mystique:['Mysticisme','Savoir','Ruse'],Ombrelame:['Agilité','Ruse','Perception'],Destructeur:['Force','Robustesse','Technique'],'Mécaniste':['Savoir','Perception','Technique'],Magicien:['Mysticisme','Savoir','Perception']};
+const COMPETENCES_CLASSE={Gardien:['Robustesse','Savoir','Force'],Mystique:['Mysticisme','Savoir','Ruse'],Ombrelame:['Agilité','Ruse','Perception'],Destructeur:['Force','Robustesse','Technique'],'Mécaniste':['Savoir','Perception','Technique'],Arcaniste:['Mysticisme','Savoir','Perception']};
 function competencesDeClasse(role){const k=cleClasse(role),e=k?Object.entries(COMPETENCES_CLASSE).find(([n])=>cleClasse(n)===k):null;
  return COMPETENCES.map(n=>e&&e[1].includes(n)?1:0)}
 /* Les espèces d'aventurier et ce que chacune donne pour toujours : Vie, Endurance, Dégâts, PV, compétences, et une capacité

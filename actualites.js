@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.565","d":"2026-12-18","t":"L'Arcaniste"},
 {"v":"1.564","d":"2026-12-18","t":"La fenêtre de l'arbre du Magicien"},
 {"v":"1.563","d":"2026-12-18","t":"L'arbre du Magicien"},
 {"v":"1.562","d":"2026-12-18","t":"Le Magicien"},

@@ -35,7 +35,7 @@ function normalizeActor(a){a.id??=crypto.randomUUID();
  if(a.talentsLibres!==true)delete a.talentsLibres;
  // L'image qu'un joueur a donnée à son aventurier : une image en ligne, légère.
  if(typeof a.imageJeton!=='string'||!/^data:image\/(webp|png|jpeg);base64,/.test(a.imageJeton)||a.imageJeton.length>200000)delete a.imageJeton;
-a.role=ombrelame(a.role);a.munitionId??='';a.depots=normaliseDepots(a.depots);a.coffreOps=normaliseOpsCoffre(a.coffreOps);if(!a.coffreOps.length)delete a.coffreOps;a.forges=normaliseForges(a.forges);
+a.role=arcaniste(ombrelame(a.role));a.munitionId??='';a.depots=normaliseDepots(a.depots);a.coffreOps=normaliseOpsCoffre(a.coffreOps);if(!a.coffreOps.length)delete a.coffreOps;a.forges=normaliseForges(a.forges);
  // Les zones fouillées par la Perception : la carte, le centre et le rayon, rien d'autre.
  a.fouilles=Array.isArray(a.fouilles)?a.fouilles.filter(f=>f&&Number.isFinite(+f.x)&&Number.isFinite(+f.y)&&+f.r>0).slice(-200).map(f=>({m:String(f.m||'').slice(0,80),x:+f.x,y:+f.y,r:Math.min(1,+f.r),...(Number.isInteger(f.n)&&f.n>=0?{n:Math.min(99,f.n)}:{})})):[];
  if(a.reposCourts===undefined&&a.reposPris)a.reposCourts=1;a.reposCourts=Math.max(0,Math.trunc(Number(a.reposCourts))||0);a.reposPris=a.reposPris===true;a.horsCarte=a.horsCarte===true;a.richesses=normaliseCompte(a.richesses,CLES_RICHESSES);a.paliersTalents=normalisePaliersActeur(a);if(a.element!==undefined&&!elementDe(a))delete a.element;a.vie??=a.hero?Math.max(1,a.max/3):0;a.endu??=3;a.pvBonus??=0;a.xp??=0;a.level??=1;if(a.hero&&typeof niveauDeXp==='function')a.level=niveauDeXp(a.xp);a.type??='standard';a.socle??='medium';a.menace??='closest';a.attacks=(Array.isArray(a.attacks)?a.attacks:[]).filter(x=>x&&x.name!==ATTAQUE_AUTO);a.notes??='';a.states??=(a.state&&a.state!=='Aucun'?[a.state]:[]);delete a.state;a.sexe??='';a.race??='';a.vieMax??=a.vie;a.hidden??=false;a.skills??=Array(8).fill(0);a.weapons??=[];a.armures=armuresDe(a);delete a.armorId;a.shieldId??='';a.inventaire=Array.isArray(a.inventaire)?a.inventaire.filter(x=>typeof x==='string'&&x):[];completerInventaire(a);a.activeAttack??=0;a.talents??=[];a.ignition??='';
@@ -222,6 +222,14 @@ function ongletsJoueurs(){const l=typeof catalog!=='undefined'&&catalog&&Array.i
 /* Lamevent s'appelle Ombrelame : la classe, ses arbres et leurs voies, la classe de ses effets, ses talents et
    leurs textes. Rien ne se perd : ce qui portait l'ancien nom porte le nouveau. */
 function ombrelame(s){return typeof s==='string'&&s.includes('Lamevent')?s.replace(/Lamevent/g,'Ombrelame'):s}
+/* v1.565 — Le Magicien s'appelle Arcaniste : la classe, ses arbres (nombre, voies, Placement libre, limite, gabarit déjà posé), la classe
+   de ses effets, ses talents. Rien ne se perd : ce qui portait l'ancien nom porte le nouveau. */
+function arcaniste(s){return s==='Magicien'?'Arcaniste':s}
+function migreArcaniste(c){(c.classes||[]).forEach(k=>{if(k&&k.name==='Magicien')k.name='Arcaniste'});
+ ['voies','nbArbres','arbresLibres','limitesArbres'].forEach(f=>{const o=c[f];if(o&&typeof o==='object'&&!Array.isArray(o)&&'Magicien' in o){if(!('Arcaniste' in o))o.Arcaniste=o.Magicien;delete o.Magicien}});
+ if(c.classesEffets&&typeof c.classesEffets==='object')Object.keys(c.classesEffets).forEach(k=>{c.classesEffets[k]=arcaniste(c.classesEffets[k])});
+ if(Array.isArray(c.semisForge))c.semisForge.filter(k=>typeof k==='string'&&k.endsWith(':Magicien')).forEach(k=>{const n=k.slice(0,-8)+'Arcaniste';if(!c.semisForge.includes(n))c.semisForge.push(n)});
+ (c.talents||[]).forEach(t=>{if(t)t.famille=arcaniste(t.famille)})}
 function migreOmbrelame(c){(c.classes||[]).forEach(k=>{if(k&&k.name==='Lamevent')k.name='Ombrelame'});
  ['voies','nbArbres'].forEach(f=>{const o=c[f];if(o&&typeof o==='object'&&!Array.isArray(o)&&'Lamevent' in o){if(!('Ombrelame' in o))o.Ombrelame=o.Lamevent;delete o.Lamevent}});
  if(c.classesEffets&&typeof c.classesEffets==='object')Object.keys(c.classesEffets).forEach(k=>{c.classesEffets[k]=ombrelame(c.classesEffets[k])});
@@ -405,7 +413,7 @@ function semePotions(c){const P='planches/HERBORISTERIE.webp#',parNom=n=>c.items
  if(!c.items.some(o=>o&&o.id==='grimoire-coeur-du-premier-arbre'))c.items.push({id:'grimoire-coeur-du-premier-arbre',name:'Grimoire : Cœur du Premier Arbre',category:'object',
   rarete:'epique',price:0,qty:1,logo:P+21,effet:'grimoire',params:{recette:idPotion('Cœur du Premier Arbre')},usage:'conso',notes:'',magasin:false})}
 const idPlante=n=>'herbe-'+String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];migreOmbrelame(c);
+function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];migreOmbrelame(c);migreArcaniste(c);
  // Les pièces forgées ne sont pas au catalogue : elles vivent chez les aventuriers, et s'y recomposent (syncForges).
  c.items=c.items.filter(o=>!(o&&o.forge));c.affixes=normaliseAffixes(c.affixes);c.forge=normaliseReglageForge(c.forge);
  // La Chambre forte : les pièces que le MJ a forgées sur mesure, uniques, qu'il donne à qui il veut.
@@ -659,11 +667,11 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
  if(!c.semisForge.includes('limites-actions-bonus')&&Array.isArray(c.talents)){const l={secondsouffle:'court',ingenieux:'court',formegeant:'court',maitrisetellurique:'combat',adrenaline:'combat'};
   c.talents.forEach(t=>{if(t&&t.type==='abon'&&!t.limite)t.limite=l[t.effet]||'tour'});c.semisForge.push('limites-actions-bonus')}
  if(!c.semisForge.includes('classe-mecaniste')){if(Array.isArray(c.classes)&&!c.classes.some(k=>k&&cleClasse(k.name)===cleClasse('Mécaniste')))c.classes.push({id:'cls-mecaniste',name:'Mécaniste',tint:'#b04fb8',pv:12});c.semisForge.push('classe-mecaniste')}
- /* v1.562 — Le Magicien, nouvelle classe, et ses premiers talents : posés une fois, ensuite ils sont au MJ (l'arbre se règle dans l'éditeur). */
- if(!c.semisForge.includes('classe-magicien')&&Array.isArray(c.talents)){if(Array.isArray(c.classes)&&!c.classes.some(k=>k&&cleClasse(k.name)===cleClasse('Magicien')))c.classes.push({id:'cls-magicien',name:'Magicien',tint:'#3f7bc0',pv:10});
+ /* v1.562 — L'Arcaniste (d'abord « Magicien », v1.565), nouvelle classe, et ses premiers talents : posés une fois, ensuite ils sont au MJ (l'arbre se règle dans l'éditeur). */
+ if(!c.semisForge.includes('classe-magicien')&&Array.isArray(c.talents)){if(Array.isArray(c.classes)&&!c.classes.some(k=>k&&cleClasse(k.name)===cleClasse('Arcaniste')))c.classes.push({id:'cls-magicien',name:'Arcaniste',tint:'#3f7bc0',pv:10});
   [['grimoire','Grimoire Arcanique','mait','grimoirearcanique'],['arcaniste','Arcaniste','pass','arcaniste'],['trait','Trait Arcanique','act','traitarcanique'],
    ['trait-rouge','Trait Arcanique — Dé rouge','ame','traitarcaniquerouge'],['faille','Faille Permanente','pass','faillepermanente'],['trame','Forcer la Trame','act','forcertrame',{sousType:'sort',limite:'combat'}]]
-   .forEach(([id,name,type,effet,plus])=>{if(!c.talents.some(t=>t&&(t.id==='talent-magicien-'+id||t.effet===effet)))c.talents.push({id:'talent-magicien-'+id,name,famille:'Magicien',voie:'',type,level:1,effet,params:{},effects:'',effets:'',notes:'',...(plus||{})})});
+   .forEach(([id,name,type,effet,plus])=>{if(!c.talents.some(t=>t&&(t.id==='talent-magicien-'+id||t.effet===effet)))c.talents.push({id:'talent-magicien-'+id,name,famille:'Arcaniste',voie:'',type,level:1,effet,params:{},effects:'',effets:'',notes:'',...(plus||{})})});
   c.semisForge.push('classe-magicien')}
  if(!c.semisForge.includes('frappe-furieuse')&&(c.classes||[]).some(k=>k&&cleClasse(k.name)===cleClasse('Destructeur'))){
   if(!c.talents.some(t=>t&&(t.id==='talent-frappe-furieuse'||t.effet==='frappefurieuse')))c.talents.push({id:'talent-frappe-furieuse',name:'Frappe Furieuse',famille:'Destructeur',voie:'',type:'act',level:1,
@@ -957,11 +965,11 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
  /* Les arbres d'avant, en épine et diagonales, passent sur la grille : une fois, là où aucun talent
     n'a encore de case. Leurs chemins fermés deviennent des lignes absentes. */
  migreArbres(c);
- /* v1.563 — L'arbre du Magicien, une fois : un seul arbre (comme les autres classes), le Grimoire dans le gros rond de maîtrise,
+ /* v1.563 — L'arbre de l'Arcaniste, une fois : un seul arbre (comme les autres classes), le Grimoire dans le gros rond de maîtrise,
     et le texte de chaque talent semé, s'il est encore vide. */
- if(!c.semisForge.includes('magicien-arbre')&&Array.isArray(c.talents)&&Array.isArray(c.semisForge)){const M=c.talents.filter(t=>t&&t.famille==='Magicien');
+ if(!c.semisForge.includes('magicien-arbre')&&Array.isArray(c.talents)&&Array.isArray(c.semisForge)){const M=c.talents.filter(t=>t&&t.famille==='Arcaniste');
   c.nbArbres=c.nbArbres&&typeof c.nbArbres==='object'&&!Array.isArray(c.nbArbres)?c.nbArbres:{};
-  if(((c.voies||{}).Magicien||[]).filter(Boolean).length<2)c.nbArbres.Magicien=1;
+  if(((c.voies||{}).Arcaniste||[]).filter(Boolean).length<2)c.nbArbres.Arcaniste=1;
   const g=M.find(t=>t.effet==='grimoirearcanique');
   if(g&&!M.some(t=>t.flottant===true)){Object.assign(g,{voie:'',prerequis:'',flottant:true,flottantPose:true});['horsArbre','pos','liens','chemin','branche'].forEach(k=>delete g[k])}
   M.forEach(t=>{const k=typeof TALENTS_CODES!=='undefined'&&TALENTS_CODES[t.effet];if(k&&!t.effects&&k.phrase)t.effects=k.phrase().replace(/<[^>]+>/g,'')});
@@ -4180,7 +4188,7 @@ const CLASSES_EFFETS_DEVINEES={chargeregain:'Destructeur',frappefurieusecontact:
 Object.assign(CLASSES_EFFETS_DEVINEES,{inspiration:'Mystique',inspirationbonus:'Mystique',inspirationreussite:'Mystique',inspirationrage:'Mystique',detresse:'Gardien',detresserage:'Gardien',mainsecourable:'Gardien',mainsecourablesoin:'Gardien',mainsecourablerepousse:'Gardien',carapace:'Gardien',carapacedouble:'Gardien',carapacegarde:'Gardien',soliditegarde:'Gardien',soliditenoir:'Gardien',provocgarde:'Gardien',interventionsansopp:'Gardien',interventionattaque:'Gardien',detressetous:'Gardien',muraille:'Gardien',muraillearmure:'Gardien',muraillegarde:'Gardien',
  interventionsol:'Gardien',gardienonde:'Gardien',gardienrelance:'Gardien',meneurtous:'Gardien',meneurdouble:'Gardien'});
 // Frappe Furieuse et la maîtrise Rage sont au Destructeur.
-Object.assign(CLASSES_EFFETS_DEVINEES,{grimoirearcanique:'Magicien',arcaniste:'Magicien',traitarcanique:'Magicien',traitarcaniquerouge:'Magicien',faillepermanente:'Magicien',forcertrame:'Magicien',stimulant:'Mécaniste',celluleregen:'Mécaniste',clemolettebonus:'Mécaniste',pistoletrivet:'Mécaniste',pistoletfoudre:'Mécaniste',pistoletrecharge:'Mécaniste',diagnostic:'Mécaniste',diagnosticdeux:'Mécaniste',diagnosticfoudre:'Mécaniste',armureprototype:'Mécaniste',armureprotodegats:'Mécaniste',armureprotosoin:'Mécaniste',stimulantsoi:'Mécaniste',stimulantonde:'Mécaniste',stimulantplasma:'Mécaniste',ganteletsbleu:'Mécaniste',ganteletssur:'Mécaniste',ganteletsdeux:'Mécaniste',gantelets:'Mécaniste',clemolette:'Mécaniste',clemolettetout:'Mécaniste',clemolettereparer:'Mécaniste',cellule:'Mécaniste',grandecellule:'Mécaniste',condensateur:'Mécaniste',valvesecours:'Mécaniste',vengeance:'Destructeur',intervention:'Gardien',gardientotal:'Gardien',gardiendeux:'Gardien',orbesfeutoujours:'Mystique',doubleattaquetourbillon:'Destructeur',frappefurieusemortelle:'Destructeur',frappefurieuse:'Destructeur',rage:'Destructeur',ragecritique:'Destructeur',ragetue:'Destructeur',ragedepart:'Destructeur'});
+Object.assign(CLASSES_EFFETS_DEVINEES,{grimoirearcanique:'Arcaniste',arcaniste:'Arcaniste',traitarcanique:'Arcaniste',traitarcaniquerouge:'Arcaniste',faillepermanente:'Arcaniste',forcertrame:'Arcaniste',stimulant:'Mécaniste',celluleregen:'Mécaniste',clemolettebonus:'Mécaniste',pistoletrivet:'Mécaniste',pistoletfoudre:'Mécaniste',pistoletrecharge:'Mécaniste',diagnostic:'Mécaniste',diagnosticdeux:'Mécaniste',diagnosticfoudre:'Mécaniste',armureprototype:'Mécaniste',armureprotodegats:'Mécaniste',armureprotosoin:'Mécaniste',stimulantsoi:'Mécaniste',stimulantonde:'Mécaniste',stimulantplasma:'Mécaniste',ganteletsbleu:'Mécaniste',ganteletssur:'Mécaniste',ganteletsdeux:'Mécaniste',gantelets:'Mécaniste',clemolette:'Mécaniste',clemolettetout:'Mécaniste',clemolettereparer:'Mécaniste',cellule:'Mécaniste',grandecellule:'Mécaniste',condensateur:'Mécaniste',valvesecours:'Mécaniste',vengeance:'Destructeur',intervention:'Gardien',gardientotal:'Gardien',gardiendeux:'Gardien',orbesfeutoujours:'Mystique',doubleattaquetourbillon:'Destructeur',frappefurieusemortelle:'Destructeur',frappefurieuse:'Destructeur',rage:'Destructeur',ragecritique:'Destructeur',ragetue:'Destructeur',ragedepart:'Destructeur'});
 // v1.007 : les effets d'Ombrelame.
 Object.assign(CLASSES_EFFETS_DEVINEES,{attaqueempoisonnee:'Ombrelame',lamepoisonmortel:'Ombrelame',repli:'Ombrelame',repliadistance:'Ombrelame',repliallie:'Ombrelame',repliviolet:'Ombrelame',lancerdaguesviolet:'Ombrelame',attaquepoisonplus:'Ombrelame',attaquepoisoncontact:'Ombrelame',pasdecote:'Ombrelame',lancerdagues:'Ombrelame',lancerdaguesdeux:'Ombrelame',lancerdaguesdegats:'Ombrelame',larcin:'Ombrelame',larcinloot:'Ombrelame',larcinruse:'Ombrelame',acrobate:'Ombrelame',soufflemortel:'Ombrelame',souffledes:'Ombrelame',souffletous:'Ombrelame'});
 const ADVERSAIRES='Adversaires';
@@ -9601,8 +9609,8 @@ function etatsDuTalent(t){const p=paramsTalent(t)||{},connus=typeof ETATS_JEU!==
 /* v1.338 — Le sous-type d'un talent de Mécaniste : Gadget ou Invention, sous son nom, après sa nature (« Action · Invention »). */
 const SOUS_TYPES_TALENT=[['gadget','Gadget'],['invention','Invention'],['sort','Sort']];
 const sousTypeTalent=t=>{const x=SOUS_TYPES_TALENT.find(([k])=>k===(t&&t.sousType));return x?x[1]:''};
-// v1.562 : le Magicien aussi — ses sorts (« Sort ») passent par son Grimoire (index.html).
-const classeAvecSousTypes=f=>typeof cleClasse==='function'&&['Mécaniste','Magicien'].some(n=>cleClasse(f||'')===cleClasse(n));
+// v1.562 : l'Arcaniste aussi — ses sorts (« Sort ») passent par son Grimoire (index.html).
+const classeAvecSousTypes=f=>typeof cleClasse==='function'&&['Mécaniste','Arcaniste'].some(n=>cleClasse(f||'')===cleClasse(n));
 function enteteTalent(d,t,o={}){const nomP=d.querySelector(':scope>.talent-bulle-nom');if(!nomP)return;
  const a=o.a||null,vu0=o.vu||(x=>x),tv=talentPourAventurier(vu0(t),a),pn=o.palier||(a?palierDe(a,t):0)||1;
  const tete=document.createElement('div');tete.className='talent-tete';
@@ -11141,7 +11149,7 @@ function dessineEquilibrage(box){box.replaceChildren();const {h,m}=eqProfils(),e
     out.replaceChildren(t,el('p','muted','Facile : moins d’un quart des PV de la troupe perdus ; Moyenne : moins de la moitié ; Difficile : moins des trois quarts ; Mortelle : au-delà, ou moins de 9 victoires sur 10. Un aventurier à 0 PV dans un quart des combats rend la rencontre au moins Moyenne, dans la moitié au moins Difficile. '+EQ_N_RENCONTRE+' combats simulés.'));go.disabled=false;go.textContent='Simuler'},20)};
   sec.append(el('h3','','Rencontre'),heros,groupe,(()=>{const l=el('div','eq-ligne');l.append(plus,go);return l})(),out);box.append(sec)}}
 
-/* ---------- v1.562 — Le Magicien (combat.js, TALENTS_CODES) ----------
+/* ---------- v1.562 — L'Arcaniste (combat.js, TALENTS_CODES) ----------
    Grimoire Arcanique : 3 emplacements (« grimoire » : les ids des sorts inscrits). Un sort — talent au sous-type « Sort » — n'est dans
    la barre que s'il y est inscrit ; il s'inscrit hors combat, en 3 secondes. Sa limite (une fois par combat, en général) le consomme ;
    le combat suivant, il revient. Arcaniste : chaque dé Bleu qui double avec un autre dé (resolveAttack, doublesBleus) vaut 1 Arcane
