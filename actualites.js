@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.560","d":"2026-12-18","t":"Marque de la jauge d'XP : plus haute, Marques à dépenser, orangé"},
 {"v":"1.559","d":"2026-12-18","t":"Icône de Marque sur la jauge d'XP, onglets remontés"},
 {"v":"1.558","d":"2026-12-18","t":"Nouvelle barre d'action avec jauge d'XP"},
 {"v":"1.557","d":"2026-12-18","t":"Barre d'XP, DEF centrée, barre des PV, Tests grisé sans PA"},

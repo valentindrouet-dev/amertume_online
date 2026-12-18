@@ -467,10 +467,10 @@ try{
    dit(r.absent||(r.xp&&r.def&&r.sep&&r.tests),'Barre d’XP remplie au niveau en cours ; DEF centrée sur l’écu ; « / » des PV dans la jauge ; Tests grisé sans PA',JSON.stringify(r))}
   // v1.559 : l'icône de la Marque au bout de la jauge d'XP remplace l'étoile de secours dès que sa planche est là.
   {const r=await p.evaluate(()=>{const i=actors.findIndex(x=>x&&x.hero&&!x.horsCarte),P=typeof planchesDuCatalogue==='function'?planchesDuCatalogue():[];if(i<0||!P.length||typeof idIconeMarque!=='function')return {absent:true};
-    const f=idIconeMarque,sel=selected,o={};try{idIconeMarque=()=>'';selected=i;render();o.avant=!!document.querySelector('.barre-xp-marque.marque-glyphe');
-     idIconeMarque=()=>P[0].fichier+'#1';render();const m=document.querySelector('.map-panel>.barre-actions>.barre-xp-marque');o.apres=!!m&&m.tagName==='IMG'&&document.querySelectorAll('.barre-xp-marque').length===1}
+    const f=idIconeMarque,sel=selected,o={};try{idIconeMarque=()=>'';selected=i;render();o.avant=!!document.querySelector('.barre-xp-marque>.marque-glyphe');
+     idIconeMarque=()=>P[0].fichier+'#1';render();const m=document.querySelector('.map-panel>.barre-actions>.barre-xp-marque'),n=xpDisponible(actors[i],catalog.talents);o.apres=!!m&&!!m.querySelector(':scope>img.marque-ico')&&m.querySelectorAll('.marque-ico').length===1&&document.querySelectorAll('.barre-xp-marque').length===1&&m.querySelector('b').textContent===(n>=1?String(n):'')}
     finally{idIconeMarque=f;selected=sel;render()}return o});
-   dit(r.absent||(r.avant&&r.apres),'Jauge d’XP : l’icône de la Marque remplace l’étoile de secours une fois chargée',JSON.stringify(r))}
+   dit(r.absent||(r.avant&&r.apres),'Jauge d’XP : l’icône de la Marque remplace l’étoile de secours une fois chargée ; les Marques à dépenser dessus',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

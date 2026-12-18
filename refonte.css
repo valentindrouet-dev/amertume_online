@@ -637,19 +637,21 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-ti
 .vitrine .vit-une{margin:6px 0;padding:4px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel);font:600 13px system-ui;color:var(--ink);cursor:pointer}
 .vitrine .vit-une.on{background:#f6ebc8;border-color:#c79a3b}
 /* v1.558 — La barre d'action d'un aventurier porte sa jauge d'XP (kit-barre-xp-g / -m / -d, la jauge évidée) : dessous, comme le portrait,
-   le fond de jauge (kit-xp-fond), l'or orangé à la part du niveau en cours (--xp, #f0cf6a → #c2692a), dix cases (kit-xp-trait) et « 220 / 400 » ;
+   le fond de jauge (kit-xp-fond), l'orangé des Marques à la part du niveau en cours (--xp, v1.560 : #f6b66b → #d8662b), dix cases (kit-xp-trait) et « 220 / 400 » ;
    au bout droit, par-dessus, l'icône de la Marque. */
 .barre-xp,.barre-xp-marque{display:none}
 @media(min-width:901px){
  body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-xp:not([hidden]){display:block;position:absolute;z-index:-1;left:151px;right:33px;top:39px;height:16px;border-top-right-radius:16px 14px;pointer-events:none;
   background:url(img/ui/kit-xp-fond.webp) 0 0/100% 100% no-repeat}
- body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp>.xp-plein{position:absolute;left:0;top:0;bottom:0;width:var(--xp,0%);background:linear-gradient(#f0cf6a,#c2692a)}
+ body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp>.xp-plein{position:absolute;left:0;top:0;bottom:0;width:var(--xp,0%);background:linear-gradient(#f6b66b,#d8662b)}
  body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp>.xp-traits>i{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:url(img/ui/kit-xp-trait.webp) 0 0/100% 100% no-repeat}
  body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp>.xp-texte{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:3px;
   font:900 12px/1 'Killam',system-ui;letter-spacing:0;color:#fff;-webkit-text-stroke:3px #1d1a16;paint-order:stroke fill;white-space:nowrap}
  body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp>.xp-texte .pv-sep{font-size:.7em}
- body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-xp-marque:not([hidden]){display:block;position:absolute;right:22px;top:33px;width:28px;height:28px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px #0008)}
- body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp-marque.marque-glyphe{font:22px/28px system-ui;text-align:center;color:#c99a3c}
+ body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-xp-marque:not([hidden]){display:block;position:absolute;right:22px;top:25px;width:28px;height:28px;pointer-events:none;filter:drop-shadow(0 1px 1px #0008)}
+ body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp-marque>.marque-ico{display:block;width:100%;height:100%;object-fit:contain}
+ body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp-marque>.marque-glyphe{font:22px/28px system-ui;text-align:center;color:#c99a3c}
+ body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp-marque>b{position:absolute;left:58%;top:50%;color:#fff;font:900 14px/1 'Killam',system-ui;letter-spacing:0;-webkit-text-stroke:3px #1d1a16;paint-order:stroke fill;white-space:nowrap}
  /* v1.559 : les onglets (états, mouvement, ressource) montent de 8 px : le haut du cadre à jauge d'XP est plus haut que l'ancien. */
  body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-onglets{bottom:156px}
  /* La rangée des PV, sous la jauge d'XP : au milieu de sa bande (78 px des 192 de la barre). */
