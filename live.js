@@ -49,6 +49,8 @@ CHAMPS_VIVANTS.push('fumee','cacheFumee');
 // v0.933 : la Maîtrise et l'Éclat du Tellure.
 CHAMPS_VIVANTS.push('maitriseT','maitriseTPrete','eclat');
 CHAMPS_VIVANTS.push('ingenieuxPret','limitesCombat','surBanc');
+// v1.562 : le Grimoire et les Arcanes du Magicien.
+CHAMPS_VIVANTS.push('grimoire','arcanes','arcanesPrets');
 // v0.934 : l'Ascension et le Touche-à-Tout de l'Hephosien.
 CHAMPS_VIVANTS.push('ascension','toucheATout');
 // L'aventurier que le MJ a sorti du combat de la table : à lui seul de l'y faire rentrer.

@@ -36,6 +36,8 @@ function resolveAttack({dice,def,dmg,round=1,criticalColor=0,roll,faille=false,b
  const seuil=defPlafonnee(def);let damage=0,hit=false,poison=0;
  // v1.170 : « mystique » — un dé Mystique a doublé (sa face répétée par un autre dé, et il passe la DEF) ; les sphères le lisent.
  let mystique=false,blesse=false;
+ // v1.562 : « doublesBleus » — les dés Bleus dont la face sort aussi sur un autre dé (Arcaniste, index.html).
+ const doublesBleus=kept.filter(([v,c])=>c===3&&remaining[v]>1).length;
  kept.forEach(d=>{if(!passeDef(d,seuil,solidite))return;const [v,c]=d;hit=true;if(ethere&&c!==3&&c!==5)return;blesse=true;if(c===3&&remaining[v]>1)mystique=true;damage+=v*(c===3&&remaining[v]>1?2:c===6?Math.min(3,Math.max(1,round)):1);if(c===7)poison+=v});
  if(ethere)poison=0;const saignee=hit&&!ethere?Math.max(0,Math.trunc(bleed)||0):0;
  /* v1.183 : « detail », hors des champs comptés — les dés qui passent la DEF, ceux qu'elle arrête, les couleurs qui blessent, et les
@@ -43,7 +45,7 @@ function resolveAttack({dice,def,dmg,round=1,criticalColor=0,roll,faille=false,b
  const passes=kept.filter(d=>passeDef(d,seuil,solidite)),arretes=kept.filter(d=>!passeDef(d,seuil,solidite));
  const detail={passes:passes.length,arretes:arretes.length,couleurs:[...new Set(passes.map(([,c])=>c))],bloque:arretes.reduce((n,[v])=>n+v,0)+(hit?0:Math.max(0,Math.trunc(dmg)||0))};
  // Hors des champs comptés : le résultat se compare toujours tel quel.
- return Object.defineProperties({dice:all,failleFace,bleed:saignee,damage:damage+((ethere?blesse:hit)?dmg:0)+saignee,failed:false,critical,hit,poison},{mystique:{value:mystique,enumerable:false},detail:{value:detail,enumerable:false}});
+ return Object.defineProperties({dice:all,failleFace,bleed:saignee,damage:damage+((ethere?blesse:hit)?dmg:0)+saignee,failed:false,critical,hit,poison},{mystique:{value:mystique,enumerable:false},detail:{value:detail,enumerable:false},doublesBleus:{value:doublesBleus,enumerable:false}});
 }
 /* La DEF va de 0 à 6. v1.339 : un 6 passe toujours, même contre DEF 6 ; sous 6, la face doit dépasser la DEF (le Lourd et le
    Mortel passent toujours, hors Solidité). */
@@ -2612,7 +2614,28 @@ Object.assign(TALENTS_CODES,{
    s'écrit « Talent — court », d'un seul modèle pour toutes ; l'ancien nom reste connu, pour retrouver
    l'effet d'un talent nommé d'après lui. Celles qui ne sont liées à aucun talent en particulier restent
    seules, sous leur propre nom. */
-{const POUR={orbes2des:'orbes',orbesrouges:'orbes',orbescritun:'orbes',orbescrittous:'orbes',delugegratuit:'deluge',celluleregen:'cellule',clemolettebonus:'clemolette',pistoletfoudre:'pistoletrivet',pistoletrecharge:'pistoletrivet',diagnosticdeux:'diagnostic',diagnosticfoudre:'diagnostic',armureprotodegats:'armureprototype',armureprotosoin:'armureprototype',repliadistance:'repli',repliallie:'repli',repliviolet:'repli',lancerdaguesviolet:'lancerdagues',frappefurieusecontact:'frappefurieuse',frappefurieusesaignee:'frappefurieuse',ragedouble:'rage',doubleattaqueallies:'doubleattaque',criguerretous:'crideguerre',criguerrerage:'crideguerre',corpsfeuattaque:'corpsfeu',corpsfeudef:'corpsfeu',delugedegats:'deluge',delugezone:'deluge',attisementdes:'attisement',attisementbrule:'attisement',bouclierfeunombre:'bouclierfeu',bouclierfeudegats:'bouclierfeu',bouclierfeupm:'bouclierfeu',implosionmouvement:'implosion',implosionorbe:'implosion',
+/* v1.562 — Le Magicien. Grimoire Arcanique : 3 emplacements, un sort s'y inscrit hors combat (3 s) et rejoint la barre ; Arcaniste : chaque
+   dé Bleu qui double avec un autre dé vaut 1 Arcane, à ajouter en dés Bleus au prochain sort ; Trait Arcanique, Faille Permanente, et le
+   premier sort, Forcer la Trame. Les sorts sont des talents au sous-type « Sort » (editor.js), joués par index.html. */
+Object.assign(TALENTS_CODES,{
+ grimoirearcanique:{cle:'grimoirearcanique',nom:'Grimoire Arcanique',type:'mait',bouton:'Grimoire',gratuit:true,
+  aide:'Maîtrise : le porteur possède un grimoire de 3 emplacements de sorts. Hors combat, il y inscrit un sort (3 secondes), qui rejoint sa barre de talents. Un sort utilisé en combat est en général consommé : il ne peut plus servir durant ce combat.',
+  params:[],phrase(){return 'Vous possédez un <b>grimoire</b>, dans lequel vous inscrivez vos sorts hors combat. Le Grimoire contient <b>3 emplacements</b> de sorts. Hors combat, vous pouvez inscrire un sort dans votre grimoire (<b>3 secondes</b> de charge), ce qui ajoute un talent dans votre barre de talents. Lorsqu’un sort est utilisé en combat, il est en général <b>consommé</b> et ne peut plus être utilisé durant ce combat.'}},
+ arcaniste:{cle:'arcaniste',nom:'Arcaniste',type:'pass',
+  aide:'Passif : chaque dé Bleu qui fait un double avec un autre dé donne 1 Arcane. Un clic sur un Arcane l’ajoute, en dé Bleu, au prochain sort lancé.',
+  params:[],phrase(){return 'À chaque fois qu’un <b>dé Bleu</b> fait un double avec un autre dé, vous gagnez <b>1 Arcane</b> par dé Bleu qui double. Les Arcanes s’accumulent ; d’un clic, vous en ajoutez autant de <b>dés Bleus</b> au prochain sort lancé.'}},
+ traitarcanique:{cle:'traitarcanique',nom:'Trait Arcanique',type:'act',bouton:'Trait Arcanique',attaque:true,
+  aide:'Action : le porteur inflige 1 dé Bleu + 1 dé Blanc à un adversaire, à distance.',
+  params:[],phrase(){return 'Vous infligez <b>1 dé Bleu + 1 dé Blanc</b> à un adversaire <b>à distance</b>.'}},
+ traitarcaniquerouge:{cle:'traitarcaniquerouge',nom:'Trait Arcanique — Dé rouge',court:'Dé rouge',type:'ame',
+  aide:'Amélioration de Trait Arcanique : 1 dé Rouge à la place du dé Blanc.',params:[],phrase(){return 'Vous infligez <b>1 dé Rouge</b> à la place du dé Blanc.'}},
+ faillepermanente:{cle:'faillepermanente',nom:'Faille Permanente',type:'pass',
+  aide:'Passif : un coup dont un dé Bleu inflige des dégâts inflige aussi Faille.',
+  params:[],phrase(){return 'Tous vos <b>dés Bleus</b> de dégâts qui infligent des dégâts infligent également <b>Faille</b>.'}},
+ forcertrame:{cle:'forcertrame',nom:'Forcer la Trame',type:'act',bouton:'Forcer la Trame',attaque:true,
+  aide:'Sort : le porteur inflige 1 dé Bleu, plus 1 dé Bleu par allié au contact de la cible. Si le sort tue la cible, il se recharge.',
+  params:[],phrase(){return 'Vous infligez <b>1 dé Bleu</b> + <b>1 dé Bleu</b> par allié au contact de la cible. Si le sort <b>tue</b> la cible, il se <b>recharge</b>.'}}});
+{const POUR={traitarcaniquerouge:'traitarcanique',orbes2des:'orbes',orbesrouges:'orbes',orbescritun:'orbes',orbescrittous:'orbes',delugegratuit:'deluge',celluleregen:'cellule',clemolettebonus:'clemolette',pistoletfoudre:'pistoletrivet',pistoletrecharge:'pistoletrivet',diagnosticdeux:'diagnostic',diagnosticfoudre:'diagnostic',armureprotodegats:'armureprototype',armureprotosoin:'armureprototype',repliadistance:'repli',repliallie:'repli',repliviolet:'repli',lancerdaguesviolet:'lancerdagues',frappefurieusecontact:'frappefurieuse',frappefurieusesaignee:'frappefurieuse',ragedouble:'rage',doubleattaqueallies:'doubleattaque',criguerretous:'crideguerre',criguerrerage:'crideguerre',corpsfeuattaque:'corpsfeu',corpsfeudef:'corpsfeu',delugedegats:'deluge',delugezone:'deluge',attisementdes:'attisement',attisementbrule:'attisement',bouclierfeunombre:'bouclierfeu',bouclierfeudegats:'bouclierfeu',bouclierfeupm:'bouclierfeu',implosionmouvement:'implosion',implosionorbe:'implosion',
  contagioncontact:'contagion',contagionvue:'contagion',mitraillecibles:'mitraille',mitrailleorbes:'mitraille',thesaurisationfois:'thesaurisation',thesaurisationsoin:'thesaurisation',ricochetplus:'ricochet',ricochetcritique:'ricochet',siphonplus:'siphon',siphonsoin:'siphon',orbesfeu:'orbes',orbescritiques:'orbes',orbesfeutoujours:'orbes',doubleattaquetourbillon:'doubleattaque',grandecellule:'cellule',condensateur:'cellule',valvesecours:'cellule',clemolettetout:'clemolette',clemolettereparer:'clemolette',ganteletsbleu:'gantelets',ganteletssur:'gantelets',ganteletsdeux:'gantelets',stimulantsoi:'stimulant',stimulantonde:'stimulant',stimulantplasma:'stimulant',gardientotal:'gardien',gardiendeux:'gardien',frappefurieusemortelle:'frappefurieuse',orbesinratables:'orbes',ignition:'orbes',lameventelem:'lamevent',lameventcibles:'lamevent',lameventdouble:'lamevent',boutoirtous:'boutoir',boutoirimpact:'boutoir',boutoirsol:'boutoir',coupbouclierplus:'coupbouclier',coupboucliernoir:'coupbouclier',lameventpoison:'lamevent',lameventprofonde:'lamevent',lameventfatale:'lamevent',impulsiontour:'impulsion',impulsionallie:'impulsion',insaisispoison:'insaisissable',insaisisadieu:'insaisissable',insaisisombre:'insaisissable',insaisisdegats:'insaisissable',coursechoix:'coursemortelle',courseombrelame:'coursemortelle',bondissementlibre:'bondissement',bondissementfrappe:'bondissement',decoupedegats:'decoupe',decoupeplus:'decoupe',lamepoisonplus:'attaqueempoisonnee',lamepoisoncontact:'attaqueempoisonnee',lamepoisonmortel:'attaqueempoisonnee',attaquepoisonplus:'attaqueempoisonnee',attaquepoisoncontact:'attaqueempoisonnee',
  provocattaque:'provocation',provocsol:'provocation',provocgarde:'provocation',soliditegarde:'solidite',mainsecourablesoin:'mainsecourable',inspirationbonus:'inspiration',inspirationreussite:'inspiration',inspirationrage:'inspiration',mainsecourablerepousse:'mainsecourable',carapacedouble:'carapace',carapacegarde:'carapace',soliditenoir:'solidite',eruptiondegats:'eruption',eruptiondouble:'eruption',murdegats:'murelem',murzone:'murelem',orbestatiquelance:'orbestatique',orbestatiquerampant:'orbestatique',visionaugmentee:'visionnoir',predateurombres:'visionnoir',
  soinetat:'invulnerable',soinetatdouble:'invulnerable',corpselem:'invulnerable',ignoredegats:'invulnerable',attaqueetatauto:'attaqueetat',attaqueetatpa:'attaqueetat',ragecritique:'rage',ragetue:'rage',ragedepart:'rage',
@@ -3667,7 +3690,7 @@ function bonusEquipement(a,items){const out=bonusVide();
 // Tout ce qui s'ajoute à la fiche : les nœuds appris, et l'équipement porté.
 /* Ce qu'une classe donne à ses aventuriers en compétences, dès le niveau 1 : un point dans chacune de
    ces trois, en plus de la fiche, comme son bonus de PV. */
-const COMPETENCES_CLASSE={Gardien:['Robustesse','Savoir','Force'],Mystique:['Mysticisme','Savoir','Ruse'],Ombrelame:['Agilité','Ruse','Perception'],Destructeur:['Force','Robustesse','Technique'],'Mécaniste':['Savoir','Perception','Technique']};
+const COMPETENCES_CLASSE={Gardien:['Robustesse','Savoir','Force'],Mystique:['Mysticisme','Savoir','Ruse'],Ombrelame:['Agilité','Ruse','Perception'],Destructeur:['Force','Robustesse','Technique'],'Mécaniste':['Savoir','Perception','Technique'],Magicien:['Mysticisme','Savoir','Perception']};
 function competencesDeClasse(role){const k=cleClasse(role),e=k?Object.entries(COMPETENCES_CLASSE).find(([n])=>cleClasse(n)===k):null;
  return COMPETENCES.map(n=>e&&e[1].includes(n)?1:0)}
 /* Les espèces d'aventurier et ce que chacune donne pour toujours : Vie, Endurance, Dégâts, PV, compétences, et une capacité
