@@ -506,7 +506,7 @@ function lumierePortee(a,items){return objetsLumineux(a,items).reduce((m,o)=>Mat
    révélé, déverrouillé, désamorcé, ouvert — ne voyage pas avec la carte. */
 function cleanCoffre(c){const r=cleanRect(c);if(!r)return null;const n=(v,max)=>Math.max(0,Math.min(max,Math.trunc(Number(v))||0));
  const a=Number(c.a);if(Number.isFinite(a)&&((a%180)+180)%180!==0)r.a=((a%180)+180)%180;if(c.rond===true)r.rond=true;if(c.cleId)r.cleId=texte(c.cleId,60);
- const rich={};if(c.richesses&&typeof c.richesses==='object')CLES_RICHESSES.forEach(k=>{const v=n(c.richesses[k],99999);if(v)rich[k]=v});const bourse=normaliseBourse(c.bourse,false);
+ const rich={},cr=eclatsSeuls(c.richesses);if(cr&&typeof cr==='object')CLES_RICHESSES.forEach(k=>{const v=n(cr[k],99999);if(v)rich[k]=v});const bourse=normaliseBourse(c.bourse,false);
  return {...r,id:texte(c.id,40),nom:texte(c.nom,60)||'Coffre',desc:texte(c.desc,600),...(c.cache===true?{cache:true}:{}),...(c.pierre===true?{pierre:true}:{}),...(c.groupe===true?{groupe:true}:{}),
   perception:Math.max(1,n(c.perception,9)),verrou:n(c.verrou,9),piege:n(c.piege,9),degats:n(c.degats,99),...(cleanDesDegats(c.degatsDes)?{degatsDes:cleanDesDegats(c.degatsDes)}:{}),
   etats:(Array.isArray(c.etats)?c.etats:[]).filter(e=>ETATS_JEU.includes(e)).slice(0,8),
@@ -1858,7 +1858,7 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
  replique:{cle:'replique',nom:'Réplique',type:'reac',monstre:true,aide:'Réaction : après avoir réussi une Esquive, effectue son Attaque ou Attaque spéciale (la première de la liste) contre l’adversaire qui vient de l’attaquer.',
   params:[],phrase(p){return 'Après une <b>Esquive</b> réussie, frappe celui qui l’attaquait de sa <b>première attaque</b>.'}},
  mannequin:{cle:'mannequin',nom:'Mannequin',type:'pass',monstre:true,aide:'Passif : mannequin d’entraînement — neutre ; l’attaquer ne déclenche pas de combat et ne fait gagner aucune sphère ; ses attaques ne coûtent pas de PA.',
-  params:[],phrase(p){return 'Vous êtes un mannequin d’entraînement : <b>neutre</b>, vous attaquer ne déclenche pas de combat ni ne fait gagner de <b>Brisures</b> ; vous attaquez sans dépenser de <b>PA</b>.'}},
+  params:[],phrase(p){return 'Vous êtes un mannequin d’entraînement : <b>neutre</b>, vous attaquer ne déclenche pas de combat ni ne fait gagner d’<b>Éclats</b> ; vous attaquez sans dépenser de <b>PA</b>.'}},
  seuilgardien:{cle:'seuilgardien',nom:'Seuil',type:'reac',monstre:true,aide:'Réaction, une fois par tour : un aventurier qui entre dans sa zone de contact subit ses Dégâts d’opportunité.',
   params:[],phrase(p){return 'Qui entre à son contact subit une <b>attaque d’opportunité</b>.'}},
  statue:{cle:'statue',nom:'Statue',type:'pass',monstre:true,aide:'Passif : caché, il ne s’éveille que si un aventurier passe en vue d’elle avec une lumière, ou en courant (plus de 9 m d’un seul déplacement).',
@@ -3848,7 +3848,7 @@ function normaliseIngredients(l){const vus=new Map();(Array.isArray(l)?l:[]).for
  const n=Math.max(1,Math.min(99,Math.trunc(Number(x.n))||1));vus.set(x.id.slice(0,100),(vus.get(x.id.slice(0,100))||0)+n)});
  return [...vus].slice(0,12).map(([id,n])=>({id,n}))}
 function normaliseGemmesRecette(g){const out={};if(!g||typeof g!=='object'||Array.isArray(g))return out;
- Object.entries(g).forEach(([k,v])=>{const n=Math.max(0,Math.min(99,Math.trunc(Number(v))||0));if(n&&/^(brisure|eclat|brome)-(citrine|emeraude|saphir|rubis|diamant)$/.test(k))out[k]=n});return out}
+ Object.entries(eclatsSeuls(g)).forEach(([k,v])=>{const n=Math.max(0,Math.min(99,Math.trunc(Number(v))||0));if(n&&/^(brisure|eclat|brome)-(citrine|emeraude|saphir|rubis|diamant)$/.test(k))out[k]=n});return out}
 function normaliseHerbo(h){if(!h||typeof h!=='object')return null;
  return {rang:Math.max(1,Math.min(3,Math.trunc(Number(h.rang))||1)),labo:Math.max(1,Math.min(3,Math.trunc(Number(h.labo))||1)),
   apprentissage:Math.max(0,Math.min(999999,Math.trunc(Number(h.apprentissage))||0)),...(h.grimoire===true?{grimoire:true}:{}),
@@ -3880,7 +3880,8 @@ function normalisePnj(p){return {id:p&&p.id||idDomaine(),nom:String(p&&p.nom||'I
 // Les matériaux de départ ; le MJ en crée d'autres et les renomme dans l'Armurerie (catalog.ressources).
 const MATERIAUX=['Acier','Argent','Bois','Bronze','Corde','Cuir','Diamant','Fer','Or','Pierre','Verre'];
 const cleRessource=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
-const TAILLES_GEMMES=[['brisure','Brisures','Brisure'],['eclat','Éclats','Éclat'],['brome','Brômes','Brôme']];
+// v1.561 : il ne reste que les Éclats ; les Brisures et les Brômes d'avant s'y fondent (eclatsSeuls).
+const TAILLES_GEMMES=[['eclat','Éclats','Éclat']];
 // Les variétés, de la moins chère à la plus chère.
 const VARIETES_GEMMES=[['citrine','Citrine'],['emeraude','Émeraude'],['saphir','Saphir'],['rubis','Rubis'],['diamant','Diamant']];
 /* Ce que vaut une gemme allumée, en or, par taille et par variété. Une gemme éteinte n'a pas
@@ -3908,19 +3909,25 @@ const CLES_GEMMES=TAILLES_GEMMES.flatMap(([t])=>VARIETES_GEMMES.flatMap(([v])=>[
 const CLES_RICHESSES=['or',...CLES_GEMMES];
 const CLES_RESSOURCES_DOMAINE=[...MATERIAUX.filter(m=>m!=='Or').map(cleRessource),...CLES_GEMMES];
 const lisCompte=v=>Math.max(0,Math.min(999999,Math.trunc(Number(String(v??'').replace(/[\s\u202f\u00a0]/g,'')))||0));
-function normaliseCompte(c,cles){const o={};if(c&&typeof c==='object'&&!Array.isArray(c))cles.forEach(k=>{const n=lisCompte(c[k]);if(n)o[k]=n});return o}
+/* v1.561 : une Brisure d'avant vaut 1 Éclat, un Brôme 5 (l'ancien taux de fusion) ; rendu tel quel s'il n'y en a pas. */
+const EN_ECLATS={brisure:1,brome:5};
+function eclatsSeuls(c){if(!c||typeof c!=='object'||Array.isArray(c))return c;let o=null;
+ Object.keys(c).forEach(k=>{const m=/^(brisure|brome)-([a-z]+)(-eteinte)?$/.exec(k);if(!m)return;o=o||{...c};const e='eclat-'+m[2]+(m[3]||'');
+  o[e]=Math.min(999999,lisCompte(o[e])+lisCompte(c[k])*EN_ECLATS[m[1]]);delete o[k]});return o||c}
+function normaliseCompte(c,cles){c=eclatsSeuls(c);const o={};if(c&&typeof c==='object'&&!Array.isArray(c))cles.forEach(k=>{const n=lisCompte(c[k]);if(n)o[k]=n});return o}
 /* La bourse d'un adversaire ou d'un coffre : de l'or et des gemmes tirés aux dés. Chaque ligne dit quoi
    (« or » ou une gemme), combien de dés et de combien de faces — 2d6, 1d4, 30d1 pour trente tout rond —
    et, pour un adversaire, la chance en pour cent qu'elle tombe. On tire quand l'adversaire quitte la carte,
    ou quand le coffre s'ouvre. Sans chance écrite, la ligne tombe toujours. */
 function normaliseBourse(b,avecChance=true){const ent=(v,min,max)=>Math.max(min,Math.min(max,Math.trunc(Number(v))||0));
- return (Array.isArray(b)?b:[]).slice(0,20).map(l=>{const k=l&&typeof l.k==='string'?l.k:'';if(!CLES_RICHESSES.includes(k))return null;
-  const n=ent(l.n,0,9999);if(!n)return null;const o={k,n,f:ent(l.f,1,1000)};
+ return (Array.isArray(b)?b:[]).slice(0,20).map(l=>{const k0=l&&typeof l.k==='string'?l.k:'',m=/^(brisure|brome)-(.+)$/.exec(k0),k=m?'eclat-'+m[2]:k0;if(!CLES_RICHESSES.includes(k))return null;
+  // v1.561 : une ligne de Brômes tire cinq fois plus de dés, en Éclats.
+  const n=Math.min(9999,ent(l.n,0,9999)*(m?EN_ECLATS[m[1]]:1));if(!n)return null;const o={k,n,f:ent(l.f,1,1000)};
   if(avecChance&&l.p!==undefined&&l.p!==null&&l.p!=='')o.p=ent(l.p,0,100);return o}).filter(Boolean)}
 function tireBourse(b,tirage=Math.random){const out={};
  normaliseBourse(b).forEach(l=>{if(l.p!==undefined&&tirage()*100>=l.p)return;
   let s=0;for(let i=0;i<l.n;i++)s+=1+Math.min(l.f-1,Math.floor(tirage()*l.f));out[l.k]=(out[l.k]||0)+s});return out}
-// Des richesses en mots, pour le journal : « 12 or », « 1 éclat de rubis », « 3 brisures de citrine ».
+// Des richesses en mots, pour le journal : « 12 or », « 1 éclat de rubis », « 3 éclats de citrine ».
 function phraseRichesses(r){const out=[],or=Math.trunc(Number(r&&r.or))||0;if(or>0)out.push(or+' or');
  CLES_GEMMES.forEach(k=>{const v=Math.trunc(Number(r&&r[k]))||0;if(v<=0)return;const [t,va]=k.split('-'),tl=TAILLES_GEMMES.find(([x])=>x===t)||[];
   const vn=((VARIETES_GEMMES.find(([x])=>x===va)||[])[1]||'').toLowerCase();
@@ -4054,7 +4061,7 @@ function normaliseDepots(l){return (Array.isArray(l)?l:[]).filter(e=>e&&typeof e
    elle, ne change jamais — et ses gemmes. Une clé bien formée passe, sauf l'or (le trésor) et une
    gemme hors des comptes. */
 const CLE_MATERIAU=/^[a-z0-9][a-z0-9-]{0,39}$/;
-function normaliseReserve(c){const o={};if(!c||typeof c!=='object'||Array.isArray(c))return o;
+function normaliseReserve(c){const o={};if(!c||typeof c!=='object'||Array.isArray(c))return o;c=eclatsSeuls(c);
  Object.keys(c).slice(0,300).forEach(k=>{if(k==='or'||!CLE_MATERIAU.test(k))return;
   if(TAILLES_GEMMES.some(([t])=>k.startsWith(t+'-'))&&!CLES_GEMMES.includes(k))return;const n=lisCompte(c[k]);if(n)o[k]=n});return o}
 // Le coût pour atteindre une étape : les fondations, la construction, le bâti.

@@ -1154,7 +1154,7 @@ const ONGLETS_VITRINE={magasin:[['acheter','Acheter'],['vendre','Vendre']],
  tannerie:[['acheter','Acheter'],['fabriquer','Fabriquer'],['vendre','Vendre'],['convertir','Convertir']],
  herboristerie:[['acheter','Acheter'],['apprendre','Apprendre une recette'],['fabriquer','Fabriquer']],forge:[['fabriquer','Fabriquer']],
  // v1.183 : la Tour Mystique, chez l'Arcaniste.
- tour:[['achat','Achat de Sphères'],['fusion','Fusion de Sphères'],['vente','Vente de Sphères'],['conversion','Conversion de Sphères'],['connaissance','Connaissance']],
+ tour:[['achat','Achat de Sphères'],['vente','Vente de Sphères'],['conversion','Conversion de Sphères'],['connaissance','Connaissance']],
  // v1.196 : la Bibliothèque — le Bestiaire de ce que la troupe a analysé ; Parchemins et Cartes viendront.
  bibliotheque:[['bestiaire','Bestiaire'],['parchemins','Parchemins'],['cartes','Cartes']]};
 const ICI_VITRINE={magasin:'au magasin',tannerie:'à la tannerie',herboristerie:'à l’herboristerie',forge:'à la forge',tour:'à la Tour Mystique',bibliotheque:'à la Bibliothèque'};
@@ -1333,7 +1333,7 @@ function vitEtabli(corps,b,client){corps.className='vit-corps vit-a-etabli';cons
 {const rf=renderDomFiche;renderDomFiche=function(...x){const r=rf(...x);try{habilleVitrine()}catch(e){console.error(e)}return r}}
 
 /* ---------- v1.183 — La Tour Mystique ----------
-   L'Arcaniste y vend les sphères, les fusionne (les taux de l'onglet Sphères), les rachète à une part de leur prix, les convertit
+   L'Arcaniste y vend les sphères (v1.561 : plus de fusion), les rachète à une part de leur prix, les convertit
    d'une couleur à l'autre à taille égale, et vend le savoir des déclencheurs, une ligne à la fois — la troupe n'en connaît aucune au
    départ, et ce qu'elle apprend est à elle (domaine.savoirSpheres). L'or et les sphères sont ceux de l'aventurier présent. */
 const savoirSpheres=()=>Array.isArray(domaine.savoirSpheres)?domaine.savoirSpheres:[];
@@ -1352,13 +1352,10 @@ function vitTour(corps,b,client,onglet){const R=reglesGemmes(),T=R.tour,cle=b.id
    faire:()=>{ajouteOr(client,-prix);donne(client,k,1);fini(nomNum(client)+' achète 1 '+unNom(t,c).toLowerCase()+' à la Tour Mystique pour '+prix+' or.')}})}));
  if(onglet==='vente')TAILLES_GEMMES.forEach(([t])=>COULEURS_GEMMES.forEach(c=>{const k=cleGemme(t,c,false),n=q(k);if(!n)return;const prix=Math.floor(T.achat[t][c]*T.vente/100);
   items.push({id:k,nom:unNom(t,c),t,c,n,prix,ok:true,action:'Vendre',faire:()=>{donne(client,k,-1);ajouteOr(client,prix);fini(nomNum(client)+' vend 1 '+unNom(t,c).toLowerCase()+' à la Tour Mystique pour '+prix+' or.')}})}));
- if(onglet==='fusion')[['brisure','eclat',R.fusion.eclat],['eclat','brome',R.fusion.brome]].forEach(([de,vers,n])=>COULEURS_GEMMES.forEach(c=>{const k=cleGemme(de,c,false),a=q(k);if(!client||!a)return;const ok=a>=n;
-  items.push({id:k+'>'+vers,nom:n+' '+nomGemme(de,c,false).toLowerCase()+' → 1 '+unNom(vers,c).toLowerCase(),t:vers,c,n:a,prix:null,ok,raison:ok?'':'Il manque '+(n-a)+' '+nomGemme(de,c,false).toLowerCase()+'.',action:'Fusionner',
-   faire:()=>{donne(client,k,-n);donne(client,cleGemme(vers,c,false),1);fini(nomNum(client)+' fusionne '+n+' '+nomGemme(de,c,false).toLowerCase()+' en 1 '+unNom(vers,c).toLowerCase()+' à la Tour Mystique.')}})}));
  if(onglet==='conversion')TAILLES_GEMMES.forEach(([t])=>COULEURS_GEMMES.forEach(c=>{const k=cleGemme(t,c,false),a=q(k);if(!client||!a)return;const n=T.conversion,ok=a>=n;
   items.push({id:k,nom:n+' '+nomGemme(t,c,false).toLowerCase()+' → 1 d’une autre couleur',t,c,n:a,prix:null,ok,raison:ok?'':'Il manque '+(n-a)+' '+nomGemme(t,c,false).toLowerCase()+'.',
    choix:COULEURS_GEMMES.filter(x=>x!==c).map(x=>({c:x,nom:NOM_COULEUR_GEMME[x],faire:()=>{donne(client,k,-n);donne(client,cleGemme(t,x,false),1);fini(nomNum(client)+' convertit '+n+' '+nomGemme(t,c,false).toLowerCase()+' en 1 '+unNom(t,x).toLowerCase()+' à la Tour Mystique.')}}))})}));
- if(!items.length){const vide=!client?'Personne à la Tour Mystique : déplace un aventurier ici.':onglet==='vente'?client.name+' n’a pas de sphère à vendre.':onglet==='fusion'?client.name+' n’a pas de sphère à fusionner.':client.name+' n’a pas de sphère à convertir.';
+ if(!items.length){const vide=!client?'Personne à la Tour Mystique : déplace un aventurier ici.':onglet==='vente'?client.name+' n’a pas de sphère à vendre.':client.name+' n’a pas de sphère à convertir.';
   gauche.append(vitEl('p','muted vit-vide',vide));droite.remove();corps.className='vit-corps';return}
  const choisi=items.find(x=>x.id===vitrine.sel[cle])||items[0],grille=vitEl('div','vit-grille');
  items.forEach(x=>{const ca=vitEl('button','vit-case'+(x.ok?' ok':' non')+(x===choisi?' choisie':''));ca.type='button';ca.append(icone(x.t,x.c,'vit-case-logo'));
@@ -1378,7 +1375,7 @@ function vitSavoir(corps,client,R){corps.className='vit-corps';const mj=mjDom(),
  /* v1.186 : chaque ligne porte le texte que lisent les joueurs, et son seuil — abaissé d'un point une fois connu (« 5+ → 4+ »).
     Le MJ lit toutes les lignes et récrit chaque texte dans son champ ; la troupe ne lit que celles qu'elle a achetées. */
  const ligne=(d,sue)=>{const r=R.declencheurs[d.cle],l=vitEl('div','vit-savoir-ligne'+(sue?'':' inconnue')),c=['competence','etat'].includes(r.couleur)?'citrine':r.couleur;
-  const im=document.createElement('img');poseGemme(im,'brisure',c);im.alt='';im.draggable=false;if(['competence','etat'].includes(r.couleur))im.hidden=true;
+  const im=document.createElement('img');poseGemme(im,'eclat',c);im.alt='';im.draggable=false;if(['competence','etat'].includes(r.couleur))im.hidden=true;
   const tete=vitEl('div','vit-savoir-tete');tete.append(im,vitEl('span','vit-savoir-nom',sue||mj?d.nom:'?'));
   const seuilTxt=sue?r.seuil+'+ → '+seuilGemme(d.cle)+'+':r.seuil+'+';
   tete.append(vitEl('span','muted',(sue||mj?couleurDe(d.cle)+' · '+seuilTxt+' · '+(d.phase==='combat'?'en combat':'hors combat'):'')+(sue?'':(mj?' · inconnu de la troupe':'inconnu'))));l.append(tete);

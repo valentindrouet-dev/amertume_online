@@ -172,7 +172,7 @@ const seuilDesFaces=(g,c)=>{const l=COULEURS_GEMMES.includes(c)?(Array.isArray(g
 const TITRES_GEMMES=[['inf','rubis'],['abat','rubis'],['pic','rubis'],['sub','emeraude'],['donne','saphir'],['crit','citrine'],['dist','citrine'],['bloc','diamant'],['tir','citrine'],['etats','saphir'],['soin','saphir'],['objets','citrine'],['intouch','diamant']];
 const PRIX_TOUR={brisure:25,eclat:100,brome:400};
 function normaliseReglesGemmes(g){g=g&&typeof g==='object'&&!Array.isArray(g)?g:{};const out={plafond:nbEntier(g.plafond,0,99,3),
- boss:{taille:['brisure','eclat','brome'].includes(g.boss&&g.boss.taille)?g.boss.taille:'eclat',n:nbEntier(g.boss&&g.boss.n,0,20,1)},
+ boss:{taille:'eclat',n:nbEntier(g.boss&&g.boss.n,0,20,1)},
  fusion:{eclat:nbEntier(g.fusion&&g.fusion.eclat,1,99,5),brome:nbEntier(g.fusion&&g.fusion.brome,1,99,5)},declencheurs:{},titres:{},
  tour:{achat:{},vente:nbEntier(g.tour&&g.tour.vente,0,100,50),conversion:nbEntier(g.tour&&g.tour.conversion,1,99,2),savoir:nbEntier(g.tour&&g.tour.savoir,0,9999,25)}};
  DECLENCHEURS_GEMMES.forEach(d=>{const x=g.declencheurs&&g.declencheurs[d.cle]||{},couleur=COULEURS_GEMMES.includes(x.couleur)||x.couleur==='competence'||x.couleur==='etat'?x.couleur:d.couleur;
@@ -226,8 +226,8 @@ function deGemme(a,cle,opts={}){if(!a||!a.hero||(typeof spectateur==='function'&
  if(gagne&&!opts.manuel){const kc=a.id+'|'+couleur;if(gemmesCetteAction.has(kc))gagne=0;else{gemmesCetteAction.add(kc);queueMicrotask(()=>gemmesCetteAction.delete(kc))}}
  // Le plafond du combat : ce qui dépasse ne tombe pas.
  if(combat&&d.phase==='combat'){const deja=s.brisures[couleur]||0;gagne=Math.max(0,Math.min(gagne,R.plafond-deja));s.brisures[couleur]=deja+gagne}
- if(gagne>0){const cg=cleGemme('brisure',couleur,false);a.richesses={...(a.richesses||{})};a.richesses[cg]=(Math.trunc(Number(a.richesses[cg]))||0)+gagne;
-  flotteGemme(a,'brisure',couleur,gagne);if(typeof ajouteVie==='function'){ajouteVie(a,'gemmes',gagne);ajouteVie(a,'gemmes_'+couleur,gagne)}if(combat){s.gagnes[cg]=(s.gagnes[cg]||0)+gagne;
+ if(gagne>0){const cg=cleGemme('eclat',couleur,false);a.richesses={...(a.richesses||{})};a.richesses[cg]=(Math.trunc(Number(a.richesses[cg]))||0)+gagne;
+  flotteGemme(a,'eclat',couleur,gagne);if(typeof ajouteVie==='function'){ajouteVie(a,'gemmes',gagne);ajouteVie(a,'gemmes_'+couleur,gagne)}if(combat){s.gagnes[cg]=(s.gagnes[cg]||0)+gagne;
    // v1.299 : d'où vient chaque sphère du combat — son déclencheur —, que le MJ lit au survol du bilan.
    const ks=cle+'|'+cg;s.src[ks]=(s.src[ks]||0)+gagne}}
  if(typeof scheduleSave==='function')scheduleSave();return {faces,gagne,couleur}}
@@ -379,10 +379,10 @@ function renderGemmes(){const boite=$('gemmes-regles');if(!boite)return;boite.re
  const nombre=(v,lo,hi,f)=>{const i=document.createElement('input');i.type='number';i.min=lo;i.max=hi;i.value=v;i.onchange=()=>{poseReglesGemmes(g=>f(g,nbEntier(i.value,lo,hi,v)));renderGemmes()};return i};
  const icone=(taille,c)=>{const im=document.createElement('img');poseGemme(im,taille,c);im.alt='';im.className='gemmes-icone';return im};
  // 1. Le dé.
- h('Le dé de gemme','Sur le seuil de son déclencheur ou plus, une Brisure de sa couleur ; jamais plus d’une, ni plus d’une de chaque couleur par action.');
+ h('Le dé de gemme','Sur le seuil de son déclencheur ou plus, un Éclat de sa couleur ; jamais plus d’une, ni plus d’une de chaque couleur par action.');
  {const l=document.createElement('div');l.className='gemmes-reglage';
   const li=(txt,el)=>{const lab=document.createElement('label');lab.append(txt,el);l.append(lab)};
-  li('Plafond de Brisures par couleur et par combat ',nombre(R.plafond,0,99,(g,n)=>{g.plafond=n}));
+  li('Plafond d’Éclats par couleur et par combat ',nombre(R.plafond,0,99,(g,n)=>{g.plafond=n}));
   const p=document.createElement('span');p.className='muted';p.textContent='Hors combat : chaque déclencheur joue une fois par zone de la carte.';l.append(p);boite.append(l)}
  // 2. Les déclencheurs.
  h('Les déclencheurs','Ce qui fait lancer le dé, et de quelle couleur. L’appli lance elle-même ceux qu’elle voit ; les autres, le MJ les lance depuis la fiche de l’aventurier (🎲 Dé de gemme).');
@@ -401,42 +401,41 @@ function renderGemmes(){const boite=$('gemmes-regles');if(!boite)return;boite.re
   liste.forEach(d=>{const r=R.declencheurs[d.cle];
    if(r.couleur!==avant){avant=r.couleur;const sep=document.createElement('tr');sep.className='gemmes-separateur';const td=document.createElement('td');td.colSpan=6;
     const tot=liste.filter(x=>R.declencheurs[x.cle].couleur===r.couleur).reduce((n,x)=>n+fois(x.cle),0);
-    const nom=document.createElement('span');nom.className='gemmes-sep-nom';if(!['competence','etat'].includes(r.couleur))nom.append(icone('brisure',r.couleur));nom.append(nomCouleur(r.couleur));
+    const nom=document.createElement('span');nom.className='gemmes-sep-nom';if(!['competence','etat'].includes(r.couleur))nom.append(icone('eclat',r.couleur));nom.append(nomCouleur(r.couleur));
     const n=document.createElement('b');n.className='gemmes-sep-fois';n.textContent=String(tot);td.append(nom,n);sep.append(td);t.append(sep)}
    const row=document.createElement('tr');if(!r.actif)row.classList.add('inactif');
    const c1=document.createElement('td');const cb=document.createElement('input');cb.type='checkbox';cb.checked=r.actif;cb.onchange=()=>{poseReglesGemmes(g=>{g.declencheurs[d.cle].actif=cb.checked});renderGemmes()};c1.append(cb);
    const c2=document.createElement('td');c2.className='gemmes-nom';c2.textContent=d.nom;if(d.neuf){const nv=document.createElement('span');nv.className='gemmes-neuf';nv.textContent='new';c2.append(' ',nv)}
    const c3=document.createElement('td');c3.className='gemmes-couleur';const s=document.createElement('select');COULEURS_GEMMES.forEach(c=>s.add(new Option(NOM_COULEUR_GEMME[c],c)));if(d.couleur==='competence'||d.cle==='test-competence')s.add(new Option('Compétence testée','competence'));if(d.couleur==='etat')s.add(new Option('Couleur de l’état','etat'));
-   s.value=r.couleur;const im=icone('brisure',['competence','etat'].includes(r.couleur)?'citrine':r.couleur);if(['competence','etat'].includes(r.couleur))im.hidden=true;s.onchange=()=>{poseReglesGemmes(g=>{g.declencheurs[d.cle].couleur=s.value});renderGemmes()};c3.append(im,s);
+   s.value=r.couleur;const im=icone('eclat',['competence','etat'].includes(r.couleur)?'citrine':r.couleur);if(['competence','etat'].includes(r.couleur))im.hidden=true;s.onchange=()=>{poseReglesGemmes(g=>{g.declencheurs[d.cle].couleur=s.value});renderGemmes()};c3.append(im,s);
    const c6=document.createElement('td');const ss=document.createElement('select');ss.className='gemmes-seuil';[1,2,3,4,5,6].forEach(n=>ss.add(new Option(n+'+',String(n))));ss.value=String(r.seuil);ss.classList.add('seuil-'+r.seuil);ss.onchange=()=>{poseReglesGemmes(g=>{g.declencheurs[d.cle].seuil=Number(ss.value)});renderGemmes()};c6.append(ss);
    const c5=document.createElement('td');c5.className='muted gemmes-note';c5.textContent=d.auto?('Automatique'+(d.note?' — '+d.note:'')):'À la main (🎲 sur la fiche)';
    const c7=document.createElement('td');c7.className='gemmes-fois';const nf=fois(d.cle);c7.textContent=String(nf);if(!nf)c7.classList.add('zero');
    row.append(c1,c2,c3,c6,c5,c7);t.append(row)});boite.append(t)});
  // v1.183 — 2 bis. Les titres de fin de combat : chacun vaut une Brisure, de la couleur réglée ici.
- h('Les titres de fin de combat','Coché, un titre des Stats de Combat vaut une Brisure de sa couleur à l’aventurier qui le remporte ; il se dispute entre aventuriers seulement.');
- {const t=document.createElement('table');t.className='gemmes-table gemmes-titres';const tr=document.createElement('tr');['Brisure','Titre','Couleur'].forEach(x=>{const th=document.createElement('th');th.textContent=x;tr.append(th)});t.append(tr);
+ h('Les titres de fin de combat','Coché, un titre des Stats de Combat vaut un Éclat de sa couleur à l’aventurier qui le remporte ; il se dispute entre aventuriers seulement.');
+ {const t=document.createElement('table');t.className='gemmes-table gemmes-titres';const tr=document.createElement('tr');['Éclat','Titre','Couleur'].forEach(x=>{const th=document.createElement('th');th.textContent=x;tr.append(th)});t.append(tr);
   const D=typeof DISTINCTIONS!=='undefined'?DISTINCTIONS:[];
   // v1.189 : ceux qui donnent une Brisure d'abord, en doré.
   TITRES_GEMMES.map((x,i)=>[x,i]).sort(([[a],i],[[b],j])=>(R.titres[b].actif-R.titres[a].actif)||i-j).map(([x])=>x).forEach(([k])=>{const r=R.titres[k],d=D.find(x=>x[0]===k)||[k,'',k,''],row=document.createElement('tr');if(!r.actif)row.classList.add('inactif');else row.classList.add('dore');
    const c1=document.createElement('td');const cb=document.createElement('input');cb.type='checkbox';cb.checked=r.actif;cb.onchange=()=>{poseReglesGemmes(g=>{g.titres[k].actif=cb.checked});renderGemmes()};c1.append(cb);
    const c2=document.createElement('td');c2.className='gemmes-nom';c2.textContent=d[2]+' — '+d[3];
    const c3=document.createElement('td');c3.className='gemmes-couleur';const s=document.createElement('select');COULEURS_GEMMES.forEach(c=>s.add(new Option(NOM_COULEUR_GEMME[c],c)));s.value=r.couleur;
-   const im=icone('brisure',r.couleur);s.onchange=()=>{poseReglesGemmes(g=>{g.titres[k].couleur=s.value});renderGemmes()};c3.append(im,s);row.append(c1,c2,c3);t.append(row)});boite.append(t)}
- // 3. Les récompenses et la fusion.
- h('Récompenses et fusion');
+   const im=icone('eclat',r.couleur);s.onchange=()=>{poseReglesGemmes(g=>{g.titres[k].couleur=s.value});renderGemmes()};c3.append(im,s);row.append(c1,c2,c3);t.append(row)});boite.append(t)}
+ // 3. Les récompenses (v1.561 : plus de fusion, il ne reste que les Éclats).
+ h('Récompenses');
  {const l=document.createElement('div');l.className='gemmes-reglage';
   const lab=document.createElement('label');lab.append('Boss vaincu : chaque aventurier reçoit ');lab.append(nombre(R.boss.n,0,20,(g,n)=>{g.boss.n=n}));const s=document.createElement('select');TAILLES_GEMMES.forEach(([k,n])=>s.add(new Option(n,k)));s.value=R.boss.taille;s.onchange=()=>{poseReglesGemmes(g=>{g.boss.taille=s.value});renderGemmes()};lab.append(' ',s,' de la couleur qu’il a le plus déclenchée.');l.append(lab);
-  const f1=document.createElement('label');f1.append('Fusion : ',nombre(R.fusion.eclat,1,99,(g,n)=>{g.fusion.eclat=n}),' Brisures → 1 Éclat ; ',nombre(R.fusion.brome,1,99,(g,n)=>{g.fusion.brome=n}),' Éclats → 1 Brôme');l.append(f1);
-  const p=document.createElement('span');p.className='muted';p.textContent='La fusion se fait à la Tour Mystique, chez l’Arcaniste.';l.append(p);boite.append(l)}
+  boite.append(l)}
  // v1.183 — 3 bis. La Tour Mystique : les prix de l'Arcaniste.
- h('La Tour Mystique','Le bâtiment du domaine où vit l’Arcaniste : il vend les sphères, les rachète, les fusionne, les convertit, et vend le savoir des déclencheurs, une ligne à la fois.');
+ h('La Tour Mystique','Le bâtiment du domaine où vit l’Arcaniste : il vend les sphères, les rachète, les convertit, et vend le savoir des déclencheurs, une ligne à la fois.');
  {const t=document.createElement('table');t.className='gemmes-table gemmes-tour-achat';const cap=document.createElement('caption');cap.textContent='Prix d’achat, en or';t.append(cap);
   const tr=document.createElement('tr');['',...COULEURS_GEMMES.map(c=>NOM_COULEUR_GEMME[c])].forEach(x=>{const th=document.createElement('th');th.textContent=x;tr.append(th)});t.append(tr);
   TAILLES_GEMMES.forEach(([ta,,un])=>{const row=document.createElement('tr');const c0=document.createElement('td');c0.className='gemmes-nom';c0.textContent=un;row.append(c0);
    COULEURS_GEMMES.forEach(c=>{const td=document.createElement('td');td.append(icone(ta,c),nombre(R.tour.achat[ta][c],0,99999,(g,n)=>{g.tour.achat[ta][c]=n}));row.append(td)});t.append(row)});boite.append(t);
   const l=document.createElement('div');l.className='gemmes-reglage';const li=(txt,el,fin)=>{const lab=document.createElement('label');lab.append(txt,el,fin||'');l.append(lab)};
   li('Rachat à ',nombre(R.tour.vente,0,100,(g,n)=>{g.tour.vente=n}),' % du prix d’achat');
-  li('Conversion : ',nombre(R.tour.conversion,1,99,(g,n)=>{g.tour.conversion=n}),' sphères d’une couleur → 1 d’une autre, de même taille');
+  li('Conversion : ',nombre(R.tour.conversion,1,99,(g,n)=>{g.tour.conversion=n}),' Éclats d’une couleur → 1 d’une autre');
   li('Une ligne de savoir : ',nombre(R.tour.savoir,0,9999,(g,n)=>{g.tour.savoir=n}),' or');
   const sv=typeof domaine!=='undefined'&&Array.isArray(domaine.savoirSpheres)?domaine.savoirSpheres.length:0;
   const p=document.createElement('span');p.className='muted';p.textContent='La troupe connaît '+sv+' ligne(s) de savoir sur '+DECLENCHEURS_GEMMES.length+'.';l.append(p);
@@ -604,7 +603,7 @@ function titresDuCombat(){const R=reglesGemmes(),b=typeof bilanDuCombat==='funct
  // v1.189 : entre aventuriers seulement.
  TITRES_GEMMES.forEach(([k])=>{const t=R.titres[k];if(!t||!t.actif)return;const min=k==='intouch',l=b.liste.filter(x=>x.camp==='troupe'&&actors.some(o=>o&&o.id===x.id&&o.hero));
   const top=[...l].sort((x,y)=>min?x.sub-y.sub:y[k]-x[k])[0];if(!top||(!min&&!(top[k]>0)))return;const a=actors.find(o=>o&&o.id===top.id&&o.hero);if(!a)return;
-  const cg=cleGemme('brisure',t.couleur,false);a.richesses={...(a.richesses||{})};a.richesses[cg]=(Math.trunc(Number(a.richesses[cg]))||0)+1;flotteGemme(a,'brisure',t.couleur,1);
+  const cg=cleGemme('eclat',t.couleur,false);a.richesses={...(a.richesses||{})};a.richesses[cg]=(Math.trunc(Number(a.richesses[cg]))||0)+1;flotteGemme(a,'eclat',t.couleur,1);
   if(typeof ajouteVie==='function'){ajouteVie(a,'gemmes',1);ajouteVie(a,'gemmes_'+t.couleur,1);ajouteVie(a,'titres',1)}
   const s=suiviGemmes(a);s.gagnes[cg]=(s.gagnes[cg]||0)+1;s.src['titre-'+k+'|'+cg]=(s.src['titre-'+k+'|'+cg]||0)+1;out[k]={id:a.id,couleur:t.couleur}});
  return out}

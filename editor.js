@@ -296,7 +296,7 @@ const POTIONS_HERBORISTERIE=[
  ['Œil de lanterne','Potion','commun',[['Fiole',1],['Eau',1],['Champignon lanterne',2]],'vision',{portee:18},'conso','Voit dans l’obscurité jusqu’au prochain Repos Long',12,15,1,1,49],
  ['Potion d’invisibilité','Potion','rare',[['Fiole',1],['Eau',1],['Lotus noir',1],['Gui d’argent',1]],'etat',{etat:'Invisible'},'conso','Le buveur devient Invisible',105,150,2,2,40],
  ['Souffle d’Hephos','Potion','rare',[['Fiole',1],['Eau',1],['Fleur d’Hephos',2]],'mouvement',{n:1},'conso','+1 PM jusqu’à la fin du combat',115,150,2,2,38],
- ['Élixir de Radiance','Élixir','mystique',[['Fiole',1],['Eau',1],['Soleil-de-nuit',1],['Racine-cristal tellurique',1],['Brisure de citrine',1]],'soin',{quantite:3,forme:'des',radiant:'oui'},'conso','Soigne 3d6 PV radiants',347,400,3,3,34],
+ ['Élixir de Radiance','Élixir','mystique',[['Fiole',1],['Eau',1],['Soleil-de-nuit',1],['Racine-cristal tellurique',1],['Éclat de citrine',1]],'soin',{quantite:3,forme:'des',radiant:'oui'},'conso','Soigne 3d6 PV radiants',347,400,3,3,34],
  ['Eau d’âme','Élixir','mystique',[['Fiole',1],['Eau',1],['Champignon d’âme',1],['Larme de dryade',1],['Argent',1]],'resurrection',{},'horsconso','Relève un aventurier tombé, hors combat',417,400,3,3,67],
  ['Élixir du flux','Élixir','mystique',[['Fiole',1],['Eau',1],['Sève du flux',1],['Essence arcanique',1],['Racine-cristal tellurique',1]],'fluxdes',{},'conso','Insensible à une couleur de dés jusqu’à la fin du combat',457,400,3,3,33],
  ['Onguent cicatrisant','Onguent','commun',[['Huile de base',1],['Herbe-à-plaie',1],['Mousse de pierre',1]],'soin',{quantite:1,forme:'des'},'horsconso','Hors combat : soigne 1d6 PV',8,15,1,1,3],
@@ -330,7 +330,7 @@ const POTIONS_HERBORISTERIE=[
 const BASES_HERBORISTERIE=[['Fiole','herbe','commun',3,true,49],['Eau','herbe','commun',1,true,39],['Huile de base','herbe','commun',3,true,19],['Graisse','herbe','commun',2,true,5],
  ['Cire','herbe','commun',3,true,10],['Mèche','herbe','commun',2,true,66],['Charbon de bois','herbe','commun',1,true,23],['Soufre','herbe','commun',6,true,4],
  ['Essence arcanique','herbe','rare',30,false,34],['Glande à venin','restes','inhabituel',8,false,0],['Os','restes','commun',2,false,0]];
-const GEMMES_HERBORISTERIE={'brisure de citrine':'brisure-citrine','eclat de rubis':'eclat-rubis'};
+const GEMMES_HERBORISTERIE={'brisure de citrine':'eclat-citrine','eclat de citrine':'eclat-citrine','eclat de rubis':'eclat-rubis'};
 /* v1.014 — Les recettes du roncier : six pièces de plus, chacune dans sa catégorie. « q » : combien la recette en donne ;
    « tannerie » : apprise à l'herboristerie, fabriquée à la Tannerie. Une pièce du même nom déjà à l'armurerie (le Fongicide
    amer, les Gants de ronceur) reçoit sa recette sans rien perdre du reste. */
@@ -913,9 +913,9 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
   // v1.128 : un bonus du sphérier — sa place, ses liens, son départ.
   // v1.142 : son prix en gemmes — une taille, une quantité ; la variété vient de sa caractéristique.
   if(t.spherier!==true){delete t.spherier;delete t.sphere;delete t.liensSphere;delete t.departSphere;delete t.prixGemmes}
-  else{{const g=t.prixGemmes&&typeof t.prixGemmes==='object'?t.prixGemmes:{};t.prixGemmes={taille:['brisure','eclat','brome'].includes(g.taille)?g.taille:'brisure',n:Math.max(1,Math.min(99,Math.trunc(Number(g.n))||1))};
+  else{{const g=t.prixGemmes&&typeof t.prixGemmes==='object'?t.prixGemmes:{};t.prixGemmes={n:prixEnEclats(g)};
    // v1.155 : les gemmes en plus d'un bonus de PA ou de PM, chacune sa couleur.
-   const plus=(Array.isArray(g.plus)?g.plus:[]).filter(x=>x&&typeof x==='object').slice(0,4).map(x=>({taille:['brisure','eclat','brome'].includes(x.taille)?x.taille:'brisure',variete:['citrine','emeraude','saphir','rubis','diamant'].includes(x.variete)?x.variete:'citrine',n:Math.max(1,Math.min(99,Math.trunc(Number(x.n))||1))}));
+   const plus=(Array.isArray(g.plus)?g.plus:[]).filter(x=>x&&typeof x==='object').slice(0,4).map(x=>({variete:['citrine','emeraude','saphir','rubis','diamant'].includes(x.variete)?x.variete:'citrine',n:prixEnEclats(x)}));
    if(plus.length)t.prixGemmes.plus=plus}
    // v1.152 : un bonus du sphérier n'a plus de paliers.
    delete t.paliersActifs;delete t.paliers;
@@ -1394,7 +1394,7 @@ function ouvrirStatsCombat(brut){const b=lisBilan(brut);if(!b)return;const corps
   prix.forEach(p=>{const c=el('div','stats-prix '+p.top.camp+(p.dore?' dore':'')),t=el('div','stats-prix-texte');
    t.append(el('strong','',p.titre),el('span','stats-prix-val',p.val+' '+p.unite));
    // v1.183 : la Brisure que le titre a value, à côté.
-   const tg=b.titres&&b.titres[p.k];if(tg&&typeof iconeDeGemme==='function'){const g=el('span','stats-titre-gemme');g.append(iconeDeGemme('brisure',tg.couleur,false));g.title='1 '+nomGemme('brisure',tg.couleur,false).replace(/^\S+/,'Brisure');t.append(g)}
+   const tg=b.titres&&b.titres[p.k];if(tg&&typeof iconeDeGemme==='function'){const g=el('span','stats-titre-gemme');g.append(iconeDeGemme('eclat',tg.couleur,false));g.title='1 '+nomGemme('eclat',tg.couleur,false).replace(/^\S+/,'Éclat');t.append(g)}
    const jeton=portraitStats(p.top);jeton.classList.add('stats-jeton');jeton.setAttribute('aria-label',p.top.nom);
    surveille(jeton,()=>{const d=el('div','talent-detail large'),n=el('p','talent-bulle-nom');n.append(el('b','',p.top.nom));d.append(n);ouvrirBulle(jeton,d,'bulle-talent')});
    c.dataset.k=p.k;c.append(jeton,t);rang.get(p.dore).append(c)});corps.append(g)}
@@ -1841,7 +1841,7 @@ function grilleGemmes(compte,poser,qui){const tailles=TAILLES_GEMMES,varietes=VA
  varietes.forEach(([v,nv])=>{const r=corps.insertRow();r.className='g-'+v;
   // En tête de ligne, la variété : sa plus grande gemme, et son nom.
   const th=document.createElement('th');th.scope='row';
-  const nom=document.createElement('span');nom.textContent=nv;th.append(iconeDeGemme('brome',v,false),nom);r.append(th);
+  const nom=document.createElement('span');nom.textContent=nv;th.append(iconeDeGemme('eclat',v,false),nom);r.append(th);
   tailles.forEach(([ta])=>{const td=r.insertCell();
    // Les éteintes ne se montrent que si elles sont de retour.
    [false,...(GEMMES_ETEINTES?[true]:[])].forEach(eteinte=>{const k=cleGemme(ta,v,eteinte),n=compte[k]||0,nom=nomGemme(ta,v,eteinte);
@@ -4718,8 +4718,8 @@ function openTalent(i=null,apres=null,defauts=null){if(view!=='mj')return;talent
   +sel('Compétence','b_comp',pb.comp,optBonus('comp'))
   +sel('État','b_etat',pb.etat,optBonus('etat'))
   +field('Coût (Marques)','b_cout',coutPalier(t,1),'number','min="0" max="999999" step="1"')
-  // v1.142 : un bonus du sphérier coûte des gemmes — tant de Brisures, d'Éclats ou de Brômes, de la variété de sa caractéristique.
-  +(t.spherier===true?field('Prix (gemmes)','b_gemme_n',(t.prixGemmes&&t.prixGemmes.n)||1,'number','min="1" max="99" step="1"')+sel('Taille des gemmes','b_gemme_taille',(t.prixGemmes&&t.prixGemmes.taille)||'brisure',TAILLES_GEMMES.map(([k,n])=>[k,n])):'')
+  // v1.142 : un bonus du sphérier coûte des gemmes, de la variété de sa caractéristique ; v1.561 : en Éclats, jusqu'à 999.
+  +(t.spherier===true?field('Prix (Éclats)','b_gemme_n',(t.prixGemmes&&t.prixGemmes.n)||1,'number','min="1" max="999" step="1"'):'')
   +'<label class="field-check"><input type="checkbox" name="b_paliers" '+(t.paliersActifs===true&&t.effet==='bonus'?'checked':'')+'>Paliers</label>'
   +'<div id="b-paliers" class="b-paliers-grille"'+(t.paliersActifs===true&&t.effet==='bonus'?'':' hidden')+'>'+[2,3].map(n=>{const q=t.paliers&&t.paliers[n]&&t.paliers[n].params;
    // Deux paliers au plus : les champs du troisième restent au formulaire, cachés, ce qu'ils gardent ne se perd pas.
@@ -4876,7 +4876,7 @@ $('talent-form').onsubmit=e=>{e.preventDefault();if(view!=='mj')return;
   const pal=!!(f.b_paliers&&f.b_paliers.checked);t.couts=[num(f.b_cout.value,0,999999),...[2,3].map(n=>pal&&f['b_cout_'+n]?num(f['b_cout_'+n].value,0,999999):0)];t.paliers={};
   if(pal){t.paliersActifs=true;[2,3].forEach(n=>{const v=f['b_valeur_'+n]&&f['b_valeur_'+n].value.trim();if(v)t.paliers[n]={effects:'',params:paramsTalent({effet:'bonus',params:{...t.params,valeur:v}})}})}
   else delete t.paliersActifs;delete t.elementaire;delete t.volets;
-  if(t.spherier===true){t.couts=[0,0,0];t.prixGemmes={taille:f.b_gemme_taille?f.b_gemme_taille.value:'brisure',n:f.b_gemme_n?num(f.b_gemme_n.value,1,99):1,...(t.prixGemmes&&Array.isArray(t.prixGemmes.plus)?{plus:t.prixGemmes.plus}:{})}}}
+  if(t.spherier===true){t.couts=[0,0,0];t.prixGemmes={n:f.b_gemme_n?num(f.b_gemme_n.value,1,999):1,...(t.prixGemmes&&Array.isArray(t.prixGemmes.plus)?{plus:t.prixGemmes.plus}:{})}}}
  // Seul un bonus se pose sur un chemin : redevenu talent, il le quitte.
  if(!(t.effet==='bonus'||t.type==='ame'))delete t.chemin;
  // Le coût : gardé s'il diffère de celui par défaut, en PA pour une Action, en PM pour un Mouvement.
@@ -8360,7 +8360,7 @@ function grilleSpheresFiche(compte){const t=document.createElement('table');t.cl
  TAILLES_GEMMES.forEach(([,nt])=>{const th=document.createElement('th');th.scope='col';th.textContent=nt;tete.append(th)});
  const corps=t.createTBody();
  VARIETES_GEMMES.forEach(([v,nv])=>{const r=corps.insertRow();r.className='g-'+v;const th=document.createElement('th');th.scope='row';
-  const nom=document.createElement('span');nom.textContent=nv;th.append(iconeDeGemme('brome',v,false),nom);r.append(th);
+  const nom=document.createElement('span');nom.textContent=nv;th.append(iconeDeGemme('eclat',v,false),nom);r.append(th);
   TAILLES_GEMMES.forEach(([ta])=>{const td=r.insertCell(),k=cleGemme(ta,v,false),i=document.createElement('input');
    i.type='number';i.min='0';i.max='999999';i.value=String(Math.max(0,Math.trunc(Number(compte[k]))||0));i.dataset.gemme=k;
    const nomG=nomGemme(ta,v,false);i.title=nomG;i.setAttribute('aria-label',nomG);
@@ -8666,8 +8666,9 @@ const nomLogo=l=>{if(NOMS_LOGOS[l])return NOMS_LOGOS[l];
  if(String(l||'').includes('{logo}'))return nomLogo(String(l).replace('{logo}','x')).replace(/ x$/,'')+' de l’élément';
  // Une gemme se nomme comme dans sa grille : « Éclat de rubis ».
  const g=/^ressource_([a-z]+)_([a-z]+)$/.exec(String(l||''));
- if(g&&typeof TAILLES_GEMMES!=='undefined'){const t=TAILLES_GEMMES.find(([k])=>(FICHIERS_TAILLES[k]||k)===g[1]),v=VARIETES_GEMMES.find(([k])=>k===g[2]);
-  if(t&&v)return t[2]+(/^[aeiouéèêh]/i.test(v[1])?' d’':' de ')+v[1].toLowerCase()}let n=String(l||'').replace(/^(weapon|spell|item|attack)_/,'').replace(/[_-]+/g,' ');
+ // v1.561 : les images des Brisures et des Brômes restent des logos, sous leur nom d'avant.
+ if(g&&typeof VARIETES_GEMMES!=='undefined'){const t=[['brisure','Brisure'],['eclat','Éclat'],['gemme','Brôme']].find(([k])=>k===g[1]),v=VARIETES_GEMMES.find(([k])=>k===g[2]);
+  if(t&&v)return t[1]+(/^[aeiouéèêh]/i.test(v[1])?' d’':' de ')+v[1].toLowerCase()}let n=String(l||'').replace(/^(weapon|spell|item|attack)_/,'').replace(/[_-]+/g,' ');
  if(n===n.toUpperCase()&&!/^DEF\b/.test(n))n=n.toLowerCase();return n?n[0].toUpperCase()+n.slice(1):''};
 // Un menu de logos en familles : un groupe par famille, « — aucun — » en tête.
 // Les icônes de planches en tête, par catégorie : ce sont les nouvelles qu'on cherche.
@@ -8954,7 +8955,7 @@ function dessineBonusItem(){const boite=$('item-bonus');if(!boite)return;boite.r
 /* v1.013 — La recette d'herboristerie d'une potion : son sous-type ; le rang d'herboriste, le niveau de labo et le prix pour
    l'apprendre — ou un grimoire ; puis ses ingrédients, chacun sur sa ligne : une pièce de l'armurerie, une ressource de la
    réserve du domaine (« r: »), une gemme de la bourse (« g: »). */
-const GEMMES_RECETTE=[['brisure-citrine','Brisure de citrine'],['eclat-rubis','Éclat de rubis'],...TAILLES_GEMMES.flatMap(([t,nt])=>VARIETES_GEMMES.map(([v,nv])=>[t+'-'+v,nt+' de '+nv.toLowerCase()]))].filter(([k],i,l)=>l.findIndex(([x])=>x===k)===i);
+const GEMMES_RECETTE=[['eclat-citrine','Éclat de citrine'],['eclat-rubis','Éclat de rubis'],...TAILLES_GEMMES.flatMap(([t,nt])=>VARIETES_GEMMES.map(([v,nv])=>[t+'-'+v,nt+' de '+nv.toLowerCase()]))].filter(([k],i,l)=>l.findIndex(([x])=>x===k)===i);
 function lignesIngredients(a){return [...normaliseIngredients(a.ingredients).map(x=>({v:x.id,n:x.n})),...normaliseRecette(a.recette).map(r=>({v:'r:'+r.cle,n:r.qte})),
  ...Object.entries(normaliseGemmesRecette(a.gemmes)).map(([k,n])=>({v:'g:'+k,n}))]}
 function sectionRecetteHerbo(a){const h=normaliseHerbo(a.herbo)||{rang:1,labo:1,apprentissage:0};
@@ -9883,7 +9884,7 @@ function teinteMetier(nom){const m=metiersJeu().find(x=>x.nom===nom);return (m&&
    s'ouvre à l'édition. Le premier bonus d'un sphérier en est le départ. */
 const choixSphereDialog=dialog('sphere-choix','Ajouter un bonus','<div id="sphere-choix-liste" class="arbre-choix-liste"></div>');
 function choisirBonusSphere(classe,pos){if(view!=='mj'||!classe||!pos)return;const boite=$('sphere-choix-liste');if(!boite)return;boite.replaceChildren();
- const pose=(params,nom)=>{const l=talentsSphere(classe),t={id:crypto.randomUUID(),name:nom,famille:classe,voie:'',type:'pass',level:1,effects:'',effet:'bonus',params,couts:[0,0,0],prixGemmes:{taille:'brisure',n:1},
+ const pose=(params,nom)=>{const l=talentsSphere(classe),t={id:crypto.randomUUID(),name:nom,famille:classe,voie:'',type:'pass',level:1,effects:'',effet:'bonus',params,couts:[0,0,0],prixGemmes:{n:1},
   spherier:true,sphere:{x:pos.x,y:pos.y},...(l.length?{}:{departSphere:true})};catalog.talents.push(t);sphereSel=t.id;choixSphereDialog.close();arbreChange();return t};
  const h=document.createElement('h3');h.className='arbre-choix-groupe';h.textContent='Bonus';
  const rang=document.createElement('div');rang.className='bonus-generiques';
@@ -9962,17 +9963,20 @@ const paramsCleGemme=k=>k.startsWith('comp:')?{carac:'comp',comp:k.slice(5)}:k.s
 function remplitGemmesBonus(boite,apres){boite.replaceChildren();GROUPES_GEMMES_BONUS().forEach(([titre,lignes])=>{const h=document.createElement('div');h.className='gemmes-bonus-groupe';h.textContent=titre;boite.append(h);
   lignes.forEach(([k,n])=>{const r=document.createElement('label');r.className='gemmes-bonus-ligne';const nom=document.createElement('span');nom.textContent=n;
    const s=document.createElement('select');VARIETES_GEMMES.forEach(([v,nv])=>s.add(new Option(nv,v)));s.value=varieteBonus(paramsCleGemme(k));
-   const im=document.createElement('img');im.alt='';im.className='gemmes-icone';const pose=()=>{poseGemme(im,'brisure',s.value)};pose();
+   const im=document.createElement('img');im.alt='';im.className='gemmes-icone';const pose=()=>{poseGemme(im,'eclat',s.value)};pose();
    s.onchange=()=>{catalog.gemmesBonus={...(catalog.gemmesBonus||{}),[k]:s.value};pose();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'));apres()};
    r.append(im,nom,s);boite.append(r)})})}
-function prixSphere(t){const g=t&&t.prixGemmes||{},taille=['brisure','eclat','brome'].includes(g.taille)?g.taille:'brisure',variete=varieteBonus(paramsTalent(t)||{});
+/* v1.561 : un prix du sphérier est en Éclats. Un prix d'avant porte encore sa taille : il se convertit une fois, ×1 la Brisure,
+   ×10 l'Éclat, ×100 le Brôme ; sans taille, il est déjà en Éclats (l'ancienne taille par défaut était la Brisure, ×1). */
+function prixEnEclats(g){const n=Math.max(1,Math.trunc(Number(g&&g.n))||1);return Math.min(999,n*(g&&({brisure:1,eclat:10,brome:100})[g.taille]||1))}
+function prixSphere(t){const g=t&&t.prixGemmes||{},taille='eclat',variete=varieteBonus(paramsTalent(t)||{});
  return {taille,variete,n:Math.max(1,Math.trunc(Number(g.n))||1),cle:cleGemme(taille,variete,false)}}
 /* v1.155 — Un bonus de PA ou de PM se paie de plusieurs gemmes : la sienne (couleur du tableau), puis celles qu'on lui ajoute,
    chacune sa couleur, sa taille, sa quantité. Tout le prix d'un bonus, gemmes semblables réunies. */
 const PRIX_MULTIPLES=['pa','pm'];
 const prixMultiple=t=>PRIX_MULTIPLES.includes((paramsTalent(t)||{}).carac);
 function prixSpheres(t){const l=[prixSphere(t)],g=t&&t.prixGemmes||{};if(!prixMultiple(t)||!Array.isArray(g.plus))return l;
- g.plus.forEach(x=>{const taille=['brisure','eclat','brome'].includes(x&&x.taille)?x.taille:'brisure',variete=VARIETES_GEMMES.some(([v])=>v===(x&&x.variete))?x.variete:'citrine',n=Math.max(1,Math.trunc(Number(x&&x.n))||1),cle=cleGemme(taille,variete,false),e=l.find(y=>y.cle===cle);
+ g.plus.forEach(x=>{const taille='eclat',variete=VARIETES_GEMMES.some(([v])=>v===(x&&x.variete))?x.variete:'citrine',n=Math.max(1,Math.trunc(Number(x&&x.n))||1),cle=cleGemme(taille,variete,false),e=l.find(y=>y.cle===cle);
   if(e)e.n+=n;else l.push({taille,variete,n,cle})});return l}
 // Une gemme et sa quantité : « 2 » puis l'icône, son nom au survol.
 function puceGemme(pr,manque){const s=document.createElement('span');s.className='puce-gemme'+(manque?' manque':'');s.title=pr.n+' '+nomGemme(pr.taille,pr.variete,false);
@@ -10054,7 +10058,7 @@ function editeurSphere(t){const p=paramsTalent(t)||{},box=document.createElement
   types.append(b)});
  box.append(types);
  if(p.carac==='etat'||p.carac==='etatadv'){const adv=p.carac==='etatadv',s=document.createElement('select');s.className='sphere-etat';s.setAttribute('aria-label','État');ETATS_JEU.filter(e=>!adv||!ETATS_POSITIFS.includes(e)).forEach(e=>s.add(new Option(e,e)));s.value=adv?etatAdvBonus(p):p.etat||'Rage';s.onchange=()=>{t.params={...(t.params||{}),etat:s.value};sauve()};box.append(s)}
- // Les pastilles : la valeur du bonus, le prix en gemmes, la taille des gemmes.
+ // Les pastilles : la valeur du bonus, le prix en Éclats.
  const pr=prixSphere(t),teinteGemme=TEINTES_GEMMES[pr.variete]||'#8fa3ad',clairGemme=pr.variete==='citrine'||pr.variete==='diamant';
  const pastille=(teinte,clair,icone,texte,nom,moins,plus)=>{const d=document.createElement('div');d.className='die-pick'+(clair?' clair':'');d.style.setProperty('--teinte',teinte);d.title=nom;
   const i=document.createElement('i');i.className='die-sq';i.setAttribute('aria-hidden','true');if(icone)i.append(icone);
@@ -10067,21 +10071,18 @@ function editeurSphere(t){const p=paramsTalent(t)||{},box=document.createElement
   const n=Math.max(1,(p.valeur|0)||1),pose=k=>{t.params={...(t.params||{}),valeur:Math.max(1,Math.min(20,k))};sauve()};
   let tint='150,150,150';teinteSphere(t,x=>{tint=x});
   pastilles.append(pastille('rgb('+tint+')',['comp','pv'].includes(p.carac)?false:false,ic,'+'+n,'Valeur du bonus',()=>pose(n-1),()=>pose(n+1)))}
- {const im=document.createElement('img');poseGemme(im,pr.taille,pr.variete);im.alt='';const pose=k=>{t.prixGemmes={...t.prixGemmes,n:Math.max(1,Math.min(99,k))};sauve()};
+ {const im=document.createElement('img');poseGemme(im,pr.taille,pr.variete);im.alt='';const pose=k=>{t.prixGemmes={...t.prixGemmes,n:Math.max(1,Math.min(999,k))};sauve()};
   pastilles.append(pastille(teinteGemme,clairGemme,im,String(pr.n),'Prix en gemmes',()=>pose(pr.n-1),()=>pose(pr.n+1)))}
- {const im=document.createElement('img');poseGemme(im,pr.taille,pr.variete);im.alt='';const i=TAILLES_GEMMES.findIndex(([k])=>k===pr.taille),pose=k=>{const j=Math.max(0,Math.min(TAILLES_GEMMES.length-1,k));t.prixGemmes={...t.prixGemmes,taille:TAILLES_GEMMES[j][0]};sauve()};
-  pastilles.append(pastille(teinteGemme,clairGemme,im,TAILLES_GEMMES[i][2],'Taille des gemmes',()=>pose(i-1),()=>pose(i+1)))}
  box.append(pastilles);
  // v1.155 : un bonus de PA ou de PM — d'autres gemmes à son prix, une rangée chacune : couleur, quantité, taille ; × l'ôte.
  if(prixMultiple(t)){const plus=()=>Array.isArray(t.prixGemmes&&t.prixGemmes.plus)?t.prixGemmes.plus:[],posePlus=l=>{t.prixGemmes={...t.prixGemmes,plus:l};if(!l.length)delete t.prixGemmes.plus;sauve()};
-  plus().forEach((x,j)=>{const r=document.createElement('div');r.className='sphere-pastilles sphere-prix-plus';const v=VARIETES_GEMMES.findIndex(([k])=>k===x.variete),vi=v<0?0:v,ta=TAILLES_GEMMES.findIndex(([k])=>k===x.taille),ti=ta<0?0:ta;
+  plus().forEach((x,j)=>{const r=document.createElement('div');r.className='sphere-pastilles sphere-prix-plus';const v=VARIETES_GEMMES.findIndex(([k])=>k===x.variete),vi=v<0?0:v,ti=0;
    const change=o=>posePlus(plus().map((y,k)=>k===j?{...y,...o}:y)),ic=()=>{const im=document.createElement('img');poseGemme(im,TAILLES_GEMMES[ti][0],VARIETES_GEMMES[vi][0]);im.alt='';return im};
    const te=TEINTES_GEMMES[VARIETES_GEMMES[vi][0]]||'#8fa3ad',cl=['citrine','diamant'].includes(VARIETES_GEMMES[vi][0]),n=Math.max(1,x.n|0||1),nv=VARIETES_GEMMES.length;
    r.append(pastille(te,cl,ic(),VARIETES_GEMMES[vi][1],'Couleur de la gemme',()=>change({variete:VARIETES_GEMMES[(vi+nv-1)%nv][0]}),()=>change({variete:VARIETES_GEMMES[(vi+1)%nv][0]})),
-    pastille(te,cl,ic(),String(n),'Quantité',()=>change({n:Math.max(1,n-1)}),()=>change({n:Math.min(99,n+1)})),
-    pastille(te,cl,ic(),TAILLES_GEMMES[ti][2],'Taille des gemmes',()=>change({taille:TAILLES_GEMMES[Math.max(0,ti-1)][0]}),()=>change({taille:TAILLES_GEMMES[Math.min(TAILLES_GEMMES.length-1,ti+1)][0]})));
+    pastille(te,cl,ic(),String(n),'Quantité',()=>change({n:Math.max(1,n-1)}),()=>change({n:Math.min(999,n+1)})));
    const x0=document.createElement('button');x0.type='button';x0.className='sphere-retire';x0.textContent='×';x0.title='Ôter cette gemme';x0.setAttribute('aria-label','Ôter cette gemme');x0.onclick=()=>posePlus(plus().filter((y,k)=>k!==j));r.append(x0);box.append(r)});
-  if(plus().length<4){const aj=document.createElement('button');aj.type='button';aj.className='sphere-ajoute';aj.textContent='+ Gemme';aj.onclick=()=>posePlus([...plus(),{taille:'brisure',variete:VARIETES_GEMMES.map(([k])=>k).find(k=>!prixSpheres(t).some(p=>p.variete===k))||'citrine',n:1}]);box.append(aj)}}
+  if(plus().length<4){const aj=document.createElement('button');aj.type='button';aj.className='sphere-ajoute';aj.textContent='+ Gemme';aj.onclick=()=>posePlus([...plus(),{variete:VARIETES_GEMMES.map(([k])=>k).find(k=>!prixSpheres(t).some(p=>p.variete===k))||'citrine',n:1}]);box.append(aj)}}
  return box}
 
 /* v1.162 — Le sphérier tient tout entier dans la fenêtre des arbres, sans défilement : la fenêtre s'élargit autant que l'écran le

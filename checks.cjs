@@ -2705,14 +2705,15 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
    et les matériaux. Le domaine tient ses matériaux et ses gemmes — son or est son trésor — ; un
    aventurier porte son or et ses gemmes. Le MJ corrige d'un clic, la troupe lit en direct. */
 {const C=require('./combat.js'),src=fs.readFileSync('editor.js','utf8'),fief=fs.readFileSync('domaine.js','utf8'),vivant=fs.readFileSync('live.js','utf8');
- assert.equal(C.CLES_GEMMES.length,15,'3 tailles × 5 variétés — les éteintes en sommeil');
- assert.ok(C.CLES_GEMMES.includes('brome-saphir')&&C.CLES_GEMMES.includes('brisure-rubis')&&!C.CLES_GEMMES.some(k=>k.endsWith('-eteinte')));
- assert.deepEqual(C.CLES_RICHESSES.slice(0,2),['or','brisure-citrine']);
+ assert.equal(C.CLES_GEMMES.length,5,'v1.561 : les Éclats seuls × 5 variétés — les éteintes en sommeil');
+ assert.ok(C.CLES_GEMMES.includes('eclat-saphir')&&!C.CLES_GEMMES.includes('brisure-rubis')&&!C.CLES_GEMMES.includes('brome-saphir')&&!C.CLES_GEMMES.some(k=>k.endsWith('-eteinte')));
+ assert.deepEqual(C.CLES_RICHESSES.slice(0,2),['or','eclat-citrine']);
  assert.ok(!C.CLES_RESSOURCES_DOMAINE.includes('or')&&C.CLES_RESSOURCES_DOMAINE.includes('acier')&&C.CLES_RESSOURCES_DOMAINE.includes('eclat-diamant'),'l’or du domaine est son trésor');
- assert.equal(C.CLES_RESSOURCES_DOMAINE.length,25);
- assert.equal(C.nomGemme('eclat','emeraude',true),'Éclats d’émeraude, éteintes');assert.equal(C.nomGemme('brome','rubis',false),'Brômes de rubis');
+ assert.equal(C.CLES_RESSOURCES_DOMAINE.length,15);
+ assert.equal(C.nomGemme('eclat','emeraude',true),'Éclats d’émeraude, éteintes');assert.equal(C.nomGemme('eclat','rubis',false),'Éclats de rubis');
  assert.equal(C.lisCompte('1 200'),1200);assert.equal(C.lisCompte('-3'),0);assert.equal(C.lisCompte('abc'),0);assert.equal(C.lisCompte(5e9),999999);
- assert.deepEqual(C.normaliseCompte({or:'5',x:3,'eclat-rubis':-2,'brisure-saphir':0,'brome-diamant':2.7,'brome-diamant-eteinte':4},C.CLES_RICHESSES),{or:5,'brome-diamant':2},'une éteinte quitte la bourse');
+ assert.deepEqual(C.normaliseCompte({or:'5',x:3,'eclat-rubis':-2,'brisure-saphir':0,'brome-diamant':2.7,'brome-diamant-eteinte':4},C.CLES_RICHESSES),{or:5,'eclat-diamant':10},'une éteinte quitte la bourse ; v1.561 : un Brôme vaut 5 Éclats');
+ assert.deepEqual(C.normaliseCompte({'brisure-rubis':3,'eclat-rubis':2,'brome-rubis':1},C.CLES_RICHESSES),{'eclat-rubis':10},'v1.561 : 3 Brisures + 2 Éclats + 1 Brôme = 10 Éclats');
  assert.deepEqual(C.normaliseDomaine(null).ressources,{});
  assert.deepEqual(C.normaliseDomaine({ressources:{or:9,bois:12,'eclat-rubis':3}}).ressources,{bois:12,'eclat-rubis':3});
  assert.ok(src.includes("a.reposPris=a.reposPris===true;a.horsCarte=a.horsCarte===true;a.richesses=normaliseCompte(a.richesses,CLES_RICHESSES);")
@@ -2751,10 +2752,10 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
    la grille se lit par variété, de la moins chère à la plus chère. */
 {const C=require('./combat.js'),src=fs.readFileSync('editor.js','utf8');
  assert.deepEqual(C.VARIETES_GEMMES.map(([k])=>k),['citrine','emeraude','saphir','rubis','diamant']);
- assert.deepEqual(C.TAILLES_GEMMES.map(([t])=>C.VARIETES_GEMMES.map(([v])=>C.valeurGemme(t,v,false))),[[5,10,15,20,50],[25,50,75,100,250],[50,100,150,200,500]],'les prix de Valentin');
+ assert.deepEqual(C.TAILLES_GEMMES.map(([t])=>C.VARIETES_GEMMES.map(([v])=>C.valeurGemme(t,v,false))),[[25,50,75,100,250]],'les prix de Valentin');
  assert.equal(C.valeurGemme('eclat','rubis',true),0,'une éteinte n’a pas de prix');
- assert.equal(C.valeurGemmes({or:999,'brisure-citrine':2,'eclat-rubis':1,'brome-diamant':1,'brome-diamant-eteinte':4}),610);
- assert.equal(C.nomGemme('brisure','citrine',false),'Brisures de citrine');
+ assert.equal(C.valeurGemmes({or:999,'eclat-citrine':2,'eclat-rubis':1,'eclat-diamant':1,'brome-diamant-eteinte':4}),400);
+ assert.equal(C.nomGemme('eclat','citrine',false),'Éclats de citrine');
  assert.ok(src.includes("varietes.forEach(([v,nv])=>{const r=corps.insertRow();r.className='g-'+v;")&&src.includes("if(total){const c=t.createCaption();c.textContent='Valeur des gemmes'+(GEMMES_ETEINTES?' allumées':'')+' : '")
   &&fs.readFileSync('editor.css','utf8').includes('.g-citrine{--g:#e2b12a}'),'la grille par variété, et sa valeur');}
 /* v0.286 — Les icônes des gemmes : img/ressource_<taille>_<variété>.png, déclarées comme les autres
@@ -2764,12 +2765,12 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  const fichiers=fs.readdirSync('img').filter(f=>/^ressource_.*\.png$/.test(f)).map(f=>f.replace(/\.png$/,'')).sort();
  assert.deepEqual(declares,fichiers,'LOGOS_RESSOURCES doit lister img/ressource_*.png : '+fichiers.join(', '));
  const attendues=C.TAILLES_GEMMES.flatMap(([t])=>C.VARIETES_GEMMES.map(([v])=>C.iconeGemme(t,v))).sort();
- assert.deepEqual(attendues,fichiers.filter(f=>/^ressource_(brisure|eclat|gemme)_/.test(f)),'chaque gemme a son icône, et chaque icône sa gemme');
+ assert.deepEqual(attendues,fichiers.filter(f=>/^ressource_eclat_/.test(f)),'chaque gemme a son icône, et chaque icône d’Éclat sa gemme');
  assert.equal(C.iconeGemme('brome','rubis'),'ressource_gemme_rubis');
  const ctxL={TAILLES_GEMMES:C.TAILLES_GEMMES,VARIETES_GEMMES:C.VARIETES_GEMMES,FICHIERS_TAILLES:C.FICHIERS_TAILLES};vm.createContext(ctxL);
  vm.runInContext(fs.readFileSync('planches.js','utf8').match(/const estIconePlanche=[^\n]*/)[0]+'\n'+src.match(/const estLogoDossier=[^\n]*/)[0]+'\n'+src.slice(src.indexOf('const NOMS_LOGOS='),src.indexOf('// Un menu de logos en familles'))+';this.nomLogo=nomLogo;',ctxL);
  assert.deepEqual(['ressource_eclat_rubis','ressource_gemme_emeraude','ressource_brisure_citrine'].map(ctxL.nomLogo),['Éclat de rubis','Brôme d’émeraude','Brisure de citrine']);
- assert.ok(src.includes("el.append(iconeDeGemme(ta,v,eteinte),(eteinte?' ':'')+n);")&&src.includes("th.append(iconeDeGemme('brome',v,false),nom);")
+ assert.ok(src.includes("el.append(iconeDeGemme(ta,v,eteinte),(eteinte?' ':'')+n);")&&src.includes("th.append(iconeDeGemme('eclat',v,false),nom);")
   &&fs.readFileSync('editor.css','utf8').includes('table.gemmes .gem-eteinte .gem-ico{width:11px;height:11px;filter:grayscale(1)'),'les icônes dans la grille, grises pour les éteintes');}
 /* v0.287 — Les gemmes éteintes sont en sommeil : une gemme se dépense tout entière. Elles quittent
    les comptes, la grille n'a plus leur ligne ; un drapeau les ramènerait partout. */
@@ -6036,9 +6037,9 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
 {const C=require('./combat.js'),src=fs.readFileSync('editor.js','utf8'),mp=fs.readFileSync('maps.js','utf8'),vivant=fs.readFileSync('live.js','utf8'),feuille=fs.readFileSync('editor.css','utf8');
  assert.deepEqual(C.normaliseBourse([{k:'or',n:2,f:6,p:150},{k:'eclat-rubis',n:1,f:0},{k:'cuivre',n:1,f:6},{k:'or',n:0,f:6},'x']),[{k:'or',n:2,f:6,p:100},{k:'eclat-rubis',n:1,f:1}],'bornée, clés connues, sans ligne vide');
  assert.deepEqual(C.normaliseBourse([{k:'or',n:3,f:4,p:20}],false),[{k:'or',n:3,f:4}],'un coffre ne garde pas de chance');
- let n=0;const seq=[.1,.99,.5,.7,0];assert.deepEqual(C.tireBourse([{k:'or',n:2,f:6,p:50},{k:'eclat-rubis',n:1,f:4,p:50},{k:'brisure-citrine',n:1,f:4}],()=>seq[n++]),{or:10,'brisure-citrine':1},'la chance d’abord, puis chaque dé');
+ let n=0;const seq=[.1,.99,.5,.7,0];assert.deepEqual(C.tireBourse([{k:'or',n:2,f:6,p:50},{k:'eclat-rubis',n:1,f:4,p:50},{k:'brisure-citrine',n:1,f:4}],()=>seq[n++]),{or:10,'eclat-citrine':1},'la chance d’abord, puis chaque dé');
  assert.deepEqual(C.tireBourse([{k:'or',n:30,f:1}],()=>.99),{or:30},'30d1, trente tout rond');
- assert.deepEqual(C.phraseRichesses({or:12,'eclat-rubis':1,'brisure-citrine':3}),['12 or','3 brisures de citrine','1 éclat de rubis'],'en mots, au singulier comme au pluriel');
+ assert.deepEqual(C.phraseRichesses({or:12,'eclat-rubis':1,'eclat-citrine':3}),['12 or','3 éclats de citrine','1 éclat de rubis'],'en mots, au singulier comme au pluriel');
  const m=C.cleanMap({foes:[{x:1,y:1,bourse:[{k:'or',n:1,f:6,p:40}],tpl:{name:'Gob',bourse:[{k:'or',n:3,f:4,p:20}]}}],coffres:[{x:1,y:1,w:2,h:2,bourse:[{k:'or',n:2,f:6,p:10}]}]});
  assert.ok(m.foes[0].bourse[0].p===40&&m.foes[0].tpl.bourse[0].n===3&&JSON.stringify(m.coffres[0].bourse)==='[{"k":"or","n":2,"f":6}]','la carte garde les bourses');
  // Au retrait : la bourse tombe à l'aventurier le plus proche, avec ses pièces, sur la même ligne du journal.
@@ -6238,7 +6239,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
   coffres:[{x:10,y:10,w:4,h:3,nom:'Malle',cache:true,perception:2,verrou:2,piege:2,degats:3,etats:['Feu','Rien'],items:['epee'],richesses:{or:12,'brisure-citrine':2,faux:9},ouvert:true,revele:true}]}]).maps[0];
  assert.equal(m.doors[0].perception,3);assert.ok(!('decouvert' in m.doors[0]),'la découverte reste à la partie');assert.equal(m.foes[0].cache,true);
  const c=m.coffres[0];assert.deepEqual([c.nom,c.cache,c.perception,c.verrou,c.piege,c.degats,c.etats.join(),c.items.join(),JSON.stringify(c.richesses)],
-  ['Malle',true,2,2,2,3,'Feu','epee','{"or":12,"brisure-citrine":2}'],'le coffre voyage avec la carte');
+  ['Malle',true,2,2,2,3,'Feu','epee','{"or":12,"eclat-citrine":2}'],'le coffre voyage avec la carte (v1.561 : ses Brisures en Éclats)');
  assert.ok(!('ouvert' in c)&&!('revele' in c),'ce qui lui est arrivé en partie, non');
  assert.ok(carto.includes("if(f.cache)a.hidden=true;")&&carto.includes("  actors.push(a)});")&&page.includes("menuCarte(a.name,[['Révéler à la troupe',()=>{a.hidden=false;render();scheduleSave()}]]")
   &&!carto.includes("'Découvert !'")&&carto.includes("d.decouvert=true;floatNumber(centreForme(d),'Révélé !','nul')")&&carto.includes("c.revele=true;floatNumber(centreForme(c),'Révélé !','nul')")
@@ -6599,8 +6600,8 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
   &&ed.includes('<input type="checkbox" id="hero-talents-libres">')&&rg.includes('Fragment d’Âme')&&rg.includes('<b>Talents libres</b>'),'v1.368');}
 /* v1.369 — Une carte « Pas de Brisures » : aucun dé de gemme, aucun titre à Brisure. */
 {const mp=fs.readFileSync('maps.js','utf8'),gm=fs.readFileSync('gemmes.js','utf8'),cb=fs.readFileSync('combat.js','utf8'),rg=fs.readFileSync('regles.js','utf8');
- assert.ok(mp.includes('<input type="checkbox" id="map-sans-brisures">Pas de Brisures</label>')&&cb.includes("...(m&&m.sansBrisures===true?{sansBrisures:true}:{}),")
-  &&gm.includes("if(carteSansBrisures()&&!(opts&&opts.manuel))return null;")&&gm.includes("R.boss.n>0&&!(typeof carteSansBrisures==='function'&&carteSansBrisures())")&&rg.includes('<b>Pas de Brisures</b>'),'v1.369');}
+ assert.ok(mp.includes('<input type="checkbox" id="map-sans-brisures">Pas d’Éclats</label>')&&cb.includes("...(m&&m.sansBrisures===true?{sansBrisures:true}:{}),")
+  &&gm.includes("if(carteSansBrisures()&&!(opts&&opts.manuel))return null;")&&gm.includes("R.boss.n>0&&!(typeof carteSansBrisures==='function'&&carteSansBrisures())")&&rg.includes('<b>Pas d’Éclats</b>'),'v1.369');}
 /* v1.370 — Le sol changé ici et pas encore parti n'est plus effacé par un document reçu ; les objets de la carte restent les mêmes
    éléments d'un rendu à l'autre (un clic n'est plus perdu), et les socles se comptent sans eux. */
 {const lv=fs.readFileSync('live.js','utf8'),mp=fs.readFileSync('maps.js','utf8'),pg=fs.readFileSync('index.html','utf8');

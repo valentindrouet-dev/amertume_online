@@ -74,7 +74,7 @@ function modeleImport(){const ext=(typeof EXTENSIONS!=='undefined'?EXTENSIONS:[]
  '# Bouclier : nom d’un bouclier de l’Armurerie   — équipé',
  '# Objet : nom | quantité | chance de butin %    — dans son inventaire ; [1] [25 %]',
  '#    une arme, une armure ou un bouclier équipés peuvent aussi avoir leur ligne Objet, pour leur chance de butin',
- '# Bourse : or | 2d6 | 100 %                     — ce qu’il laisse : or, ou une gemme brisure|eclat|brome-citrine|emeraude|saphir|rubis|diamant (ex. eclat-rubis)',
+ '# Bourse : or | 2d6 | 100 %                     — ce qu’il laisse : or, ou une gemme eclat-citrine|emeraude|saphir|rubis|diamant (ex. eclat-rubis)',
  '# Forge : chance % | min | max                  — pièces forgées qu’il peut porter : chance 0 à 100, de min à max affixes (0 à 4)',
  '',
  'Nom : Gobelin pillard',

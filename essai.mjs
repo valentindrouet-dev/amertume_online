@@ -471,6 +471,13 @@ try{
      idIconeMarque=()=>P[0].fichier+'#1';render();const m=document.querySelector('.map-panel>.barre-actions>.barre-xp-marque'),n=xpDisponible(actors[i],catalog.talents);o.apres=!!m&&!!m.querySelector(':scope>img.marque-ico')&&m.querySelectorAll('.marque-ico').length===1&&document.querySelectorAll('.barre-xp-marque').length===1&&m.querySelector('b').textContent===(n>=1?String(n):'')}
     finally{idIconeMarque=f;selected=sel;render()}return o});
    dit(r.absent||(r.avant&&r.apres),'Jauge d’XP : l’icône de la Marque remplace l’étoile de secours une fois chargée ; les Marques à dépenser dessus',JSON.stringify(r))}
+  // v1.561 : il ne reste que les Éclats : une bourse d'avant se convertit (1 Brisure = 1, 1 Brôme = 5) et un prix du sphérier une seule fois (×1, ×10, ×100).
+  {const r=await p.evaluate(()=>{const a=structuredClone(actors.find(x=>x.hero));a.id=crypto.randomUUID();a.richesses={or:3,'brisure-rubis':2,'eclat-rubis':1,'brome-rubis':1};normalizeActor(a);
+    const c={items:[],monsters:[],talents:[{id:'t-ecl',name:'Essai éclats',spherier:true,effet:'bonus',type:'pass',params:{carac:'pa',valeur:1},prixGemmes:{taille:'eclat',n:3,plus:[{taille:'brome',variete:'saphir',n:2},{variete:'rubis',n:4}]}}]};
+    normalizeCatalog(c);const un=JSON.stringify(c.talents[0].prixGemmes);normalizeCatalog(c);
+    return {rich:a.richesses,un,deux:JSON.stringify(c.talents[0].prixGemmes),cles:CLES_GEMMES.join(',')}});
+   dit(JSON.stringify(r.rich)==='{"or":3,"eclat-rubis":8}'&&r.un==='{"n":30,"plus":[{"variete":"saphir","n":200},{"variete":"rubis","n":4}]}'&&r.un===r.deux&&!/brisure|brome/.test(r.cles),
+    'Éclats seuls : la bourse se convertit, le prix du sphérier une seule fois',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

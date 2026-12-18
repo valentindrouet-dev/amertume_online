@@ -132,7 +132,7 @@ Dans tout texte de jeu (bulles, fiches, journal), les mots clés se colorent et 
 
 **Taille de la fenêtre des arbres, au MJ (v1.170)** : le bouton ordinaire « ⤡ Redimensionner » (enfoncé quand il est actif) cerne la fenêtre de tirets `#c99a3c` et fait paraître deux poignées dorées `#c99a3c` : deux traits obliques au coin bas-droit (`.poignee-fenetre-arbres`), une barre verticale entre l'arbre et le panneau (`.poignee-blocs`, pâle, pleine au survol) ; « Taille auto » revient à la taille commune. La taille choisie vaut pour tous, joueurs compris, bornée à 98 % de l'écran.
 
-**Titres qui donnent une Brisure (v1.189)** (`.stats-prix.dore`, `.gemmes-titres tr.dore`) : aux Stats de Combat, la carte du titre est dorée — bordure `#c99a3c`, fond en dégradé `#fbf0d4` → `#f0dca6`, halo `#c99a3c66` et ombre `#c99a3c33`, son nom en `#7a5a1a` — et vient en premier ; dans l'onglet Sphères, la ligne du titre coché prend le fond `#fbf0d4`, son nom en `#7a5a1a`, et monte en tête.
+**Titres qui donnent un Éclat (v1.189 ; une Brisure avant la v1.561)** (`.stats-prix.dore`, `.gemmes-titres tr.dore`) : aux Stats de Combat, la carte du titre est dorée — bordure `#c99a3c`, fond en dégradé `#fbf0d4` → `#f0dca6`, halo `#c99a3c66` et ombre `#c99a3c33`, son nom en `#7a5a1a` — et vient en premier ; dans l'onglet Sphères, la ligne du titre coché prend le fond `#fbf0d4`, son nom en `#7a5a1a`, et monte en tête.
 
 **Fenêtre des arbres (v1.168)** : une taille commune à tous ses onglets — la plus grande dont l'un d'eux a besoin, bornée à 96 % de l'écran —, prise à l'ouverture ; elle ne change plus d'un onglet à l'autre, et le sphérier s'y cale, centré, réduit s'il le faut. Dans l'arbre Bonus, le bouton ordinaire « Coûts » (`.couts-sphere`, enfoncé quand ils se voient) montre ou cache le prix sous les ronds ; chez un aventurier, il se tient à droite de la bourse.
 
@@ -531,7 +531,7 @@ Les autres règles (texte non demandé, `texteEnrichi()` pour les textes de jeu,
 
 **Talents libres** (`.vignette-talents-libres`, vignette d'aventurier, chez le MJ) : case à cocher et son mot, `system-ui` 600 12 px, encre `--muted`, sous le choix du joueur.
 
-**Pas de Brisures** (`.map-sans-brisures`, barre de l'éditeur de cartes) : case à cocher `field-check`, comme « PvP », juste après elle.
+**Pas d’Éclats** (`.map-sans-brisures`, barre de l'éditeur de cartes ; « Pas de Brisures » avant la v1.561) : case à cocher `field-check`, comme « PvP », juste après elle.
 
 **Stats de Combat en deux colonnes (v1.378)** (`.stats-mise`) : à gauche (`.stats-principal`) les trois scores — sous les dégâts d'un camp, « (n directs + n d'états) » en `system-ui` 600 12 px `--muted` (`.stats-score-detail`) — puis les tableaux des camps ; à droite (`.stats-cote`, liseré gauche `--line-strong`) le titre « Distinctions » en Killam 16 px capitales `#7a5a1a` entre deux filets, les titres à Brisure en cartes dorées (la gemme calée à droite ; plus de « +1 » depuis v1.444), puis les autres titres en lignes : token 32 px, nom, valeur à droite, filet `--line-strong` dessous. Sous 1100 px, une seule colonne.
 
