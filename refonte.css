@@ -155,10 +155,10 @@ body.ui-refonte .barre-actions:not(.adverse)>.portrait-actif>.pa-billes{display:
   box-shadow:none;filter:drop-shadow(0 8px 12px #00000080);color:var(--rf-encre);overflow:visible}
  /* Le dessin de la barre est posé par-dessus le portrait (qui passe dessous, z-index -1) et sous tout le reste : le portrait remplit le médaillon. */
  /* v1.443 : la barre d'un aventurier suit sa ligne de boutons (184 + --l + 184 px, 734 à 366) : le dessin en trois couches
-    qui se chevauchent — le médaillon (kit-barre-action-g, 197 px), le bout droit (-d, 72 px), et entre eux le milieu (-m), étiré en largeur seulement :
+    qui se chevauchent — le médaillon (v1.558 : kit-barre-xp-g, 210 px), le bout droit (-d, 79 px), et entre eux le milieu (-m), étiré en largeur seulement :
     pas de jointure de neuf-zones sur la barre mise à l'échelle. */
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions::before{content:'';position:absolute;inset:0;pointer-events:none;
-  background:url(img/ui/kit-barre-action-g.webp) left top/auto 100% no-repeat,url(img/ui/kit-barre-action-d.webp) right top/auto 100% no-repeat,url(img/ui/kit-barre-action-m.webp) 190px 0/calc(100% - 254px) 100% no-repeat}
+  background:url(img/ui/kit-barre-xp-g.webp) left top/auto 100% no-repeat,url(img/ui/kit-barre-xp-d.webp) right top/auto 100% no-repeat,url(img/ui/kit-barre-xp-m.webp) 205px 0/calc(100% - 205px - 75px) 100% no-repeat}
  /* Un adversaire : la barre à la largeur de ce qu'il a (--l), sans places libres ni grands boutons ; le médaillon et le bout à pointe gardent leur dessin, seul le milieu s'adapte. */
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.adverse{width:calc(218px + var(--l,230px));left:calc((100% - 218px - var(--l,230px)) / 2);padding-right:34px;justify-content:flex-start;gap:3.5px 10px}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.adverse::before{border:0 solid transparent;border-image:url(img/ui/kit-barre-action.webp) 229 131 229 429 fill/96px 55px 96px 180px stretch;
@@ -636,14 +636,20 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-ti
 .vitrine.f-herboristerie .vit-une-marque{position:absolute;top:2px;right:6px;color:#c79a3b;font-size:16px;text-shadow:0 1px 1px rgba(0,0,0,.35)}
 .vitrine .vit-une{margin:6px 0;padding:4px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel);font:600 13px system-ui;color:var(--ink);cursor:pointer}
 .vitrine .vit-une.on{background:#f6ebc8;border-color:#c79a3b}
-/* v1.556 — La barre d'XP d'un aventurier, au-dessus de la barre d'action (img/ui/kit-xp-vide.webp, le cadre kit-xp-cadre.webp par-dessus) :
-   l'intérieur se remplit d'or orangé (#f0cf6a → #c2692a) à la part du niveau en cours (--xp). Les onglets montent d'autant. */
-.barre-xp{display:none}
+/* v1.558 — La barre d'action d'un aventurier porte sa jauge d'XP (kit-barre-xp-g / -m / -d, la jauge évidée) : dessous, comme le portrait,
+   le fond de jauge (kit-xp-fond), l'or orangé à la part du niveau en cours (--xp, #f0cf6a → #c2692a), dix cases (kit-xp-trait) et « 220 / 400 » ;
+   au bout droit, par-dessus, l'icône de la Marque. */
+.barre-xp,.barre-xp-marque{display:none}
 @media(min-width:901px){
- body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-xp:not([hidden]){display:block;position:absolute;left:198px;right:40px;top:28px;aspect-ratio:1627/59;pointer-events:none;
-  background:url(img/ui/kit-xp-vide.webp) 0 0/100% 100% no-repeat}
- body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp::after{content:'';position:absolute;inset:0;background:url(img/ui/kit-xp-cadre.webp) 0 0/100% 100% no-repeat}
- body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp>i{position:absolute;left:.74%;right:.8%;top:16.9%;bottom:20.3%;border-radius:999px;
-  background:linear-gradient(#f0cf6a,#c2692a);clip-path:inset(0 calc(100% - var(--xp,0%)) 0 0)}
- body.ui-refonte main.layout .map-panel>.barre-actions:has(>.barre-xp:not([hidden])):not(.adverse)>.barre-onglets{bottom:166px}
+ body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-xp:not([hidden]){display:block;position:absolute;z-index:-1;left:151px;right:33px;top:39px;height:16px;border-top-right-radius:16px 14px;pointer-events:none;
+  background:url(img/ui/kit-xp-fond.webp) 0 0/100% 100% no-repeat}
+ body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp>.xp-plein{position:absolute;left:0;top:0;bottom:0;width:var(--xp,0%);background:linear-gradient(#f0cf6a,#c2692a)}
+ body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp>.xp-traits>i{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:url(img/ui/kit-xp-trait.webp) 0 0/100% 100% no-repeat}
+ body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp>.xp-texte{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:3px;
+  font:900 12px/1 'Killam',system-ui;letter-spacing:0;color:#fff;-webkit-text-stroke:3px #1d1a16;paint-order:stroke fill;white-space:nowrap}
+ body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp>.xp-texte .pv-sep{font-size:.7em}
+ body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-xp-marque:not([hidden]){display:block;position:absolute;right:22px;top:33px;width:28px;height:28px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px #0008)}
+ body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp-marque.marque-glyphe{font:22px/28px system-ui;text-align:center;color:#c99a3c}
+ /* La rangée des PV, sous la jauge d'XP : au milieu de sa bande (78 px des 192 de la barre). */
+ body.ui-refonte main.layout .barre-actions:not(.adverse)>.portrait-actif>:is(.pa-chiffres,.pa-pv){translate:0 10px}
 }
