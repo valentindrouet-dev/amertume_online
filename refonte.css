@@ -650,6 +650,8 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-ti
  body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp>.xp-texte .pv-sep{font-size:.7em}
  body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-xp-marque:not([hidden]){display:block;position:absolute;right:22px;top:33px;width:28px;height:28px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px #0008)}
  body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp-marque.marque-glyphe{font:22px/28px system-ui;text-align:center;color:#c99a3c}
+ /* v1.559 : les onglets (états, mouvement, ressource) montent de 8 px : le haut du cadre à jauge d'XP est plus haut que l'ancien. */
+ body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-onglets{bottom:156px}
  /* La rangée des PV, sous la jauge d'XP : au milieu de sa bande (78 px des 192 de la barre). */
  body.ui-refonte main.layout .barre-actions:not(.adverse)>.portrait-actif>:is(.pa-chiffres,.pa-pv){translate:0 10px}
 }
