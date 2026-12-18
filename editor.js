@@ -10152,7 +10152,8 @@ function arbreSansDefilement(){const D=arbresDialog;if(!D.open||!arbresTaille||a
       ce que l'espèce lui laisse, rien ne peut plus faire défiler la fenêtre. */
    if(arbresActeur&&zone.querySelector('.arbre-frise')){v2.style.removeProperty('min-height');v2.style.height=Math.floor(h)+'px';v2.style.gridTemplateRows='auto minmax(0,1fr) auto';D.scrollTop=0}}}
  if(arbresOnglet==='bonus'&&v2){const cs=getComputedStyle(D),bas=v2.getBoundingClientRect().bottom-D.getBoundingClientRect().top+D.scrollTop+(parseFloat(cs.paddingBottom)||0)+8+(parseFloat(cs.borderBottomWidth)||0);
-  const h=Math.ceil(Math.min(arbresTaille.h,bas));arbresHB={h,cle};pose(h)}
+  // v1.563 : un sphérier encore vide (une classe neuve) ne rapetisse plus la fenêtre, ni l'arbre avec elle.
+  const h=D.querySelector('.spherier .sphere-noeud')?Math.ceil(Math.min(arbresTaille.h,bas)):arbresTaille.h;arbresHB={h,cle};pose(h)}
  D.scrollTop=0}
 let arbresCible=0;
 /* v1.179 — Un arbre d'une seule colonne prend toute la place de son bloc : ses ronds visibles (pas les places vides du plan) se

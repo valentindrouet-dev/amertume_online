@@ -5490,7 +5490,7 @@ assert.ok(fs.readFileSync('editor.css','utf8').includes("#arbres.v2 .arbres-tete
 assert.ok(fs.readFileSync('editor.js','utf8').includes("if(n.tagName.toLowerCase()==='svg'||n.classList.contains('arbre-noeud'))return;"),'v1.182');
 /* v1.181 — Tous les onglets des arbres ont la taille de l'onglet Bonus, verrouillée. */
 {const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ed.includes("const fixe=arbresOnglet!=='bonus'?(aBonus&&arbresHB?arbresHB.h:arbresTaille.h):arbresTaille.h;")
- &&ed.includes("const h=Math.ceil(Math.min(arbresTaille.h,bas));arbresHB={h,cle};pose(h)}")&&css.includes("#arbres .arbres-v2 .arbres-detail{min-height:0}"),'v1.181');}
+ &&ed.includes("const h=D.querySelector('.spherier .sphere-noeud')?Math.ceil(Math.min(arbresTaille.h,bas)):arbresTaille.h;arbresHB={h,cle};pose(h)}")&&css.includes("#arbres .arbres-v2 .arbres-detail{min-height:0}"),'v1.181 (v1.564 : sphérier vide, taille commune)');}
 /* v1.180 — Un rond de remplissage se supprime depuis son choix ; celui du centre se clique aussi. */
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("function supprimeRondVide(v){")&&ed.includes("x.textContent='🗑 Supprimer ce rond';")&&ed.includes("type:'act',centreGroupe:true,remplace:centre.id})};"),'v1.180');}
 /* v1.179 — L'arbre d'une colonne prend toute la place de son bloc ; la fenêtre remonte jusqu'au dernier rond, dans chaque onglet. */
