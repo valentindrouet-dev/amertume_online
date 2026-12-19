@@ -2742,6 +2742,8 @@ body.page-accueil .intro,body.page-accueil .mj-tools,body.page-accueil main.layo
 #creation-aventurier .creation-kit-nu{display:flex;padding:2px 0;border:0;background:none}
 #creation-aventurier .creation-kit .cat-pill.gear-carre{width:36px;min-width:36px;height:36px;min-height:36px;padding:2px;gap:0;border-radius:8px;justify-content:center;cursor:default}
 #creation-aventurier .creation-kit .cat-pill.gear-carre :is(.logo-equip,.glyphe){width:26px;height:26px;margin:0;flex:none}
+/* v1.566 : l'armure pose son icône en absolu (même design que sur le corps) : elle se centre par margin:auto, pas dans le coin. */
+#creation-aventurier .creation-kit .cat-pill.gear-carre.k-armor>:is(.logo-equip,.glyphe){margin:auto}#creation-aventurier .creation-kit .cat-pill.gear-carre.k-armor>.glyphe{font-size:27px}
 #creation-aventurier .creation-kit .cat-pill.gear-carre>:is(.marque-porte,.gear-bas,.pips){display:none}
 #creation-aventurier .creation-kit .cat-pill.gear-carre .exemplaires{position:absolute;top:auto;right:-6px;bottom:-6px;left:auto;padding:0 3px;font:700 9px/13px system-ui;color:var(--ink);border-radius:6px;background:var(--panel);border:1px solid var(--line)}
 #creation-aventurier .creation-kit .creation-or .piece-or{width:20px;height:20px}#creation-aventurier .creation-kit .creation-alea{font-size:18px}
