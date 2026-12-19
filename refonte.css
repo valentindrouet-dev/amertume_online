@@ -649,6 +649,9 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-ti
   font:900 12px/1 'Killam',system-ui;letter-spacing:0;color:#fff;-webkit-text-stroke:3px #1d1a16;paint-order:stroke fill;white-space:nowrap}
  body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp>.xp-texte .pv-sep{font-size:.7em}
  body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-xp-marque:not([hidden]){display:block;position:absolute;right:22px;top:25px;width:28px;height:28px;pointer-events:none;filter:drop-shadow(0 1px 1px #0008)}
+ /* v1.567 : des Marques à dépenser, la Marque rougeoie (l'orangé des Marques, #d8662b) et s'ouvre sur l'arbre d'un clic. */
+ body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-xp-marque.cliquable:not([hidden]){pointer-events:auto;cursor:pointer}
+ body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-xp-marque.a-depenser:not([hidden]){animation:marque-rougeoie 2.4s ease-in-out infinite}
  body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp-marque>.marque-ico{display:block;width:100%;height:100%;object-fit:contain}
  body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp-marque>.marque-glyphe{font:22px/28px system-ui;text-align:center;color:#c99a3c}
  body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp-marque>b{position:absolute;left:58%;top:50%;color:#fff;font:900 14px/1 'Killam',system-ui;letter-spacing:0;-webkit-text-stroke:3px #1d1a16;paint-order:stroke fill;white-space:nowrap}
@@ -657,3 +660,5 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-ti
  /* La rangée des PV, sous la jauge d'XP : au milieu de sa bande (78 px des 192 de la barre). */
  body.ui-refonte main.layout .barre-actions:not(.adverse)>.portrait-actif>:is(.pa-chiffres,.pa-pv){translate:0 10px}
 }
+@keyframes marque-rougeoie{0%,100%{filter:drop-shadow(0 1px 1px #0008) drop-shadow(0 0 2px color-mix(in srgb,#d8662b 60%,transparent))}50%{filter:drop-shadow(0 1px 1px #0008) drop-shadow(0 0 8px color-mix(in srgb,#d8662b 95%,transparent))}}
+@media (prefers-reduced-motion:reduce){body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-xp-marque.a-depenser:not([hidden]){animation:none;filter:drop-shadow(0 1px 1px #0008) drop-shadow(0 0 5px color-mix(in srgb,#d8662b 80%,transparent))}}
