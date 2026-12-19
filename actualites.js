@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.567","d":"2026-12-19","t":"Provocation paie son Mouvement"},
 {"v":"1.566","d":"2026-12-19","t":"Armures centrées à la création"},
 {"v":"1.565","d":"2026-12-18","t":"L'Arcaniste"},
 {"v":"1.564","d":"2026-12-18","t":"La fenêtre de l'arbre du Magicien"},
