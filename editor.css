@@ -162,7 +162,7 @@ body.page-maps .intro,body.page-maps .mj-tools,body.page-maps main.layout,body.p
 #nuit{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .bulle-action .bulle-objet{display:flex;align-items:center;gap:8px;margin:4px 0 0;font:600 12px system-ui}
 .bulle-action .bulle-objet .cat-pill.gear-carre,.bulle-action .bulle-objet .cat-pill.gear-carre:not(.talent-carre):not(.best-carre){width:28px;min-width:28px;height:28px;min-height:28px;padding:2px;gap:0;border-radius:8px;justify-content:center;display:inline-flex;flex:none;pointer-events:none}
-.bulle-action .bulle-objet .cat-pill.gear-carre :is(.logo-equip,.glyphe){width:72%;height:72%;margin:0}
+.bulle-action .bulle-objet .cat-pill.gear-carre :is(.logo-equip,.glyphe){width:72%;height:72%;margin:auto}
 .bulle-action .bulle-objet .cat-pill.gear-carre :is(.gear-bas,.pips,.marque-porte,.exemplaires){display:none}
 .token.lumiere{background:#fff3d6;border-color:#d9a85a;color:#3a2a08;font-size:calc(var(--token)*.5);box-shadow:0 0 10px 3px #ffd58a99,0 calc(var(--token)*.055) calc(var(--token)*.17) #0008;pointer-events:auto;cursor:pointer}
 .token.lumiere.avec-logo{display:grid;place-items:center}.token.lumiere .logo-objet{width:74%;height:74%;object-fit:contain;pointer-events:none}
@@ -677,9 +677,11 @@ button.comp-rond{cursor:pointer}button.comp-rond:hover{background:rgba(var(--tin
 .cat-pill.gear-carre.petit .exemplaires{top:1px;right:3px;font-size:9px}
 /* v2.006 : une armure ou un bouclier — son logo sur tout le carré, derrière ; l'écu de DEF en grand (un quart du carré) dans le coin
    inférieur droit, par-dessus ; l'effet, s'il y en a un, dans le coin inférieur gauche. */
-.cat-pill.gear-carre.k-armor>.logo-equip,.cat-pill.gear-carre.k-armor>.glyphe{position:absolute;inset:0;width:86%;height:86%;margin:auto;object-fit:contain;z-index:0}
-.cat-pill.gear-carre.k-armor>.glyphe{display:grid;place-items:center;font-size:38px}
-.cat-pill.gear-carre.petit.k-armor>.glyphe{font-size:27px}
+.cat-pill.gear-carre:not(.talent-carre,.best-carre)>.logo-equip,.cat-pill.gear-carre:not(.talent-carre,.best-carre)>.glyphe{position:absolute;inset:0;width:86%;height:86%;margin:auto;object-fit:contain;z-index:0}
+.cat-pill.gear-carre:not(.talent-carre,.best-carre)>.glyphe{display:grid;place-items:center;font-size:38px}
+.cat-pill.gear-carre.petit:not(.talent-carre,.best-carre)>.glyphe{font-size:27px}
+/* v1.571 : toute pièce (arme, composant, reste, ressource…) comme une armure : son logo à 86 % du carré, derrière ; les dés d'une arme dans le coin inférieur droit, comme l'écu. */
+.cat-pill.gear-carre:not(.talent-carre,.best-carre)>.pips{position:absolute;right:2px;bottom:2px;z-index:1}
 .cat-pill.gear-carre.k-armor>.gear-bas{display:contents}
 /* v2.007 : l'écu garde sa forme (229 × 277) et n'a plus d'ombre portée — un filtre faisait flouter l'image sur Safari. */
 .cat-pill.gear-carre.k-armor>.gear-bas>.ecu{position:absolute;right:2px;bottom:2px;width:46%;height:auto;aspect-ratio:229/277;z-index:1}
@@ -1543,7 +1545,7 @@ body.sans-noms :is(#armory-page,#talents-page,#bestiary-page,#heroes-page) .nom-
 .sac-carte{display:flex;flex-direction:column;align-items:center;gap:3px}
 /* La fiche de la table : ses objets en petits carrés, comme le sac de l'onglet Aventuriers, le nombre en même pastille. */
 #gear .cat-pill.gear-carre,#gear .cat-pill.gear-carre:not(.talent-carre):not(.best-carre){width:28px;min-width:28px;height:28px;min-height:28px;padding:2px;gap:0;border-radius:8px;justify-content:center;display:inline-flex;flex-direction:column;align-items:center}
-#gear .cat-pill.gear-carre .logo-equip,#gear .cat-pill.gear-carre .glyphe{width:72%;height:72%;margin:0;flex:none}
+#gear .cat-pill.gear-carre .logo-equip,#gear .cat-pill.gear-carre .glyphe{width:72%;height:72%;margin:auto;flex:none}
 #gear .cat-pill.gear-carre .glyphe{display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1}
 #gear .cat-pill.gear-carre .gear-bas,#gear .cat-pill.gear-carre .pips,#gear .cat-pill.gear-carre .marque-porte{display:none}
 #gear .cat-pill.gear-carre .exemplaires{position:absolute;top:auto;right:-6px;bottom:-6px;left:auto;width:auto;min-width:0;height:auto;min-height:0;padding:0 3px;
@@ -1999,7 +2001,7 @@ button.btn-action.rond:disabled img,button.btn-action.rond.inerte img{filter:gra
 .objet-rang{display:flex;flex-wrap:wrap;gap:7px;padding:2px}
 .objet-rang .cat-pill.gear-carre,.objet-rang .cat-pill.gear-carre:not(.talent-carre):not(.best-carre){position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
  width:36px;min-width:36px;height:36px;min-height:36px;padding:2px;gap:0;border-radius:8px;cursor:pointer}
-.objet-rang .cat-pill.gear-carre .logo-equip,.objet-rang .cat-pill.gear-carre .glyphe{width:26px;height:26px;margin:0;flex:none}
+.objet-rang .cat-pill.gear-carre .logo-equip,.objet-rang .cat-pill.gear-carre .glyphe{width:26px;height:26px;margin:auto;flex:none}
 .objet-rang .cat-pill.gear-carre .glyphe{display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
 .objet-rang .cat-pill.gear-carre .gear-bas,.objet-rang .cat-pill.gear-carre .pips{display:none}
 .objet-rang .cat-pill.gear-carre.pris{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
@@ -2743,7 +2745,7 @@ body.page-accueil .intro,body.page-accueil .mj-tools,body.page-accueil main.layo
 #creation-aventurier .creation-kit .cat-pill.gear-carre{width:36px;min-width:36px;height:36px;min-height:36px;padding:2px;gap:0;border-radius:8px;justify-content:center;cursor:default}
 #creation-aventurier .creation-kit .cat-pill.gear-carre :is(.logo-equip,.glyphe){width:26px;height:26px;margin:0;flex:none}
 /* v1.566 : l'armure pose son icône en absolu (même design que sur le corps) : elle se centre par margin:auto, pas dans le coin. */
-#creation-aventurier .creation-kit .cat-pill.gear-carre.k-armor>:is(.logo-equip,.glyphe){margin:auto}#creation-aventurier .creation-kit .cat-pill.gear-carre.k-armor>.glyphe{font-size:27px}
+#creation-aventurier .creation-kit .cat-pill.gear-carre>:is(.logo-equip,.glyphe){margin:auto}#creation-aventurier .creation-kit .cat-pill.gear-carre>.glyphe{font-size:27px}
 #creation-aventurier .creation-kit .cat-pill.gear-carre>:is(.marque-porte,.gear-bas,.pips){display:none}
 #creation-aventurier .creation-kit .cat-pill.gear-carre .exemplaires{position:absolute;top:auto;right:-6px;bottom:-6px;left:auto;padding:0 3px;font:700 9px/13px system-ui;color:var(--ink);border-radius:6px;background:var(--panel);border:1px solid var(--line)}
 #creation-aventurier .creation-kit .creation-or .piece-or{width:20px;height:20px}#creation-aventurier .creation-kit .creation-alea{font-size:18px}
@@ -5480,7 +5482,7 @@ body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.u-
 /* v2.002 : les dés en pastilles teintées (.die-pick, comme l'objet) ; Dégâts, Vitesse, PV, DEF, Blocage en pastilles pâles à leur icône,
    un mot dessous ; la couleur de DEF en trois écus, le choisi cerclé d'or. */
 /* v2.008 — Une armure dans le sac, comme portée : son logo à 86 % du carré, centré, l'écu de DEF devant. */
-.sac .cat-pill.gear-carre.k-armor>:is(.logo-equip,.glyphe),.corps-sac .sac .sac-carte .cat-pill.gear-carre.k-armor>:is(.logo-equip,.glyphe),.corps-sac.inv-fenetre .sac .sac-carte .cat-pill.gear-carre.k-armor>:is(.logo-equip,.glyphe){width:86%;height:86%;margin:auto}
+.sac .cat-pill.gear-carre>:is(.logo-equip,.glyphe),.corps-sac .sac .sac-carte .cat-pill.gear-carre>:is(.logo-equip,.glyphe),.corps-sac.inv-fenetre .sac .sac-carte .cat-pill.gear-carre>:is(.logo-equip,.glyphe){width:86%;height:86%;margin:auto}
 /* v2.008 — Le nombre d'exemplaires dans l'inventaire (sac, objets de la fiche, pièces portées) : en haut à gauche, en gros
    chiffres blancs cernés de sombre, comme ceux de l'écu ; plus de petite étiquette dans le coin, sous l'écu. */
 :is(.sac,#gear,.corps-sac>.corps) .cat-pill.gear-carre .exemplaires{top:1px;left:3px;right:auto;bottom:auto;padding:0;border:0;border-radius:0;background:none;font:900 16px/1 'Killam',system-ui;letter-spacing:0;color:#fff;-webkit-text-stroke:3px #1d1a16;paint-order:stroke fill;z-index:2;pointer-events:none}
