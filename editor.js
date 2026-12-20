@@ -11222,3 +11222,14 @@ Object.assign(TALENTS_EFFETS,{
  c.replaceChildren(...Array.from({length:n},(_,k)=>{const d=document.createElement('span');d.className='de-plasma de-arcane'+(k<prets?' arme':'');
   if(peut)d.onclick=e=>{e.stopPropagation();const p=arcanesPrets(a)+(k<prets?-1:1);if(p>0)a.arcanesPrets=p;else delete a.arcanesPrets;render();scheduleSave()};return d}));
  placeCellule();return r}}
+/* v1.572 — La barre du Grimoire : au-dessus de la jauge d'XP, à gauche des onglets, le grimoire ouvert (kit-grimoire) et ses 6 cases ; les sorts
+   inscrits s'y rangent, dans l'ordre du grimoire, à la taille des Actions, et quittent la barre d'action. Sans l'habillage, ils y restent. */
+const CASES_GRIMOIRE=[14.32,28.04,41.76,58.09,71.86,85.63];
+function barreGrimoire(){const barre=document.querySelector('.map-panel>.barre-actions'),boite=$('attack-choices');if(!barre||!boite)return;
+ const a=marked.size>1?null:actors[selected],on=!!a&&a.hero===true&&aGrimoire(a)&&typeof ongletsActifs==='function'&&ongletsActifs();
+ let g=barre.querySelector(':scope>.barre-grimoire');if(!on){if(g)g.remove();return}
+ if(!g){g=document.createElement('div');g.className='barre-grimoire';barre.append(g)}
+ const ids=grimoireDe(a),bts=[...boite.querySelectorAll(':scope>button[data-talent]')].filter(b=>ids.includes(b.dataset.talent));
+ g.replaceChildren(...CASES_GRIMOIRE.map((x,k)=>{const c=document.createElement('span');c.className='grimoire-case';c.style.left=x+'%';
+  const b=bts.find(y=>y.dataset.talent===ids[k]);if(b)c.append(b);return c}))}
+{const rac=renderAttackChoices;renderAttackChoices=function(...x){const r=rac.apply(this,x);try{barreGrimoire()}catch(e){}return r}}

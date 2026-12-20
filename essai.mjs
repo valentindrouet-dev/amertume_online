@@ -502,6 +502,15 @@ try{
      o.clic=document.querySelector('.map-panel>.barre-actions>.barre-xp-marque').classList.contains('cliquable')===peutVoirArbres(a)}
     finally{a.states=JSON.parse(sauve)||a.states;selected=se;marked=ma;render()}return o});
    dit(r.absent||(r.mal&&r.bon&&r.ico&&r.clic),'États : onglet rouge clair des subis, vert clair de ceux qui servent ; icône en grand dans la bulle ; Marque cliquable',JSON.stringify(r))}
+  // v1.572 : la barre du Grimoire — les sorts inscrits y sont, à la taille des Actions, plus dans la barre d'action ; les onglets à sa droite.
+  {const r=await p.evaluate(()=>{const i=actors.findIndex(x=>x.hero);if(i<0||typeof barreGrimoire!=='function'||!ongletsActifs()||!catalog.talents.some(t=>t.id==='talent-magicien-trame'))return {absent:true};
+    const a=actors[i],sauve=JSON.stringify(a),se=selected,ma=new Set(marked),o={};
+    try{a.role='Arcaniste';a.talents=catalog.talents.filter(t=>t.famille==='Arcaniste'&&t.effet!=='traitarcaniquerouge').map(t=>t.id);a.grimoire=['talent-magicien-trame'];selected=i;marked=new Set([i]);render();
+     const g=document.querySelector('.map-panel>.barre-actions>.barre-grimoire'),b=g&&g.querySelector('button[data-talent="talent-magicien-trame"]'),act=document.querySelector('#attack-choices>button:not([data-talent])');
+     o.g=!!g&&g.querySelectorAll('.grimoire-case').length===6;o.sort=!!b&&!b.dataset.place&&!!act&&Math.abs(b.offsetWidth-act.offsetWidth)<1;o.hors=!document.querySelector('#attack-choices>button[data-talent="talent-magicien-trame"]');
+     o.onglets=document.querySelector('.barre-onglets').getBoundingClientRect().left>=g.getBoundingClientRect().right}
+    finally{actors[i]=JSON.parse(sauve);selected=se;marked=ma;render()}o.sans=!document.querySelector('.barre-grimoire');return o});
+   dit(r.absent||(r.g&&r.sort&&r.hors&&r.onglets&&r.sans),'Barre du Grimoire : les sorts inscrits dans ses cases, à la taille des Actions, hors de la barre d’action',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;
