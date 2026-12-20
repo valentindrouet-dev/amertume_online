@@ -1159,6 +1159,8 @@ function bulleEtat(ancre,o,etat){const d=document.createElement('div');d.classNa
  const t=typeof descriptionEtat==='function'?descriptionEtat(o,etat):'';
  if(etat==='Rage')d.append(texteRage(compteEtat(o,etat)));
  else if(t){const p=document.createElement('p');p.className='palier-effet';if(typeof texteEnrichi==='function')texteEnrichi(p,t);else p.textContent=t;d.append(p)}
+ // v1.569 : l'icône de l'état en grand, à gauche du nom, comme l'en-tête d'un talent ; pas de sous-titre.
+ if(typeof imageEtat==='function'){const im=imageEtat(etat);if(im){enteteCommeTalent(d,im,'');const so=d.querySelector('.talent-sous');if(so)so.remove()}}
  const r=ouvrirBulle(ancre,d,'bulle-talent'),bu=d.closest('.bulle');if(bu&&TEINTE_ETAT_MOT[etat])bu.style.setProperty('--bulle-bord','color-mix(in srgb,'+TEINTE_ETAT_MOT[etat]+' 14%,#fbf3e2)');return r}
 /* La Rage, telle que la bulle la dit : « + x <dégâts> aux Attaques au contact. », le chiffre en gras, « Attaques » et « au contact »
    à la couleur et au gras des mots-clés. */

@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.569","d":"2026-12-20","t":"États en deux onglets"},
 {"v":"1.568","d":"2026-12-19","t":"La Marque de la barre"},
 {"v":"1.567","d":"2026-12-19","t":"Provocation paie son Mouvement"},
 {"v":"1.566","d":"2026-12-19","t":"Armures centrées à la création"},

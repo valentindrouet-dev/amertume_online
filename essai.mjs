@@ -494,6 +494,14 @@ try{
      const bt=()=>boutonsTalents(a).find(x=>x.code.cle==='provocation');o.avant=pointsRestants(a,'mouvement');bt().agir();await new Promise(r=>setTimeout(r,900));o.apres=pointsRestants(a,'mouvement');o.encore=bt().peut}
     finally{catalog.talents.length=n;actors.splice(0,actors.length,...JSON.parse(sauve));mode=mo;selected=se;marked=ma;render()}return o});
    dit(r.absent||(r.avant===1&&r.apres===0&&r.encore===false),'Provocation avec attaque : le point de Mouvement se dépense, pas de seconde Provocation',JSON.stringify(r))}
+  // v1.569 : deux onglets d'états (subis en rouge clair, qui servent en vert clair) ; la bulle d'un état porte son icône en grand ; la Marque s'ouvre toujours sur l'arbre.
+  {const r=await p.evaluate(()=>{const i=actors.findIndex(x=>x.hero);if(i<0||!document.body.classList.contains('ui-refonte'))return {absent:true};const a=actors[i],sauve=JSON.stringify(a.states||null),se=selected,ma=new Set(marked),o={};
+    try{setState(a,'Nécrose',true);setState(a,'Gardé',true);selected=i;marked=new Set([i]);render();const fond=c=>getComputedStyle(document.querySelector('.o-etats .cibles-groupe.'+c)).backgroundImage;
+     o.mal=fond('adverses').includes('kit-barre-onglet-mal');o.bon=fond('allies').includes('kit-barre-onglet-bon');
+     bulleEtat(document.querySelector('.o-etats .etat-tete'),a,'Nécrose');o.ico=!!document.querySelector('.bulle-etat .talent-tete>.talent-ico>*');fermerBulle();
+     o.clic=document.querySelector('.map-panel>.barre-actions>.barre-xp-marque').classList.contains('cliquable')===peutVoirArbres(a)}
+    finally{a.states=JSON.parse(sauve)||a.states;selected=se;marked=ma;render()}return o});
+   dit(r.absent||(r.mal&&r.bon&&r.ico&&r.clic),'États : onglet rouge clair des subis, vert clair de ceux qui servent ; icône en grand dans la bulle ; Marque cliquable',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;
