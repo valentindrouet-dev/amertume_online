@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.573","d":"2026-12-21","t":"La teinte de l'Arcaniste"},
 {"v":"1.572","d":"2026-12-20","t":"La barre du Grimoire"},
 {"v":"1.571","d":"2026-12-20","t":"Icônes d'objets à la taille des armures"},
 {"v":"1.570","d":"2026-12-20","t":"Onglet des états subis en rouge orangé"},

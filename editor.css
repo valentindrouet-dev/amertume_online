@@ -3101,7 +3101,7 @@ body.sombre #accueil-page .accueil-v2 .accueil-ville{opacity:.35}
 .de-plasma.libre{cursor:grab}.de-plasma.pose{opacity:.55;background:#b450b2}
 .de-plasma.vide{background:#3b2a3c;border-color:#6b4f6c;box-shadow:none}.de-plasma.vide::after{display:none}
 /* v1.562 : les Arcanes du Magicien, les billes du Plasma au bleu verre ; armé pour le prochain sort, il rayonne. */
-.de-plasma.de-arcane{background:#3f7bc0;border-color:#8fd3f7;box-shadow:none;cursor:pointer}
+.de-plasma.de-arcane{background:#1ea8e0;border-color:#8fd3f7;box-shadow:none;cursor:pointer}
 .de-plasma.de-arcane.arme,.de-plasma.de-arcane:hover{box-shadow:0 0 12px #8fd3f7,0 0 4px #fff}.de-plasma.de-arcane.arme{transform:scale(1.18)}
 /* v1.562 : le Grimoire du Magicien — une ligne par emplacement, puis par sort connu ; la charge de 3 s court sous la ligne. */
 .grimoire-corps{display:flex;flex-direction:column;gap:12px;min-width:280px}

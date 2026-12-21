@@ -668,11 +668,13 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
   c.talents.forEach(t=>{if(t&&t.type==='abon'&&!t.limite)t.limite=l[t.effet]||'tour'});c.semisForge.push('limites-actions-bonus')}
  if(!c.semisForge.includes('classe-mecaniste')){if(Array.isArray(c.classes)&&!c.classes.some(k=>k&&cleClasse(k.name)===cleClasse('Mécaniste')))c.classes.push({id:'cls-mecaniste',name:'Mécaniste',tint:'#b04fb8',pv:12});c.semisForge.push('classe-mecaniste')}
  /* v1.562 — L'Arcaniste (d'abord « Magicien », v1.565), nouvelle classe, et ses premiers talents : posés une fois, ensuite ils sont au MJ (l'arbre se règle dans l'éditeur). */
- if(!c.semisForge.includes('classe-magicien')&&Array.isArray(c.talents)){if(Array.isArray(c.classes)&&!c.classes.some(k=>k&&cleClasse(k.name)===cleClasse('Arcaniste')))c.classes.push({id:'cls-magicien',name:'Arcaniste',tint:'#3f7bc0',pv:10});
+ if(!c.semisForge.includes('classe-magicien')&&Array.isArray(c.talents)){if(Array.isArray(c.classes)&&!c.classes.some(k=>k&&cleClasse(k.name)===cleClasse('Arcaniste')))c.classes.push({id:'cls-magicien',name:'Arcaniste',tint:'#1ea8e0',pv:10});
   [['grimoire','Grimoire Arcanique','mait','grimoirearcanique'],['arcaniste','Arcaniste','pass','arcaniste'],['trait','Trait Arcanique','act','traitarcanique'],
    ['trait-rouge','Trait Arcanique — Dé rouge','ame','traitarcaniquerouge'],['faille','Faille Permanente','pass','faillepermanente'],['trame','Forcer la Trame','act','forcertrame',{sousType:'sort',limite:'combat'}]]
    .forEach(([id,name,type,effet,plus])=>{if(!c.talents.some(t=>t&&(t.id==='talent-magicien-'+id||t.effet===effet)))c.talents.push({id:'talent-magicien-'+id,name,famille:'Arcaniste',voie:'',type,level:1,effet,params:{},effects:'',effets:'',notes:'',...(plus||{})})});
   c.semisForge.push('classe-magicien')}
+ // v1.573 : l'Arcaniste prend sa teinte, un bleu électrique (#1ea8e0), une fois — seulement s'il avait encore le bleu de départ, celui du Gardien.
+ if(!c.semisForge.includes('arcaniste-teinte')){(c.classes||[]).forEach(k=>{if(k&&k.name==='Arcaniste'&&String(k.tint||'').toLowerCase()==='#3f7bc0')k.tint='#1ea8e0'});c.semisForge.push('arcaniste-teinte')}
  if(!c.semisForge.includes('frappe-furieuse')&&(c.classes||[]).some(k=>k&&cleClasse(k.name)===cleClasse('Destructeur'))){
   if(!c.talents.some(t=>t&&(t.id==='talent-frappe-furieuse'||t.effet==='frappefurieuse')))c.talents.push({id:'talent-frappe-furieuse',name:'Frappe Furieuse',famille:'Destructeur',voie:'',type:'act',level:1,
    effet:'frappefurieuse',params:{},effects:'',effets:'',notes:'',horsArbre:true});c.semisForge.push('frappe-furieuse')}
