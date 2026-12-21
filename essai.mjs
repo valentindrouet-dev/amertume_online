@@ -523,6 +523,10 @@ try{
    dit(r.dv>0&&r.vol===1&&r.impact===1,'le Trait Arcanique file vers sa cible et y éclate',JSON.stringify(r));
    dit(r.allies>=1&&r.dt>0&&r.traits===r.allies&&r.expl===1,'Forcer la Trame : un trait par allié au contact, la cible explose',JSON.stringify(r));
    dit(r.restes===0&&r.fichiers.every(Boolean),'les effets finis, rien ne reste ; les quatre images sont là',JSON.stringify(r))}
+  // v1.576 : la section VFX de l'onglet Icônes montre chaque image de img/vfx, une carte par fichier.
+  {const r=await p.evaluate(()=>{const s=document.getElementById('vfx-liste');return {n:s?s.querySelectorAll('.vfx-carte').length:0,noms:VFX_LISTE.map(x=>x[0])}});
+   const fichiers=fs.readdirSync(path.join(RACINE,'img/vfx')).filter(f=>f.endsWith('.webp')).map(f=>f.slice(0,-5)).sort();
+   dit(r.n===fichiers.length&&JSON.stringify([...r.noms].sort())===JSON.stringify(fichiers),'Icônes : une carte VFX par image de img/vfx',JSON.stringify({n:r.n,fichiers:fichiers.length}))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

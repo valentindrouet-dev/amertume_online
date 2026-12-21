@@ -2335,6 +2335,48 @@ function renderTokensProposes(){const g=$('tokens-grille'),sec=$('tokens-propose
    v.onclick=()=>{(catalog.tokensProposes||[]).forEach(y=>{if(y.espece===t.espece)delete y.vitrine});t.vitrine=true;scheduleSave();renderTokensProposes()};c.append(v)}
   c.append(i,s,x);g.append(c)})}
 {const ri=renderIcones;renderIcones=function(){ri();renderTokensProposes()}}
+/* v1.576 — La section VFX de l'onglet Icônes (MJ) : chaque effet visuel, une image de sa planche (img/vfx/), quand il se joue et ce qui
+   le joue dans le code. [fichier, quand, branchement, image montrée de la bande de 16 (null : image seule, pas une bande)]. */
+const VFX_LISTE=[
+ ['taillade','Coup au contact d’une lame ou d’une hache, sur la cible.','attack → coupDeToken → plancheVfx (vfxArme)',5],
+ ['contondant','Coup au contact d’une masse, des poings, ou d’un adversaire à l’arme inconnue.','attack → coupDeToken → plancheVfx (vfxArme)',5],
+ ['estoc','Coup au contact d’une arme d’hast.','attack → coupDeToken → plancheVfx (vfxArme)',5],
+ ['griffes','Coup au contact de griffes ou de serres.','attack → coupDeToken → plancheVfx (vfxArme)',5],
+ ['fleche','Tir à distance : la flèche vole du tireur à la cible.','attack → volFleche',6],
+ ['impact-tir','Tir à distance : l’impact, à l’arrivée de la flèche.','volFleche → plancheVfx',5],
+ ['feu-vol','Orbe ou tir de Feu : la boule de flammes vole.','volOrbe → volFeu',6],
+ ['feu-explosion','Orbe ou tir de Feu : l’explosion à l’arrivée ; plus petite, le Feu posé sur un combattant.','volFeu → plancheVfx ; vfxEtat (etat-feu)',5],
+ ['etat-brulure','Le Feu brûle : dégâts du Feu au passage du tour.','subitDegatsEtat → joueVfx',6],
+ ['etat-gel','Gel posé sur un combattant.','setState / infligeEtat → vfxEtat',6],
+ ['etat-necrose','Nécrose posée sur un combattant.','setState / infligeEtat → vfxEtat',6],
+ ['etat-foudre','Foudre posée sur un combattant.','setState / infligeEtat → vfxEtat',6],
+ ['etat-poison','Poison posé sur un combattant.','setState / infligeEtat → vfxEtat',6],
+ ['etat-saignee','Saignée posée sur un combattant.','setState / infligeEtat → vfxEtat',6],
+ ['bouclier','Armure gagnée, ou Gardé posé.','donneArmure → joueVfx ; vfxEtat (Gardé)',6],
+ ['soin','Soin reçu.','applyHeal → joueVfx',6],
+ ['plasma','Dés de Plasma lancés dans une attaque.','frappe → joueVfx',6],
+ ['critique','Coup critique.','frappe → joueVfx',5],
+ ['opportunite','Attaque d’opportunité.','degatsOpportunite / opportuniteAuTir → joueVfx',6],
+ ['analyse','Analyse d’un adversaire.','analyse → joueVfx',6],
+ ['poussiere','Course d’un adversaire de l’IA : la traînée derrière lui.','poussiereCourse',6],
+ ['foudre-arc-1','Le porteur de la Foudre se déplace : l’arc d’un socle à l’autre (les trois arcs alternent).','chaineFoudre → eclairFoudre',null],
+ ['foudre-arc-2','Deuxième arc de la Foudre.','eclairFoudre',null],
+ ['foudre-arc-3','Troisième arc de la Foudre.','eclairFoudre',null],
+ ['foudre-impact','Foudre : l’éclat sur chaque combattant touché.','eclairFoudre',null],
+ ['arcane-vol','Trait Arcanique : le trait d’énergie vole.','traitArcanique → attack (vol) → volArcane',6],
+ ['arcane-impact','Trait Arcanique : l’impact sur la cible.','volArcane → plancheVfx',3],
+ ['trame-trait','Forcer la Trame : un trait part de chaque allié au contact de la cible.','forcerTrame → attack (vol) → trameSur',null],
+ ['trame-explosion','Forcer la Trame : la cible explose.','trameSur → plancheVfx',6]];
+{const sec=document.createElement('section');sec.className='cat-panel panel vfx-liste';sec.id='vfx-liste';
+ sec.innerHTML='<header class="cat-head"><h2>VFX</h2></header><div class="vfx-grille"></div>';
+ sec.querySelector('.vfx-grille').append(...VFX_LISTE.map(([n,quand,code,k])=>{const c=document.createElement('div');c.className='vfx-carte';
+  const cadre=document.createElement('span');cadre.className='vfx-cadre';const im=document.createElement('span');im.className='vfx-image'+(k===null?' seule':'');
+  im.style.backgroundImage='url("'+imgUrl('vfx/'+n+'.webp')+'")';if(k!==null)im.style.backgroundPositionX=(k/15*100).toFixed(2)+'%';
+  if(n==='poussiere'){im.style.aspectRatio='2';im.style.width='100%';im.style.height='auto'}cadre.append(im);
+  const nom=document.createElement('b');nom.textContent=n;const q=document.createElement('p');q.textContent=quand;const b=document.createElement('code');b.textContent=code;
+  c.append(cadre,nom,q,b);return c}));
+ const page=$('icones-page');if(page)page.append(sec)}
+{const ri=renderIcones;renderIcones=function(){ri();const s=$('vfx-liste');if(s)s.hidden=view!=='mj'}}
 const extensionsDialog=dialog('extensions-icones','Extensions','<form id="extensions-form"><p class="muted">L’icône de chaque Extension, et l’Extension de chaque classe et de chaque espèce.</p><div id="extensions-corps" class="edit-grid"></div></form>');
 $('extensions-form').onsubmit=e=>e.preventDefault();
 function openExtensions(){if(view!=='mj')return;const groupes=groupesLogosCompetence(),lg=catalog.logosExtensions||{};

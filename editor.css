@@ -5486,3 +5486,12 @@ body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.u-
 /* v2.008 — Le nombre d'exemplaires dans l'inventaire (sac, objets de la fiche, pièces portées) : en haut à gauche, en gros
    chiffres blancs cernés de sombre, comme ceux de l'écu ; plus de petite étiquette dans le coin, sous l'écu. */
 :is(.sac,#gear,.corps-sac>.corps) .cat-pill.gear-carre .exemplaires{top:1px;left:3px;right:auto;bottom:auto;padding:0;border:0;border-radius:0;background:none;font:900 16px/1 'Killam',system-ui;letter-spacing:0;color:#fff;-webkit-text-stroke:3px #1d1a16;paint-order:stroke fill;z-index:2;pointer-events:none}
+
+/* v1.576 — La section VFX de l'onglet Icônes : une carte par effet, une image de sa planche sur le noir de la planche d'origine. */
+.vfx-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:12px}
+.vfx-carte{display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2)}
+.vfx-carte .vfx-cadre{display:grid;place-items:center;height:120px;border-radius:6px;background:#000;overflow:hidden}
+.vfx-carte .vfx-image{display:block;height:100%;aspect-ratio:1;background-size:1600% 100%;background-repeat:no-repeat}
+.vfx-carte .vfx-image.seule{width:100%;aspect-ratio:auto;background-size:contain;background-position:center}
+.vfx-carte b{font-size:14px;word-break:break-all}.vfx-carte p{margin:0;font-size:13px;line-height:1.35}
+.vfx-carte code{font-size:12px;color:var(--muted);word-break:break-word}
