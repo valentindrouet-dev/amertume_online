@@ -655,11 +655,12 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-ti
   font:900 12px/1 'Killam',system-ui;letter-spacing:0;color:#fff;-webkit-text-stroke:3px #1d1a16;paint-order:stroke fill;white-space:nowrap}
  body.ui-refonte main.layout .map-panel>.barre-actions>.barre-xp>.xp-texte .pv-sep{font-size:.7em}
  body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-xp-marque:not([hidden]){display:block;position:absolute;right:22px;top:25px;width:28px;height:28px;pointer-events:none;filter:drop-shadow(0 1px 1px #0008)}
- /* v1.572 : la barre du Grimoire (kit-grimoire, 6 cases), au-dessus de la jauge d'XP, à gauche ; les onglets passent à sa droite. Ses sorts à la taille des Actions. */
- body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-grimoire{position:absolute;z-index:-1;left:150px;bottom:156px;width:355px;aspect-ratio:720/184;background:url(img/ui/kit-grimoire.webp) 0 0/100% 100% no-repeat}
- body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-grimoire>.grimoire-case{position:absolute;top:57.84%;translate:-50% -50%;display:grid;place-items:center}
+ /* v1.572 : la barre du Grimoire (kit-grimoire, 6 cases), au-dessus de la jauge d'XP, à gauche ; les onglets passent à sa droite. Ses sorts à la taille des Actions.
+    v1.574 : le dessin un peu aplati (ses cases, 232 × 246 au milieu du contour, deviennent carrées) et à l'échelle où une case fait 40 px : le bouton la remplit. */
+ body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-grimoire{position:absolute;z-index:-1;left:150px;bottom:156px;width:344px;aspect-ratio:344/82.9;background:url(img/ui/kit-grimoire.webp) 0 0/100% 100% no-repeat}
+ body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-grimoire>.grimoire-case{position:absolute;top:58.14%;translate:-50% -50%;display:grid;place-items:center}
  body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-grimoire button.btn-action.rond.rond{--t:var(--b1,40px)}
- body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse):has(>.barre-grimoire)>.barre-onglets{left:508px}
+ body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse):has(>.barre-grimoire)>.barre-onglets{left:497px}
  /* v1.567 : des Marques à dépenser, la Marque rougeoie (l'orangé des Marques, #d8662b) et s'ouvre sur l'arbre d'un clic. */
  body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-xp-marque.cliquable:not([hidden]){pointer-events:auto;cursor:pointer}
  body.ui-refonte main.layout .map-panel>.barre-actions:not(.adverse)>.barre-xp-marque.a-depenser:not([hidden]){animation:marque-rougeoie 2.4s ease-in-out infinite}
