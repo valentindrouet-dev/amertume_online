@@ -511,6 +511,18 @@ try{
      o.onglets=document.querySelector('.barre-onglets').getBoundingClientRect().left>=g.getBoundingClientRect().right}
     finally{actors[i]=JSON.parse(sauve);selected=se;marked=ma;render()}o.sans=!document.querySelector('.barre-grimoire');return o});
    dit(r.absent||(r.g&&r.sort&&r.hors&&r.onglets&&r.sans),'Barre du Grimoire : les sorts inscrits dans ses cases, à la taille des Actions, hors de la barre d’action',JSON.stringify(r))}
+  // v1.575 : les sorts de l'Arcaniste se voient : le Trait file puis éclate ; la Trame tire un trait par allié au contact de la cible ; rien ne reste.
+  {const r=await p.evaluate(async()=>{const h=actors.filter(a=>a.hero),adv=actors.filter(a=>!a.hero);const places=actors.map(a=>[a.x,a.y]);
+    h[0].x=35;h[0].y=50;adv[0].x=50;adv[0].y=50;h[1].x=53.5;h[1].y=50;render();
+    const allies=contactsDe(adv[0]).filter(o=>o!==h[0]&&!hostiles(o,h[0])).length;
+    const dv=volArcane(h[0],adv[0],false),vol=document.querySelectorAll('.vfx-arcane-vol').length;await new Promise(ok=>setTimeout(ok,500));const impact=document.querySelectorAll('.vfx-arcane-impact').length;
+    const dt=trameSur(h[0],adv[0],false),traits=document.querySelectorAll('.vfx-trame').length;await new Promise(ok=>setTimeout(ok,400));const expl=document.querySelectorAll('.vfx-trame-explosion').length;
+    await new Promise(ok=>setTimeout(ok,1000));const restes=document.querySelectorAll('.vfx-arcane-vol,.vfx-arcane-impact,.vfx-trame,.vfx-trame-explosion').length;
+    const fichiers=await Promise.all(['arcane-vol','arcane-impact','trame-trait','trame-explosion'].map(n=>fetch('img/vfx/'+n+'.webp').then(x=>x.ok)));
+    actors.forEach((a,i)=>{a.x=places[i][0];a.y=places[i][1]});render();return {allies,dv,vol,impact,dt,traits,expl,restes,fichiers}});
+   dit(r.dv>0&&r.vol===1&&r.impact===1,'le Trait Arcanique file vers sa cible et y éclate',JSON.stringify(r));
+   dit(r.allies>=1&&r.dt>0&&r.traits===r.allies&&r.expl===1,'Forcer la Trame : un trait par allié au contact, la cible explose',JSON.stringify(r));
+   dit(r.restes===0&&r.fichiers.every(Boolean),'les effets finis, rien ne reste ; les quatre images sont là',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

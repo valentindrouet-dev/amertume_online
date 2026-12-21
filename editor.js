@@ -11187,12 +11187,12 @@ function gagneArcanes(a,r){const n=r&&!r.failed?Math.trunc(Number(r.doublesBleus
 // Trait Arcanique : 1 dé Bleu + 1 dé Blanc (Rouge, amélioré) à distance, sans le bonus de dégâts.
 function desTrait(a){const rouge=porteEffet(talentsCodes(a),'traitarcaniquerouge');return {blue:1,[rouge?'red':'white']:1}}
 function traitArcanique(a,p,talent){const nom=talent&&talent.name||'Trait Arcanique',ctx=talentEnCours,vises=ciblesTir(a,1);if(!vises.length)return nom+' : aucun adversaire visible à portée.';
- const d=desTrait(a);attack({vises,desSeuls:DICE_KEYS.map(k=>d[k]||0),sansArme:true,portee:'distance',sansDegats:true,talentCtx:ctx,apres:()=>{render();scheduleSave()}});return null}
+ const d=desTrait(a);attack({vises,desSeuls:DICE_KEYS.map(k=>d[k]||0),sansArme:true,portee:'distance',sansDegats:true,talentCtx:ctx,vol:(x,b)=>volArcane(x,b,true),apres:()=>{render();scheduleSave()}});return null}
 // Forcer la Trame : 1 dé Bleu, + 1 par allié au contact de la cible ; la cible tuée, le sort se recharge.
 const alliesContreCible=(a,b)=>b?contactsDe(b).filter(o=>o&&o!==a&&alive(o)&&!hostiles(o,a)).length:0;
 function forcerTrame(a,p,talent){const nom=talent&&talent.name||'Forcer la Trame',ctx=talentEnCours,vises=ciblesTir(a,1);if(!vises.length)return nom+' : aucun adversaire visible à portée.';
  const bleus=1+alliesContreCible(a,actors[vises[0]]);
- attack({vises,desSeuls:DICE_KEYS.map(k=>k==='blue'?bleus:0),sansArme:true,portee:'distance',sansDegats:true,talentCtx:ctx,
+ attack({vises,desSeuls:DICE_KEYS.map(k=>k==='blue'?bleus:0),sansArme:true,portee:'distance',sansDegats:true,talentCtx:ctx,vol:(x,b)=>trameSur(x,b,true),
   apres:({tues}={})=>{if(tues&&tues.length&&talent&&a.limitesCombat&&a.limitesCombat[talent.id]!==undefined){const l={...a.limitesCombat};delete l[talent.id];a.limitesCombat=l;
    floatNumber(a,'↺ '+nom,'gain');log(nomNum(a)+' · '+nom+' se recharge.',{ton:'talent'})}render();scheduleSave()}});return null}
 // Le Grimoire : ses emplacements, et les sorts connus à inscrire, hors combat.

@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.575","d":"2026-12-21","t":"Les sorts de l'Arcaniste se voient"},
 {"v":"1.574","d":"2026-12-21","t":"Les sorts remplissent leur case"},
 {"v":"1.573","d":"2026-12-21","t":"La teinte de l'Arcaniste"},
 {"v":"1.572","d":"2026-12-20","t":"La barre du Grimoire"},
