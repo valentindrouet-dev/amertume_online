@@ -9270,7 +9270,7 @@ function rembourseArbres(){if(typeof actors==='undefined'||!catalog||!Array.isAr
   const gratuits=catalog.talents.filter(t=>deLaClasse(t)&&!t.horsArbre&&(t.flottant===true||estTalentDepart(t))).map(t=>t.id);
   a.talents=[...new Set([...(a.talents||[]).filter(id=>!deLaClasse(talent(id))),...gratuits])];a.paliersTalents=normalisePaliersActeur(a)});
  if(fait&&typeof scheduleSave==='function')scheduleSave();return fait}
-{const r0=render;render=function(...x){try{rembourseArbres()}catch(e){}return r0(...x)}}
+VEILLE.push(rembourseArbres);
 // v1.125 : un socle en main, la sauvegarde locale attend le lâcher — le brouillard exploré l'appelait à chaque pas, et elle copie tout.
 let sauvegardeApresGeste=false;
 function finDeGesteSauve(){if(!sauvegardeApresGeste)return;sauvegardeApresGeste=false;scheduleSave()}
@@ -10792,7 +10792,7 @@ function bonusInfuses(a){const m=new Map();(a&&a.talents||[]).map(talent).filter
  return [...m.values()].sort((x,y)=>rang(x)-rang(y))}
 
 // v1.291 : chez le MJ, chaque dessin de la table encaisse les Marques arrivées dans un sac.
-{const r0=render;render=function(...x){if(view==='mj'){let ch=false;actors.forEach(a=>{if(encaisseMarque(a))ch=true});if(ch&&typeof scheduleSave==='function')scheduleSave()}return r0.apply(this,x)}}
+VEILLE.push(()=>{if(view!=='mj')return;let ch=false;actors.forEach(a=>{if(encaisseMarque(a))ch=true});if(ch)scheduleSave()});
 /* v1.298 — Chez le MJ, sur le plan de l'arbre des Bonus d'une classe : au bas de la colonne de droite, au dessin du bloc Sphères de
    l'aventurier, ce que coûte l'arbre entier — chaque bonus à tous ses paliers —, pour l'équilibrer. */
 function coutTotalSpherier(classe){const tot={};talentsSphere(classe).forEach(t=>{for(let k=1;k<=Math.max(1,paliersDe(t));k++)prixSpheres(talentAuPalier(t,k)||t).forEach(p=>{tot[p.cle]=(tot[p.cle]||0)+p.n})});return tot}

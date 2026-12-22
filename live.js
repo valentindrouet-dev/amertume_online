@@ -31,6 +31,7 @@ const CHAMPS_ACTEUR_MJ=['vu','revealed','hidden','numero','element','pnj','align
 CHAMPS_ACTEUR_MJ.push('enAttente');CHAMPS_VIVANTS.push('enAttente');
 // v0.915 : le Charme retient qui l'a charmé ; Sang Féerique, le combat où il a servi.
 CHAMPS_VIVANTS.push('charmePar','sangFeerique');
+CHAMPS_VIVANTS.push('phase2','enracinee','entravePar','entraveReussites'); // v1.577 : posés par l'appareil du MJ, lus par ceux des joueurs
 CHAMPS_VIVANTS.push('soliditeRecue'); // v2.010 : l'Armure de Solidité donnée au Gardé, une fois par combat
 // v1.009 : les opérations d'un aventurier sur le Coffre de Groupe, que l'appareil du MJ verse une fois.
 CHAMPS_VIVANTS.push('coffreOps');
@@ -1016,7 +1017,7 @@ const renderAvantTable=render;render=function(){let rendre=false;
     liste, et il commandait l'un en voyant par les yeux d'un autre. */
  if(typeof invitEnLigne==='function'&&invitEnLigne()&&!aMoi(actors[owner])){let i=actors.findIndex(a=>aMoi(a)&&!a.horsCarte);if(i<0)i=actors.findIndex(aMoi);
   if(i>=0){if(selected===owner)selected=i;owner=i;if($('owner'))$('owner').value=String(i)}}
- renderAvantTable();verrouillerInvite();pousserPlusTard();
+ veilleDesRegles();renderAvantTable();verrouillerInvite();pousserPlusTard();
  // Hors d'une table, le site n'est qu'au MJ.
  appliqueVerrou();
  // Un joueur dont aucun aventurier n'est sur la carte ne voit rien de la table.
@@ -1126,7 +1127,7 @@ CHAMPS_VIVANTS.push('statsVie');
   actors.forEach(a=>{if(a&&a.hero&&!a.horsCarte&&a.actif!==true&&(typeof prendPartAventure!=='function'||prendPartAventure(a))){a.actif=true;n++}});if(n)scheduleSave()}
  return r}}
 // v1.519 : hors combat, l'arbre — talents et Bonus — est rendu, sans attendre le repos ; ceux restés figés depuis un ancien combat aussi.
-{const r0=render;render=function(...x){try{if(!enCombat()&&!(typeof spectateur==='function'&&spectateur())){let n=0;actors.forEach(a=>{if(a&&a.hero&&a.actif===true){a.actif=false;n++}});if(n&&typeof scheduleSave==='function')scheduleSave()}}catch(e){}return r0.apply(this,x)}}
+VEILLE.push(()=>{if(enCombat())return;let n=0;actors.forEach(a=>{if(a&&a.hero&&a.actif===true){a.actif=false;n++}});if(n)scheduleSave()});
 {const reposerSansActif=reposer;reposer=function(a){const r=reposerSansActif.apply(this,arguments);if(a&&a.actif===true)a.actif=false;return r}}
 // v1.526 : hors combat, l'état Actif ne fige plus rien (il attend d'être levé par le MJ), et l'annonce ne paraît qu'en combat.
 {const figeSansActif=figeEnCombat;figeEnCombat=function(a){const f=figeSansActif.apply(this,arguments)||(view!=='mj'&&enCombat()&&!!a&&a.hero===true&&a.actif===true);

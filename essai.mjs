@@ -527,6 +527,36 @@ try{
   {const r=await p.evaluate(()=>{const s=document.getElementById('vfx-liste');return {n:s?s.querySelectorAll('.vfx-carte').length:0,noms:VFX_LISTE.map(x=>x[0])}});
    const fichiers=fs.readdirSync(path.join(RACINE,'img/vfx')).filter(f=>f.endsWith('.webp')).map(f=>f.slice(0,-5)).sort();
    dit(r.n===fichiers.length&&JSON.stringify([...r.noms].sort())===JSON.stringify(fichiers),'Icônes : une carte VFX par image de img/vfx',JSON.stringify({n:r.n,fichiers:fichiers.length}))}
+  // v1.577 : un écu dessiné sous un demi-pixel (une fenêtre qui s'ouvre) ne fige plus la page.
+  {const r=await Promise.race([p.evaluate(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;transform:scale(.002)';d.innerHTML='<span class="ecu" aria-label="DEF 3"><img></span>';
+    const im=d.querySelector('img');im.style.cssText='width:40px;height:48px';document.body.append(d);affineEcus();const mini=!im.dataset.px;d.style.transform='none';affineEcus();const grand=!!im.dataset.px;d.remove();return {pret:ecuPret,mini,grand}}),
+    new Promise(ok=>setTimeout(()=>ok(null),6000))]);
+   if(!r)throw new Error('un écu minuscule fige la page');dit(r.pret&&r.mini&&r.grand,'un écu minuscule attend d’avoir sa taille, sans figer la page',JSON.stringify(r))}
+  /* v1.577 : ce qu'un seuil déclenche se joue une fois, sur l'appareil qui tient la partie, jamais chez un joueur ; la table porte les témoins.
+     Puis une frappe et un passage de tour joués : ce que chacun consomme, ce que chacun rend. */
+  {const r=await p.evaluate(async()=>{const o={},g=actors.map(a=>JSON.stringify(a)),gm=mode,gn=numeroCombat,gr=round,sp=spectateur,nt=catalog.talents.length,se=selected,J=document.getElementById('journal'),lignes=new Set(J.children),pause=()=>new Promise(ok=>setTimeout(ok,30));
+    const donne=(a,effet)=>{const id='essai-veille-'+effet;if(!catalog.talents.some(t=>t.id===id))catalog.talents.push({id,name:effet,type:'pass',famille:'Essai',effet,params:{}});a.talents=[...(a.talents||[]),id]};
+    try{const h=actors.filter(a=>a.hero),m=actors.filter(a=>!a.hero);while(m.length<2){const x=structuredClone(m[0]);x.id=crypto.randomUUID();actors.push(x);m.push(x)}
+     actors.forEach((a,i)=>{a.horsCarte=false;a.x=10+i*5;a.y=90;a.vu=true;a.hidden=false;a.talents=[];a.states=[];a.max=60;a.hp=60;a.armure=0});mode='combat';numeroCombat++;
+     m[0].x=50;m[0].y=50;h[0].x=52;h[0].y=50;
+     donne(m[0],'enracinee');donne(m[0],'semis');render();o.avant=m[0].armure===0&&!m[0].phase2;m[0].hp=20;
+     setState(h[0],'Entravé',true);h[0].entravePar='inconnu-ici';
+     spectateur=()=>true;render();render();o.joueur=m[0].armure===0&&!hasState(m[0],'Immobilisé')&&!m[0].phase2&&hasState(h[0],'Entravé');
+     spectateur=sp;render();render();render();o.mj=m[0].armure===10&&hasState(m[0],'Immobilisé')&&enPhase2(m[0])&&!hasState(h[0],'Entravé');
+     const e=etatVivant().actors[m[0].id];o.table=e.enracinee===numeroCombat&&e.phase2===numeroCombat;
+     m[0].devore=true;const id=m[0].id;render();o.devore=!actors.some(a=>a.id===id);
+     const c=m[1];c.x=50;c.y=50;h[1].x=48;h[1].y=50;donne(c,'spores');h[1].hp=h[0].hp=60;c.def=0;c.dmg=0;
+     o.coup=frappe(h[0],c,actors.indexOf(c),[2,0,0,0,0,0,0],0)===true;await pause();o.spores=necroseDe(h[0])>0;c.hp=60;
+     Object.assign(h[0],{devoreur:true,maitriseTPrete:true,ingenieuxPret:true,ascension:round});frappe(h[0],c,actors.indexOf(c),[2,0,0,0,0,0,0],0);o.garde=!!h[0].devoreur;await pause();
+     o.consomme=['devoreur','maitriseTPrete','ingenieuxPret','ascension'].every(k=>!(k in h[0]));c.hp=60;c.states=[];h[0].checks=[0,0,0];h[0].points={};
+     h[1].paBonus=1;setState(h[0],'Surpris',true);h[1].murailleImmo=numeroCombat;setState(h[1],'Immobilisé',true);const t=round;tourSuivant();await pause();
+     o.tour=round===t+1&&!hasState(h[0],'Surpris')&&!hasState(h[1],'Immobilisé')&&h[1].murailleImmo===undefined&&h[1].paBonus===1&&actors.every(a=>a.bonusGardes===undefined)}
+    finally{[...J.children].forEach(l=>{if(!lignes.has(l))l.remove()});spectateur=sp;mode=gm;numeroCombat=gn;round=gr;catalog.talents.length=nt;actors.splice(0,actors.length,...g.map(x=>JSON.parse(x)));selected=se;$('round').textContent=String(round).padStart(2,'0');render()}return o});
+   dit(r.avant&&r.mj,'la mi-vie d’un adversaire déclenche ses talents une seule fois, aussi souvent que la table se redessine',JSON.stringify(r));
+   dit(r.joueur&&r.table,'l’appareil d’un joueur n’applique aucune de ces règles ; la table lui porte ce que le MJ a déclenché',JSON.stringify(r));
+   dit(r.devore,'un cadavre dévoré quitte la carte');
+   dit(r.coup&&r.garde&&r.consomme&&r.spores,'une frappe consomme ce qui l’attendait, et les Spores répondent',JSON.stringify(r));
+   dit(r.tour,'le tour suivant lève Surpris et la Muraille, et garde les points Bonus',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;

@@ -3816,7 +3816,7 @@ const ethereOuvert=b=>!!ethereOuvertSur&&ethereOuvertSur.b===b&&Date.now()-ether
 {const sd=subitDegatsEtat;subitDegatsEtat=function(o,etat,...x){if(['Feu','Foudre','Gel'].includes(etat)&&estEthere(o))permetEthere(o);return sd(o,etat,...x)}}
 {const rb=rollOnBoard;rollOnBoard=function(lignes,from,to,...x){if(to&&estEthere(to)&&(lignes||[]).some(l=>(l&&l.dice||[]).some(([,c])=>c===3||c===5)))permetEthere(to);return rb(lignes,from,to,...x)}}
 // Le talent Hors d'atteinte : l'état Éthéré, tant qu'il le porte.
-{const r0=render;render=function(...x){try{actors.forEach(a=>{if(a&&!a.hero&&(porteTalent(a,'horsatteinte')||porteTalent(a,'ethere'))&&!hasState(a,'Éthéré'))setState(a,'Éthéré',true)})}catch(e){}return r0.apply(this,x)}}
+VEILLE.push(()=>actors.forEach(a=>{if(a&&!a.hero&&(porteTalent(a,'horsatteinte')||porteTalent(a,'ethere'))&&!hasState(a,'Éthéré'))setState(a,'Éthéré',true)}));
 /* v1.542 : un Éthéré que rien ne perce ne subit pas d'opportunité : celui qu'il quitte ne frappe pas — ni dégâts, ni ligne au journal
    (le journal annonçait les dégâts prévus, alors qu'aucun PV ne tombait). */
 {const dO=degatsOpportunite;degatsOpportunite=function(a,avant,...x){if(a&&Array.isArray(avant)&&estEthere(a))avant=avant.filter(e=>!ethereProtege(a,e,false));return dO(a,avant,...x)}}
@@ -4015,7 +4015,7 @@ function etoilesDe(){const m=currentMap();return (m&&m.objets||[]).filter(o=>o&&
 function appelle(o,code,cle,nomDefaut,n,centres){const m=modeleTalent(paramsTalentDe(o,code),nomDefaut);if(!m||n<=0)return;const l=centres&&centres.length?centres:[o];
  for(let k=0;k<n;k++)invoqueAupres(l[k%l.length],m,1,o);log(phraseJournal(talentDe(o,code),code,cle,{lanceur:nomNum(o),n,nom:m.name+(n>1?'s':'')}),{ton:'talent'})}
 // Ce qui se lit à chaque dessin, chez le MJ : les phases, les appels à mi-PV, Aubin tombé, les dispersions, les chaînes rompues.
-{const r0=render;render=function(...x){try{if(mjAppareil()&&enCombat())actors.forEach(o=>{if(!o||o.hero||o.horsCarte)return;
+VEILLE.push(()=>{if(mjAppareil()&&enCombat())actors.forEach(o=>{if(!o||o.hero||o.horsCarte)return;
   if(alive(o)){
    if(porteTalent(o,'exigible')){const au=aubinDe();
     if(au&&!(Number(au.hp)>0)&&o.aubinTombe!==numeroCombat){o.aubinTombe=numeroCombat;const g=applyHeal(o,40);if(g)floatNumber(o,'+'+g,'gain');log(phraseJournal(talentDe(o,'exigible'),'exigible','aubin',{lanceur:nomNum(o),n:g}),{ton:'talent'});if(!enPhase2(o)){o.phase2=numeroCombat;log(phraseJournal(talentDe(o,'exigible'),'exigible','phase2',{lanceur:nomNum(o)}),{ton:'talent'})}}
@@ -4023,7 +4023,7 @@ function appelle(o,code,cle,nomDefaut,n,centres){const m=modeleTalent(paramsTale
    if(porteTalent(o,'mesfilles')&&o.filles!==numeroCombat&&o.hp<=o.max/2){o.filles=numeroCombat;appelle(o,'mesfilles','appelle','pleureuse',2)}}
   else if(porteTalent(o,'dispersion')&&o.disperse!==numeroCombat){o.disperse=numeroCombat;const size=mapSize(),l=herosSurCarte().filter(h=>inContact(o,h,size,tokenOf(o),tokenOf(h)));const t=l.filter(h=>infligeEtat(h,'Gel')===true);
    if(t.length)log(phraseJournal(talentDe(o,'dispersion'),'dispersion','disperse',{lanceur:nomNum(o),cibles:t.map(nomNum).join(', ')}),{ton:'talent'})}});
- retientVaincus()}catch(e){}return r0(...x)}}
+ retientVaincus()});
 // Le début du combat : Hors de l'étoile se cache ; Appel réveille ses alliés.
 {const bm=basculerMode;basculerMode=function(neuf,...x){const avant=typeof mode!=='undefined'?mode:'';const r=bm(neuf,...x);
  if(neuf==='combat'&&avant!=='combat'&&mjAppareil())try{actors.forEach(o=>{if(!surCarteAdv(o)||o.hero)return;
@@ -4055,7 +4055,7 @@ function metresDuChemin(c){const size=mapSize(),tk=tokenPx();let m=0;for(let i=1
   if(court||lumiere)actors.filter(g=>g&&!g.hero&&alive(g)&&!g.horsCarte&&porteTalent(g,'statue')&&g.statueInit&&!g.statueEveillee).forEach(g=>{
    if(wallsBetween(g,o,murs)||metres(g,o,size,tokenPx())>20)return;g.statueEveillee=true;g.hidden=false;log(phraseJournal(talentDe(g,'statue'),'statue','eveil',{lanceur:nomNum(g)}),{ton:'reveal'});render();scheduleSave()})}}catch(e){}return r}}
 // La Statue dort cachée tant qu'elle n'est pas éveillée — une fois posée ; le MJ peut toujours la révéler.
-{const r0=render;render=function(...x){try{if(mjAppareil())actors.forEach(g=>{if(g&&!g.hero&&!g.statueInit&&!g.vu&&porteTalent(g,'statue')){g.statueInit=true;g.hidden=true}})}catch(e){}return r0(...x)}}
+VEILLE.push(()=>{if(mjAppareil())actors.forEach(g=>{if(g&&!g.hero&&!g.statueInit&&!g.vu&&porteTalent(g,'statue')){g.statueInit=true;g.hidden=true}})});
 // Les gestes d'Aubin : donner un Sel bleu, resceller une étoile.
 const selBleu=()=>(catalog.items||[]).find(o=>o&&/^sel bleu$/i.test(String(o.name||'').trim()))||null;
 const cireSceau=()=>(catalog.items||[]).find(o=>o&&/^cire de sceau$/i.test(String(o.name||'').trim()))||null;
