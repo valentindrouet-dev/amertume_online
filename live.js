@@ -330,7 +330,7 @@ function appliquerSalleSeule(d,complet){if(!d)return;const docAvantIci=docPreced
   // Ce que le joueur connaissait avant ce document : le bandeau d'un nouveau tour, ou d'un combat qui a recommencé, s'en déduit.
   const avantIci={connu:modeConnu,mode,round,cb:typeof numeroCombat!=='undefined'?numeroCombat:0};
   // v1.545 : un ping du MJ, reçu.
-  if(d.fogReset&&d.fogReset.pg&&typeof pingsRecus==='function')try{pingsRecus(d.fogReset.pg)}catch(e){}
+  if(d.fogReset&&d.fogReset.pg&&typeof pingsRecus==='function')try{pingsRecus(d.fogReset.pg)}catch(e){signaleErreur(e,'pingsRecus')}
   const cb=d.fogReset&&Number.isFinite(d.fogReset.cb)?d.fogReset.cb:null;
   // Un joueur prend le numéro du combat du MJ ; le MJ qui revient à la table reprend le sien là où il en était.
   if(cb!==null&&typeof numeroCombat!=='undefined'&&(!estMJ()||cb>numeroCombat))numeroCombat=cb;
@@ -1122,10 +1122,8 @@ function majSas(){const attente=sasEnAttente();document.body.classList.toggle('s
 CHAMPS_VIVANTS.push('actif');
 // v1.190 : les statistiques d'une vie d'aventurier.
 CHAMPS_VIVANTS.push('statsVie');
-{const basculerSansActif=basculerMode;basculerMode=function(){const avant=enCombat(),r=basculerSansActif.apply(this,arguments);
- if(!avant&&enCombat()&&!(typeof spectateur==='function'&&spectateur())){let n=0;
+function rendActifs(){if(!enCombat()||spectateur())return;let n=0;
   actors.forEach(a=>{if(a&&a.hero&&!a.horsCarte&&a.actif!==true&&(typeof prendPartAventure!=='function'||prendPartAventure(a))){a.actif=true;n++}});if(n)scheduleSave()}
- return r}}
 // v1.519 : hors combat, l'arbre — talents et Bonus — est rendu, sans attendre le repos ; ceux restés figés depuis un ancien combat aussi.
 VEILLE.push(()=>{if(enCombat())return;let n=0;actors.forEach(a=>{if(a&&a.hero&&a.actif===true){a.actif=false;n++}});if(n)scheduleSave()});
 {const reposerSansActif=reposer;reposer=function(a){const r=reposerSansActif.apply(this,arguments);if(a&&a.actif===true)a.actif=false;return r}}
@@ -1178,8 +1176,6 @@ const idsActeurs=()=>actors.map(a=>a&&a.id).join(',');
 {const rG=render;render=function(...x){if(rendusGroupes&&idsActeurs()===rendusIds){renduDemande=true;return}rendusIds=idsActeurs();return rG.apply(this,x)}}
 function groupeRendus(fn){rendusGroupes++;if(rendusGroupes===1){renduDemande=false;rendusIds=idsActeurs()}
  try{return fn()}finally{rendusGroupes--;if(!rendusGroupes&&renduDemande){renduDemande=false;render()}}}
-{const ts=tourSuivant;tourSuivant=function(...x){return groupeRendus(()=>ts.apply(this,x))}}
-{const bm=basculerMode;basculerMode=function(...x){return groupeRendus(()=>bm.apply(this,x))}}
 /* v1.172 — « Joueurs connectés » ne paraît que lorsqu'une table en ligne est ouverte. */
 function majBoutonJoueurs(){joueursButton.hidden=!(enLigne&&tableId)}
 {const rj=renderJoueursConnectes;renderJoueursConnectes=function(...x){const r=rj(...x);majBoutonJoueurs();return r}}
@@ -1192,8 +1188,6 @@ majBoutonJoueurs();
    écarté. Avant, un joueur pouvait se retrouver en exploration pendant que le combat continuait chez le MJ : ses attaques
    attendaient un combat, ses pas, datés « hors combat », étaient refusés — il ne pouvait plus rien faire. */
 const combatAuMJ=()=>!estMJ()&&(enLigne||tableVoulue);
-{const bm=basculerMode;basculerMode=function(...x){if(combatAuMJ())return;return bm.apply(this,x)}}
-{const ts=tourSuivant;tourSuivant=function(...x){if(combatAuMJ())return;return ts.apply(this,x)}}
 function realigneCombat(){if(!combatAuMJ()||!dernierDoc)return false;const d=dernierDoc;let change=false;
  if((d.mode==='combat'||d.mode==='exploration')&&mode!==d.mode){mode=d.mode;change=true}
  if(Number.isFinite(d.round)&&d.round>0&&round!==d.round){round=d.round;change=true;const r=$('round');if(r)r.textContent=String(round).padStart(2,'0')}

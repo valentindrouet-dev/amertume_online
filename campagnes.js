@@ -280,6 +280,6 @@ $('aventure-importer').onclick=()=>{if(view!=='mj')return;$('aventure-erreur').t
 $('aventure-fichier').onchange=()=>{const f=$('aventure-fichier').files[0];$('aventure-fichier').value='';if(!f)return;
  f.text().then(t=>{const a=prepareAventure(lisAventure(t,f.name));if(aventuresImportees().some(x=>x.id===a.id))throw Error('« '+a.nom+' » est déjà importée : retire-la d’abord pour la réimporter.');apercuAventure(a)})
   .catch(e=>{$('aventure-erreur').textContent='Import refusé : '+e.message;if(typeof signaleErreur==='function')signaleErreur(e,'aventure')})};
-{const rs=renderSettings;renderSettings=function(...x){const r=rs.apply(this,x);try{renderAventures()}catch(e){}return r}}
+{const rs=renderSettings;renderSettings=function(...x){const r=rs.apply(this,x);try{renderAventures()}catch(e){signaleErreur(e,'renderAventures')}return r}}
 renderAventures();
 

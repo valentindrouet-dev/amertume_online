@@ -237,7 +237,6 @@ function deGemme(a,cle,opts={}){if(!a||!a.hero||(typeof spectateur==='function'&
    du socle ; plusieurs à la suite s'étagent vers le bas. */
 const pilesSpheres=new Map();
 /* v1.171 : les sphères ont leur propre calque, au-dessus de tout sur la carte — tokens, états, jauges, flottants. */
-function coucheSpheres(){let c=$('couche-spheres');if(!c){const v=$('map-view');if(!v)return null;c=document.createElement('div');c.id='couche-spheres';c.setAttribute('aria-hidden','true');v.append(c)}return c}
 /* v1.444 : plus sur le terrain, où elle prenait trop de place — sur le token du combattant, dans la fenêtre des combattants : la gemme
    y paraît, brille un instant et s'efface en montant. Plusieurs à la suite s'étagent vers le bas. Pas de token dans la liste (fenêtre
    repliée, combattant absent) : rien. Posée sur la page, pas dans la liste, qu'un rendu rebâtit. */
@@ -290,7 +289,7 @@ function noteCritSoin(champ,a){if(!critSoin){const c=critSoin={};queueMicrotask(
  critSoin[champ]=true;if(a)critSoin.a=a}
 {const rb=rollOnBoard;rollOnBoard=function(lignes,from,...x){try{if(from&&from.hero&&!soinObjet&&typeof enCombat==='function'&&enCombat()&&Array.isArray(lignes)&&lignes.length){
   const l=Array.isArray(lignes[0])&&typeof lignes[0][0]==='number'?[{dice:lignes}]:lignes,six=l.reduce((n,g)=>n+((g&&g.dice)||[]).filter(([v,c])=>v===6&&c===4).length,0);
-  if(six>=2)noteCritSoin('jet',from)}}catch(e){}return rb(lignes,from,...x)}}
+  if(six>=2)noteCritSoin('jet',from)}}catch(e){signaleErreur(e,'noteCritSoin')}return rb(lignes,from,...x)}}
 {const ah=applyHeal;applyHeal=function(o,...x){const g=ah(o,...x);if(g>0&&!soinObjet&&typeof enCombat==='function'&&enCombat())noteCritSoin('soin');return g}}
 // Un coup partagé : ceux qui l'ont pris à la place de la cible.
 function gemmesProtege(b,partage){if(!b||!partage||typeof enCombat!=='function'||!enCombat())return;
@@ -337,10 +336,11 @@ let larcinGemme=null;
 /* La fin du combat : à chaque aventurier debout de bout en bout, son dé ; un boss vaincu vaut à chacun un Éclat (ou ce que le MJ
    a réglé) de la couleur qu'il a le plus déclenchée. */
 /* v1.160 : elles tombent juste avant que le combat se ferme : le bilan de fin de combat les compte. */
-{const bm=basculerMode;basculerMode=function(neuf,...x){const finit=mode==='combat'&&neuf!=='combat',spect=typeof spectateur==='function'&&spectateur(),n=numeroCombat;
+function gemmesAvantBascule(debut,fin){const spect=typeof spectateur==='function'&&spectateur(),n=numeroCombat;
+ if(fin&&!spect)try{titresDerniers={combat:n,titres:titresDuCombat()}}catch(e){titresDerniers=null;signaleErreur(e,'titres du combat')}
  // v1.295 : un combat qui commence oublie le boss d'un combat d'avant.
- if(mode!=='combat'&&neuf==='combat')bossVaincuCombat=0;
- if(!finit||spect)return bm(neuf,...x);const R=reglesGemmes(),presents=actors.filter(a=>a&&a.hero&&!a.horsCarte&&!estMort(a)&&!sortiDuCombat(a));
+ if(debut)bossVaincuCombat=0;
+ if(!fin||spect)return;const R=reglesGemmes(),presents=actors.filter(a=>a&&a.hero&&!a.horsCarte&&!estMort(a)&&!sortiDuCombat(a));
  presents.forEach(a=>{const s=suiviGemmes(a);if(s.combat===n&&s.coma!==n)deGemme(a,'combat-sans-coma',{phase:'combat'})});
  // v1.169 : personne dans le coma au moment où le combat se ferme : chacun son dé.
  if(presents.length&&!presents.some(a=>a.comaVie||a.hp<=0||hasState(a,'Coma')))presents.forEach(a=>deGemme(a,'groupe-sans-coma',{phase:'combat'}));
@@ -348,8 +348,7 @@ let larcinGemme=null;
  const bossATerre=actors.some(o=>o&&o.type==='boss'&&!o.hero&&!o.horsCarte&&(Number(o.hp)||0)<=0);
  if(bossVaincuCombat===n&&bossATerre&&R.boss.n>0&&!(typeof carteSansBrisures==='function'&&carteSansBrisures())){presents.forEach(a=>{const s=suiviGemmes(a),c=COULEURS_GEMMES.reduce((m,k)=>(s.decl[k]||0)>(s.decl[m]||0)?k:m,COULEURS_GEMMES[0]);if(!(s.decl[c]>0))return;
   const cg=cleGemme(R.boss.taille,c,false);a.richesses={...(a.richesses||{})};a.richesses[cg]=(Math.trunc(Number(a.richesses[cg]))||0)+R.boss.n;flotteGemme(a,R.boss.taille,c,R.boss.n);if(typeof ajouteVie==='function'){ajouteVie(a,'gemmes',R.boss.n);ajouteVie(a,'gemmes_'+c,R.boss.n)}s.gagnes[cg]=(s.gagnes[cg]||0)+R.boss.n;s.src['boss|'+cg]=(s.src['boss|'+cg]||0)+R.boss.n});bossVaincuCombat=0}
- bossVaincuCombat=0;
- const r=bm(neuf,...x);if(typeof scheduleSave==='function')scheduleSave();return r}}
+ bossVaincuCombat=0}
 /* ---------- Le dé à la main, par le MJ ---------- */
 const deGemmeDialog=dialog('de-gemme','Dé de gemme','<form id="de-gemme-form"><div class="edit-grid"><label>Déclencheur<select name="decl" id="de-gemme-decl"></select></label>'
  +'<label>Compétence<select name="comp" id="de-gemme-comp"></select></label><label>État<select name="etat" id="de-gemme-etat"></select></label></div>'
@@ -492,10 +491,13 @@ function seRapprochait(o){const p=posDebutTour.get(o&&o.id);if(!p||(Math.abs(p.x
  const ae=ajouteEtat;ajouteEtat=function(o,etat,n,...x){const r=ae(o,etat,n,...x);if(r>0&&n>0)pose(o,etat);return r};
  const ss=setState;setState=function(o,etat,mis,...x){const avant=!!o&&hasState(o,etat),r=ss(o,etat,mis,...x);if(mis&&!avant&&o&&hasState(o,etat))pose(o,etat);return r}}
 // La fin du tour : chaque aventurier debout, sans adversaire au contact et sans PV perdus ce tour. Puis les positions du tour suivant.
-{const ts=tourSuivant;tourSuivant=function(...x){if(typeof enCombat==='function'&&enCombat()&&!(typeof spectateur==='function'&&spectateur())){const k=cleTour();
+// v1.578 : les trois dés de fin de tour, dans leur ordre : deux adversaires ou plus au contact ; sous un quart de ses PV, debout ; intouché.
+function gemmesFinDeTour(){if(!enCombatG()||(typeof spectateur==='function'&&spectateur()))return;const debout=a=>a&&a.hero&&!a.horsCarte&&alive(a)&&!estMort(a);
+ actors.forEach(a=>{if(debout(a)&&typeof contactsDe==='function'&&contactsDe(a).filter(o=>o&&alive(o)&&hostiles(a,o)).length>=2)deGemme(a,'fin-tour-contact-2')});
+ actors.forEach(a=>{if(debout(a)&&a.hp>0&&a.hp<.25*(Number(a.max)||0))deGemme(a,'fin-tour-bas-pv')});
+ const k=cleTour();
   actors.forEach(a=>{if(!a||!a.hero||a.horsCarte||!alive(a)||estMort(a))return;if(blessesTour.get(a.id)===k)return;if(typeof contactsDe==='function'&&contactsDe(a).length)return;deGemme(a,'fin-tour-intouchable')})}
- const r=ts(...x);notePositionsTour();return r}}
-{const bm=basculerMode;basculerMode=function(neuf,...x){const r=bm(neuf,...x);if(neuf==='combat')notePositionsTour();return r}}
+function gemmesDebutDeTour(){notePositionsTour();if(enCombatG())actors.forEach(a=>{if(a&&a.hero)noteContactTour(a,true)})}
 
 /* ---------- v1.169 — Encore des déclencheurs ---------- */
 const enCombatG=()=>typeof enCombat==='function'&&enCombat();
@@ -538,8 +540,6 @@ const aAgi=o=>!!o&&agisTour.get(o.id)===cleTour();
  return ac(a,b,r,hpAvant,lost,...x)}}
 {const en=encaisse;encaisse=function(o,n,de,...x){const hp=o&&o.hp,r=en(o,n,de,...x),s=de===undefined?(typeof auteurCoup!=='undefined'?auteurCoup:null):de;
  if(s&&s.hero&&o&&!o.hero&&hp>0&&hp>=(Number(o.max)||Infinity)&&o.hp===0&&enCombatG()&&hostiles(s,o))deGemme(s,'tuer-pv-max');return r}}
-// La fin du tour : sous un quart de ses PV, debout.
-{const ts=tourSuivant;tourSuivant=function(...x){if(enCombatG()&&!(typeof spectateur==='function'&&spectateur()))actors.forEach(a=>{if(a&&a.hero&&!a.horsCarte&&alive(a)&&!estMort(a)&&a.hp>0&&a.hp<.25*(Number(a.max)||0))deGemme(a,'fin-tour-bas-pv')});return ts(...x)}}
 
 /* ---------- v1.183 — Encore des déclencheurs, les titres de fin de combat, le bilan qui les nourrit ---------- */
 let finCombatEnCours=false,titresDerniers=null;
@@ -587,10 +587,6 @@ function noteEtatInflige(o,n){if(!o||o.hero||!(n>0)||!enCombatG()||typeof ajoute
 {const fa=fenetreAncre;fenetreAncre=function(b,x,activer,laisser,...y){return fa(b,x,()=>{if(b&&b.hero&&enCombatG())deGemme(b,'ancre');if(activer)activer()},laisser,...y)}}
 // Le pas d'un aventurier : au contact, hors du contact.
 {const am=afterMove;afterMove=function(a,...x){const r=am(a,...x);if(a&&a.hero&&!forceEnCours&&enCombatG())noteContactTour(a);return r}}
-// La fin du tour : deux adversaires ou plus au contact ; puis chacun repart de là où il est.
-{const ts=tourSuivant;tourSuivant=function(...x){const spect=typeof spectateur==='function'&&spectateur();
- if(enCombatG()&&!spect)actors.forEach(a=>{if(a&&a.hero&&!a.horsCarte&&alive(a)&&!estMort(a)&&typeof contactsDe==='function'&&contactsDe(a).filter(o=>o&&alive(o)&&hostiles(a,o)).length>=2)deGemme(a,'fin-tour-contact-2')});
- const r=ts(...x);if(enCombatG())actors.forEach(a=>{if(a&&a.hero)noteContactTour(a,true)});return r}}
 // Les objets employés, et les PV soignés aux autres, au bilan.
 const objetsVus=new Set();
 function noteObjet(a){if(!a||!a.hero||!enCombatG()||typeof ajouteBilan!=='function')return;if(objetsVus.has(a.id))return;objetsVus.add(a.id);queueMicrotask(()=>objetsVus.delete(a.id));ajouteBilan(a,'objets',1)}
@@ -607,10 +603,6 @@ function titresDuCombat(){const R=reglesGemmes(),b=typeof bilanDuCombat==='funct
   if(typeof ajouteVie==='function'){ajouteVie(a,'gemmes',1);ajouteVie(a,'gemmes_'+t.couleur,1);ajouteVie(a,'titres',1)}
   const s=suiviGemmes(a);s.gagnes[cg]=(s.gagnes[cg]||0)+1;s.src['titre-'+k+'|'+cg]=(s.src['titre-'+k+'|'+cg]||0)+1;out[k]={id:a.id,couleur:t.couleur}});
  return out}
-{const bm=basculerMode;basculerMode=function(neuf,...x){const finit=mode==='combat'&&neuf!=='combat',spect=typeof spectateur==='function'&&spectateur();
- if(finit&&!spect){try{titresDerniers={combat:numeroCombat,titres:titresDuCombat()}}catch(e){titresDerniers=null}}
- finCombatEnCours=finit;let r;try{r=bm(neuf,...x)}finally{finCombatEnCours=false}
- if(neuf==='combat')actors.forEach(a=>{if(a&&a.hero)noteContactTour(a,true)});return r}}
 {const bd=bilanDuCombat;bilanDuCombat=function(...x){const b=bd(...x);if(b&&titresDerniers&&titresDerniers.combat===numeroCombat&&Object.keys(titresDerniers.titres).length)b.titres={...titresDerniers.titres};return b}}
 
 /* v1.358 — Mannequin : un coup qui vise un mannequin d'entraînement ne fait gagner aucune sphère (le dé du MJ, si). */

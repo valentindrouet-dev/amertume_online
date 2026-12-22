@@ -68,8 +68,6 @@ function obstacleLabel(a,b){const m=currentMap(),mj=view==='mj';
  // trahir ce que le socle ne montre pas.
  const portes=(m&&m.doors||[]).filter(d=>!d.open&&!doorHiddenFrom(d,mj));
  return m&&wallsBetween(a,b,portes.map(d=>doorPolygon(d,m.ratio)))?'une porte fermée':'un mur'}
-// Un socle est vu dès qu'il mord sur la zone éclairée, fût-ce d'un pour cent.
-function tokenRadiusPct(){const size=mapSize();return size.width?tokenPx()/2/size.width*100:1.5}
 
 /* ---------- Brouillard de guerre ---------- */
 /* Ce que l'on voit à l'instant est un polygone exact, tracé au pixel près.
@@ -680,13 +678,6 @@ function svgMatiere(groupes,cls,wrap){const svg=document.createElementNS(nsSVG,'
  utiles.forEach(([g,i])=>tracer(g,i,'bord'));
  utiles.forEach(([g,i])=>tracer(g,i,'fond'));
  return svg}
-function svgPath(contours,cls,wrap){const svg=document.createElementNS(nsSVG,'svg');
- svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');
- if(wrap)svg.setAttribute('class',wrap);
- const el=document.createElementNS(nsSVG,'path');
- el.setAttribute('d',contours.map(c=>'M'+c.map(p=>p[0].toFixed(3)+' '+p[1].toFixed(3)).join('L')+'Z').join(''));
- el.setAttribute('fill-rule','evenodd');if(cls)el.setAttribute('class',cls);
- svg.append(el);return svg}
 // Le joueur ne manœuvre une porte qu'au contact : elle doit mordre son rayon.
 /* Qui manœuvre la porte : chez un joueur, son aventurier ; chez le MJ, le combattant choisi
    s'il est à portée — sinon personne, et la porte s'ouvre d'elle-même, gratuitement. */
@@ -1280,7 +1271,6 @@ function mesureEcartPiege(p,size){const px=q=>[q[0]/100*size.width,q[1]/100*size
   for(const l of polys){if(pointInPolygon(c,l))return 0;for(let i=0;i<l.length;i++)best=Math.min(best,ecartAuFil(c,l[i],l[(i+1)%l.length]))}
   for(const [a,b] of fils)best=Math.min(best,ecartAuFil(c,a,b));
   return best}}
-function ecartAuPiege(p,c,size){return mesureEcartPiege(p,size)(c)}
 /* Le premier piège armé que le socle touche en allant de « de » jusqu'à sa place : lui, là où il le touche, en pour cent, et
    s'il le touche par sa forme. Ce qu'il touchait déjà au départ ne part pas ; un piège qu'il a su enjamber, plus jamais.
    Un piège que la troupe connaît, un aventurier n'y tombe pas sans le vouloir : il l'arrête comme un mur, au bord (« bloque »),
@@ -3320,7 +3310,7 @@ const BOUTONS_CARTE={
  'zoom-in':()=>['Zoomer','Rapproche la vue de la carte.'],
  'zoom-reset':()=>['Ajuster','Ajuste la carte entière au cadre.'],
  'zoom-centre':()=>['Centrer','Centre la vue sur le token sélectionné, sans changer le zoom.']};
-function bulleBouton(b){let nom='',dit=texteBouton(b);if(BOUTONS_CARTE[b.id])try{[nom,dit]=BOUTONS_CARTE[b.id]()}catch(e){}
+function bulleBouton(b){let nom='',dit=texteBouton(b);if(BOUTONS_CARTE[b.id])try{[nom,dit]=BOUTONS_CARTE[b.id]()}catch(e){signaleErreur(e,'règle')}
  if((!nom&&!dit)||b.hidden||typeof ouvrirBulle!=='function'||bulleEpinglee)return;
  const d=document.createElement('div');d.className='talent-detail large bulle-etat bulle-bouton-texte';
  if(nom){const t=document.createElement('p');t.className='talent-bulle-nom';const n=document.createElement('b');n.textContent=nom;t.append(n);d.append(t)}
@@ -3350,7 +3340,6 @@ function zonesDe(m){if(!m)return null;const ratio=Math.max(.05,Number(m.ratio)||
  return zonesCache.zones}
 // La zone où se tient un combattant sur la carte ouverte : 0 sans carte, ou dans un mur.
 function zoneDe(a){const m=currentMap();return m&&a?zoneAu(zonesDe(m),a.x,a.y):0}
-function memeZone(a,b){const za=zoneDe(a);return za>0&&za===zoneDe(b)}
 const TEINTES_ZONE=[[200,70],[30,80],[120,55],[280,60],[350,70],[60,75],[170,55],[320,55],[90,60],[240,65],[15,65],[150,50]];
 function hslVersRgb(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
  return [Math.round(255*f(0)),Math.round(255*f(8)),Math.round(255*f(4))]}
@@ -3647,7 +3636,6 @@ function revelePassages(a){const m=currentMap(),zones=m&&zonesDe(m),z=zoneDe(a);
   case 'revelesecrets':{const n=revelePassages(a);finPotion(a,o,n?n+' passage'+(n>1?'s secrets révélés':' secret révélé'):'aucun passage secret');return}}}}
 // Les PM de la potion, jusqu'à la fin du combat.
 {const pt=pointsDeTalents;pointsDeTalents=function(a,quoi){return pt(a,quoi)+(quoi==='mouvement'&&a&&a.pmPotion>0?Math.min(3,Math.trunc(a.pmPotion)):0)}}
-{const bm=basculerMode;basculerMode=function(neuf,...x){const fin=mode==='combat'&&neuf!=='combat';const r=bm(neuf,...x);if(fin)actors.forEach(a=>{if(a&&a.pmPotion)delete a.pmPotion});return r}}
 // La lumière de la potion, sur la carte où elle a été bue ; sa vision dans le noir, jusqu'au prochain repos long (v1.060).
 {const vn=visionNoirDe;visionNoirDe=function(a){const v=vn(a),p=a&&a.visionPotion;return p&&(!p.carte||p.carte===carteDuMoment())?Math.max(v,Number(p.m)||0):v}}
 {const lp=lumierePortee;lumierePortee=function(a,items){const v=lp(a,items),p=a&&a.lumierePotion;return p&&p.carte===carteDuMoment()?Math.max(v,Number(p.m)||0):v}}
@@ -3731,16 +3719,13 @@ function dangerAuPassage(o,chemin){const m=currentMap(),size=mapSize();if(!m||!s
  dangersDe(m).forEach(t=>{if(!sensibleAuDanger(o,t))return;const polys=formesPx(m,t,size);if(!polys.length)return;
   if(pts.some(c=>polys.some(l=>pointInPolygon(c,l)))||pts.slice(1).some((c,i)=>segmentHitsPolys(pts[i],c,polys)))frappe=frappeDanger(o,t)||frappe});
  if(frappe){render();scheduleSave()}}
-{const pm=passeMurs;passeMurs=function(o,chemin,...x){const r=pm(o,chemin,...x);try{dangerAuPassage(o,chemin)}catch(e){}return r}}
+{const pm=passeMurs;passeMurs=function(o,chemin,...x){const r=pm(o,chemin,...x);try{dangerAuPassage(o,chemin)}catch(e){signaleErreur(e,'dangerAuPassage')}return r}}
 // La fin de chaque tour de combat : qui s'y tient encore est frappé ; puis les Sommeils d'un tour se lèvent.
-{const ts=tourSuivant;tourSuivant=function(...x){
- try{const m=currentMap(),size=mapSize();if(enCombat()&&m&&size.width&&dangersDe(m).length){let f=false;
+function dangersFinDeTour(){const m=currentMap(),size=mapSize();if(enCombat()&&m&&size.width&&dangersDe(m).length){let f=false;
   actors.forEach(o=>{dangersDe(m).forEach(t=>{if(!sensibleAuDanger(o,t))return;const c=[o.x/100*size.width,o.y/100*size.height];if(formesPxTrous(m,t,size).some(fo=>dansFormePx(c,fo)))f=frappeDanger(o,t)||f})});
-  if(f)scheduleSave()}}catch(e){}
- const r=ts(...x);
- try{actors.forEach(o=>{const l=etatsBrefs(o);if(!l.length)return;const reste=l.filter(b=>{if(round>b.r||!enCombat()){setState(o,b.e,false);return false}return true});
-  if(reste.length)o.sommeilBref=reste.length>1?reste:reste[0];else delete o.sommeilBref});render()}catch(e){}
- return r}}
+  if(f)scheduleSave()}}
+function leveEtatsBrefs(){actors.forEach(o=>{const l=etatsBrefs(o);if(!l.length)return;const reste=l.filter(b=>{if(round>b.r||!enCombat()){setState(o,b.e,false);return false}return true});
+  if(reste.length)o.sommeilBref=reste.length>1?reste:reste[0];else delete o.sommeilBref});render()}
 
 /* ---------- v1.017 — Les Boutons d'Interaction des objets et des coffres ----------
    Au contact d'un coffre ou d'un objet que la troupe voit — pas caché —, un rond paraît en son centre, comme sur une porte :
@@ -3855,8 +3840,7 @@ function esquiveActive(b){const x=esquiveDe(b);return x&&!(intangibleDeNature(b)
 function reveleParLanterne(){if(!lanternesVeille().length)return;let n=0;
  actors.forEach(o=>{if(o&&alive(o)&&!o.horsCarte&&hasState(o,'Invisible')&&dansLanterne(o)){setState(o,'Invisible',false);if(typeof floatNumber==='function')floatNumber(o,'Révélé !','nul');n++}});
  if(n){render();scheduleSave()}}
-{const pm=passeMurs;passeMurs=function(...x){const r=pm(...x);try{reveleParLanterne()}catch(e){}return r}}
-{const ts=tourSuivant;tourSuivant=function(...x){const r=ts(...x);try{reveleParLanterne()}catch(e){}return r}}
+{const pm=passeMurs;passeMurs=function(...x){const r=pm(...x);try{reveleParLanterne()}catch(e){signaleErreur(e,'reveleParLanterne')}return r}}
 /* Le jet d'une attaque : la cible est celle dont les dés viennent d'être reçus (desRecus) ; l'agresseur, le lanceur de l'orbe
    en cours ou l'auteur du coup. L'Esquive passe d'abord : réussie, l'attaque échoue sans être un échec — ni relance, ni
    Revanche. Puis l'Intangible ne perd rien, à moins d'être percé ; un Intangible qui frappe un buveur d'Élixir lui fait plus. */
@@ -3874,16 +3858,12 @@ const jetPerce=b=>!!jetPerceSur&&jetPerceSur.b===b&&Date.now()-jetPerceSur.t<100
   if(x){const v=d6();if(v>=x){esquiveDite={b,v};derniereEsquive=b;return {...r,failed:true,hit:false,critical:false,damage:0,bleed:0,poison:0,esquive:v}}}
   const arme=!lanceurOrbe&&typeof activeAttack==='function'&&!!activeAttack(a).gear;
   if(estIntangible(b)&&!jetPerce(b)&&!percePour(b,a,arme))return {...r,hit:false,critical:false,damage:0,bleed:0,poison:0,intangible:true};
-  const p=perceDe(b);if(r.hit&&r.damage>0&&p&&p.malus>0&&porteTalent(a,'intangible'))r={...r,damage:r.damage+p.malus}}catch(e){}
+  const p=perceDe(b);if(r.hit&&r.damage>0&&p&&p.malus>0&&porteTalent(a,'intangible'))r={...r,damage:r.damage+p.malus}}catch(e){signaleErreur(e,'hostiles')}
  return r}}
 // L'Esquive se dit « Esquive ! », sur la carte et au journal, là où l'échec se dirait.
 {const f=floatNumber;floatNumber=function(c,t,g,...x){if(esquiveDite&&c===esquiveDite.b&&t==='Échec'){t='Esquive !';g='gain'}return f(c,t,g,...x)}}
 {const f=logAttaque;logAttaque=function(a,b,logo,corps,...x){if(esquiveDite&&b===esquiveDite.b&&/^Échec/.test(String(corps))){corps='Esquive !';esquiveDite=null}return f(a,b,logo,corps,...x)}}
 {const f=debrouillardDispo;debrouillardDispo=function(...x){return derniereEsquive?null:f(...x)}}
-{const f=frappe;frappe=function(a,b,...x){const avant=new Map(actors.map(o=>[o,o.revanche]));derniereEsquive=null;const r=f(a,b,...x);
- if(derniereEsquive===b)actors.forEach(o=>{if(o.revanche!==avant.get(o)){if(avant.get(o))o.revanche=avant.get(o);else delete o.revanche}});
- // v1.346 : Réplique — l'esquive réussie, le porteur frappe son attaquant de la première attaque de sa liste.
- if(derniereEsquive===b&&!enReplique&&a&&b&&porteTalent(b,'replique')&&hostiles(b,a))setTimeout(()=>replique(b,a),300);return r}}
 /* Réplique : la première attaque de la liste du porteur (son Attaque, ou sa première Attaque spéciale), gratuite, contre qui vient
    de le manquer ; hors de portée, rien ne part. Une Réplique n'en déclenche pas d'autre. */
 let enReplique=false;
@@ -3902,9 +3882,8 @@ function replique(b,a){if(!enCombat()||!alive(b)||!alive(a)||b.horsCarte||a.hors
  if(Math.trunc(n)>0&&estIntangible(a)&&!jetPerce(a)&&!percePour(a,src,false)){if(typeof floatNumber==='function')floatNumber(a,'0','nul');return {perdu:0,blinde:false}}
  return f(a,n,de,...x)}}
 // La fin du combat : les coups percés, les états brefs, les seuils de sel s'en vont.
-{const bm=basculerMode;basculerMode=function(neuf,...x){const fin=mode==='combat'&&neuf!=='combat';const r=bm(neuf,...x);
- if(fin){actors.forEach(a=>{if(!a)return;if(!(a.perceIntangible&&a.perceIntangible.duree==='repos'))delete a.perceIntangible;etatsBrefs(a).forEach(b=>setState(a,b.e,false));delete a.sommeilBref});
-  const m=currentMap();if(m&&m.seuilsSel){delete m.seuilsSel;renderDangers()}}return r}}
+function levePasseMonde(){actors.forEach(a=>{if(!a)return;if(!(a.perceIntangible&&a.perceIntangible.duree==='repos'))delete a.perceIntangible;etatsBrefs(a).forEach(b=>setState(a,b.e,false));delete a.sommeilBref});
+  const m=currentMap();if(m&&m.seuilsSel){delete m.seuilsSel;renderDangers()}}
 /* Le seuil de Sel bleu : deux clics, ses deux bouts, chacun à 3 m au plus du lanceur. Il se dessine sur la carte, en bleu. */
 const PORTEE_SEUIL=3;
 function tracerSeuil(a,o){const size=mapSize();if(!size.width){log(o.name+' se trace sur la carte.',{local:true});return}
@@ -4003,10 +3982,10 @@ function etatsCritiqueAttaque(a,r){if(!a||!r||!r.critical||r.failed||typeof acti
  return Array.isArray(d)?d.map((v,i)=>i===0?v+1:v):{...d,white:(Number(d.white)||0)+1}}}
 // Serment : un spectre allié à son contact est frappé — il prend le coup, une fois par tour.
 const estSpectre=o=>!!o&&!o.hero&&(porteTalent(o,'horsatteinte')||porteTalent(o,'intangible')||/spectre/i.test(String(o.family||o.role||'')));
-{const fr=frappe;frappe=function(a,b,...x){if(enCombat()&&a&&b&&!b.hero&&estSpectre(b)&&hostiles(a,b)){
+function prendLeCoup(a,b){if(enCombat()&&a&&b&&!b.hero&&estSpectre(b)&&hostiles(a,b)){
   const c=actors.find(o=>o!==b&&surCarteAdv(o)&&porteTalent(o,'serment')&&campDe(o)===campDe(b)&&o.sermentTour!==numeroCombat+':'+round&&allieAuContact(b,o));
-  if(c){const r0=reachTo(a,c,actors.indexOf(c));if(r0&&r0.ok){c.sermentTour=numeroCombat+':'+round;log(phraseJournal(talentDe(c,'serment'),'serment','prend',{lanceur:nomNum(c),cible:nomNum(b)}),{ton:'talent'});return fr(a,c,...x)}}}
- return fr(a,b,...x)}}
+  if(c){const r0=reachTo(a,c,actors.indexOf(c));if(r0&&r0.ok){c.sermentTour=numeroCombat+':'+round;log(phraseJournal(talentDe(c,'serment'),'serment','prend',{lanceur:nomNum(c),cible:nomNum(b)}),{ton:'talent'});return c}}}
+ return b}
 // Exigible : en phase 2, elle vise qui couvre Aubin, sinon Aubin.
 {const ci=cibleImposee;cibleImposee=function(m){const i=ci(m);if(i>=0||!m||!enCombat()||!porteTalent(m,'exigible')||!enPhase2(m))return i;
  const au=aubinDe();if(!au||!alive(au))return i;const h=actors.find(o=>o&&o.hero&&surCarteAdv(o)&&allieAuContact(au,o));const v=h||au;return actors.indexOf(v)}}
@@ -4025,11 +4004,9 @@ VEILLE.push(()=>{if(mjAppareil()&&enCombat())actors.forEach(o=>{if(!o||o.hero||o
    if(t.length)log(phraseJournal(talentDe(o,'dispersion'),'dispersion','disperse',{lanceur:nomNum(o),cibles:t.map(nomNum).join(', ')}),{ton:'talent'})}});
  retientVaincus()});
 // Le début du combat : Hors de l'étoile se cache ; Appel réveille ses alliés.
-{const bm=basculerMode;basculerMode=function(neuf,...x){const avant=typeof mode!=='undefined'?mode:'';const r=bm(neuf,...x);
- if(neuf==='combat'&&avant!=='combat'&&mjAppareil())try{actors.forEach(o=>{if(!surCarteAdv(o)||o.hero)return;
+function adversairesAuCombat(){actors.forEach(o=>{if(!surCarteAdv(o)||o.hero)return;
   if(porteTalent(o,'horsetoile')&&o.etoileSortie!==numeroCombat)setState(o,'Invisible',true);
-  if(porteTalent(o,'appel')&&o.appelFait!==numeroCombat){o.appelFait=numeroCombat;appelle(o,'appel','reveille','grimoire',2)}});render();scheduleSave()}catch(e){}
- return r}}
+  if(porteTalent(o,'appel')&&o.appelFait!==numeroCombat){o.appelFait=numeroCombat;appelle(o,'appel','reveille','grimoire',2)}});render();scheduleSave()}
 // La fin de chaque tour : Source, Débordement, Planétaire, Prélèvement, Morts rendues ; au tour pair, le Rappel du Sablier.
 function deDirect(o,h,couleur,code,cle){const v=d6();rollOnBoard([{dice:[[v,DICE_KEYS.indexOf(couleur)]]}],o,h);encaisse(h,v,o);log(phraseJournal(talentDe(o,code),code,cle,{lanceur:nomNum(o),cible:nomNum(h),n:v}),{ton:'degats'})}
 function soigneVerts(o,n,code,cle){const d=Array.from({length:n},()=>d6());rollOnBoard([{dice:d.map(v=>[v,4])}],o,null);const g=applyHeal(o,d.reduce((s,v)=>s+v,0));if(g>0){floatNumber(o,'+'+g,'gain');log(phraseJournal(talentDe(o,code),code,cle,{lanceur:nomNum(o),n:g}),{ton:'soin'})}}
@@ -4044,7 +4021,6 @@ function finDuTourSpectres(){if(!enCombat()||!mjAppareil())return;
 function debutDuTourSpectres(){if(!enCombat()||!mjAppareil()||round%2!==0)return;
  actors.filter(o=>surCarteAdv(o)&&!o.hero&&porteTalent(o,'rappel')).forEach(o=>{const l=etoilesDe(),fendues=l.filter(s=>!s.examine),n=Math.max(0,2-(l.length-fendues.length));
   appelle(o,'rappel','appelle','veilleur',n,fendues.map(s=>({x:s.x,y:s.y})))})}
-{const ts=tourSuivant;tourSuivant=function(...x){try{finDuTourSpectres()}catch(e){}const r=ts(...x);try{debutDuTourSpectres();render();scheduleSave()}catch(e){}return r}}
 // Seuil : un aventurier qui entre dans sa zone de contact subit ses Dégâts d'opportunité, une fois par tour. Statue : la lumière ou la course l'éveillent.
 function metresDuChemin(c){const size=mapSize(),tk=tokenPx();let m=0;for(let i=1;i<c.length;i++)if(c[i]&&c[i-1])m+=metres(c[i-1],c[i],size,tk);return m}
 {const pm=passeMurs;passeMurs=function(o,chemin,...x){const r=pm(o,chemin,...x);try{if(o&&o.hero&&alive(o)&&Array.isArray(chemin)&&chemin.length>1){const size=mapSize(),murs=walls(),depart=chemin[0];
@@ -4053,7 +4029,7 @@ function metresDuChemin(c){const size=mapSize(),tk=tokenPx();let m=0;for(let i=1
    g.seuilTour=numeroCombat+':'+round;const n=degatsDe(g),{blinde}=encaisse(o,n,g,' ⚠');logAttaque(g,o,'*degats',blinde?'Dégâts d’opportunité : Blindage consommé.':n+' Dégâts d’opportunité.',null,o.hp===0?' 💀':'')});
   const court=metresDuChemin(chemin)>9,lumiere=lumierePortee(o,items())>0;
   if(court||lumiere)actors.filter(g=>g&&!g.hero&&alive(g)&&!g.horsCarte&&porteTalent(g,'statue')&&g.statueInit&&!g.statueEveillee).forEach(g=>{
-   if(wallsBetween(g,o,murs)||metres(g,o,size,tokenPx())>20)return;g.statueEveillee=true;g.hidden=false;log(phraseJournal(talentDe(g,'statue'),'statue','eveil',{lanceur:nomNum(g)}),{ton:'reveal'});render();scheduleSave()})}}catch(e){}return r}}
+   if(wallsBetween(g,o,murs)||metres(g,o,size,tokenPx())>20)return;g.statueEveillee=true;g.hidden=false;log(phraseJournal(talentDe(g,'statue'),'statue','eveil',{lanceur:nomNum(g)}),{ton:'reveal'});render();scheduleSave()})}}catch(e){signaleErreur(e,'walls')}return r}}
 // La Statue dort cachée tant qu'elle n'est pas éveillée — une fois posée ; le MJ peut toujours la révéler.
 VEILLE.push(()=>{if(mjAppareil())actors.forEach(g=>{if(g&&!g.hero&&!g.statueInit&&!g.vu&&porteTalent(g,'statue')){g.statueInit=true;g.hidden=true}})});
 // Les gestes d'Aubin : donner un Sel bleu, resceller une étoile.
@@ -4142,7 +4118,7 @@ let clicNote=null;
   if(!notesDe(m.id).length)delete notesMJ.cartes[String(m.id)];
   const sel=mapSel&&mapSel.kind==='notemj';$('notemj-edit').hidden=!sel;
   $('shape-double').hidden=!(mapSel&&['objet','door','foe','notemj'].includes(mapSel.kind)&&shapeAt(mapSel));
-  if(copieAPlacer)$('shape-label').textContent='Clique sur la carte, là où poser la copie.'}catch(e){}return r}}
+  if(copieAPlacer)$('shape-label').textContent='Clique sur la carte, là où poser la copie.'}catch(e){signaleErreur(e,'notesDe')}return r}}
 // L'outil Note de MJ : un clic pose une note ; sur une note, il la rouvre. Deux clics rapprochés la rouvrent aussi avec la Sélection.
 $('map-canvas').addEventListener('pointerdown',e=>{if(!mapDraft||copieAPlacer||e.button!==0)return;const sous=e.target.closest('[data-kind="notemj"]');
  if(sous){const i=Number(sous.dataset.i),t=performance.now(),deux=clicNote&&clicNote.i===i&&t-clicNote.t<450;clicNote=deux?null:{i,t};
@@ -4171,7 +4147,7 @@ function renderNotesMJ(){majBoutonNotesMJ();let calque=$('notes-mj');const m=cur
  l.forEach(n=>{const el=document.createElement('div');el.className='note-mj';el.style.left=n.x+'%';el.style.top=n.y+'%';el.style.width=el.style.height=t+'px';logoNoteMJ(el,n);
   el.onpointerdown=e=>e.stopPropagation();el.onclick=e=>e.stopPropagation();
   if(typeof surveille==='function')surveille(el,()=>ouvrirBulle(el,bulleNoteMJ(n),'bulle-gear'));calque.append(el)})}
-{const rc=renderCoffres;renderCoffres=function(...x){const r=rc(...x);try{renderNotesMJ()}catch(e){}return r}}
+{const rc=renderCoffres;renderCoffres=function(...x){const r=rc(...x);try{renderNotesMJ()}catch(e){signaleErreur(e,'renderNotesMJ')}return r}}
 
 /* ---------- v1.023 — L'éditeur de cartes sur deux colonnes ----------
    Le bloc Forme sélectionnée passe en tête de la colonne de gauche, avec l'invite de recalage ; la colonne de droite — Échelle,
@@ -4201,11 +4177,11 @@ function survolDanger(e){if(dangerTache)return;dangerTache=requestAnimationFrame
  const cle=z.t.id+'|'+cleFormeDanger(z.t,z.p);if(dangerSurvole===cle&&typeof bulleAncre!=='undefined'&&bulleAncre===ancreDanger){if(typeof placerBulle==='function')placerBulle();return}
  /* v1.081 : comme celle d'un adversaire, la bulle attend que la souris se pose — 700 ms sans bouger sur le terrain. */
  clearTimeout(dangerMinuteur);if(e.pointerType&&e.pointerType!=='mouse')return;
- dangerMinuteur=setTimeout(()=>{if(!ancreDanger||!ancreDanger.isConnected||window.socleEnMain)return;ouvreBulleDanger(z,cle)},700)}catch(err){}})}
+ dangerMinuteur=setTimeout(()=>{if(!ancreDanger||!ancreDanger.isConnected||window.socleEnMain)return;ouvreBulleDanger(z,cle)},700)}catch(e){signaleErreur(e,'clearTimeout')}})}
 function ouvreBulleDanger(z,cle){try{
  dangerSurvole=cle;const d=document.createElement('div');d.className='gear-detail large';const p=document.createElement('p');p.className='gear-nom';p.textContent='Terrain Dangereux : '+z.t.nom;d.append(p);
  const teinte=/^#[0-9a-fA-F]{3,8}$/.test(String(z.t.couleur||''))?z.t.couleur:'';if(teinte){d.classList.add('bulle-danger');d.style.setProperty('--teinte',teinte)}
- ouvrirBulle(ancreDanger,d,'bulle-gear');const bu=d.closest('.bulle');if(bu&&teinte)bu.style.setProperty('--bulle-bord','color-mix(in srgb,'+teinte+' 16%,#fbf3e2)')}catch(err){}}
+ ouvrirBulle(ancreDanger,d,'bulle-gear');const bu=d.closest('.bulle');if(bu&&teinte)bu.style.setProperty('--bulle-bord','color-mix(in srgb,'+teinte+' 16%,#fbf3e2)')}catch(e){signaleErreur(e,'String')}}
 if($('map-view')){$('map-view').addEventListener('pointermove',survolDanger);
  $('map-view').addEventListener('pointerleave',()=>{clearTimeout(dangerMinuteur);if(dangerSurvole){dangerSurvole=null;if(ancreDanger&&typeof bulleAncre!=='undefined'&&bulleAncre===ancreDanger)fermerBulle()}})}
 
@@ -4223,7 +4199,7 @@ if($('map-view')){$('map-view').addEventListener('pointermove',survolDanger);
    coffres, pièges découverts, lumières. Au plus une fois toutes les 120 ms ; les adversaires suivent visibilitesEnGeste. */
 let solsEnGesteT=0;
 {const veg=visibilitesEnGeste;visibilitesEnGeste=function(...x){const r=veg(...x);const t=performance.now();
- if(t-solsEnGesteT>=120){solsEnGesteT=t;try{renderCoffres();if(typeof renderPieges==='function')renderPieges();renderObjets();renderLumieres()}catch(e){}}return r}}
+ if(t-solsEnGesteT>=120){solsEnGesteT=t;try{renderCoffres();if(typeof renderPieges==='function')renderPieges();renderObjets();renderLumieres()}catch(e){signaleErreur(e,'renderCoffres')}}return r}}
 
 /* ---------- v1.044 — Les objets lancés en zone ----------
    Réglé sur une zone (Petite, Moyenne, Grande, Très grande : la zone de contact d'un socle de cette taille), l'objet se lance
@@ -4584,7 +4560,7 @@ function ouvrirMasse(){if(!mapDraft||view!=='mj')return;masseRendu();masseDialog
    qui finit pris dans la matière en ressort de ce côté-là (sortieDeMatiere, index.html), jamais de l'autre. */
 {let dernierRelevé='';const r0=render;render=function(...x){const o=r0.apply(this,x);try{if(typeof noteLibre==='function'&&mapSize().width){
  const miens=actors.filter(a=>a&&a.hero&&!a.horsCarte&&(view==='mj'||(typeof aMoi==='function'&&aMoi(a))));const cle=(currentMapId||'')+'|'+miens.map(a=>a.id+':'+a.x+','+a.y).join(';');
- if(cle!==dernierRelevé){dernierRelevé=cle;const size=mapSize(),murs=obstaclesDuPas((u,v)=>[u/100*size.width,v/100*size.height]);miens.forEach(a=>noteLibre(a,murs))}}}catch(e){}return o}}
+ if(cle!==dernierRelevé){dernierRelevé=cle;const size=mapSize(),murs=obstaclesDuPas((u,v)=>[u/100*size.width,v/100*size.height]);miens.forEach(a=>noteLibre(a,murs))}}}catch(e){signaleErreur(e,'aMoi')}return o}}
 
 /* v1.387 — Au début d'un combat, personne ne bouge avant que le MJ ne le dise. Le combat qui commence chez le MJ verrouille les socles
    (le verrou de la barre, que les joueurs suivent) : un aventurier qui vient de révéler une salle ne dépense plus son mouvement sans
@@ -4593,11 +4569,9 @@ function ouvrirMasse(){if(!mapDraft||view!=='mj')return;masseRendu();masseDialog
 let verrouDebutCombat=false;
 {const nx=$('next'),ta=nx&&nx.closest('.turn-actions');if(nx){const b=document.createElement('button');b.type='button';b.id='debuter-combat';b.className='full primary';b.textContent='⚔ Débuter le combat';b.hidden=true;(ta||nx).before(b);
  b.onclick=()=>{if(view!=='mj')return;verrouDebutCombat=false;tokensLocked=false;refreshGmBar();render();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))}}}
-{const bm=basculerMode;basculerMode=function(neuf,...x){const commence=mode!=='combat'&&neuf==='combat',finit=mode==='combat'&&neuf!=='combat',mj=view==='mj'&&!(typeof estMJ==='function'&&!estMJ()&&typeof enLigne!=='undefined'&&enLigne);
- const r=bm.call(this,neuf,...x);
- // v1.511 : plus de verrou au début du combat (demandé) : les aventuriers bougent dès que le combat commence.
- if(mj&&finit&&mode!=='combat'&&verrouDebutCombat){verrouDebutCombat=false;tokensLocked=false;refreshGmBar();render();scheduleSave()}
- return r}}
+// v1.511 : plus de verrou au début du combat (demandé) : les aventuriers bougent dès que le combat commence. Celui qui resterait posé se lève à la fin.
+function leveVerrouDebut(){if(view!=='mj'||(!estMJ()&&enLigne)||mode==='combat'||!verrouDebutCombat)return;
+ verrouDebutCombat=false;tokensLocked=false;refreshGmBar();render();scheduleSave()}
 {const lo=lockBtn.onclick;lockBtn.onclick=(...x)=>{const r=lo(...x);if(!tokensLocked&&verrouDebutCombat){verrouDebutCombat=false;render()}return r}}
 /* v1.393 — Le combat lancé sans le bouton se débute de lui-même : dès qu'un combattant dépense une Action, ou au tour 2, le verrou
    du début tombe et le bouton s'en va. */
@@ -4612,7 +4586,7 @@ const combatEntame=()=>round>1||actors.some(a=>!a.horsCarte&&pointsUses(a,'actio
    Les murs tracés à la main ne sont jamais touchés ; l'effacement s'annule (Ctrl+Z). */
 $('map-murs-auto-effacer').onclick=()=>{const m=mapDraft;if(!m||!matiereDe(m).some(p=>p.auto))return;pushUndo();m.matiere=matiereDe(m).filter(p=>!p.auto);
  renderCanvas();saveMaps();if(m.id===currentMapId)render()};
-{const rc=renderCanvas;renderCanvas=function(...x){const r=rc.apply(this,x);try{const m=mapDraft;$('map-murs-auto-effacer').hidden=!(m&&matiereDe(m).some(p=>p.auto))}catch(e){}return r}}
+{const rc=renderCanvas;renderCanvas=function(...x){const r=rc.apply(this,x);try{const m=mapDraft;$('map-murs-auto-effacer').hidden=!(m&&matiereDe(m).some(p=>p.auto))}catch(e){signaleErreur(e,'matiereDe')}return r}}
 
 /* ---------- v1.545 — Deux raccourcis sur la carte de la table ----------
    Maj + clic sur le décor : un ping scintillant, vu de toute la table, à la couleur de la classe de l'aventurier du joueur (le MJ : or).
@@ -4635,7 +4609,7 @@ function pingsRecus(pg){const neufs=[];actors.forEach(a=>{const p=a&&a.hero&&a.p
  if(pg&&typeof pg.id==='string'&&pingsVus.get('mj')!==pg.id){pingsVus.set('mj',pg.id);neufs.push([pg,COULEUR_PING_MJ])}
  if(!pingsPrets){pingsPrets=true;return}
  neufs.forEach(([p,c])=>{if(!(Math.abs(Date.now()-(Number(p.t)||0))<15000))return;pingSur(Number(p.x),Number(p.y),c)})}
-{const r0=render;render=function(...x){const r=r0.apply(this,x);try{pingsRecus(null)}catch(e){}return r}}
+{const r0=render;render=function(...x){const r=r0.apply(this,x);try{pingsRecus(null)}catch(e){signaleErreur(e,'pingsRecus')}return r}}
 function teleporte(q){if(view!=='mj')return;const a=actors[selected];if(!a||a.horsCarte)return;
  a.x=Math.max(4,Math.min(96,q.x));a.y=Math.max(5,Math.min(95,q.y));render();scheduleSave()}
 $('map').addEventListener('pointerdown',e=>{if(e.button!==0||e.altKey||/\bpage-/.test(document.body.className))return;

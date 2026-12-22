@@ -205,7 +205,7 @@ function importe(sansNom){const rapport={crees:0,remplaces:0,ignores:0,coquilles
   else{const m={...x.modele,id:crypto.randomUUID()};catalog.monsters.push(m);faits.set(k,m);rapport.crees++}});
  normalizeCatalog(catalog);
  // Remplacé, un modèle met à jour ceux qui combattent déjà sous son nom.
- remplaces.forEach(m=>{if(typeof syncFromTemplate==='function')try{syncFromTemplate(m)}catch(e){}});
+ remplaces.forEach(m=>{if(typeof syncFromTemplate==='function')try{syncFromTemplate(m)}catch(e){signaleErreur(e,'syncFromTemplate')}});
  renderCatalogPages();if(typeof render==='function')render();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'));
  const ligne='Import d’adversaires : '+rapport.crees+' créé'+(rapport.crees>1?'s':'')+', '+rapport.remplaces+' remplacé'+(rapport.remplaces>1?'s':'')+', '+rapport.ignores+' ignoré'+(rapport.ignores>1?'s':'')
   +(sansNom?', '+sansNom+' bloc'+(sansNom>1?'s':'')+' sans nom':'')+(rapport.cables.length?'. Talents créés sur leur mécanique : '+[...new Set(rapport.cables)].join(', '):'')+(rapport.coquilles.length?'. Talents créés sans mécanique : '+[...new Set(rapport.coquilles)].join(', '):'')+'.';
@@ -797,12 +797,12 @@ function semeAdversairesAzur(c){if(!c||!Array.isArray(c.items)||!Array.isArray(c
 window.semeAdversairesAzur=semeAdversairesAzur;
 // Une première fois au chargement, si le catalogue est déjà là ; normalizeCatalog s'en charge ensuite.
 if(typeof catalog!=='undefined'&&catalog&&Array.isArray(catalog.semisForge)&&!catalog.semisForge.includes('adversaires-tour-azur')&&catalog.semisForge.includes('recettes-seuil')){
- semeAdversairesAzur(catalog);catalog.semisForge.push('adversaires-tour-azur');if(typeof renderCatalogPages==='function')try{renderCatalogPages()}catch(e){}}
+ semeAdversairesAzur(catalog);catalog.semisForge.push('adversaires-tour-azur');if(typeof renderCatalogPages==='function')try{renderCatalogPages()}catch(e){signaleErreur(e,'renderCatalogPages')}}
 // Liens : la mémoire des vaincus de la campagne, que le MJ efface au Bestiaire.
 {const act=document.querySelector('#bestiary-page .cat-actions');if(act){const b=document.createElement('button');b.type='button';b.id='bestiary-vaincus';b.hidden=true;
  b.title='Oublier les adversaires vaincus de la campagne : leurs Liens redeviennent intacts';
  b.onclick=()=>{if(view!=='mj'||!confirm('Oublier les adversaires vaincus de la campagne ?'))return;catalog.vaincus=[];majVaincus();scheduleSave()};act.append(b)}}
 function majVaincus(){const b=$('bestiary-vaincus');if(!b)return;const n=Array.isArray(catalog.vaincus)?catalog.vaincus.length:0;b.hidden=!n||view!=='mj';b.textContent='↺ Vaincus · '+n}
-if(typeof renderCatalogPages==='function'){const rc=renderCatalogPages;renderCatalogPages=function(...x){const r=rc(...x);try{majVaincus()}catch(e){}return r}}
+if(typeof renderCatalogPages==='function'){const rc=renderCatalogPages;renderCatalogPages=function(...x){const r=rc(...x);try{majVaincus()}catch(e){signaleErreur(e,'majVaincus')}return r}}
 Object.assign(window,{modeleImport,lisImport});
 })();

@@ -39,7 +39,6 @@ function triaLibre(){return !window.socleEnMain&&!tirEnVol&&!placementEnCours&&!
 const triaDebout=a=>a&&!a.orbeStatique&&!a.horsCarte&&alive(a)&&!hasState(a,'Sommeil');
 function triaAdversaires(){return actors.filter(a=>triaDebout(a)&&!a.hero&&a.vu&&campDe(a)==='adverse')}
 function triaAventuriers(){return triaHeros?actors.filter(a=>triaDebout(a)&&a.hero===true&&a.id!==triaMain):[]}
-function triaMenes(){return [...triaAdversaires(),...triaAventuriers()]}
 // Ceux qu'il peut viser : le camp d'en face, debout, pas invisible ; un aventurier ne vise qu'un adversaire révélé.
 function triaProies(a){return actors.filter(o=>triaDebout(o)&&o!==a&&hostiles(o,a)&&(a.hero?!o.hero&&o.vu:campDe(o)==='troupe')&&!hasState(o,'Invisible'))}
 

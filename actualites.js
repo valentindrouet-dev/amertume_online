@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.578","d":"2026-12-22","t":"Rangement interne : frappe, tour et combat d'un seul tenant"},
 {"v":"1.577","d":"2026-12-22","t":"La page ne se fige plus ; les seuils se jouent chez le MJ seul"},
 {"v":"1.576","d":"2026-12-21","t":"La page des VFX"},
 {"v":"1.575","d":"2026-12-21","t":"Les sorts de l'Arcaniste se voient"},

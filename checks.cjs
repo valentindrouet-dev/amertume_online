@@ -1116,7 +1116,7 @@ assert.ok(!src.includes('Fiche enregistrée')&&!src.includes('mise(s) à jour')&
 /* Un changement local gardé part au prochain envoi ; le MJ réinitialise d'un clic droit ; pastilles à droite. */
 assert.ok(vivant.includes("gardes.push([id,k,structuredClone(e[k])])")&&vivant.includes("gardes.forEach(([id,k,v])=>{if(base.actors[id])base.actors[id][k]=v})"),'un changement local gardé part');
 assert.ok(page.includes('function inerte(')&&page.includes('function reinitialiser(')&&src.includes("inerte(b,!!refus||(typeof gelDebut==='function'&&gelDebut(a)))")&&src.includes('inerte(b,!t.peut)')&&page.includes('inerte(rev,!!refus||gelDebut(a))'),'le clic droit du MJ réinitialise');
-assert.ok(page.includes('.pastilles{position:absolute;right:8px')&&page.includes('.actor-nom strong{overflow:hidden;text-overflow:ellipsis')&&feuille.includes('button.btn-analyse,button.btn-analyse.on,button.btn-mvt{--fond:#cf9152;color:#fff;background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.07))}')&&!feuille.includes('#8264bb')&&page.includes('function mouvementPris(')&&page.includes(":mouvementEpuise(a)?'Plus de point de Mouvement : analyser en coûte un.")&&page.includes('body.vue-joueur .turn-head{margin-bottom:0}'),'pastilles à droite, nom coupé, Analyser teal, tour compact');
+assert.ok(page.includes('.pastilles{position:absolute;right:8px')&&page.includes('.actor-nom strong{overflow:hidden;text-overflow:ellipsis')&&feuille.includes('button.btn-analyse,button.btn-analyse.on,button.btn-mvt{--fond:#cf9152;color:#fff;background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.07))}')&&!feuille.includes('#8264bb')&&page.includes(":mouvementEpuise(a)?'Plus de point de Mouvement : analyser en coûte un.")&&page.includes('body.vue-joueur .turn-head{margin-bottom:0}'),'pastilles à droite, nom coupé, Analyser teal, tour compact');
 /* Vie ou Endurance corrigée sur une fiche : les PV maximum suivent (Vie × Endu + bonus), sans
    dépasser leurs bornes ni laisser les PV du moment au-dessus ; le sélecteur Analyser n'est pas
    « button button » ; chaque effet déjà porté par un talent du catalogue arbore sa coche verte. */
@@ -1190,10 +1190,10 @@ assert.ok(feuille.includes('.talent-rangee.t-ame .cat-pill.gear-carre.talent-car
  assert.ok(vivant.includes('function ciblesIds(')&&vivant.includes('function indicesDesCibles(')&&vivant.includes('e.cibles=ciblesIds(a);')
   &&vivant.includes("const local=k==='cibles'?ciblesIds(a):k==='x'||k==='y'?positionVraie(a)[k]:a[k];")&&vivant.includes("if(k==='cibles'){cibles.push([a,e[k]]);return}")
   &&vivant.includes('cibles.forEach(([a,ids])=>{if(typeof poseCibles===\'function\')poseCibles(a,indicesDesCibles(ids))});'),'les cibles se retraduisent à l’arrivée, une fois la scène en place');
- assert.ok(page.includes("if(cachePour(o,j)&&(view!=='mj'||duCoteTroupe(a)))return false;")&&page.includes('function reach(){const a=actors[selected],j=a?ciblesDe(a)[0]:undefined;'),'un aventurier ne vise pas un adversaire caché');
+ assert.ok(page.includes("if(cachePour(o,j)&&(view!=='mj'||duCoteTroupe(a)))return false;"),'un aventurier ne vise pas un adversaire caché');
  const orbeSrc=page.slice(page.indexOf('function orbe('),page.indexOf('function cibleAlliee('));
  assert.ok(!orbeSrc.includes('mauvaisSort(')&&!orbeSrc.includes('Mauvais Sort :')&&orbeSrc.includes("let suite='',pose='';"),'l’orbe est un talent : pas de Mauvais Sort');
- const frappeSrc=page.slice(page.indexOf('function frappe('),page.indexOf('function frappe(')+3600);
+ const frappeSrc=page.slice(page.indexOf('function frappeSeule('),page.indexOf('function frappeSeule(')+3600);
  assert.ok(frappeSrc.includes("porteEffet(talentsCodes(b),'mauvaissort')?mauvaisSort(dice,d6):null"),'Mauvais Sort reste sur les attaques');}
 /* Les boutons d'action écrivent en blanc, actifs, grisés ou inertes ; un talent sans dés ne porte
    plus sa nature ; un adversaire retiré laisse son XP aux aventuriers et les cibles ne glissent pas. */
@@ -1450,7 +1450,6 @@ assert.ok(src.includes("function sousTitre(texte,titre,fn,glyphe='+')")&&src.inc
  // Trois rangs, toujours : nommés, ou vides en attendant qu'on les baptise.
  assert.equal(JSON.stringify(ctx.voiesDe('Gardien')),JSON.stringify(['Rempart','Assaut','Serment']));
  assert.equal(JSON.stringify(ctx.voiesDe('Mystique')),JSON.stringify(['','','']));
- assert.equal(JSON.stringify(ctx.voiesNommees('Mystique')),'[]');
  assert.equal(ctx.rangDAccueil('Mystique'),0,'sans nom, le premier rang accueille les sans-voie');
  assert.equal(ctx.rangDAccueil('Gardien'),0,'tous nommés : les orphelins reviennent au premier');
  // Une Gardienne trouve la colonne Gardien ; sans classe, pas de colonne.
@@ -1498,18 +1497,15 @@ assert.ok(src.includes("function sousTitre(texte,titre,fn,glyphe='+')")&&src.inc
  assert.equal(ctx.basculeLien(T('a'),T('b')),'retire');assert.equal(JSON.stringify(T('a').liens),'["c"]');
  assert.equal(ctx.basculeLien(T('a'),T('a')),'rien');assert.equal(ctx.basculeLien(null,T('a')),'rien');
  // Les voies nommées : trois par classe, renommées sur leurs talents, dissoutes vers le tronc.
- assert.equal(ctx.enregistreVoie('Mystique','Feu'),true);assert.equal(ctx.enregistreVoie('Mystique','Feu'),true,'déjà là : rien à redire');
- assert.equal(ctx.enregistreVoie('Mystique','Givre'),true);assert.equal(ctx.enregistreVoie('Mystique','Onde'),true);
- assert.equal(ctx.enregistreVoie('Mystique','Foudre'),false,'quatrième refusée');
+ ['Feu','Givre','Onde'].forEach((v,k)=>assert.equal(ctx.nommerVoie('Mystique',k,v),true));
  assert.equal(JSON.stringify(ctx.voiesDe('Mystique')),JSON.stringify(['Feu','Givre','Onde']));
- assert.equal(ctx.enregistreVoie('Mystique','  '),false);
  // Baptiser un rang, le renommer, lui reprendre son nom : ses talents suivent à chaque fois.
- assert.equal(ctx.renommerVoie('Gardien','Rempart','Mur'),true);
+ assert.equal(ctx.nommerVoie('Gardien',0,'Mur'),true);
  assert.equal(T('a').voie,'Mur');
  assert.equal(JSON.stringify(ctx.voiesDe('Gardien')),JSON.stringify(['Mur','Assaut','Serment']));
- assert.equal(ctx.renommerVoie('Gardien','Mur','Assaut'),false,'un nom déjà pris');
+ assert.equal(ctx.nommerVoie('Gardien',0,'Assaut'),false,'un nom déjà pris');
  assert.equal(ctx.nommerVoie('Gardien',0,'Mur'),false,'le même nom ne change rien');
- assert.equal(ctx.dissoudreVoie('Gardien','Mur'),true);
+ assert.equal(ctx.nommerVoie('Gardien',0,''),true);
  assert.equal(T('a').voie,'','ses talents rejoignent le tronc commun');
  assert.equal(T('m').voie,'','la maîtrise aussi, comme tout talent');
  assert.equal(JSON.stringify(ctx.voiesDe('Gardien')),JSON.stringify(['','Assaut','Serment']),'le rang reste, sans nom');
@@ -1908,19 +1904,14 @@ assert.ok(src.includes("a.weapons??=[];a.armures=armuresDe(a);delete a.armorId;a
  &&src.includes("if(portes>0&&portes<dans&&placesLibres(a,slot,catalog.items)>0)a.armures=[...a.armures,o.id];")
  &&src.includes("else{libereEmplacement(a,slot,1);a.armures=[...a.armures,o.id]}}")
  &&src.includes("+sel('Emplacement','slot',emplacementDe(a),[...EMPLACEMENTS.map(([k,n,p])=>[k,n+(p>1?' ('+p+')':'')]),['shield','Bouclier — une main']]):'')")
- &&src.includes('const TEINTE_OBJET={melee:')&&src.includes('function boutonsObjets(a)')
- &&src.includes("const o=objetDe(id),code=objetCode(o);if(!o||!code)return;")
  &&!src.includes("el.className='btn-action choix-attaque btn-objet teinte-propre';")
  &&src.includes("boite.hidden=!liste.length&&!talents.length;")
  &&!src.includes('a.armorId=')&&!src.includes('draft.armorId'),'les emplacements du corps et les boutons d’objets');
 /* Un usage compté porte son chrono, en pastille à cheval sur le coin haut droit de son
    bouton : il dit que la charge se rend au repos, et le MJ la rend — ou la reprend — d'un
    clic. Les joueurs, non : leur bouton épuisé est désactivé, et rien dedans ne se clique. */
-assert.ok(src.includes('function rendreUsage(a,o){')&&src.includes("if(view!=='mj'||!a||!o||!usageEpuise(a,o))return false;")
- &&src.includes('function prendreUsage(a,o){')&&src.includes("if(view!=='mj'||!a||!o||!usageLimite(usageObjet(o))||usageEpuise(a,o))return false;")
- &&src.includes("function reposer(a,type='long'){")&&src.includes("if(type==='long'||quoi==='court')rendues.push(id);else garde[id]=quoi});")
+assert.ok(src.includes("function reposer(a,type='long'){")&&src.includes("if(type==='long'||quoi==='court')rendues.push(id);else garde[id]=quoi});")
  &&!src.includes("(a?boutonsObjets(a):[]).forEach(")
- &&src.includes("acteur:a,agir:()=>utiliserObjet(a,o)})});")
  &&feuille.includes('.btn-objet .chrono{position:absolute;top:-6px;right:-6px;z-index:2;width:19px;height:19px;')
  &&feuille.includes('border:2px solid var(--panel);box-shadow:0 1px 3px #0005;pointer-events:auto}')
  &&feuille.includes('.btn-objet .chrono.vide{opacity:.5;filter:grayscale(1)}')
@@ -2005,8 +1996,6 @@ assert.ok(src.includes('function rendreUsage(a,o){')&&src.includes("if(view!=='m
    cède à la bulle ; un objet se nomme par ce qu'il prodigue et compte ses usages dessous ;
    l'Attaque reste le premier bouton ; le logo des Orbes suit l'amélioration tenue. */
 assert.ok(src.includes("[el,...el.querySelectorAll('[title]')].forEach(x=>{if(!x.title)return;")&&src.includes("if(!x.getAttribute('aria-label'))x.setAttribute('aria-label',x.title);x.removeAttribute('title')});")
- &&src.includes("const texte=code.cle==='etat'?(p&&p.etat)||code.nom:code.nom;")
- &&src.includes("const compte=usageLimite(usage)?(dispo?'1':'0')+' / '+(usage==='jour'?'jour':usage==='combat'?'combat':'repos'):'';")
  &&src.includes("boite.replaceChildren();boite.hidden=!liste.length&&!talents.length;revient();")
  &&!src.includes("' 1/1'")&&!feuille.includes('.attaque-carte')
  &&src.includes("// Les talents à leur suite : ceux d'action, puis les réactions.")&&!src.includes("boite.querySelector('.btn-talent');")
@@ -2113,7 +2102,7 @@ assert.ok(src.includes('function traceChemins(){const corps=$(\'arbres-corps\');
  assert.equal(C.calculeZones([],[],10,5).compte,1);assert.equal(C.zoneAu(null,1,1),0);
  assert.ok(cartes.includes("const zonesBtn=icone('zones-eye','▦','Voir les zones de la carte');")&&cartes.includes("fogBar.append(fogReset,fogAll,noirBtn,eyeBtn,zonesBtn,lockBtn,limiteBtn,bruitBtn,impratBtn);")
   &&cartes.includes("function zonesDe(m){if(!m)return null;")&&cartes.includes("zonesCache={cle,zones:calculeZones(matiereDe(m),portes,cols,rows,10,m.zonesCoupures,m.zonesLiens)}}")
-  &&cartes.includes("function zoneDe(a){const m=currentMap();return m&&a?zoneAu(zonesDe(m),a.x,a.y):0}")&&cartes.includes("function memeZone(a,b){")
+  &&cartes.includes("function zoneDe(a){const m=currentMap();return m&&a?zoneAu(zonesDe(m),a.x,a.y):0}")
   &&cartes.includes("if(!zonesVisibles||!m||view!=='mj'){cv.style.display='none';noms.hidden=true;return}")
   &&cartes.includes("zonesBtn.hidden=!m;zonesBtn.classList.toggle('on',zonesVisibles);")&&feuille.includes('#map-zones,#map-zones-noms{position:absolute;inset:0;'),'les zones se voient d’un bouton, et se retiennent');}
 /* Maj + clic dans la liste : tout ce qui va de l'actif à la ligne cliquée, bornes comprises. */
@@ -2135,7 +2124,7 @@ assert.ok(page.includes(" b.dataset.index=i;")&&page.includes("b.onclick=e=>{if(
  assert.equal(C.libelleBonus({carac:'def',valeur:1}),'+1 DEF');
  assert.ok(src.includes("o.rarete=rareteDe(o);o.bonus=normaliseBonusEquip(o.bonus);")&&src.includes("+(a.category==='ressource'?'':sel('Rareté','rarete',rareteDe(a),RARETES))")
   &&src.includes("if(f.rarete)a.rarete=rareteDe({rarete:f.rarete.value});")&&src.includes(" if($('item-bonus'))a.bonus=lireBonusItem();")
-  &&src.includes('function dessineBonusItem(){')&&src.includes('function lireBonusItem(){')&&src.includes("teinte:TEINTE_RARETE[rareteDe(o)]||TEINTE_OBJET.object,")
+  &&src.includes('function dessineBonusItem(){')&&src.includes('function lireBonusItem(){')
   &&src.includes("p.className='cat-pill gear-carre k-'+col+' r-'+rareteDe(o)+")&&src.includes("p.className='cat-pill k-'+col+' r-'+rareteDe(o)+")
   &&!src.includes("ligne(NOM_RARETE(rareteDe(o)),'gear-rarete r-'+rareteDe(o));")&&src.includes("normaliseBonusEquip(o.bonus).forEach(b=>{const p=document.createElement('p');p.className='gear-bonus';p.append(libelleBonusEl(b));d.append(p)});")
   &&page.includes("function bonusFiche(a){return bonusDe(a,typeof catalog!=='undefined'?catalog.talents:[],items())}")
@@ -2513,11 +2502,11 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
   &&feuille.includes('.sac .gear-carre:hover .retirer-sac,.sac .gear-carre:focus-within .retirer-sac{opacity:1;'),'la croix de retrait du sac');
  const ctxK={catalog:{motsCles:['Allié']},STAT_TINTS:{pv:'1,2,3',dmg:'4,5,6',def:'0,0,0',endu:'0,0,0',vie:'0,0,0',xp:'0,0,0'},ETATS_JEU:gearApi.ETATS_JEU,
   document:{createElement:()=>({className:'',textContent:'',style:{color:''}})}};vm.createContext(ctxK);
- vm.runInContext(src.slice(src.indexOf('const TEINTE_ETAT_MOT='),src.indexOf('function talentDetail(t)')),ctxK);
+ vm.runInContext(src.slice(src.indexOf('const TEINTE_ETAT_MOT='),src.indexOf('function talentsDeFiche(a)')),ctxK);
  const el={k:[],replaceChildren(){this.k=[]},append(...x){this.k.push(...x.map(y=>typeof y==='string'?y:'['+y.textContent+']'))}};
  ctxK.texteEnrichi(el,'Un Allié gagne +2 Dégâts et Feu : 1d6+2 PV, une Action ; **enfin**, la vie.');
  assert.equal(el.k.join(''),'Un [Allié] gagne [+2] [Dégâts] et [Feu] : [1d6+2] [PV], une [Action] ; [enfin], la vie.');
- assert.ok(src.includes("if(effet&&t.effects)texteEnrichi(effet,t.effects);")&&src.includes('<button id="talent-mots"')
+ assert.ok(src.includes('<button id="talent-mots"')
   &&src.includes("c.motsCles=[...new Set((Array.isArray(c.motsCles)?c.motsCles:[])")&&feuille.includes('.mot-cle{font-weight:700}'),'les mots clés des talents');
  assert.ok(page.includes("function reveleAttaquant(a){if(!a||a.hero||!a.id||!actors.includes(a)||hasState(a,'Invisible')||(a.vu&&!a.hidden))return;")&&!page.includes("log(reveles.map(nomNum).join(', ')")
   &&page.includes(" // Les numéros se lisent après la révélation : ceux qui viennent de paraître en ont un.\n const numeros=nameNumbers();"),'le journal numérote ceux qui viennent de paraître (v1.464 : plus de ligne de révélation)');
@@ -2579,7 +2568,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
    la description d'un talent ne dit plus ce qu'il débloque. */
 {const ctxP={catalog:{motsCles:['Attaque : rouge','Attaque critique : violet','Allié']},STAT_TINTS:{pv:'1,2,3',dmg:'4,5,6',def:'0,0,0',endu:'0,0,0',vie:'0,0,0',xp:'0,0,0'},ETATS_JEU:gearApi.ETATS_JEU,
   document:{createElement:()=>({className:'',textContent:'',style:{color:''}})}};vm.createContext(ctxP);
- vm.runInContext(src.slice(src.indexOf('const TEINTE_ETAT_MOT='),src.indexOf('function talentDetail(t)')),ctxP);
+ vm.runInContext(src.slice(src.indexOf('const TEINTE_ETAT_MOT='),src.indexOf('function talentsDeFiche(a)')),ctxP);
  const el={k:[],replaceChildren(){this.k=[]},append(...x){this.k.push(...x.map(y=>typeof y==='string'?y:'['+y.textContent+(y.style.color?'|'+y.style.color:'')+']'))}};
  ctxP.texteEnrichi(el,'Deux attaques, une Attaque critique, des attaques critiques, ATTAQUE ; les alliés gagnent 2 Dégâts et des Actions ; la vie reste.');
  assert.equal(el.k.join(''),'Deux [attaques|#b8352f], une [Attaque critique|#7a5cb8], des [attaques critiques|#7a5cb8], [ATTAQUE|#b8352f] ; les [alliés|var(--accent)] gagnent [2] [Dégâts|rgb(4,5,6)] et des [Actions] ; la vie reste.');
@@ -2605,7 +2594,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  ctxE.effetsPassifs();assert.equal(b.states.join(',')+'|'+b.etatsPassifs.join(','),'Invisible|Invisible','le Gel se dissipe, la cape donne Invisible');
  b.states=[];ctxE.effetsPassifs();assert.equal(b.states.join(','),'','un état donné et perdu ne revient pas tant qu’on garde la pièce');
  b.states=['Invisible'];b.armures=['an'];ctxE.effetsPassifs();assert.equal(b.states.join(',')+'|'+b.etatsPassifs.join(','),'|','ôtée, la cape reprend son état');
- assert.ok(src.includes("if(modeObjet(o)==='passif')return;")&&src.includes("if(f.mode)a.mode=f.mode.value==='passif'?'passif':'actif';")
+ assert.ok(src.includes("if(f.mode)a.mode=f.mode.value==='passif'?'passif':'actif';")
   &&src.includes("[['actif','Actif — un bouton en combat'],['passif','Passif — permanent tant que porté']]")&&page.includes("const gardes=[],ecartes=[],portes=[...passifsPortes(b,items()).des,...desRefuses(talentsCodes(b))];"),'le passif : pas de bouton, sa phrase, son réglage, les dés écartés');}
 /* v0.275 (suite) — Un écu de DEF seulement pour ce qui en donne, ou une armure de corps, ou un bouclier ; l'icône de l'effet, barrée pour une insensibilité. */
 {assert.ok(src.includes("if((Number(o.def)||0)>0||['torse','shield'].includes(emplacementDe(o)))bas.append(shieldBadge(defPiece(o)));")
@@ -3641,7 +3630,7 @@ assert.ok(fs.readFileSync('editor.css','utf8').includes("#heroes-page .cat-actio
 /* v0.722 — La troupe se redessine sans remonter la page ; « hors combat » se juge pour l'aventurier ; les joueurs connectés au
    survol ; l'image que le MJ donne à l'aventurier d'un joueur part par la table. */
 {const ed=fs.readFileSync('editor.js','utf8'),vv=fs.readFileSync('live.js','utf8');
- assert.ok(ed.includes("{const sansDefilement=renderHeroes;renderHeroes=function(){")&&ed.includes("function enCombatPour(a){")&&ed.includes("const horsCombat=usageHorsCombat(usage)&&enCombatPour(a),plein=soinInutile(a,o);")
+ assert.ok(ed.includes("{const sansDefilement=renderHeroes;renderHeroes=function(){")&&ed.includes("function enCombatPour(a){")
   &&ed.includes("if(draft.hero&&draft.joueur){const j=await imagePourTable(url);")&&vv.includes("const jetonAvant=a.imageJeton;")&&vv.includes("surveille(joueursButton,()=>{"),'défilement, hors combat, survol, image du MJ');}
 /* v0.721 — L'image d'un joueur allégée pour voyager par la table (Safari écrit du PNG, trop lourd) ; celle qui n'était pas
    partie repart de chez son joueur. */
@@ -4043,7 +4032,6 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("/action/i.test(nomPlanch
 assert.ok(fs.readFileSync('index.html','utf8').includes(" posesDits.forEach(e=>floatNumber(b,'✦ '+e,'perte'));"),'les états du coup montent');
 /* v0.653 — Lame empoisonnée, Poison au contact : l'adversaire le plus proche, puis tous ceux de la zone de contact au palier 2. */
 assert.match(C.phraseTalent('lamepoisoncontact',{},1),/l’adversaire le plus proche/);assert.match(C.phraseTalent('lamepoisoncontact',{},2),/tous les adversaires/);
-assert.ok(fs.readFileSync('index.html','utf8').includes("const touches=voletOuvert(contact,'tous')?autres:autres.slice(0,1);"),'Poison au contact : tous au palier 2');
 /* v0.652 — Le Poison en violet : ses dégâts qui montent, et le mot dans les bulles. */
 assert.ok(fs.readFileSync('index.html','utf8').includes("couleurFlottant=COULEURS_ETATS.Poison;")&&fs.readFileSync('editor.js','utf8').includes("'Poison':'#ac20df',"),'le Poison en violet');
 /* v0.651 — Course mortelle va toujours à l'adversaire le plus proche ; déjà à son contact, le porteur ne bouge pas. */
@@ -4054,7 +4042,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("const cands=vusPourMouv
 /* v0.649 — Insaisissable n'est pas arrêté au contact ; ses améliorations frappent ceux qu'il quitte, Poison 1 puis 2 et son bonus
    de dégâts. Ombrelame, le talent, s'appelle Coupure ; son amélioration double ses dégâts contre un adversaire au contact d'un allié. */
 {const C=require('./combat.js'),idx=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8');
- assert.ok(idx.includes("if(porteEffet(talentsCodes(a),'insaisissable'))return null;")&&idx.includes("if(porteEffet(talentsCodes(a),'insaisissable')){quitteInsaisissable(a,avant);return}")&&idx.includes('function quitteInsaisissable(a,avant){'),'Insaisissable');
+ assert.ok(idx.includes("if(porteEffet(talentsCodes(a),'insaisissable')){quitteInsaisissable(a,avant);return}")&&idx.includes('function quitteInsaisissable(a,avant){'),'Insaisissable');
  assert.ok(C.TALENTS_CODES.insaisispoison.pour==='insaisissable'&&C.TALENTS_CODES.insaisisdegats.pour==='insaisissable'&&C.TALENTS_CODES.lameventdouble.pour==='lamevent','les améliorations');
  assert.equal(C.TALENTS_CODES.lamevent.nom,'Coupure');assert.equal(C.effetParNom('Ombrelame'),'lamevent');assert.match(C.phraseTalent('insaisispoison',{},2),/Poison 2/);
  assert.ok(ed.includes("if(c.coupure!==1){")&&idx.includes("*(double&&entoure(b)?2:1)"),'Coupure');}
@@ -4068,7 +4056,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("const cands=vusPourMouv
  assert.ok(C.TALENTS_CODES.coursemortelle.attaque&&C.TALENTS_CODES.lameempoisonnee.attaque&&C.TALENTS_CODES.bondissement.type==='reac'&&C.TALENTS_CODES.decoupe.type==='pass','les quatre talents');
  assert.match(C.phraseTalent('lamepoisonplus',{},2),/Poison 3/);assert.match(C.phraseTalent('lamepoisonplus',{},1),/Poison 2/);assert.match(C.phraseTalent('decoupeplus',{},2),/\+3/);
  assert.ok(idx.includes("if(hasState(a,'Poison')){const n=compteEtat(a,'Poison');couleurFlottant=COULEURS_ETATS.Poison;let r;try{r=subitDegatsEtat(a,'Poison',n)}")&&!idx.includes("effectDice(a,5,"),'le Poison : un dégât par cran');
- assert.ok(idx.includes("function frappeOmbrelame(a,p,frappes){")&&idx.includes("function courseMortelle(a,p,talent){")&&idx.includes("function bondissement(a,p,talent){")&&idx.includes("function lameEmpoisonnee(a,p,talent){")
+ assert.ok(idx.includes("function frappeOmbrelame(a,p,frappes){")&&idx.includes("function courseMortelle(a,p,talent){")&&idx.includes("function bondissement(a,p,talent){")
   &&idx.includes("function noteDecoupe(a,b,quoi){")&&idx.includes("if(!hasState(a,'Affaibli')&&activeAttack(a).useOwnDamage!==false)bonus+=decoupeContre(a,b);")
   &&idx.includes("b.bondissement={de:a.id,tour:round};")&&fs.readFileSync('live.js','utf8').includes("'revanche','traction','bondissement','decoupe',"),'les talents d’Ombrelame câblés');
  assert.ok(ed.includes("function figeEnCombat(a){return view!=='mj'&&aventurierEnCombat(a)}")&&ed.includes("if(m||figeEnCombat(a))return;"),'l’arbre figé en combat');
@@ -4133,19 +4121,18 @@ assert.ok(page.includes("transform:translate(-50%,-50%) scale(var(--echelle,1));
 {const carto=fs.readFileSync('maps.js','utf8');
  assert.ok(page.includes("function pasVisible(a){")&&page.includes("bruitDePas(a,[{x:x0,y:y0},{x:a.x,y:a.y}])}pasVisible(a);")&&page.includes("if(!renduClavier){saveChecks();savePool()}selected=i;"),'le pas d’une flèche se voit aussitôt');
  assert.ok(page.includes("ech.hidden=arm.hidden=!a||!a.hero||!!a.horsCarte;")&&page.includes("if(enCombat())depensePoint(a,'mouvement');fermerBulle();apresEchange()"),'Échanger et Changer d’armes en exploration');
- assert.ok(carto.includes("function ecartAuPiege(p,c,size){")&&carto.includes("return {p:mur.p,...pct(fin),bloque:true}}")
+ assert.ok(carto.includes("return {p:mur.p,...pct(fin),bloque:true}}")
   &&page.includes("if(piegeClavier&&!piegeClavier.bloque)declenchePiege(")&&carto.includes("b.style.top=(p.y+p.h/2)+'%';b.style.setProperty('--echelle',echelleInteraction())}")
   &&carto.includes("if(quoi==='enjambement'&&!ok){declenchePiege(p,a,true);return}")&&carto.includes("if(!p||p.desamorce||(!piegeArme(p)&&!p.enjambement)||"),'le piège connu bloque, on n’en sort qu’en l’enjambant');}
 /* v0.638 — L'arrêt au contact se fait à la sortie : entré à plus de moitié dans la zone d'un adversaire, le socle qui en ressort
    s'arrête au bord, une fois par adversaire et par tour. La barre de mouvement est celle du token sélectionné. */
-assert.ok(page.includes("if(tokenDistance(a,o,size)<=contactRadius(tokenOf(o)))eng.add(o.id);continue}")&&page.includes("if(!eng.has(o.id))continue;eng.delete(o.id);if(s===0||faits.has(o.id))continue;")
- &&page.includes("const a=actors[selected]||null;barreMouvement(a,a?resteMouvement(a):0)}"),'l’arrêt en sortie de zone, une fois ; la barre du token sélectionné');
+assert.ok(page.includes("const a=actors[selected]||null;barreMouvement(a,a?resteMouvement(a):0)}"),'l’arrêt en sortie de zone, une fois ; la barre du token sélectionné');
 /* v0.637 — La barre de mouvement, l'arrêt au contact, le gel du début de combat, les flèches d'un mètre, Échanger un objet et
    Changer d'armes, le verrou des armes en combat, le glisser d'une fiche à l'autre, Enjamber au-dessus du piège, le bruit coupé. */
 {const src=fs.readFileSync('editor.js','utf8'),carto=fs.readFileSync('maps.js','utf8'),vif=fs.readFileSync('live.js','utf8');
  assert.ok(page.includes('<div id="barre-mouvement" hidden aria-hidden="true"></div>')&&page.includes("function traceMouvement(a,r){if(a&&r&&r.combat&&r.tk&&!r.ajustement){const u=r.long/r.tk,b0=r.bonus0||0;barreMouvement(a,(r.metres-b0)-Math.max(0,u-b0),Math.max(0,b0-u))}else majBarreMouvement();")
   &&page.includes("[...el.children].forEach((p,n)=>p.classList.toggle('pris',n>=plein));el.classList.toggle('gele',hasState(a,'Gel'));el.hidden=false;placeBarreMouvement()}"),'la barre de mouvement, un point par mètre');
- assert.ok(page.includes("function arretAuContact(a,de){")&&page.includes("if(arretContact){t.onpointerup(e);return}")&&!page.includes("const h=arretAuContact("),'entrer au contact d’un adversaire arrête le geste');
+ assert.ok(page.includes("if(arretContact){t.onpointerup(e);return}")&&!page.includes("const h=arretAuContact("),'entrer au contact d’un adversaire arrête le geste');
  assert.ok(page.includes("function gelDebut(a){if(!enCombat()||!a)return false;")&&page.includes("&&!gelDebut(actors[i])}")&&page.includes("ferme=debut&&!debutOuvert(talent,a),gele=!debut&&gelDebut(a);")
   &&page.includes("debout().forEach(o=>{o.debutTour=round});")&&vif.includes("'alignementJeu','debutTour','enAventure'];"),'le début de tour des Orbes statiques gèle les autres');
  assert.ok(page.includes("const mx=100*tk/sz.width,my=100*tk/sz.height,dirs={ArrowLeft:[-mx,0],ArrowRight:[mx,0],ArrowUp:[0,-my],ArrowDown:[0,my]};")
@@ -5240,7 +5227,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("c.semisForge.push('planc
  assert.ok(cb.includes("{id:'tellure',nom:'Tellure',teinte:'#3f8fa8',vie:2,vitesse:8,comps:{Mysticisme:1,Perception:1},")&&['passagetellurique','maitrisetellurique','peaucristal','eclatvivant'].every(k=>cb.includes(k+':{cle:'))
   &&pg.includes('function passageTellurique(a,p,talent)')&&pg.includes('function placeAuContact(a,o)')&&fs.readFileSync('editor.js','utf8').includes("c.semisForge.push('espece-tellure')"),'v0.933');}
 /* v0.932 — Le nuage de fumée reste jusqu'à la fin du combat. */
-assert.ok(fs.readFileSync('index.html','utf8').includes("if(enCombat()&&neuf!=='combat')actors.forEach(a=>{if(a&&a.fumee)dissipeFumee(a)})")&&!fs.readFileSync('index.html','utf8').includes('round>=a.fumee.fin'),'v0.932');
+assert.ok(fs.readFileSync('index.html','utf8').includes("if(fin)actors.forEach(a=>{if(a&&a.fumee)dissipeFumee(a)})")&&!fs.readFileSync('index.html','utf8').includes('round>=a.fumee.fin'),'v0.932');
 /* v0.931 — L'état Caché, donné par le nuage de fumée. */
 assert.ok(fs.readFileSync('combat.js','utf8').includes("'Surpris','Charme','Caché',")&&fs.readFileSync('index.html','utf8').includes('function majCaches()')&&fs.readFileSync('index.html','utf8').includes("case 'Caché':"),'v0.931');
 /* v0.930 — L'Allsteiner. */
@@ -5499,7 +5486,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("if(n.tagName.toLowerCase
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("if(im){im.classList.add('logo-bonus');if(im.tagName==='IMG')centreVisuel(im);return im}")&&ed.includes("function centreVisuel(im){")
  &&ed.includes("ch=H*k+2,tx=Math.round((cw-2-W*k)/2),ty=0;"),'v1.178');}
 /* v1.177 — Les ronds de l'arbre grandissent jusqu'à remplir leur bloc, sans jamais faire défiler. */
-assert.ok(fs.readFileSync('editor.js','utf8').includes("function cadreRoue(zone){")&&fs.readFileSync('editor.js','utf8').includes("try{if(!cadreRoue(zone))reduitArbre(zone)}catch(e){}"),'v1.177');
+assert.ok(fs.readFileSync('editor.js','utf8').includes("function cadreRoue(zone){")&&fs.readFileSync('editor.js','utf8').includes("try{if(!cadreRoue(zone))reduitArbre(zone)}catch(e){signaleErreur(e,'cadreRoue')}"),'v1.177');
 /* v1.176 — Le bloc de l'arbre et son panneau descendent jusqu'au bas de la fenêtre, comme le sphérier. */
 assert.ok(fs.readFileSync('editor.js','utf8').includes("if(h>v2.offsetHeight)v2.style.minHeight=Math.floor(h)+'px';"),'v1.176');
 /* v1.175 — La partie des talents s'étend jusqu'au panneau de droite, sans vide, dans tous les onglets. */
@@ -6546,7 +6533,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 {const dm=fs.readFileSync('domaine.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(dm.includes("h.classList.add('vit-titre','cg-titre')")&&dm.includes("b.className='cg-onglet vit-onglet'+(i===tab?' on actif':'')")&&dm.includes('<h3 class="cg-qui vit-onglet actif" id="cg-qui"></h3>')
  &&css.includes('.cg-panneau{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}'),'v1.345');}
 /* v1.346 — Réplique (adversaire) : après une Esquive réussie, sa première attaque, gratuite, contre l'attaquant ; pas de chaîne. */
-{const mp=fs.readFileSync('maps.js','utf8'),cb=fs.readFileSync('combat.js','utf8'),rg=fs.readFileSync('regles.js','utf8');assert.ok(cb.includes("replique:{cle:'replique',nom:'Réplique',type:'reac',monstre:true")&&mp.includes("if(derniereEsquive===b&&!enReplique&&a&&b&&porteTalent(b,'replique')&&hostiles(b,a))setTimeout(()=>replique(b,a),300);")
+{const mp=fs.readFileSync('maps.js','utf8'),cb=fs.readFileSync('combat.js','utf8'),rg=fs.readFileSync('regles.js','utf8');assert.ok(cb.includes("replique:{cle:'replique',nom:'Réplique',type:'reac',monstre:true")&&fs.readFileSync('index.html','utf8').includes("if(derniereEsquive===b&&!enReplique&&a&&b&&porteTalent(b,'replique')&&hostiles(b,a))setTimeout(()=>replique(b,a),300);")
  &&mp.includes("const av=b.activeAttack;b.activeAttack=0;")&&rg.includes('<b>Réplique</b> (talent d’adversaire)'),'v1.346');}
 /* v1.347 — Bulle du Bestiaire : chiffres au dessin des aventuriers (icônes), Marques sur la même ligne. */
 {const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ed.includes("[['pv',0],['dmg',2],['xp',3]].forEach(([c,k])=>iconeStat(tuilesM[k],c));chiffres.append(...tuilesM);")&&css.includes('.stat-row.en-icones>.marque-gain{margin:0}'),'v1.347');}
@@ -6574,7 +6561,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 {const cb=fs.readFileSync('combat.js','utf8'),ix=fs.readFileSync('index.html','utf8'),gm=fs.readFileSync('gemmes.js','utf8');assert.ok(cb.includes("mannequin:{cle:'mannequin',nom:'Mannequin',type:'pass',monstre:true")&&cb.includes("if(!a.pnj){if(typeof root.estMannequin==='function'&&root.estMannequin(a))")
  &&ix.includes("if(a&&estMannequin(a)&&!(opts&&opts.sansAction))opts={...(opts||{}),sansAction:true};")&&gm.includes("if(typeof coupSurMannequin==='function'&&coupSurMannequin()&&!(opts&&opts.manuel))return null;"),'v1.358');}
 /* v1.359 — Goliath : Poigne à 1 dé rouge ; Forme de Géant jusqu'à la fin du tour. */
-{const ix=fs.readFileSync('index.html','utf8');assert.ok(ix.includes("attack({vises:[j],desSeuls:DICE_KEYS.map(c=>c==='red'?1:0),sansArme:true,")&&ix.includes("{const ts=tourSuivant;tourSuivant=function(...x){actors.forEach(o=>{if(o&&o.formeGeant)finFormeGeant(o)});return ts(...x)}}"),'v1.359');}
+{const ix=fs.readFileSync('index.html','utf8');assert.ok(ix.includes("attack({vises:[j],desSeuls:DICE_KEYS.map(c=>c==='red'?1:0),sansArme:true,"),'v1.359');}
 /* v1.360 — Publication : 8 dés par fiche (le dé violet) acceptés ; la copie publiée bornée ; le message nomme la fiche en cause. */
 {const sd=require('./shared-data.js'),sh=fs.readFileSync('shared.js','utf8');const f=n=>({schema:1,catalog:{items:[],monsters:[]},actors:[{name:'A',hero:true,pool:Array(n).fill(0),skills:Array(8).fill(0),hp:1,max:1,def:0,dmg:0,x:1,y:1}]});
  assert.doesNotThrow(()=>sd.validate(f(8)));assert.doesNotThrow(()=>sd.validate(f(7)));assert.throws(()=>sd.validate(f(9)),/Fiche publiée invalide : A \(dés\)/);
@@ -6638,7 +6625,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 {const pg=fs.readFileSync('index.html','utf8');assert.ok(pg.includes("const dmin=Math.min(...sorties.map(u=>u.d)),courtes=sorties.filter(u=>u.d<=dmin+tk/2);")&&pg.includes("libre0:(noteLibre(a),dernierLibrePx(a,size)),")&&pg.includes(" return {pts:[S,p],long:Infinity}}\nfunction appliqueRegleMouvement")&&!pg.includes("return murs.some(f=>shapeContains(f,p))?{pts:[S,p],long:droit}"),'v1.383');}
 /* v1.384 — Le combat appartient au MJ : chez un joueur à la table, ni bascule ni tour suivant locaux ; mode, tour et numéro du
    combat réalignés sur le dernier état de la table, toutes les 1,5 s. */
-{const lv=fs.readFileSync('live.js','utf8');assert.ok(lv.includes("{const bm=basculerMode;basculerMode=function(...x){if(combatAuMJ())return;return bm.apply(this,x)}}")&&lv.includes("{const ts=tourSuivant;tourSuivant=function(...x){if(combatAuMJ())return;return ts.apply(this,x)}}")&&lv.includes("setInterval(()=>{try{realigneCombat()}catch(e){if(typeof signaleErreur==='function')signaleErreur(e,'realigneCombat')}},1500);"),'v1.384');}
+{const lv=fs.readFileSync('live.js','utf8');assert.ok(lv.includes("setInterval(()=>{try{realigneCombat()}catch(e){if(typeof signaleErreur==='function')signaleErreur(e,'realigneCombat')}},1500);"),'v1.384');}
 /* v1.385 — Clics rejoués sur le bouton rebâti, ronds non rebâtis s'ils n'ont pas changé, Fouille marquée, objets pris par l'aventurier
    du joueur, fouilles sous les objets, repos à PV pleins pour un aventurier Actif. */
 {const lv=fs.readFileSync('live.js','utf8'),pg=fs.readFileSync('index.html','utf8'),mp=fs.readFileSync('maps.js','utf8'),css=fs.readFileSync('editor.css','utf8'),rg=fs.readFileSync('regles.js','utf8');
