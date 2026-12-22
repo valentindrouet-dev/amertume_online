@@ -2070,7 +2070,9 @@ function trieHeros(l){const t=triHeros(),nom=(x,y)=>String(x.name||'').localeCom
 let ficheGlissee=null;
 function deplaceFiche(x,cible,apres){const l=trieHeros(actors.filter(a=>a&&a.hero)).filter(a=>a!==x),i=l.indexOf(cible);if(i<0)return;
  l.splice(apres?i+1:i,0,x);l.forEach((a,k)=>{a.rangFiche=k});scheduleSave();renderHeroes()}
-function renderHeroes(){syncForges();const grille=$('hero-grid');if(!grille)return;grille.replaceChildren();
+/* v1.580 — La page des Aventuriers : la troupe, les fiches repliées, la fiche ouverte dans la fenêtre des arbres, l'or, « Talents libres ». */
+function renderHeroes(){gardeLaPage(dessineTroupe);rangeReplies();suitFicheOuverte();majIconeOr();if(litTalentsLibres)tente(litTalentsLibres,'litTalentsLibres')}
+function dessineTroupe(){syncForges();const grille=$('hero-grid');if(!grille)return;grille.replaceChildren();
  const q=($('hero-search').value||'').trim().toLowerCase();
  /* À une table en ligne, un joueur ne voit que ses aventuriers : ceux qu'il a créés, ou que le MJ lui a confiés. */
  const troupe=actors.filter(a=>a.hero&&herosDeLaPage(a));
@@ -2088,8 +2090,8 @@ function renderHeroes(){syncForges();const grille=$('hero-grid');if(!grille)retu
   v.textContent=q?'Aucun aventurier de ce nom.':'Aucun aventurier dans la troupe.';grille.append(v)}}
 /* Redessiner la troupe garde la page où elle est : la grille se vidait un instant, et la page remontait tout en haut sous les
    yeux de qui modifiait l'inventaire d'un aventurier du bas. */
-{const sansDefilement=renderHeroes;renderHeroes=function(){const g=$('hero-grid'),y=window.scrollY,h=g?g.offsetHeight:0;if(g&&h)g.style.minHeight=h+'px';
- try{return sansDefilement.apply(this,arguments)}finally{if(g)g.style.minHeight='';if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)}}}
+function gardeLaPage(dessine){const g=$('hero-grid'),y=window.scrollY,h=g?g.offsetHeight:0;if(g&&h)g.style.minHeight=h+'px';
+ try{dessine()}finally{if(g)g.style.minHeight='';if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)}}
 /* Un clic sur le token d'une fiche la replie tout entière : elle rejoint, en simple token, la rangée des repliés au-dessus des
    fiches ouvertes ; un clic sur ce token la déplie. Le choix se garde sur l'appareil. Chez le MJ, le token pâli d'un aventurier
    retiré de la table garde son clic : il le ramène sur la carte. */
@@ -2103,15 +2105,15 @@ function replieHeros(id,replie){const l=herosReplies();if(replie)l.add(id);else 
 {const heroCardSansRepli=heroCard;heroCard=function(a){const c=heroCardSansRepli.apply(this,arguments);c.dataset.heros=a.id||'';
  const jeton=c.querySelector('.hero-head .avatar');if(jeton&&a.id&&!jeton.classList.contains('hors-table')){jeton.classList.add('repliable');
   jeton.onclick=e=>{e.stopPropagation();replieHeros(a.id,true)}}return c}}
-{const renderHerosSansRepli=renderHeroes;renderHeroes=function(){const r=renderHerosSansRepli.apply(this,arguments);const g=$('hero-grid');if(!g)return r;
- const replies=new Set([...herosReplies(),...actors.filter(x=>x&&x.hero&&x.surBanc===true).map(x=>x.id)]),cartes=[...g.querySelectorAll(':scope>:is(.hero-card,.hero-vignette)')].filter(c=>replies.has(c.dataset.heros));if(!cartes.length)return r;
+function rangeReplies(){const g=$('hero-grid');if(!g)return;
+ const replies=new Set([...herosReplies(),...actors.filter(x=>x&&x.hero&&x.surBanc===true).map(x=>x.id)]),cartes=[...g.querySelectorAll(':scope>:is(.hero-card,.hero-vignette)')].filter(c=>replies.has(c.dataset.heros));if(!cartes.length)return;
  const rang=document.createElement('div');rang.className='heros-replies';
  cartes.forEach(c=>{const a=actors.find(x=>x&&x.id===c.dataset.heros);c.remove();if(!a)return;
   const b=document.createElement('button');b.type='button';b.className='avatar heros-replie';b.setAttribute('aria-label',a.name);b.dataset.heros=a.id;
   if(a.image){const im=document.createElement('img');im.src=a.image;im.alt='';b.append(im)}else b.textContent=(a.name||'?')[0];
   if(typeof surveille==='function')surveille(b,()=>{const d=document.createElement('div');d.className='bulle-joueurs';d.textContent=a.name;ouvrirBulle(b,d)});else b.title=a.name;
   b.onclick=()=>replieHeros(a.id,false);rang.append(b)});
- g.prepend(rang);g.classList.toggle('une-fiche',g.querySelectorAll(':scope>:is(.hero-card,.hero-vignette)').length===1);return r}}
+ g.prepend(rang);g.classList.toggle('une-fiche',g.querySelectorAll(':scope>:is(.hero-card,.hero-vignette)').length===1)}
 $('hero-search').oninput=()=>renderHeroes();
 $('hero-tri').value=triHeros();$('hero-tri').onchange=()=>{try{localStorage.setItem('amertume-tri-heros',$('hero-tri').value)}catch(e){}renderHeroes()};
 $('hero-add').onclick=()=>openActor(null,true);
@@ -5132,7 +5134,6 @@ function syncForges(){if(typeof catalog==='undefined'||!catalog||!Array.isArray(
     refabriquées. */
  if(typeof finInventions==='function'&&typeof enCombat==='function'&&!enCombat()&&!(typeof loading!=='undefined'&&loading))(typeof actors!=='undefined'?actors:[]).forEach(a=>{if(a&&Array.isArray(a.inventions))finInventions(a)});
  if(typeof objetInvention==='function')(typeof actors!=='undefined'?actors:[]).forEach(a=>(a&&a.inventions||[]).forEach(v=>{if(!v||vus.has(v.id))return;vus.add(v.id);const o=objetInvention(v,a);if(o)items.push(o)}))}
-const renderSansForges=render;render=function(){syncForges();renderSansForges()};
 // Une pièce forgée qui change de sac : son enregistrement suit, pour que la table la recompose chez son nouveau porteur.
 function deplaceForge(a,id){if(!a||!a.hero||typeof actors==='undefined')return;let rec=null;
  actors.forEach(x=>{if(!x||!Array.isArray(x.forges))return;const k=x.forges.findIndex(f=>f.id===id);if(k>=0){rec=x.forges[k];if(x!==a)x.forges=x.forges.filter(f=>f.id!==id)}});
@@ -6833,7 +6834,15 @@ function gardeDefilement(racine){if(!racine)return ()=>{};
 /* En combat, l'arbre d'un aventurier pris dans le combat ne se change pas : ni talent pris ni talent rendu. Celui qui n'y est pas
    le change, même si d'autres se battent. Le MJ, lui, le peut toujours. */
 function figeEnCombat(a){return view!=='mj'&&aventurierEnCombat(a)}
-function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&&!arbresClasse))return;if(view==='mj'&&tarifeBonus())scheduleSave();queueMicrotask(gardeDefilement(arbresDialog));corps.replaceChildren();requestAnimationFrame(placeFlechesArbres);
+/* v1.580 — La fenêtre des arbres, d'un seul tenant : l'arbre se dessine, puis chaque étape pose ce qui est à elle. L'ordre compte. */
+function renderArbres(){if(arbresDialog.open&&tailleArbresMJ())appliqueTailleArbres();
+ photographieSpheres();dessineArbres();
+ if(arbresOnglet==='bonus')recadreSpherier();tente(arbreSansDefilement,'arbreSansDefilement');if(!arbresMesure&&!arbresHBcalcul)recadreArbrePlusTard();majRedim();
+ arbresDialog.classList.toggle('en-lecture',arbresEnLecture());placeReinitialiser();teteDeFiche();richessesDeFiche();
+ tente(ajusteArbreTalents,'ajusteArbreTalents');requestAnimationFrame(()=>tente(ajusteArbreTalents,'ajusteArbreTalents'));
+ coutsAuCoin();alertesNiveau();poseEspeceFiche();coutDeLArbre();tente(totalParTranches,'totalParTranches');tente(coutsDeFrise,'coutsDeFrise');tente(coutsFermes,'coutsFermes');
+ if(!arbresMesure&&!arbresHBcalcul)tente(arbreSansDefilement,'arbreSansDefilement')}
+function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&&!arbresClasse))return;if(view==='mj'&&tarifeBonus())scheduleSave();queueMicrotask(gardeDefilement(arbresDialog));corps.replaceChildren();requestAnimationFrame(placeFlechesArbres);
  // Un nœud redessiné emporte sa bulle : elle ne reste pas accrochée à l'ancien.
  bulleOrpheline();
  if(arbresActeur)arbresActeur=acteurCourant(arbresActeur);
@@ -9134,14 +9143,13 @@ $('new-hero').onclick=()=>openScenePicker('hero');$('new-monster').onclick=()=>o
 const sceneDialog=dialog('scene-editor','Scène','<form id="scene-form"><label>Titre<input name="title" maxlength="120" required></label><label>Tour de combat<input name="round" type="number" min="1" max="999" required></label><div class="form-actions"><button class="primary">Enregistrer</button></div></form>');
 $('edit-scene').onclick=()=>{if(view!=='mj')return;$('scene-form').elements.title.value=sceneTitle();$('scene-form').elements.round.value=round;sceneDialog.showModal()};$('scene-form').onsubmit=e=>{e.preventDefault();if(view!=='mj')return;round=num($('scene-form').elements.round.value,1,999);sceneTitle($('scene-form').elements.title.value);renderSettings();$('round').textContent=String(round).padStart(2,'0');sceneDialog.close();scheduleSave()};
 $('reset-map').onclick=()=>{if(view!=='mj')return;mapImage=null;$('map-view').style.backgroundImage='';$('map').classList.remove('custom');scheduleSave()};
-const originalRender=render;render=function(){if(!loading&&synchronisePV())scheduleSave();originalRender();
- const mj=view==='mj';['reset-map'].forEach(id=>{const el=$(id);if(el)el.hidden=!mj});$('owner').replaceChildren();actors.forEach((a,i)=>{if(a.hero&&(!a.horsCarte||i===owner))$('owner').add(new Option(a.name,String(i)))});/* v0.978 : seuls les aventuriers présents sur la carte ouverte ; celui qu'on tient reste, pour ne pas perdre la main. */$('owner').value=String(owner);const a=actors[selected];$('actor-notes').textContent=a&&a.notes||'';
+function suitSelection(){const mj=view==='mj';['reset-map'].forEach(id=>{const el=$(id);if(el)el.hidden=!mj});$('owner').replaceChildren();actors.forEach((a,i)=>{if(a.hero&&(!a.horsCarte||i===owner))$('owner').add(new Option(a.name,String(i)))});/* v0.978 : seuls les aventuriers présents sur la carte ouverte ; celui qu'on tient reste, pour ne pas perdre la main. */$('owner').value=String(owner);const a=actors[selected];$('actor-notes').textContent=a&&a.notes||'';
 
  // Le menu des attaques ne paraît que s'il y a vraiment à choisir : la barre sous
  // « Attaque » appartient désormais aux cibles à portée.
  // Une arme portée ne commande la réserve que d'un aventurier : chez un adversaire,
  // c'est sa carte d'attaque, et le choix entre plusieurs doit rester offert.
- renderAttackChoices();scheduleSave()};
+ renderAttackChoices();scheduleSave()}
 // Les entrées éditées restent du texte, y compris dans les boutons de sélection.
 const rawLog=log;log=function(...args){rawLog(...args);scheduleSave()};
 /* v1.479 — Nouveau barème des Marques (1 par niveau ; talent 1, amélioration 1 ou 2) : chaque aventurier est remboursé une fois. Son arbre de
@@ -9856,9 +9864,8 @@ function choisirBonusSphere(classe,pos){if(view!=='mj'||!classe||!pos)return;con
 let spheresHisto=[],spheresPhoto=null,spheresRetour=false;
 const photoSpheres=()=>JSON.stringify((catalog.talents||[]).filter(t=>t&&t.spherier===true));
 const enEditionSphere=()=>arbresDialog.open&&view==='mj'&&arbresOnglet==='bonus'&&!!arbresClasse&&!arbresActeur&&!arbresVueJoueur;
-{const ra=renderArbres;renderArbres=function(...x){if(enEditionSphere()){const p=photoSpheres();
-  if(spheresPhoto!==null&&p!==spheresPhoto&&!spheresRetour){spheresHisto.push(spheresPhoto);if(spheresHisto.length>50)spheresHisto.shift()}spheresPhoto=p}
- return ra(...x)}}
+function photographieSpheres(){if(enEditionSphere()){const p=photoSpheres();
+  if(spheresPhoto!==null&&p!==spheresPhoto&&!spheresRetour){spheresHisto.push(spheresPhoto);if(spheresHisto.length>50)spheresHisto.shift()}spheresPhoto=p}}
 arbresDialog.addEventListener('close',()=>{if(arbresDialog.open)return;spheresHisto=[];spheresPhoto=null});
 function annuleSphere(){if(!enEditionSphere()||!spheresHisto.length)return false;const avant=spheresHisto.pop(),l=JSON.parse(avant);
  catalog.talents=[...(catalog.talents||[]).filter(t=>!(t&&t.spherier===true)),...l];
@@ -10044,8 +10051,8 @@ function cadreSpherier(plan){const cad=plan&&plan.parentElement,v2=plan&&plan.cl
   if(aside){const d=aside.getBoundingClientRect().left-cad.getBoundingClientRect().right;if(d>.5)cad.style.width=Math.floor(cw+d)+'px'}return}
  cad.classList.remove('grille');cad.style.removeProperty('background-position');
  plan.style.transform=k<1?'scale('+k+')':'';cad.style.width=Math.ceil(W*k+2)+'px';cad.style.height=Math.ceil(H*k+2)+'px'}
-{const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);if(arbresOnglet==='bonus'){const p=arbresDialog.querySelector('.spherier');if(p)cadreSpherier(p)}return r}}
-addEventListener('resize',()=>{if(arbresDialog.open&&arbresOnglet==='bonus'){const p=arbresDialog.querySelector('.spherier');if(p)cadreSpherier(p)}});
+function recadreSpherier(){const p=arbresDialog.querySelector('.spherier');if(p)cadreSpherier(p)}
+addEventListener('resize',()=>{if(arbresDialog.open&&arbresOnglet==='bonus')recadreSpherier()});
 /* v1.174 — Aucun onglet de la fenêtre des arbres ne défile vers le bas : l'arbre qui dépasse se réduit, d'un bloc, jusqu'à tenir. */
 /* v1.181 — Tous les onglets ont la taille de l'onglet Bonus, verrouillée : celui-ci se cale sur son sphérier, sa hauteur se garde, et
    chaque autre onglet la prend telle quelle. Ouvert sur un autre onglet, le Bonus se dessine d'abord, sans être montré, pour la donner. */
@@ -10119,12 +10126,12 @@ function reduitArbre(zone){
   blocs.forEach(e=>{const h=e.offsetHeight,w=e.offsetWidth;e.style.transformOrigin='top center';e.style.transform='scale('+k+')';e.style.marginBottom=(-h*(1-k))+'px';
    if(seul){e.style.marginLeft=e.style.marginRight=(-w*(1-k)/2)+'px'}})}
  if(k<1)arbresDialog.scrollTop=0}
-{const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);try{arbreSansDefilement()}catch(e){signaleErreur(e,'arbreSansDefilement')}return r}}
 addEventListener('resize',()=>{try{arbreSansDefilement()}catch(e){signaleErreur(e,'arbreSansDefilement')}});
 /* v1.478 : un dernier cadrage, une fois tout posé — à l'ouverture comme au redimensionnement, la taille commune de la fiche se recalcule
    après le premier cadrage, qui restait calé sur l'ancienne : le bas du cadre de l'arbre sortait de la fenêtre. */
-{let t=0;const plusTard=()=>{clearTimeout(t);t=setTimeout(()=>{try{arbreSansDefilement()}catch(e){signaleErreur(e,'arbreSansDefilement')}},90)};addEventListener('resize',plusTard);
- const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);if(!arbresMesure&&!arbresHBcalcul)plusTard();return r}}
+let recadrageArbre=0;
+function recadreArbrePlusTard(){clearTimeout(recadrageArbre);recadrageArbre=setTimeout(()=>tente(arbreSansDefilement,'arbreSansDefilement'),90)}
+addEventListener('resize',recadreArbrePlusTard);
 
 /* v1.168 — Le coût en sphères sous les ronds du sphérier se montre ou se cache, d'un bouton ; le choix se garde sur l'appareil. */
 const coutsSphereVus=()=>{try{return localStorage.getItem('amertume-couts-sphere')!=='0'}catch(e){return true}};
@@ -10190,7 +10197,6 @@ poigneeFenetre.addEventListener('pointerdown',e=>{if(e.button!==0||view!=='mj')r
 arbresRedimBtn.onclick=()=>{arbresRedim=!arbresRedim;majRedim()};
 arbresAutoBtn.onclick=()=>{delete catalog.tailleArbres;scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'));arbresDialog.classList.remove('taille-mj');arbresDialog.style.removeProperty('height');arbresTaille=null;tailleCommuneArbres();majRedim()};
 arbresDialog.addEventListener('close',()=>{if(arbresDialog.open)return;arbresRedim=false;arbresDialog.style.removeProperty('height')});
-{const ra=renderArbres;renderArbres=function(...x){if(arbresDialog.open&&tailleArbresMJ())appliqueTailleArbres();const r=ra(...x);majRedim();return r}}
 // La taille gardée se relit avec le contenu : elle voyage avec lui.
 {const nc=normalizeCatalog;normalizeCatalog=function(c,...x){const r=nc(c,...x);if(c&&typeof c==='object'&&c.tailleArbres!==undefined){const t=c.tailleArbres;
  if(!t||typeof t!=='object'||!(Number(t.w)>0)||!(Number(t.h)>0))delete c.tailleArbres;else c.tailleArbres={w:Math.round(Number(t.w)),h:Math.round(Number(t.h)),detail:Math.round(Number(t.detail)||360)}}return r}}
@@ -10209,7 +10215,7 @@ function cadreInventaire(){const sch=arbresDialog.querySelector('.inv-schema'),g
 let echelleRichesses=null;
 // La fiche et l'inventaire, dans la fenêtre, suivent ce qui change sur la page des Aventuriers.
 let enRenduArbres=false;
-{const rh=renderHeroes;renderHeroes=function(...x){const r=rh(...x);if(arbresDialog.open&&arbresActeur&&(arbresOnglet==='stats'||arbresOnglet==='inventaire'||arbresOnglet==='statistiques')&&!enRenduArbres){enRenduArbres=true;try{renderArbres()}finally{enRenduArbres=false}}return r}}
+function suitFicheOuverte(){if(arbresDialog.open&&arbresActeur&&(arbresOnglet==='stats'||arbresOnglet==='inventaire'||arbresOnglet==='statistiques')&&!enRenduArbres){enRenduArbres=true;try{renderArbres()}finally{enRenduArbres=false}}}
 addEventListener('resize',()=>{if(arbresDialog.open&&arbresOnglet==='inventaire')cadreInventaire()});
 /* v1.190 — L'onglet Statistiques : ce que l'aventurier a fait depuis sa création, groupé, une tuile par chiffre. */
 let orSansGain=false;
@@ -10373,7 +10379,6 @@ const arbresEnLecture=()=>!!arbresActeur&&view!=='mj'&&!tientAventurier(arbresAc
 ['click','dblclick','contextmenu','dragstart','drop','change','input','keydown'].forEach(ev=>arbresDialog.addEventListener(ev,e=>{if(!arbresEnLecture())return;
  const t=e.target;if(t===arbresDialog||(t.closest&&t.closest('.arbres-onglets,.arbres-fleche,[data-close]')))return;if(ev==='keydown'&&!['Enter',' '].includes(e.key))return;
  e.stopPropagation();e.preventDefault()},true));
-{const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);arbresDialog.classList.toggle('en-lecture',arbresEnLecture());return r}}
 /* v1.201 — L'icône de l'or : celle des planches nommée « Or », partout où paraît la pièce — bourse, prix, bulles des objets,
    menus, journal. Tant qu'elle n'est pas découpée, la pièce dessinée reste. */
 let idOrCache='',urlOrPosee='';
@@ -10383,7 +10388,6 @@ function majIconeOr(){const id=idIconeOr(),r=document.documentElement;if(!id||ty
  urlIcone(id).then(u=>{if(!u||u===urlOrPosee)return;urlOrPosee=u;r.style.setProperty('--icone-or','url("'+u+'")');r.classList.add('icone-or')}).catch(()=>{})}
 ['amertume-content-changed','amertume-partie-chargee'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(majIconeOr,0)));
 [0,1500,5000,15000].forEach(t=>setTimeout(majIconeOr,t));
-{const rh=renderHeroes;renderHeroes=function(...x){const r=rh(...x);majIconeOr();return r}}
 /* v1.202 — Les six icônes d'une vignette de la page Aventuriers : Caractéristiques, Inventaire, Talents, Bonus, Espèce, Métier.
    Chacune ouvre la fiche sur son onglet ; celle d'un onglet que l'aventurier n'a pas est pâle. */
 const ICONES_FICHE=[['stats','Caractéristiques','<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-4 3.4-6.2 7-6.2s6.4 2.2 7 6.2"/>'],
@@ -10405,11 +10409,11 @@ function iconesFiche(a){const g=document.createElement('span');g.className='fich
   b.onclick=ev=>{ev.stopPropagation();if(!peutVoirArbres(a))return;fermerBulle();openArbres(a);if(!arbresDialog.open)return;if(dispo.has(k)){arbresOnglet=k;renderArbres()}};g.append(b)});
  return g}
 // v1.206 : « Réinitialiser l'arbre » dans le coin supérieur gauche du bandeau de l'arbre ; ailleurs, en tête de la fenêtre.
-{const ra=renderArbres;renderArbres=function(...x){const r=ra(...x),band=arbresDialog.querySelector('.arbres-v2 .arbre-titre.a-xp'),head=arbresDialog.querySelector('.dialog-head');
+function placeReinitialiser(){const band=arbresDialog.querySelector('.arbres-v2 .arbre-titre.a-xp'),head=arbresDialog.querySelector('.dialog-head');
  if(band&&!arbresReset.hidden){band.prepend(arbresReset);arbresReset.classList.add('dans-arbre')}
  else if(head&&arbresReset.parentElement!==head){head.insertBefore(arbresReset,arbresVue);arbresReset.classList.remove('dans-arbre')}
  // v1.215 : sur la fiche d'un aventurier, ni « Réinitialiser l'arbre » hors de son bandeau, ni « Redimensionner » dans l'en-tête.
- const fiche=!!arbresActeur;arbresDialog.classList.toggle('fiche-aventurier',fiche);return r}}
+ arbresDialog.classList.toggle('fiche-aventurier',!!arbresActeur)}
 /* v1.209 — Le coût en Marques d'un talent et de chacune de ses améliorations se règle dans le panneau de l'arbre, sans passer
    par l'éditeur : chez le MJ, un clic sur sa pastille l'ouvre en − / +, comme le prix d'un bonus ; un clic sur le chiffre la referme. */
 let coutEdite='';
@@ -10440,9 +10444,9 @@ function pastilleCout(t,n,cls){const cle=t.id+'|'+n,prix=coutPalier(t,n);
  return pr}
 /* v1.209 — L'en-tête de la fiche, sur tous ses onglets : la case de l'aventure, le portrait, puis, après le nom, le genre,
    l'espèce, la classe et son niveau, les Marques ; à droite, les outils du MJ. */
-{const ra=renderArbres;renderArbres=function(...x){const r=ra(...x),h=arbresDialog.querySelector('.dialog-head');if(!h)return r;
+function teteDeFiche(){const h=arbresDialog.querySelector('.dialog-head');if(!h)return;
  h.querySelectorAll(':scope>.arbres-ident-avant,:scope>.arbres-ident-apres,:scope>.arbres-ident-outils').forEach(e=>e.remove());
- const a=arbresActeur&&acteurCourant(arbresActeur),nom=h.querySelector('.arbres-classe');if(!a||!a.hero||!nom)return r;
+ const a=arbresActeur&&acteurCourant(arbresActeur),nom=h.querySelector('.arbres-classe');if(!a||!a.hero||!nom)return;
  const c=heroCard(a,actors.indexOf(a)),tete=c.querySelector('.hero-head'),ident=c.querySelector('.hero-identite');
  const avant=document.createElement('span');avant.className='arbres-ident-avant';
  const part=tete&&tete.querySelector('.hero-aventure'),jeton=tete&&tete.querySelector('.avatar');
@@ -10452,8 +10456,7 @@ function pastilleCout(t,n,cls){const cle=t.id+'|'+n,prix=coutPalier(t,n);
  if(ident){const apres=document.createElement('span');apres.className='arbres-ident-apres';apres.append(...ident.childNodes);nom.after(apres)}
  const outils=tete&&tete.querySelector('.cat-tools');if(outils&&outils.childElementCount){const o=document.createElement('span');o.className='arbres-ident-outils';o.append(...outils.childNodes);const x2=h.querySelector('[data-close]');(h.querySelector('#arbres-vue')||x2).before(o)}
  // v1.221 : le joueur de l'aventurier, choisi par le MJ, se range à droite avec ses outils : l'en-tête garde une seule ligne.
- {const qui=h.querySelector(':scope>.arbres-ident-apres .hero-joueur');if(qui){let o=h.querySelector(':scope>.arbres-ident-outils');if(!o){o=document.createElement('span');o.className='arbres-ident-outils';const x2=h.querySelector('[data-close]');(h.querySelector('#arbres-vue')||x2).before(o)}o.prepend(qui)}}
- return r}}
+ {const qui=h.querySelector(':scope>.arbres-ident-apres .hero-joueur');if(qui){let o=h.querySelector(':scope>.arbres-ident-outils');if(!o){o=document.createElement('span');o.className='arbres-ident-outils';const x2=h.querySelector('[data-close]');(h.querySelector('#arbres-vue')||x2).before(o)}o.prepend(qui)}}}
 /* v1.209 — Ce que disent les caractéristiques et les compétences, en puces : onglet Caractéristiques, arbre des Bonus. */
 // v1.505 : l'XP se cumule ; chaque palier de niveau atteint donne 1 Marque.
 var TEXTES_PUCES_XP=['Votre XP se cumule pour atteindre les paliers de niveau','À chaque niveau, vous gagnez 1 Marque'];
@@ -10544,8 +10547,6 @@ function renderMaj(){const boite=$('maj-liste');if(!boite)return;chargeVersions(
    const c=document.createElement('input');c.type='checkbox';c.checked=vus.has(cle)||vus.has(x.v);c.disabled=view!=='mj';li.classList.toggle('vue',c.checked);c.onchange=()=>coche(cle,c,li);
    const t=document.createElement('span');t.className='maj-t';t.textContent=txt;t.title=txt;lab.append(c,t);li.append(lab);ul.append(li)});
   carte.append(h,ul);boite.append(carte)})})}
-// showPage est déclaré plus loin (maps.js) : l'onglet s'y raccroche une fois tous les scripts chargés.
-(function accroche(){if(typeof showPage!=='function'){setTimeout(accroche,100);return}const sp=showPage;showPage=function(p,...x){const r=sp(p,...x);if(p==='maj')renderMaj();return r}})();
 // v1.217 : une touche ouvre, partout et par-dessus toute fenêtre, la fenêtre des Versions ; la même touche, Échap ou un clic dehors la referme.
 // v1.218 : cette touche est réglable (V d'origine) et n'appartient qu'au MJ ; elle ne joue pas pendant qu'on écrit dans un champ.
 // v1.220 : une case à cocher, un bouton radio ou un curseur ne sont pas des champs où l'on écrit : la touche y joue.
@@ -10562,7 +10563,7 @@ document.addEventListener('pointerdown',e=>{if(!coutEdite)return;const d=documen
    orné des Caractéristiques. Le bandeau coloré du haut de l'arbre s'efface : les Marques à dépenser passent dans son coin haut
    gauche, en grand. Dans l'onglet Bonus, en bas du panneau de droite, ses Sphères — le bloc de l'inventaire, sans l'or. */
 const TITRES_ONGLETS_FICHE={classe:'Arbre de Talents',bonus:'Arbre des Bonus',espece:'Espèce',metier:'Métier',statistiques:'Statistiques'};
-{const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);const a=arbresActeur&&acteurCourant(arbresActeur);if(!a||!a.hero)return r;
+function richessesDeFiche(){const a=arbresActeur&&acteurCourant(arbresActeur);if(!a||!a.hero)return;
  const zone=arbresDialog.querySelector('.arbres-v2>.arbres-v2-arbre'),titre=TITRES_ONGLETS_FICHE[arbresOnglet];
  // v1.234 : dans l'onglet Bonus, l'en-tête se pose dans le bloc du sphérier, au-dessus de lui : le sphérier garde sa place et son échelle.
  // v1.241 : l'en-tête passe au-dessus des deux colonnes, centré : l'arbre et le panneau de droite commencent à la même hauteur.
@@ -10588,8 +10589,7 @@ const TITRES_ONGLETS_FICHE={classe:'Arbre de Talents',bonus:'Arbre des Bonus',es
  // la barre vidée disparaît.
  if(arbresOnglet==='bonus'&&aside){arbresDialog.querySelectorAll('.spherier-zone>.sphere-infusion').forEach(bar=>{const bc=bar.querySelector('.couts-sphere');
   // v1.243 : il se pose en bas à gauche de l'arbre des Bonus.
-  const sz=bar.closest('.spherier-zone');if(bc&&sz){bc.classList.add('couts-dans-arbre');sz.append(bc)}if(!bar.querySelector('*'))bar.remove()})}
- return r}}
+  const sz=bar.closest('.spherier-zone');if(bc&&sz){bc.classList.add('couts-dans-arbre');sz.append(bc)}if(!bar.querySelector('*'))bar.remove()})}}
 // v1.242 : sur la fiche, l'arbre de Talents réduit à 88 % par une mise à l'échelle, sa place rendue d'autant en bas.
 // v1.247 : plus de 88 % fixes — l'arbre prend l'échelle qui le fait tenir dans son bloc, en largeur comme en hauteur, avec le même
 // jour en haut et en bas (et jamais plus de 115 %).
@@ -10603,14 +10603,12 @@ function ajusteArbreTalents(){if(!arbresDialog.open||!arbresActeur||arbresOnglet
   const H=Math.min(zh,9999)-n(cs.paddingTop)-n(cs.paddingBottom)-n(cs.borderTopWidth)-n(cs.borderBottomWidth)-6,W=col.clientWidth-n(cs.paddingLeft)-n(cs.paddingRight);
   const k=Math.max(.4,Math.min(1,(H-48)/h,(W-72)/w)),jour=Math.max(0,(H-h*k)/2);
   pl.style.transformOrigin='top center';pl.style.transform='scale('+k.toFixed(4)+')';pl.style.marginTop=jour.toFixed(1)+'px';pl.style.marginBottom=(H-jour-h).toFixed(1)+'px'})}
-{const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);try{ajusteArbreTalents()}catch(e){signaleErreur(e,'ajusteArbreTalents')}requestAnimationFrame(()=>{try{ajusteArbreTalents()}catch(e){signaleErreur(e,'ajusteArbreTalents')}});return r}}
 // v1.251 : la fenêtre prend parfois sa taille après le dessin (mesure des onglets) : l'arbre se réajuste dès que son bloc change de taille.
 if(typeof ResizeObserver==='function'){let tailleVue='';new ResizeObserver(()=>{const z=arbresDialog.querySelector('.arbres-v2>.arbres-v2-arbre'),t=z?z.clientWidth+'x'+z.clientHeight:'';if(t===tailleVue)return;tailleVue=t;try{ajusteArbreTalents()}catch(e){signaleErreur(e,'ajusteArbreTalents')}}).observe(arbresDialog)}
 addEventListener('resize',()=>{try{ajusteArbreTalents()}catch(e){signaleErreur(e,'ajusteArbreTalents')}});
 // v1.236 : le coût en Marques d'un talent quitte le dessous de son rond : il se pose en haut à droite du bloc du talent.
 // v1.239 : le panneau se redessine aussi au clic sur un talent, sans redessiner la fenêtre : un observateur suit chaque changement.
 function coutsAuCoin(){arbresDialog.querySelectorAll('.arbres-detail .detail-tete .detail-prix-rond:is(.cout-marque,.cout-pieces)').forEach(pr=>{const tete=pr.closest('.detail-tete');if(!tete||pr.parentElement===tete)return;pr.classList.add('cout-coin');tete.append(pr)})}
-{const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);coutsAuCoin();return r}}
 new MutationObserver(()=>{if(arbresDialog.open)coutsAuCoin()}).observe(arbresDialog,{childList:true,subtree:true});
 
 /* v1.256 — Les aventuriers n'ont plus de niveau, mais ces talents le lisent encore (valeur provisoire : le niveau que donnerait
@@ -10620,8 +10618,8 @@ function suitLeNiveau(t){if(!t)return false;const p=(typeof paramsTalent==='func
  return EFFETS_NIVEAU.includes((talentCode(t)||{}).cle)||p.base==='niveau'||p.forme==='niveau'}
 function alerteNiveau(){const s=document.createElement('span');s.className='alerte-niveau';s.textContent='⚠';s.title='Suit encore le niveau : à réécrire';s.setAttribute('aria-label',s.title);return s}
 {const tr=talentRow;talentRow=function(t,...x){const c=tr(t,...x);if(view==='mj'&&c&&suitLeNiveau(t))c.append(alerteNiveau());return c}}
-{const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);if(view==='mj'&&arbresDialog)arbresDialog.querySelectorAll('.arbre-noeud[data-id]').forEach(n=>{const t=talent(n.dataset.id);
-  if(t&&suitLeNiveau(t)&&!n.querySelector(':scope>.alerte-niveau'))n.append(alerteNiveau())});return r}}
+function alertesNiveau(){if(view==='mj')arbresDialog.querySelectorAll('.arbre-noeud[data-id]').forEach(n=>{const t=talent(n.dataset.id);
+  if(t&&suitLeNiveau(t)&&!n.querySelector(':scope>.alerte-niveau'))n.append(alerteNiveau())})}
 
 /* v1.257 — Les bonus que donnent la classe et l'espèce d'un aventurier : PV, Vie, Endurance, Dégâts, compétences ; deux sources
    du même chiffre s'additionnent ; dans l'ordre de la fiche. */
@@ -10650,7 +10648,6 @@ function poseEspeceFiche(){if(!arbresDialog.open||arbresOnglet!=='classe'||!espe
   pl.append(h,especeFiche);w.append(pl)}
  // v1.268 : hors du panneau de la description, dessous.
  aside.after(w)}
-{const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);poseEspeceFiche();return r}}
 new MutationObserver(()=>{if(arbresOnglet==='classe'&&especeFiche)poseEspeceFiche()}).observe(arbresDialog,{childList:true,subtree:true});
 
 /* v1.275 — Les bonus achetés dans l'arbre, comme sur la fiche : les bonus identiques s'additionnent, chacun à son palier ; dans
@@ -10665,22 +10662,22 @@ VEILLE.push(()=>{if(view!=='mj')return;let ch=false;actors.forEach(a=>{if(encais
 /* v1.298 — Chez le MJ, sur le plan de l'arbre des Bonus d'une classe : au bas de la colonne de droite, au dessin du bloc Sphères de
    l'aventurier, ce que coûte l'arbre entier — chaque bonus à tous ses paliers —, pour l'équilibrer. */
 function coutTotalSpherier(classe){const tot={};talentsSphere(classe).forEach(t=>{for(let k=1;k<=Math.max(1,paliersDe(t));k++)prixSpheres(talentAuPalier(t,k)||t).forEach(p=>{tot[p.cle]=(tot[p.cle]||0)+p.n})});return tot}
-{const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);
- if(view!=='mj'||arbresActeur||arbresOnglet!=='bonus'||!arbresClasse)return r;const aside=arbresDialog.querySelector('.arbres-v2>.arbres-detail');
- if(!aside||aside.parentElement.querySelector(':scope>.spheres-detail'))return r;
- const inv=corpsEtSac({hero:true,name:'',inventaire:[],richesses:coutTotalSpherier(arbresClasse)},true),src=inv&&inv.querySelector('.place.p-bourse');if(!src)return r;
+function coutDeLArbre(){
+ if(view!=='mj'||arbresActeur||arbresOnglet!=='bonus'||!arbresClasse)return;const aside=arbresDialog.querySelector('.arbres-v2>.arbres-detail');
+ if(!aside||aside.parentElement.querySelector(':scope>.spheres-detail'))return;
+ const inv=corpsEtSac({hero:true,name:'',inventaire:[],richesses:coutTotalSpherier(arbresClasse)},true),src=inv&&inv.querySelector('.place.p-bourse');if(!src)return;
  const pl=src.cloneNode(true);pl.classList.remove('cliquable');pl.classList.add('cout-arbre-place');pl.querySelectorAll('.bourse-ajout').forEach(e=>e.remove());
  const lo=pl.querySelector('.bourse-ligne:not(.gemmes-corps)');if(lo)lo.remove();const t=pl.querySelector('.bourse-titre');if(t)t.textContent='Coût de l’arbre';
  const w=document.createElement('div');w.className='corps spheres-detail cout-arbre-detail';w.append(pl);aside.after(w);
  const base=(echelleRichesses&&echelleRichesses.w)||INV_LARGEUR,k=Math.min(echelleRichesses?echelleRichesses.k:9,Math.max(1,aside.offsetWidth)/base);
- pl.style.width=base+'px';pl.style.boxSizing='border-box';w.style.zoom=String(Math.max(.3,k).toFixed(4));return r}}
-{const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);try{if(view==='mj'&&typeof arbresTotal!=='undefined'&&arbresTotal)arbresTotal.querySelectorAll('.arbres-tranches>span').forEach(e=>{const l=e._racines;if(!l||!l.length)return;
+ pl.style.width=base+'px';pl.style.boxSizing='border-box';w.style.zoom=String(Math.max(.3,k).toFixed(4))}
+function totalParTranches(){if(view==='mj')arbresTotal.querySelectorAll('.arbres-tranches>span').forEach(e=>{const l=e._racines;if(!l||!l.length)return;
  const vu=id=>!!arbresDialog.querySelector('.arbre-noeud[data-id="'+CSS.escape(id)+'"]:not(.remplissage)');
  // v1.333 : seul ce qui a son rond dans l'arbre s'achète, et compte ; le reste est dit à part, non compté.
  const somme=l.filter(x=>vu(x.id)).reduce((n,x)=>n+x.c,0),hors=l.filter(x=>!vu(x.id));e._compte=somme;e.textContent=e.textContent.replace(/:.*$/,': '+texteMarques(somme));
  e.title=l.sort((u,v)=>Number(vu(v.id))-Number(vu(u.id))||v.c-u.c).map(x=>x.nom+' : '+texteMarques(x.c)+(vu(x.id)?'':' — pas dans l’arbre, non compté')).join('\n')});
  const sp=[...arbresTotal.querySelectorAll('.arbres-tranches>span')];if(sp.length&&sp.every(e=>Number.isFinite(e._compte)||!(e._racines&&e._racines.length))){const t=[...arbresTotal.children].find(x=>x.tagName==='SPAN'&&/^Total /.test(x.textContent));
-  if(t)t.textContent='Total '+texteMarques(sp.reduce((n,e)=>n+(Number.isFinite(e._compte)?e._compte:0),0))}}catch(e){signaleErreur(e,'vu')}return r}}
+  if(t)t.textContent='Total '+texteMarques(sp.reduce((n,e)=>n+(Number.isFinite(e._compte)?e._compte:0),0))}}
 
 /* v1.400, v1.401 — Les touches 1 à 9 jouent la ligne du haut de la barre d'actions (attaques et talents) : ses neuf premiers ronds
    affichés, dans l'ordre où on les lit, portent leur chiffre (écrans à clavier) et répondent à la touche de même rang — celle du haut du clavier, sans Maj même en AZERTY, ou
@@ -10802,12 +10799,12 @@ const BOUTONS_JOURNAL=[['session','🆕','Nouvelle session','journal-session'],[
     if(v&&typeof poseLogo==='function'){const im=document.createElement('img');im.alt='';im.draggable=false;poseLogo(im,v);b.replaceChildren(im)}
     else b.textContent=([...FILTRES,...BOUTONS_JOURNAL].find(([x])=>x===k)||[])[1]||''})};
   majIconesFiltres();
-  {const r0=render;render=function(...x){const o=r0.apply(this,x);try{majIconesFiltres()}catch(e){signaleErreur(e,'majIconesFiltres')}return o}}
   pose();
   if(typeof REGLAGES_APPAREIL!=='undefined')REGLAGES_APPAREIL.push(CLE)}}
 
 /* v1.386 — L'inventaire à portée de main, sur la table : dans la barre des Actions, à droite, à part, le bouton Inventaire — la même
    icône que sur la vignette de l'onglet Aventuriers. Il ouvre l'inventaire de l'aventurier sélectionné, s'il est à soi. */
+let majBoutonInventaire=null;
 {const carte=document.querySelector('section.attack-card');
  if(carte){const w=document.createElement('div');w.className='barre-inventaire';w.hidden=true;const b=document.createElement('button');b.type='button';b.id='inventaire-table';b.className='btn-action btn-inventaire rond';
   b.setAttribute('aria-label','Inventaire');w.append(b);carte.append(w);
@@ -10818,9 +10815,8 @@ const BOUTONS_JOURNAL=[['session','🆕','Nouvelle session','journal-session'],[
   b.onclick=()=>{const a=actors[selected];if(a&&a.hero&&controlled(selected)){fermerBulle();openInventaire(a)}};
   const sep=document.createElement('span');sep.className='barre-sep sep-inventaire';sep.hidden=true;
   /* v1.391 — Le bouton rejoint la rangée des ronds, juste à droite de « Changer d'armes » ; on ne le déplace que s'il n'y est pas. */
-  const maj=()=>{const a=actors[selected],ok=!!a&&a.hero===true&&!a.horsCarte&&controlled(selected)&&!(marked&&marked.size>1),arm=document.getElementById('changer-armes');
-   if(arm&&(b.previousElementSibling!==sep||sep.previousElementSibling!==arm))arm.after(sep,b);b.hidden=sep.hidden=!ok;w.hidden=true;carte.classList.remove('avec-inventaire');if(ok)icone();numeroteBarre()};
-  const r0=render;render=function(...x){const o=r0.apply(this,x);try{maj()}catch(e){signaleErreur(e,'maj')}return o}}}
+  majBoutonInventaire=()=>{const a=actors[selected],ok=!!a&&a.hero===true&&!a.horsCarte&&controlled(selected)&&!(marked&&marked.size>1),arm=document.getElementById('changer-armes');
+   if(arm&&(b.previousElementSibling!==sep||sep.previousElementSibling!==arm))arm.after(sep,b);b.hidden=sep.hidden=!ok;w.hidden=true;carte.classList.remove('avec-inventaire');if(ok)icone();numeroteBarre()}}}
 
 /* ---------- v1.398 — Le Diagnostic (Paramètres, appareil du MJ) ----------
    Ce que l'appareil mesure pendant qu'on joue — durée des rendus, enregistrements, document de la table en ligne — et ce qu'il
@@ -10919,10 +10915,10 @@ async function jetonLeger(url){if(typeof url!=='string'||!url.startsWith('data:i
 
 /* v1.453 — « Talents libres », pour toute la troupe : la case en haut de la page Aventuriers coche ou décoche chaque aventurier ; elle se lit
    cochée quand tous le sont. Le champ reste celui de chaque aventurier (talentsLibres), que la table en ligne fait déjà voyager. */
+let litTalentsLibres=null;
 {const x=document.getElementById('hero-talents-libres');if(x){const heros=()=>actors.filter(a=>a&&a.hero===true);
- const lit=()=>{const l=heros();x.checked=l.length>0&&l.every(a=>a.talentsLibres===true);x.closest('label').hidden=view!=='mj'};
- x.onchange=()=>{heros().forEach(a=>{if(x.checked)a.talentsLibres=true;else delete a.talentsLibres});scheduleSave();if(typeof pousserBientot==='function')pousserBientot();lit()};
- const rh=renderHeroes;renderHeroes=function(...y){const r=rh.apply(this,y);try{lit()}catch(e){signaleErreur(e,'lit')}return r}}}
+ const lit=litTalentsLibres=()=>{const l=heros();x.checked=l.length>0&&l.every(a=>a.talentsLibres===true);x.closest('label').hidden=view!=='mj'};
+ x.onchange=()=>{heros().forEach(a=>{if(x.checked)a.talentsLibres=true;else delete a.talentsLibres});scheduleSave();if(typeof pousserBientot==='function')pousserBientot();lit()}}}
 /* v1.458 — Au journal, le survol d'un état (son icône) ouvre sa bulle — son nom et ce qu'il fait — ; celui d'un jeton, une bulle à son nom. */
 {const J=document.getElementById('journal');if(J){let sur=null;
  J.addEventListener('pointerover',e=>{const el=e.target.closest&&e.target.closest('.etat-texte,.j-name[data-qui]');if(!el||el===sur||!J.contains(el)||bulleEpinglee)return;sur=el;
@@ -10935,23 +10931,22 @@ async function jetonLeger(url){if(typeof url!=='string'||!url.startsWith('data:i
 
 /* v1.481 — Sur la fiche d'un aventurier, à droite de chaque talent de la frise qui reste à acheter : son prix, en Marques (grisées s'il n'en
    a pas assez). Rien sur un talent tenu, gratuit, ou encore masqué. */
-{const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);try{const a=arbresActeur&&acteurCourant(arbresActeur);
+function coutsDeFrise(){const a=arbresActeur&&acteurCourant(arbresActeur);
   if(a&&a.hero&&arbresOnglet==='classe'){const dispo=xpDisponible(a,catalog.talents);
    arbresDialog.querySelectorAll('.arbre-roue.arbre-frise>.arbre-noeud[data-id]:not(.remplissage)').forEach(n=>{const t=talent(n.dataset.id),rd=n.querySelector('.arbre-rond');if(!t||!rd||n.querySelector(':scope>.frise-cout')||(a.talents||[]).includes(t.id))return;
     const prix=coutPalier(t,1);if(!(prix>0))return;const s=document.createElement('span');s.className='frise-cout'+(n.classList.contains('verrou')?' ferme':'');s.title=texteMarques(prix);for(let i=0;i<prix;i++)s.append(iconeMarque('marque-ico'));
     // v1.486 : à côté du rond, pas dedans — le filtre qui pâlit un talent encore à acheter ne grise plus ses Marques. Calées sur le coin du rond.
-    s.style.setProperty('--rd-r',(n.clientWidth-rd.offsetLeft-rd.offsetWidth)+'px');s.style.setProperty('--rd-t',rd.offsetTop+'px');n.append(s)})}}catch(e){signaleErreur(e,'acteurCourant')}return r}}
+    s.style.setProperty('--rd-r',(n.clientWidth-rd.offsetLeft-rd.offsetWidth)+'px');s.style.setProperty('--rd-t',rd.offsetTop+'px');n.append(s)})}}
 
 /* v1.485 — Dans la fiche du talent : ses Marques grisées si son bouton est fermé (palier pas encore ouvert, arbre pas encore atteint) ;
    celles d'une amélioration, si son talent est fermé ou pas encore pris. */
-{const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);try{const a=arbresActeur&&acteurCourant(arbresActeur),t=a&&arbreDetailId?talent(arbreDetailId):null;
+function coutsFermes(){const a=arbresActeur&&acteurCourant(arbresActeur),t=a&&arbreDetailId?talent(arbreDetailId):null;
   if(a&&t){const nd=arbresDialog.querySelector('.arbre-roue>.arbre-noeud[data-id="'+t.id+'"]'),ferme=!!nd&&nd.classList.contains('verrou'),pris=(a.talents||[]).includes(t.id);
    arbresDialog.querySelectorAll('.arbres-detail .detail-tete .cout-pieces').forEach(e=>e.classList.toggle('ferme',ferme));
-   arbresDialog.querySelectorAll('.arbres-detail .detail-amelioration .cout-pieces').forEach(e=>e.classList.toggle('ferme',ferme||!pris))}}catch(e){signaleErreur(e,'acteurCourant')}return r}}
+   arbresDialog.querySelectorAll('.arbres-detail .detail-amelioration .cout-pieces').forEach(e=>e.classList.toggle('ferme',ferme||!pris))}}
 
 /* v1.481 — Le cadrage de la fiche se refait une dernière fois, tout de suite, après tout ce qui s'ajoute au rendu de l'arbre (en-tête de
    la fiche, bloc d'espèce…) : sans quoi l'arbre s'affichait d'abord trop grand, puis se recalait un instant plus tard — il tressautait. */
-{const ra=renderArbres;renderArbres=function(...x){const r=ra(...x);if(!arbresMesure&&!arbresHBcalcul){try{arbreSansDefilement()}catch(e){signaleErreur(e,'arbreSansDefilement')}}return r}}
 
 // v1.525 : une bulle qui montre une jauge de PV y place ses chiffres comme ailleurs.
 {const ob=ouvrirBulle;ouvrirBulle=function(...x){const r=ob.apply(this,x);if(r&&typeof placePV==='function')placePV(r);return r}}
@@ -11080,8 +11075,6 @@ const arcanesPrets=a=>Math.min(arcanesDe(a),Math.max(0,Math.trunc(Number(a&&a.ar
  const g=Array.isArray(a.grimoire)?[...new Set(a.grimoire.filter(id=>typeof id==='string'&&id))].slice(0,GRIMOIRE_PLACES):[];if(g.length)a.grimoire=g;else delete a.grimoire;
  // shortcut: les Arcanes plafonnent à 999, à revoir si une règle de plafond vient.
  const n=Math.min(999,arcanesDe(a)),p=Math.min(n,arcanesPrets(a));if(n)a.arcanes=n;else delete a.arcanes;if(p)a.arcanesPrets=p;else delete a.arcanesPrets}return r}}
-// Les sorts non inscrits quittent la barre — seulement pour qui tient le Grimoire.
-{const bt=boutonsTalents;boutonsTalents=function(a,...x){const l=bt(a,...x);if(!aGrimoire(a))return l;const g=grimoireDe(a);return l.filter(b=>!estSort(b.talent)||g.includes(b.talent.id))}}
 // Arcaniste : les dés Bleus qui doublent, à chaque coup (frappe, index.html).
 function gagneArcanes(a,r){const n=r&&!r.failed?Math.trunc(Number(r.doublesBleus))||0:0;if(!n||!a||!porteEffet(talentsCodes(a),'arcaniste'))return;
  a.arcanes=Math.min(999,arcanesDe(a)+n);floatNumber(a,'+'+n+' Arcane'+(n>1?'s':''),'gain')}

@@ -1713,7 +1713,7 @@ assert.ok(page.includes('#pv-layer .pv{position:absolute;transform:translate(-50
    ne pose plus de bandeau en travers de la carte. */
 assert.ok(src.includes('let arbresActeur=null,arbresClasse=null,arbreGlisse=null,arbresVueJoueur=false;')
  &&src.includes("function openArbresClasse(famille){if(view!=='mj'||!aUnArbre(famille))return;arbresActeur=null;arbresClasse=famille||GENERIQUES;")
- &&src.includes("function renderArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&&!arbresClasse))return;if(view==='mj'&&tarifeBonus())scheduleSave();queueMicrotask(gardeDefilement(arbresDialog));corps.replaceChildren();")
+ &&src.includes("function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&&!arbresClasse))return;if(view==='mj'&&tarifeBonus())scheduleSave();queueMicrotask(gardeDefilement(arbresDialog));corps.replaceChildren();")
  &&src.includes("const classeBase=a?classeDuHeros(a):arbresClasse;")&&src.includes("const porte=t=>!!a&&a.talents.includes(t.id);")
  &&src.includes("el.onclick=()=>{if(!a){if(mj)openTalent(catalog.talents.indexOf(t),renderArbres);return}")
  &&src.includes("const el=noeud(t,!a?'modele':acquis?'acquis':verrou?'verrou':'dispo',verrou);")
@@ -2081,7 +2081,7 @@ assert.ok(src.includes('function traceChemins(){const corps=$(\'arbres-corps\');
   &&page.includes("function degatsOmbrelame(a,p){if(p.etat&&p.mode==='place')return 0;")
   &&src.includes("const aura=!(typeof spectateur==='function'&&spectateur())&&typeof auraMeneur==='function'?auraMeneur(a,'pv'):(Number(a.auraPv)||0);")
   &&src.includes(" const max=pvMaximum(catalog.classes,a,catalog.talents,catalog.items)+aura;")&&src.includes("writeStat(a,'max',max);if(delta>0&&!(typeof estMort==='function'&&estMort(a)))a.hp=Math.min(a.max,a.hp+delta);return true}")
-  &&src.includes("function synchronisePV(){if(typeof spectateur==='function'&&spectateur())return false;")&&src.includes("render=function(){if(!loading&&synchronisePV())scheduleSave();originalRender();")
+  &&src.includes("function synchronisePV(){if(typeof spectateur==='function'&&spectateur())return false;")&&page.includes(" if(editeur){if(!loading&&synchronisePV())scheduleSave();syncForges()}")
   &&vivant.includes("'activeAttack','auraPv',")&&fs.readFileSync('shared.js','utf8').includes("'shieldId','munitionId','auraPv','reposPris','reposCourts','horsCarte','contactsDepart','comaVie','etatsPassifs','defBrisee','sortiCombat','ajuste'];")
   &&src.includes(" ecrire('.stat-tile.t-dmg strong','+\\u202F'+degatsAffiches(a));")&&src.includes("  const r=rondCompetence(a,k);")&&feuille.includes('.arbre-noeud.bonus{--teinte:#b8862b}'),'les caractéristiques telles qu’elles jouent, et le Meneur');}
 /* Les zones : toute étendue close par la matière et par les portes — ouvertes ou fermées —
@@ -2362,7 +2362,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
   &&fief.includes("if(!mjDom()){renderDomFicheLue(boite,b);return}")&&fief.includes("function renderDomFicheLue(boite,b){")&&!fief.includes("renderDomFicheLue(boite,b){")===false
   &&fief.includes("if(ev.button!==0||!agitPour(a))return;")&&fief.includes(" tresor.append(val);if(mjDom())tresor.append(monnaie);")&&fief.includes("if(mjDom())boite.append(form);")
   &&fief.includes("const row=document.createElement(mjDom()?'button':'div');")&&fief.includes("const q=document.createElement('p');q.className='muted';q.textContent=nomLieu(lieuVu(a));")
-  &&fief.includes(" if(vueDomaine!==view){renderDomaine();return}")&&fief.includes(" renderDomaine(true)};"),'les joueurs lisent le domaine sans rien y changer');
+  &&fief.includes(" if(vueDomaine!==view){renderDomaine();return}")&&fief.includes(" renderDomaine(true)}\n"),'les joueurs lisent le domaine sans rien y changer');
  assert.ok(page.includes('<script src="./campagnes.js?v=')&&camp.includes("localStorage.setItem('amertume-campagne',id)")
   &&camp.includes("renderSettings=function(){renderSettingsSansCampagnes();$('bloc-campagnes').hidden=view!=='mj';renderCampagnes()};")
   &&camp.includes("document.addEventListener('amertume-partie-chargee',chargeCampagnes);")&&feuille.includes('.campagne-ligne.ouverte{'),'les campagnes ont leur bloc, au MJ');
@@ -3630,7 +3630,7 @@ assert.ok(fs.readFileSync('editor.css','utf8').includes("#heroes-page .cat-actio
 /* v0.722 — La troupe se redessine sans remonter la page ; « hors combat » se juge pour l'aventurier ; les joueurs connectés au
    survol ; l'image que le MJ donne à l'aventurier d'un joueur part par la table. */
 {const ed=fs.readFileSync('editor.js','utf8'),vv=fs.readFileSync('live.js','utf8');
- assert.ok(ed.includes("{const sansDefilement=renderHeroes;renderHeroes=function(){")&&ed.includes("function enCombatPour(a){")
+ assert.ok(ed.includes("function renderHeroes(){gardeLaPage(dessineTroupe);")&&ed.includes("function enCombatPour(a){")
   &&ed.includes("if(draft.hero&&draft.joueur){const j=await imagePourTable(url);")&&vv.includes("const jetonAvant=a.imageJeton;")&&vv.includes("surveille(joueursButton,()=>{"),'défilement, hors combat, survol, image du MJ');}
 /* v0.721 — L'image d'un joueur allégée pour voyager par la table (Safari écrit du PNG, trop lourd) ; celle qui n'était pas
    partie repart de chez son joueur. */
@@ -3947,7 +3947,7 @@ assert.ok(fs.readFileSync('editor.css','utf8').includes("#heroes-page .cat-actio
  assert.equal(C11.objetForge({id:'f3',base:'nul',affixes:[]},[base],A),null);
  assert.deepEqual([C11.tireNombreAffixes({chance:100,repartition:[0,0,0,100]},null,()=>0.5),C11.tireNombreAffixes({chance:0},null,()=>0.5),C11.tireNombreAffixes({chance:0},{min:2,max:3},()=>0.5)],[4,0,2]);
  assert.equal(C11.rareteForge(2),'rare');assert.equal(C11.normaliseForgeAdv({chance:'',min:0,max:4}),null);assert.deepEqual(C11.normaliseForgeAdv({chance:50,min:1,max:2}),{chance:50,min:1,max:2});
- assert.ok(ed.includes("c.items=c.items.filter(o=>!(o&&o.forge));c.affixes=normaliseAffixes(c.affixes);c.forge=normaliseReglageForge(c.forge);")&&ed.includes("function syncForges(){")&&ed.includes("const renderSansForges=render;render=function(){syncForges();renderSansForges()};")
+ assert.ok(ed.includes("c.items=c.items.filter(o=>!(o&&o.forge));c.affixes=normaliseAffixes(c.affixes);c.forge=normaliseReglageForge(c.forge);")&&ed.includes("function syncForges(){")&&fs.readFileSync('index.html','utf8').includes("scheduleSave();syncForges()}")
   &&ed.includes("a.forges=normaliseForges(a.forges);")&&ed.includes("if(o.forge)deplaceForge(a,o.id);")&&ed.includes("function openForge(){")&&ed.includes("function editeurForgeAdv(cible,apres){")
   &&sh.includes("catalog:(c=>{c.items=(c.items||[]).filter(o=>!(o&&o.forge));(c.monsters||[]).forEach(m=>{if(m&&m.notes)m.notes=''});return c})(structuredClone(catalog)),")&&fs.readFileSync('live.js','utf8').includes("'forges',"),'la Forge câblée');}
 /* v0.676 — Les dés qu'un talent ajoute à une attaque, Coup de Bouclier, se lisent dans ses bulles, comme ils partent au jet. */
@@ -4214,7 +4214,7 @@ assert.ok(page.includes("const elem=(activeAttack(a).etats||[]).find(e=>['Feu','
  assert.deepEqual([K.BRUIT_PAS,K.BRUIT_PAS_PORTE,K.BRUIT_ATTAQUE,K.BRUIT_CRI],[5,10,15,20]);assert.deepEqual([0,1,2,3,4,-1,'x'].map(K.metresDiscretion),[0,50,100,200,300,0,0]);
  assert.ok(carto.includes("function terrainDuBruit(){")&&carto.includes("function traverseBruit(t,p,q){")&&carto.includes("function propageBruit(t,sources,R){")
   &&carto.includes("if(k+x<pr.K&&v+l<=pr.Rk[k+x?1:0])best=Math.max(best,Math.pow(.5,k+x))")&&carto.includes("proches.forEach(a=>{const c=chanceEntendre(t,pr,a);if(!(c>0))return;\n  if(unefois)a.ecoutes=[...(Array.isArray(a.ecoutes)?a.ecoutes:[]),qui.id].slice(-24);\n  if(Math.random()<c){a.entendu=Date.now();n++}});")
-  &&carto.includes("return places.length?faisBruit(o,places,[BRUIT_PAS,BRUIT_PAS_PORTE],true):0}")&&carto.includes("try{computeFog();oublieEntendus();renderBeforeMaps();"),'le son, ses portes, ses pas');
+  &&carto.includes("return places.length?faisBruit(o,places,[BRUIT_PAS,BRUIT_PAS_PORTE],true):0}")&&carto.includes("try{computeFog();oublieEntendus();dessine();"),'le son, ses portes, ses pas');
  assert.ok(page.includes("if(!(r0&&r0.ranged)&&typeof faisBruit==='function')faisBruit(a,[{x:a.x,y:a.y}],BRUIT_ATTAQUE);")
   &&page.includes("if(skillNames[i]==='Ruse'&&a.hero&&jet.reussites>0)a.discret=metresDiscretion(jet.reussites);")
   &&page.includes("if(traces&&typeof bruitDePas==='function')lot.forEach((k,n)=>{const o=actors[k],tr=traces[n];if(o&&tr)bruitDePas(o,[...tr,{x:o.x,y:o.y}])});")
@@ -5637,7 +5637,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function natureBonus(p){
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("const b=arbresDialog.querySelector('.spherier-outils button.danger');if(!b||b.disabled)return;e.preventDefault();b.click()});")
  &&ed.includes("if(d&&d.id===t.id&&now-d.at<450&&!sphereLier){sphereClic=null;sphereSel=t.id;openTalent(catalog.talents.indexOf(t),renderArbres);return}"),'v1.136');}
 /* v1.134 — Tab cache l'interface de la Table en plein écran ; changer d'onglet la rend. */
-assert.ok(fs.readFileSync('maps.js','utf8').includes("m.textContent='Appuyez sur Tab ⇥ pour faire réapparaître l’interface.';")&&fs.readFileSync('maps.js','utf8').includes("{const sp=showPage;showPage=function(...x){cacheInterfaceTable(false);return sp.apply(this,x)}}"),'v1.134');
+assert.ok(fs.readFileSync('maps.js','utf8').includes("m.textContent='Appuyez sur Tab ⇥ pour faire réapparaître l’interface.';")&&fs.readFileSync('maps.js','utf8').includes("function showPage(p,retenir){cacheInterfaceTable(false);ouvrePage(p,retenir);"),'v1.134');
 /* v1.133 — Le sphérier : icônes définitives des bonus, clic sur le fond, Maj + clic pour lier, choix des bonus, coût sous le rond. */
 {const ed=fs.readFileSync('editor.js','utf8');
  assert.ok(ed.includes("function logoBonusFixe(carac){const n={vie:1,endu:2,pv:3,xp:4,dmg:5}[carac],id=n?'planches/caracteristiques_2.webp#'+n:'';")

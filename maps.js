@@ -1780,7 +1780,9 @@ function lastPage(){try{const p=localStorage.getItem('amertume-page');
  return PAGES.includes(p)?p:'table'}catch(e){return 'table'}}
 /* « retenir » distingue le choix d'un onglet du repli imposé : passer en vue joueur
    ramène à la table, mais cela ne doit pas effacer l'onglet où le MJ travaillait. */
-function showPage(p,retenir=true){if(!ongletsJoueurs().includes(p)&&view!=='mj')return;
+// Changer d'onglet montre les colonnes cachées ; les pages Mises à jour et Gemmes se dessinent à l'ouverture.
+function showPage(p,retenir){cacheInterfaceTable(false);ouvrePage(p,retenir);if(p==='maj')renderMaj();requestAnimationFrame(placeTablePleine);if(p==='gemmes'&&typeof renderGemmes==='function')renderGemmes()}
+function ouvrePage(p,retenir=true){if(!ongletsJoueurs().includes(p)&&view!=='mj')return;
  // Une bulle ouverte appartient à la page qu'on quitte : elle s'en va avec elle.
  if(typeof fermerBulle==='function')fermerBulle();
  if(retenir)rememberPage(p);
@@ -3423,7 +3425,7 @@ function saveMaps(){refreshMapPick();scheduleSave();document.dispatchEvent(new E
 let memoClesRendu=null;
 {const gk=geometryKey;geometryKey=function(m){if(!memoClesRendu)return gk(m);const c=memoClesRendu.g;if(c&&c.m===m)return c.v;const v=gk(m);memoClesRendu.g={m,v};return v}}
 {const cl=clesLumieres;clesLumieres=function(){if(!memoClesRendu)return cl();return memoClesRendu.l===undefined?(memoClesRendu.l=cl()):memoClesRendu.l}}
-const renderBeforeMaps=render;render=function(){
+function rendDansLeCadre(dessine){
  // Une autre carte, ou un voile qui change : elle se couvre jusqu'à la prochaine peinture.
  if(cleVoile()!==cartePeinte)voileAttente.hidden=false;
  // Le cadre posé, il se mesure une fois pour tout le rendu.
@@ -3431,9 +3433,9 @@ const renderBeforeMaps=render;render=function(){
  /* v1.080 : la carte, mesurée ici, ne se remesure pas au milieu du rendu : la relire après tant de changements forçait la page
     entière à se recalculer. La rangée des Actions qui change de hauteur la fait remesurer d'elle-même (son observateur). */
  ratioDuRendu=true;const memoClesDehors=memoClesRendu;memoClesRendu=memoClesRendu||{};
- try{computeFog();oublieEntendus();renderBeforeMaps();renderMapLayer();renderFouilles()}finally{memoClesRendu=memoClesDehors;cadreFige=dehors?cadreFige:null;ratioDuRendu=false}
+ try{computeFog();oublieEntendus();dessine();renderMapLayer();renderFouilles()}finally{memoClesRendu=memoClesDehors;cadreFige=dehors?cadreFige:null;ratioDuRendu=false}
  calerColonnes();
- majOnglets()};
+ majOnglets()}
 /* Le journal descend jusqu'au bas de la carte : son panneau est calé dessus à chaque rendu
    et à chaque changement de taille. Sur une seule colonne, il reprend sa hauteur propre. */
 function calerColonnes(){const centre=document.querySelector('.layout>.stack:not(.left):not(.right)'),droite=document.querySelector('.stack.right'),gauche=document.querySelector('.stack.left');
@@ -3519,8 +3521,8 @@ function reprendZoom(){const id=typeof currentMapId!=='undefined'&&currentMapId,
  zoomReprisPour=id;const s=lisZooms()[id];if(!s||!(s.z>0)||!Number.isFinite(s.x)||!Number.isFinite(s.y))return;
  zoomEnReprise=true;try{mapZoom=Math.min(8,Math.max(1,s.z));mapPanX=w/2-s.x*w*mapZoom;mapPanY=h/2-s.y*h*mapZoom;vueCadre={w,h};applyMapZoom()}finally{zoomEnReprise=false}}
 // Une carte qui paraît — ouverte, reçue de la table, retrouvée au chargement — reprend son zoom, une fois posée à l'écran.
-{const renderAvantZoom=render;render=function(){renderAvantZoom.apply(this,arguments);
- if(typeof currentMapId!=='undefined'&&currentMapId&&zoomReprisPour!==currentMapId&&!zoomPrevu)zoomPrevu=setTimeout(()=>{zoomPrevu=0;if(zoomReprisPour!==currentMapId)reprendZoom()},80)}}
+function prevoitZoom(){
+ if(typeof currentMapId!=='undefined'&&currentMapId&&zoomReprisPour!==currentMapId&&!zoomPrevu)zoomPrevu=setTimeout(()=>{zoomPrevu=0;if(zoomReprisPour!==currentMapId)reprendZoom()},80)}
 /* ---------- Le ping ----------
    Alt + clic sur la carte, hors d'un token : un signal s'y anime, chez tous à la table. Celui du MJ est doré, celui d'un joueur
    vert d'eau. */
@@ -3788,7 +3790,6 @@ STATES.push('Tangible');GLYPHES_ETATS['Tangible']='⚓';COULEURS_ETATS['Tangible
    l'Onguent de lest, l'Élixir de seuil et Tangible passent outre. Hors d'atteinte le rend Éthéré tant qu'il porte le talent. */
 STATES.push('Éthéré');GLYPHES_ETATS['Éthéré']='👻';COULEURS_ETATS['Éthéré']='#5a7fa8';
 const ETATS_PHYSIQUES=['Au sol','Saignée','Poison','Entravé','Immobilisé'];
-{const de0=descriptionEtat;descriptionEtat=function(o,etat){if(etat==='Éthéré')return 'Ignore les dégâts physiques (dés Simples, Légers, Lourds, de Phase, de Poison) et les états physiques (Au sol, Saignée, Poison, Entravé, Immobilisé). Les dés Mystiques et Mortels, le Plasma, le Feu, la Foudre et le Gel le blessent.';return de0(o,etat)}}
 const estEthere=o=>!!o&&typeof hasState==='function'&&hasState(o,'Éthéré')&&!hasState(o,'Tangible');
 // Protégé : Éthéré, et ni Sel bleu (jetPerce), ni Onguent de lest, ni Élixir de seuil chez l'auteur du coup.
 function ethereProtege(b,a,arme){return estEthere(b)&&!jetPerce(b)&&!(a&&percePour(b,a,arme))}
@@ -3813,7 +3814,6 @@ let pousseeVocale=0;
    adversaires ; il ne finit pas dessus : le lâcher (settleActor) le repousse hors de la matière et des socles, comme tout le monde.
    Une poussée (« heurte ») l'arrête comme un autre. */
 {const f=moveActor;moveActor=function(a,xp,yp,libre,ignorer,traverse,heurte,...x){return f(a,xp,yp,libre||(!heurte&&estEthere(a)),ignorer,traverse,heurte,...x)}}
-{const de0=descriptionEtat;descriptionEtat=function(o,etat){if(etat==='Tangible')return 'Les coups le blessent, même Intangible.';return de0(o,etat)}}
 // Les états d'un tour ou deux : un, ou plusieurs à la fois.
 const etatsBrefs=o=>[].concat((o&&o.sommeilBref)||[]).filter(b=>b&&typeof b.e==='string');
 function ajouteEtatBref(x,e,r){const l=etatsBrefs(x).filter(b=>b.e!==e);l.push({e,r});x.sommeilBref=l.length>1?l:l[0]}
@@ -4333,7 +4333,6 @@ function mesureZoneLibre(p){const pr=p.getBoundingClientRect(),g=colonneTable('l
  const cs=getComputedStyle(L),H=Math.round(L.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom))+'px';
  [g,d].forEach(s=>{if(!s)return;if(s.classList.contains('calee'))s.classList.remove('calee');if(!s.classList.contains('colonne-pleine'))s.classList.add('colonne-pleine');if(s.style.height!==H)s.style.height=H})}}
 {const a0=appliqueTailles;appliqueTailles=function(){const r=a0.apply(this,arguments);if(cartePleine())placeTablePleine();return r}}
-{const sp=showPage;showPage=function(...x){const r=sp.apply(this,x);requestAnimationFrame(placeTablePleine);return r}}
 /* La prise : la barrette du haut, le titre du panneau ; ni un bouton, ni un champ. La fenêtre prise passe devant les autres.
    Au-dessus d'une colonne, une place s'y ouvre, à l'écart des autres, là où elle se rangera si on la lâche. */
 let fenetreDevant=3;
@@ -4435,7 +4434,6 @@ addEventListener('keydown',e=>{if(e.key!=='Tab'||e.altKey||e.ctrlKey||e.metaKey|
  if(!cartePleine()||!L||!L.offsetParent||document.body.classList.contains('page-maps')||document.querySelector('dialog[open]'))return;
  if(c&&c.closest&&c.closest('input,textarea,select,[contenteditable=""],[contenteditable="true"],dialog,[popover]'))return;
  e.preventDefault();cacheInterfaceTable(!interfaceCachee)});
-{const sp=showPage;showPage=function(...x){cacheInterfaceTable(false);return sp.apply(this,x)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cacheInterfaceTable(false)});
 addEventListener('resize',()=>{if(!cartePleine())cacheInterfaceTable(false)});
 /* v1.326 — Modifier en masse, dans l'éditeur de la carte ouverte : Objets, Indices, Notes de MJ, Pièges ou Coffres en tableau, une
@@ -4531,9 +4529,10 @@ function ouvrirMasse(){if(!mapDraft||view!=='mj')return;masseRendu();masseDialog
 
 /* v1.383 — Chaque appareil retient, pour les aventuriers qu'il commande, la dernière position où leur centre était libre : un socle
    qui finit pris dans la matière en ressort de ce côté-là (sortieDeMatiere, index.html), jamais de l'autre. */
-{let dernierRelevé='';const r0=render;render=function(...x){const o=r0.apply(this,x);try{if(typeof noteLibre==='function'&&mapSize().width){
+let dernierRelevé='';
+function notePlacesLibres(){if(!mapSize().width)return;
  const miens=actors.filter(a=>a&&a.hero&&!a.horsCarte&&(view==='mj'||(typeof aMoi==='function'&&aMoi(a))));const cle=(currentMapId||'')+'|'+miens.map(a=>a.id+':'+a.x+','+a.y).join(';');
- if(cle!==dernierRelevé){dernierRelevé=cle;const size=mapSize(),murs=obstaclesDuPas((u,v)=>[u/100*size.width,v/100*size.height]);miens.forEach(a=>noteLibre(a,murs))}}}catch(e){signaleErreur(e,'aMoi')}return o}}
+ if(cle!==dernierRelevé){dernierRelevé=cle;const size=mapSize(),murs=obstaclesDuPas((u,v)=>[u/100*size.width,v/100*size.height]);miens.forEach(a=>noteLibre(a,murs))}}
 
 /* v1.387 — Au début d'un combat, personne ne bouge avant que le MJ ne le dise. Le combat qui commence chez le MJ verrouille les socles
    (le verrou de la barre, que les joueurs suivent) : un aventurier qui vient de révéler une salle ne dépense plus son mouvement sans
@@ -4549,9 +4548,9 @@ function leveVerrouDebut(){if(view!=='mj'||(!estMJ()&&enLigne)||mode==='combat'|
 /* v1.393 — Le combat lancé sans le bouton se débute de lui-même : dès qu'un combattant dépense une Action, ou au tour 2, le verrou
    du début tombe et le bouton s'en va. */
 const combatEntame=()=>round>1||actors.some(a=>!a.horsCarte&&pointsUses(a,'action')>0);
-{const r0=render;render=function(...x){const o=r0.apply(this,x);const b=$('debuter-combat');
+function majDebuterCombat(){const b=$('debuter-combat');
  if(verrouDebutCombat&&view==='mj'&&enCombat()&&combatEntame()){verrouDebutCombat=false;if(tokensLocked){tokensLocked=false;setTimeout(()=>{refreshGmBar();render();scheduleSave()},0)}}
- if(b)b.hidden=!(view==='mj'&&enCombat()&&tokensLocked&&(verrouDebutCombat||!combatEntame()));return o}}
+ if(b)b.hidden=!(view==='mj'&&enCombat()&&tokensLocked&&(verrouDebutCombat||!combatEntame()));}
 
 /* ---------- v1.406-v1.407, retirés en v1.408 — Les murs automatiques ----------
    La détection des murs sur l'image est retirée (v1.408) : elle ne lisait pas assez bien les vraies cartes. Il ne reste que de
@@ -4582,7 +4581,6 @@ function pingsRecus(pg){const neufs=[];actors.forEach(a=>{const p=a&&a.hero&&a.p
  if(pg&&typeof pg.id==='string'&&pingsVus.get('mj')!==pg.id){pingsVus.set('mj',pg.id);neufs.push([pg,COULEUR_PING_MJ])}
  if(!pingsPrets){pingsPrets=true;return}
  neufs.forEach(([p,c])=>{if(!(Math.abs(Date.now()-(Number(p.t)||0))<15000))return;pingSur(Number(p.x),Number(p.y),c)})}
-{const r0=render;render=function(...x){const r=r0.apply(this,x);try{pingsRecus(null)}catch(e){signaleErreur(e,'pingsRecus')}return r}}
 function teleporte(q){if(view!=='mj')return;const a=actors[selected];if(!a||a.horsCarte)return;
  a.x=Math.max(4,Math.min(96,q.x));a.y=Math.max(5,Math.min(95,q.y));render();scheduleSave()}
 $('map').addEventListener('pointerdown',e=>{if(e.button!==0||e.altKey||/\bpage-/.test(document.body.className))return;

@@ -458,7 +458,6 @@ function renderGemmes(){const boite=$('gemmes-regles');if(!boite)return;boite.re
      s.onchange=()=>{const o={...(catalog.iconesGemmes||{})};if(s.value)o[k]=s.value;else delete o[k];catalog.iconesGemmes=normaliseIconesGemmes(o);
       if(typeof scheduleSave==='function')scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'));renderGemmes();if(typeof renderHeroes==='function')renderHeroes();if(typeof render==='function')render()};
      ouvreGrilleLogos(s)};td.append(b);row.append(td)});t.append(row)});boite.append(t)}}
-{const sp=showPage;showPage=function(p,...x){const r=sp(p,...x);if(p==='gemmes')renderGemmes();return r}}
 
 /* ---------- v1.163 — De nouveaux déclencheurs en combat ---------- */
 // Où était chaque adversaire au début du tour : celui qui s'est rapproché d'un aventurier depuis, abattu, vaut une gemme.

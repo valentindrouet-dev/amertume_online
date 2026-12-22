@@ -213,22 +213,20 @@ if(triaBouton){limiteBtn.after(triaBouton);triaBouton.after(triaBoutonHeros);tex
  triaBoutonHeros.onclick=()=>{triaHeros=!triaHeros;triaEcrit(TRIA_CLE_HEROS,triaHeros);triaAttente.clear();triaFinis.clear();render()}}
 /* Le départ, pour ce combat-ci : le MJ lance le combat à la main (« ⚔ Début du combat »), ou, si le combat est parti tout
    seul, il clique « Débuter le combat » — qui reste donc affiché, l'option allumée, tant que l'IA n'est pas partie. */
+function suitMainDuMJ(){
+ if(!enCombat())triaCombat=null;
+ else if(triaCombat!==numeroCombat&&view==='mj'){const d=triaDebutCombat();let m='';try{m=localStorage.getItem(TRIA_CLE_COMBAT)||''}catch(e){}if(d&&m===d)triaCombat=numeroCombat}
+ // Ce que le MJ a en main : sa sélection, lue hors des gestes de l'IA.
+ if(!triaOccupe)triaMain=actors[selected]?actors[selected].id:null;
+ if(triaBouton){triaBouton.classList.toggle('on',iaTour);triaBoutonHeros.hidden=!iaTour;triaBoutonHeros.classList.toggle('on',triaHeros)}}
+/* v1.443 : le départ se garde sur l'appareil, daté du début de ce combat (le chronomètre, CLE_CHRONO) : une page rechargée en plein combat — une
+   nouvelle version, par exemple — le retrouve lancé, sans redemander « Débuter le combat ». Un autre combat, une autre date : il faut recliquer. */
+function triaDebutCombat(){try{const c=JSON.parse(localStorage.getItem(CLE_CHRONO)||'null');return c&&Number.isFinite(c.t)?String(c.t):''}catch(e){return ''}}
 {const b=document.getElementById('debuter-combat'),lance=document.getElementById('start-combat');
- /* v1.443 : le départ se garde sur l'appareil, daté du début de ce combat (le chronomètre, CLE_CHRONO) : une page rechargée en plein combat — une
-    nouvelle version, par exemple — le retrouve lancé, sans redemander « Débuter le combat ». Un autre combat, une autre date : il faut recliquer. */
- const debutCombat=()=>{try{const c=JSON.parse(localStorage.getItem(CLE_CHRONO)||'null');return c&&Number.isFinite(c.t)?String(c.t):''}catch(e){return ''}};
  const depart=()=>{if(view==='mj'&&enCombat()){triaCombat=numeroCombat;triaFait='';triaBoude.clear();triaAttente.clear();triaFinis.clear();
-  try{localStorage.setItem(TRIA_CLE_COMBAT,debutCombat())}catch(e){}render()}};
+  try{localStorage.setItem(TRIA_CLE_COMBAT,triaDebutCombat())}catch(e){}render()}};
  // Posés après les gestes de la table : au clic, le combat a déjà commencé et porte son numéro.
- if(b)b.addEventListener('click',depart);if(lance)lance.addEventListener('click',depart);
- const rendu=render;render=function(...x){
-  const o=rendu.apply(this,x);
-  if(!enCombat())triaCombat=null;
-  else if(triaCombat!==numeroCombat&&view==='mj'){const d=debutCombat();let m='';try{m=localStorage.getItem(TRIA_CLE_COMBAT)||''}catch(e){}if(d&&m===d)triaCombat=numeroCombat}
-  // Ce que le MJ a en main : sa sélection, lue hors des gestes de l'IA.
-  if(!triaOccupe)triaMain=actors[selected]?actors[selected].id:null;
-  if(triaBouton){triaBouton.classList.toggle('on',iaTour);triaBoutonHeros.hidden=!iaTour;triaBoutonHeros.classList.toggle('on',triaHeros)}
-  return o}}
+ if(b)b.addEventListener('click',depart);if(lance)lance.addEventListener('click',depart)}
 /* Pourquoi l'IA tourne ou non, condition par condition : etatIA() dans la console du navigateur. Rien à l'écran. */
 window.etatIA=()=>({tourne:triaTourne(),option:iaTour,enCombat:enCombat(),vueMJ:view==='mj',mjDeLaTable:!(typeof enLigne!=='undefined'&&enLigne&&typeof estMJ==='function'&&!estMJ()),
  combatLanceALaMain:triaCombat!==null&&triaCombat===numeroCombat,surLaTable:triaSurTable(),libre:triaLibre(),fenetreOuverte:triaFenetre(),

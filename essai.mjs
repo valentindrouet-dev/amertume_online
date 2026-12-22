@@ -532,6 +532,14 @@ try{
     const im=d.querySelector('img');im.style.cssText='width:40px;height:48px';document.body.append(d);affineEcus();const mini=!im.dataset.px;d.style.transform='none';affineEcus();const grand=!!im.dataset.px;d.remove();return {pret:ecuPret,mini,grand}}),
     new Promise(ok=>setTimeout(()=>ok(null),6000))]);
    if(!r)throw new Error('un écu minuscule fige la page');dit(r.pret&&r.mini&&r.grand,'un écu minuscule attend d’avoir sa taille, sans figer la page',JSON.stringify(r))}
+  // v1.580 : l'affichage d'un seul tenant — une étape en panne n'arrête pas les suivantes, un groupe de demandes n'en fait qu'un ; et glisser un modèle sur la carte l'y pose.
+  {const r=await p.evaluate(()=>{const o={},df=dessineFumees,dt=dessineTable,ra=renderAttackChoices,b=document.createElement('button');let n=0,suite=0,pose=null;
+    try{showPage('table');dessineFumees=()=>{throw new Error('étape en panne')};renderAttackChoices=(...x)=>{suite++;return ra(...x)};render();o.panne=suite>0&&erreursVues.some(e=>e.m==='étape en panne'&&e.o==='dessineFumees');dessineFumees=df;
+     dessineTable=()=>{n++;return dt()};groupeRendus(()=>{render();render();render()});o.groupe=n===1;render();o.seul=n===2;
+     document.body.append(b);glisserVersCarte(b,'Essai','',(x,y,k)=>{pose=[x,y,k]});const c=$('map').getBoundingClientRect(),e=(t,x,y)=>new PointerEvent(t,{bubbles:true,button:0,clientX:x,clientY:y}),x=c.left+c.width/2,y=c.top+c.height/2;
+     b.dispatchEvent(e('pointerdown',2,2));document.dispatchEvent(e('pointermove',x,y));document.dispatchEvent(e('pointerup',x,y));o.glisse=!!pose&&pose[2]===1&&!document.querySelector('.fantome-pose')}
+    finally{dessineFumees=df;dessineTable=dt;renderAttackChoices=ra;b.remove();for(let i=erreursVues.length-1;i>=0;i--)if(erreursVues[i].m==='étape en panne')erreursVues.splice(i,1);render()}return o});
+   dit(Object.keys(r).length===4&&Object.values(r).every(Boolean),'affichage : une étape en panne isolée, les demandes groupées, un modèle glissé sur la carte',JSON.stringify(r))}
   // v1.579 : les refus et les suites d'un état, d'un coup, d'une poussée et d'un soin, là où leurs couches ont été réunies.
   {const r=await p.evaluate(async()=>{const o={},g=actors.map(a=>JSON.stringify(a)),gm=mode,nt=catalog.talents.length,se=selected,J=document.getElementById('journal'),lignes=new Set(J.children);
     const donne=(a,effet)=>{const id='essai-couche-'+effet;if(!catalog.talents.some(t=>t.id===id))catalog.talents.push({id,name:effet,type:'pass',famille:'Essai',effet,params:{}});a.talents=[id]};

@@ -68,12 +68,12 @@ let vueDomaine=null;
 const mjDom=()=>typeof view==='undefined'||view==='mj';
 /* Ce que la table change — un joueur qui se déplace, un achat — se relit sur l'onglet, sans
    redessiner le fond de carte, et jamais sous les doigts de qui est en train d'écrire. */
-const renderSansVueDomaine=render;render=function(){renderSansVueDomaine();
+function suitDomaine(){
  if(!document.body.classList.contains('page-domaine'))return;
  if(vueDomaine!==view){renderDomaine();return}
  const f=document.activeElement;if(f&&f.closest&&f.closest('#domaine-page')&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))return;
  if(typeof champsOuverts!=='undefined'&&champsOuverts>0)return;
- renderDomaine(true)};
+ renderDomaine(true)}
 const TEINTES_ETAPE=['#b9a48a','#c9953f','#7faddc','#8bbd9c','#d9532b','#6e6a66','#9b7fd4','#a89f8f','#7d9b3c'];
 const etatBatimentValide=v=>v&&ETATS_BATIMENT.some(([k])=>k===v)?v:'';
 const batimentDom=id=>domaine.batiments.find(b=>b.id===id)||null;

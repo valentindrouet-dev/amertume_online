@@ -1010,18 +1010,19 @@ function verrouillerInvite(){const inv=spectateur();
 // Après chaque rendu, ce qui a bougé part sur le réseau — et rien d'autre.
 // Une vue imposée le temps d'être invité se rend dès qu'on ne l'est plus, avec l'onglet d'avant.
 let vueImposee=false;
-const renderAvantTable=render;render=function(){let rendre=false;
+function vueEtSiege(){let rendre=false;
  if(spectateur()&&view!=='player'){view='player';$('view').value='player';vueImposee=true}
  else if(vueImposee&&!spectateur()){vueImposee=false;view=vueChoisie()||'mj';$('view').value=view;rendre=true}
  /* Un joueur voit par l'aventurier qui est le sien, celui qu'il commande : sans siège pris, la vue retombait sur le premier de la
     liste, et il commandait l'un en voyant par les yeux d'un autre. */
  if(typeof invitEnLigne==='function'&&invitEnLigne()&&!aMoi(actors[owner])){let i=actors.findIndex(a=>aMoi(a)&&!a.horsCarte);if(i<0)i=actors.findIndex(aMoi);
   if(i>=0){if(selected===owner)selected=i;owner=i;if($('owner'))$('owner').value=String(i)}}
- veilleDesRegles();renderAvantTable();verrouillerInvite();pousserPlusTard();
+ return rendre}
+function suitTable(rendre){verrouillerInvite();pousserPlusTard();
  // Hors d'une table, le site n'est qu'au MJ.
  appliqueVerrou();
  // Un joueur dont aucun aventurier n'est sur la carte ne voit rien de la table.
- document.body.classList.toggle('table-sans-heros',invitEnLigne()&&!actors.some(a=>aMoi(a)&&!a.horsCarte));if(rendre&&typeof rendPage==='function')rendPage()};
+ document.body.classList.toggle('table-sans-heros',invitEnLigne()&&!actors.some(a=>aMoi(a)&&!a.horsCarte));if(rendre&&typeof rendPage==='function')rendPage()}
 // Ce qui s'enregistre part aussi : une fiche corrigée dans l'onglet Aventuriers n'attend pas le prochain rendu de la table.
 const scheduleSaveAvantTable=scheduleSave;scheduleSave=function(){scheduleSaveAvantTable.apply(this,arguments);pousserPlusTard()};
 majTable();
@@ -1067,9 +1068,9 @@ function appliqueBrouillardTable(){const t=brouillardTable,m=typeof currentMap==
  if(estMJ()||!t||!m||m.id!==t.id||!brouillardConnu||typeof brouillardReset==='undefined'||t.n!==brouillardReset.n||typeof ajouteBrouillard!=='function')return;
  ajouteBrouillard(m,t.f)}
 // Chez un joueur, l'écoute suit la carte ouverte ; chez le MJ, la carte ouverte part une première fois.
-{const renderAvantBrouillard=render;render=function(){renderAvantBrouillard.apply(this,arguments);if(!enLigne||!brouillardsRef)return;
+function suitBrouillard(){if(!enLigne||!brouillardsRef)return;
  const id=typeof currentMapId!=='undefined'&&currentMapId||null;
- if(estMJ()){if(id&&!brouillardsPousses.has(id))pousserBrouillard()}else if(id!==brouillardEcoute)ecouterBrouillard(id)}}
+ if(estMJ()){if(id&&!brouillardsPousses.has(id))pousserBrouillard()}else if(id!==brouillardEcoute)ecouterBrouillard(id)}
 
 /* ---------- Le sas des comptes ---------- */
 function ecouterAdmis(){if(!admisRef)return;if(quitteAdmis){quitteAdmis();quitteAdmis=null}if(quitteMonAdmis){quitteMonAdmis();quitteMonAdmis=null}
@@ -1099,8 +1100,7 @@ function majSas(){const attente=sasEnAttente();document.body.classList.toggle('s
 /* ---------- Un aventurier à soi, et à personne d'autre ----------
    Chez un joueur, la barre d'actions ne montre que les actions d'un aventurier qu'il commande : celui d'un autre, sélectionné
    pour lire sa fiche, n'y paraît pas. */
-{const renderAvantAutrui=render;render=function(){renderAvantAutrui.apply(this,arguments);
- document.body.classList.toggle('actions-autrui',invitEnLigne()&&!(selected!==null&&actors[selected]&&controlled(selected)))}}
+function majActionsAutrui(){document.body.classList.toggle('actions-autrui',invitEnLigne()&&!(selected!==null&&actors[selected]&&controlled(selected)))}
 
 /* ---------- Un seul tirage de départ ----------
    L'objet inhabituel de départ se tire une fois par compte et par classe, et se garde : recréer un aventurier ne le relance pas.
@@ -1149,9 +1149,9 @@ CHAMPS_VIVANTS.push('origineTour');
 CHAMPS_VIVANTS.push('baremeMarques');
 // Le repos venu, chez qui commande l'aventurier : son arbre se rouvre, et il le lit.
 const actifsConnus=new Map();
-{const renderAvantRepos=render;render=function(){renderAvantRepos.apply(this,arguments);
+function annonceTalentsOuverts(){
  actors.forEach((a,i)=>{if(!a||!a.hero||!a.id)return;const avant=actifsConnus.get(a.id),mien=view!=='mj'&&(invitEnLigne()?aMoi(a):i===owner);
-  if(mien&&avant===true&&a.actif!==true&&typeof annonceFlottante==='function')annonceFlottante('Vous pouvez modifier vos talents');actifsConnus.set(a.id,a.actif===true)})}}
+  if(mien&&avant===true&&a.actif!==true&&typeof annonceFlottante==='function')annonceFlottante('Vous pouvez modifier vos talents');actifsConnus.set(a.id,a.actif===true)})}
 
 /* ---------- La connexion MJ de la page fermée ----------
    Elle ouvre la même fenêtre de compte que les joueurs : pseudo et mot de passe, ou Google, et ses erreurs s'y lisent. Le service
@@ -1169,11 +1169,11 @@ async function connexionMJ(){if(!auth){document.addEventListener('amertume-fireb
 
 /* v1.125 — Des rendus groupés : passer un tour ou commencer un combat appelait render() jusqu'à quatre fois dans la même
    milliseconde, chaque enveloppe ajoutant le sien. Dans un groupe, les demandes attendent la fin et n'en font qu'un — sauf si
-   la liste des combattants a changé entre-temps : ce qui lit la table par rang doit la trouver à jour. Posé ici, après toutes
-   les enveloppes de render, tourSuivant et basculerMode : ce fichier est le dernier. */
+   la liste des combattants a changé entre-temps : ce qui lit la table par rang doit la trouver à jour. « renduRemis »
+   ouvre l'affichage (render, index.html). */
 let rendusGroupes=0,renduDemande=false,rendusIds='';
 const idsActeurs=()=>actors.map(a=>a&&a.id).join(',');
-{const rG=render;render=function(...x){if(rendusGroupes&&idsActeurs()===rendusIds){renduDemande=true;return}rendusIds=idsActeurs();return rG.apply(this,x)}}
+function renduRemis(){if(rendusGroupes&&idsActeurs()===rendusIds){renduDemande=true;return true}rendusIds=idsActeurs();return false}
 function groupeRendus(fn){rendusGroupes++;if(rendusGroupes===1){renduDemande=false;rendusIds=idsActeurs()}
  try{return fn()}finally{rendusGroupes--;if(!rendusGroupes&&renduDemande){renduDemande=false;render()}}}
 /* v1.172 — « Joueurs connectés » ne paraît que lorsqu'une table en ligne est ouverte. */
@@ -1222,7 +1222,7 @@ setInterval(()=>{try{realigneCombat()}catch(e){if(typeof signaleErreur==='functi
   const m=typeof currentMap==='function'?currentMap():null,fog=m&&typeof m.fog==='string'?m.fog.length:0,ko=n=>Math.round(n/1024)+' Ko';
   b.title=enLigne?'Table en ligne, dernière minute : '+garde(env)+' envois, '+garde(rec)+' réceptions. Document de la table : '+ko(poids)+' (il repart en entier à chaque changement). Brouillard de la carte : '+ko(fog)+'.':''},2000)}
 /* v1.398 — Chaque rendu de la table est chronométré, tel qu'il se joue : les cinquante derniers, et leur nombre à la minute. Le
-   Diagnostic des Paramètres les lit ; rien d'autre ne change. Dernière enveloppe du rendu : elle mesure tout ce qui précède. */
+   Diagnostic des Paramètres les rien d'autre ne change. La mesure couvre tout l'affichage, sauf la main du MJ (ia-tour.js). */
 const rendusMesures={durees:[],instants:[]};
-{const r0=render;render=function(...x){const t=performance.now();try{return r0.apply(this,x)}finally{const d=performance.now()-t,m=rendusMesures;
-  m.durees.push(d);if(m.durees.length>50)m.durees.shift();m.instants.push(Date.now());if(m.instants.length>600)m.instants.shift()}}}
+function noteDureeRendu(t){const d=performance.now()-t,m=rendusMesures;
+  m.durees.push(d);if(m.durees.length>50)m.durees.shift();m.instants.push(Date.now());if(m.instants.length>600)m.instants.shift()}
