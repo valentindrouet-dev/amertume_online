@@ -3640,12 +3640,10 @@ function revelePassages(a){const m=currentMap(),zones=m&&zonesDe(m),z=zoneDe(a);
 {const vn=visionNoirDe;visionNoirDe=function(a){const v=vn(a),p=a&&a.visionPotion;return p&&(!p.carte||p.carte===carteDuMoment())?Math.max(v,Number(p.m)||0):v}}
 {const lp=lumierePortee;lumierePortee=function(a,items){const v=lp(a,items),p=a&&a.lumierePotion;return p&&p.carte===carteDuMoment()?Math.max(v,Number(p.m)||0):v}}
 // Le répulsif : une bête ne surprend plus la troupe.
-{const ia=insensibleA;insensibleA=function(a,etat){return ia(a,etat)||(etat==='Surpris'&&repousse(a))}}
-{const ss=setState;setState=function(a,etat,pose,...x){if(pose&&etat==='Surpris'&&repousse(a))return;return ss(a,etat,pose,...x)}}
 // L'enduit : les états qu'il pose s'ajoutent à chaque attaque du porteur, jusqu'à la dernière.
-{const at=attack;attack=function(opts={}){const a=actors[selected],e=a&&a.enduit;if(!e||!(e.n>0)||!Array.isArray(e.etats)||!e.etats.length||(opts&&opts.potion))return at(opts);
+function avecEnduit(a,opts){const e=a&&a.enduit;if(!e||!(e.n>0)||!Array.isArray(e.etats)||!e.etats.length||opts.potion)return opts;
  const ep=opts.etatsEnPlus||{etats:[],touches:[]},avant=ep.etats||[],ap=opts.apres;ep.etats=[...avant,...e.etats];
- return at({...opts,etatsEnPlus:ep,apres:r=>{ep.etats=avant;if(a.enduit){a.enduit.n--;if(!(a.enduit.n>0))delete a.enduit}if(ap)ap(r);else{render();scheduleSave()}}})}}
+ return {...opts,etatsEnPlus:ep,apres:r=>{ep.etats=avant;if(a.enduit){a.enduit.n--;if(!(a.enduit.n>0))delete a.enduit}if(ap)ap(r);else{render();scheduleSave()}}}}
 
 /* ---------- v1.014 — Le terrain dangereux ----------
    Dans l'éditeur, ses outils tracent dans le type choisi au menu ; « ✎ Type » ouvre sa fiche. À la table, il frappe un token
@@ -3798,7 +3796,6 @@ function ethereProtege(b,a,arme){return estEthere(b)&&!jetPerce(b)&&!(a&&percePo
 let ethereOuvertSur=null;
 function permetEthere(b){ethereOuvertSur={b,t:Date.now()}}
 const ethereOuvert=b=>!!ethereOuvertSur&&ethereOuvertSur.b===b&&Date.now()-ethereOuvertSur.t<4000;
-{const sd=subitDegatsEtat;subitDegatsEtat=function(o,etat,...x){if(['Feu','Foudre','Gel'].includes(etat)&&estEthere(o))permetEthere(o);return sd(o,etat,...x)}}
 {const rb=rollOnBoard;rollOnBoard=function(lignes,from,to,...x){if(to&&estEthere(to)&&(lignes||[]).some(l=>(l&&l.dice||[]).some(([,c])=>c===3||c===5)))permetEthere(to);return rb(lignes,from,to,...x)}}
 // Le talent Hors d'atteinte : l'état Éthéré, tant qu'il le porte.
 VEILLE.push(()=>actors.forEach(a=>{if(a&&!a.hero&&(porteTalent(a,'horsatteinte')||porteTalent(a,'ethere'))&&!hasState(a,'Éthéré'))setState(a,'Éthéré',true)}));
@@ -3810,7 +3807,6 @@ VEILLE.push(()=>actors.forEach(a=>{if(a&&!a.hero&&(porteTalent(a,'horsatteinte')
    Guerre, Hurlement) et les orbes le repoussent encore. */
 let pousseeVocale=0;
 ['crideguerre','hurlement'].forEach(k=>{const e=typeof TALENTS_EFFETS!=='undefined'&&TALENTS_EFFETS[k];if(!e||typeof e.fn!=='function')return;const fn=e.fn;e.fn=function(...x){pousseeVocale++;try{return fn.apply(this,x)}finally{pousseeVocale--}}});
-{const rp=repousser;repousser=function(b,a,...x){if(b&&a&&!pousseeVocale&&!lanceurOrbe&&hostiles(a,b)&&ethereProtege(b,a,true)){if(typeof floatNumber==='function')floatNumber(b,'Éthéré','nul');return null}return rp(b,a,...x)}}
 // v1.537 : l'Élixir de seuil (« jusqu'au prochain repos court ») s'arrête au repos court.
 {const rp=reposer;reposer=function(a,...x){const r=rp(a,...x);if(a&&a.perceIntangible&&a.perceIntangible.duree==='repos')delete a.perceIntangible;return r}}
 /* v1.537 : un Éthéré traverse, pendant son geste, les zones et lignes de blocage, les portes et tous les socles, alliés comme
@@ -3873,14 +3869,6 @@ function replique(b,a){if(!enCombat()||!alive(b)||!alive(a)||b.horsCarte||a.hors
   log(phraseJournal(talentDe(b,'replique'),'replique','replique',{lanceur:nomNum(b),cible:nomNum(a)}),{ton:'talent'});
   enReplique=true;coupGratuit(b,a)}
  finally{enReplique=false;if(av===undefined)delete b.activeAttack;else b.activeAttack=av;render();scheduleSave()}}
-// Ce qui ne passe pas par un jet — un état qui brûle, un terrain, un talent : l'Intangible n'en perd rien non plus.
-{const f=encaisse;encaisse=function(a,n,de,...x){const src=de===undefined?auteurCoup:de;
- // v1.535 : un Éthéré ne perd rien d'un dégât physique — opportunité, épines, terrain, dés physiques lancés à part. Passent : un coup
- // déjà jugé (dés non physiques, Plasma), un dé bleu ou noir lancé à part, et les dégâts du Feu, de la Foudre et du Gel.
- // v1.537 : l'opportunité (marquée « ⚠ ») ne passe jamais, même juste après un coup non physique.
- if(Math.trunc(n)>0&&ethereProtege(a,src,false)&&(!ethereOuvert(a)||x[0]===' ⚠')){if(typeof floatNumber==='function')floatNumber(a,'0','nul');return {perdu:0,blinde:false}}
- if(Math.trunc(n)>0&&estIntangible(a)&&!jetPerce(a)&&!percePour(a,src,false)){if(typeof floatNumber==='function')floatNumber(a,'0','nul');return {perdu:0,blinde:false}}
- return f(a,n,de,...x)}}
 // La fin du combat : les coups percés, les états brefs, les seuils de sel s'en vont.
 function levePasseMonde(){actors.forEach(a=>{if(!a)return;if(!(a.perceIntangible&&a.perceIntangible.duree==='repos'))delete a.perceIntangible;etatsBrefs(a).forEach(b=>setState(a,b.e,false));delete a.sommeilBref});
   const m=currentMap();if(m&&m.seuilsSel){delete m.seuilsSel;renderDangers()}}
@@ -3939,12 +3927,6 @@ function percePour(b,a,arme){if(!a)return false;
  if(!lanceurOrbe&&typeof activeAttack==='function'&&a.attacks&&(activeAttack(a).etats||[]).includes('Tangible'))return true;
  if(creancierActif(b)){const p=perceDe(a);return !!p&&p.portee==='tout'}
  return perceLIntangible(a,arme)}
-// v1.535 : Éthéré refuse les états physiques ; un coup qui le perce pose les siens.
-{const ie=infligeEtat;infligeEtat=function(o,e,...x){
- if(o&&ETATS_PHYSIQUES.includes(e)&&ethereProtege(o,auteurCoup,true))return 'immunise';
- const r=ie(o,e,...x);
- if(r===true&&e==='Tangible'&&enCombat()){if(jetPerce(o)&&jetPerceSur&&jetPerceSur.sel)ajouteEtatBref(o,'Tangible',round+1);else if(auteurCoup&&!jetPerce(o))ajouteEtatBref(o,'Tangible',round)}
- return r}}
 // Liens : +1 DEF par chaîne qui n'a pas encore été vaincue dans la campagne (catalog.vaincus).
 const vaincusCampagne=()=>Array.isArray(catalog.vaincus)?catalog.vaincus:[];
 function chainesIntactes(a){if(!porteTalent(a,'liens'))return 0;const p=paramsTalentDe(a,'liens');return [p.modele,p.modele2].filter(id=>id&&!vaincusCampagne().includes(id)).length}
@@ -3965,21 +3947,12 @@ function refusTempsAttaque(a,at){if(!a||a.hero||!at)return '';const n=String(at.
  if(/1 fois par combat/.test(t)&&u[n])return 'Une fois par combat : déjà faite.';
  if(/1 tour sur 2/.test(t)&&u[n]&&round-u[n]<2)return 'Un tour sur deux : au tour '+(u[n]+2)+'.';return ''}
 {const ra=refusAttaque;refusAttaque=function(a,at){const r=ra(a,at);if(r)return r;return enCombat()?refusTempsAttaque(a,at||(a&&activeAttack(a))):r}}
-{const at0=attack;attack=function(opts={},...x){const a=actors[selected];let marque=null;
- if(a&&!a.hero&&enCombat()&&!(opts&&opts.potion)){const at=activeAttack(a);if(at&&!refusAttaque(a,at))marque=at.name}
- const r=at0(opts,...x);
- if(marque){const l=a.attaquesFaites&&a.attaquesFaites.c===numeroCombat?a.attaquesFaites.l:{};a.attaquesFaites={c:numeroCombat,l:{...l,[marque]:round}};
-  a.attaqueTour=numeroCombat+':'+round;if(porteTalent(a,'horsetoile'))a.etoileSortie=numeroCombat}
- return r}}
 // « critique = Au sol », « critique = Gel 1 » : l'état que pose un critique de cette attaque.
 function etatsCritiqueAttaque(a,r){if(!a||!r||!r.critical||r.failed||typeof activeAttack!=='function')return [];const t=String(activeAttack(a).effectText||'');
  const m=/critique\s*=\s*(?:la\s+)?(?:cible\s+)?([^,;.]+)/i.exec(t);if(!m)return [];const txt=m[1].trim(),k=String(txt).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
  const e=ETATS_JEU.find(x=>k.startsWith(x.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()));if(!e)return [];
  const n=Math.max(1,Math.min(9,Number((/(\d+)\s*$/.exec(txt)||[])[1])||1));return Array(n).fill(e)}
 {const et=etatsTalentsCoup;etatsTalentsCoup=function(a,b,r,...x){return [...et(a,b,r,...x),...etatsCritiqueAttaque(a,r)]}}
-// Hors de l'étoile : 1 dé blanc de plus à sa première attaque.
-{const da=desAttaque;desAttaque=function(a,dice,...x){const d=da(a,dice,...x);if(!d||!a||a.hero||!porteTalent(a,'horsetoile')||a.etoileSortie===numeroCombat||!enCombat())return d;
- return Array.isArray(d)?d.map((v,i)=>i===0?v+1:v):{...d,white:(Number(d.white)||0)+1}}}
 // Serment : un spectre allié à son contact est frappé — il prend le coup, une fois par tour.
 const estSpectre=o=>!!o&&!o.hero&&(porteTalent(o,'horsatteinte')||porteTalent(o,'intangible')||/spectre/i.test(String(o.family||o.role||'')));
 function prendLeCoup(a,b){if(enCombat()&&a&&b&&!b.hero&&estSpectre(b)&&hostiles(a,b)){

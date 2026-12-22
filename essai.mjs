@@ -532,6 +532,20 @@ try{
     const im=d.querySelector('img');im.style.cssText='width:40px;height:48px';document.body.append(d);affineEcus();const mini=!im.dataset.px;d.style.transform='none';affineEcus();const grand=!!im.dataset.px;d.remove();return {pret:ecuPret,mini,grand}}),
     new Promise(ok=>setTimeout(()=>ok(null),6000))]);
    if(!r)throw new Error('un écu minuscule fige la page');dit(r.pret&&r.mini&&r.grand,'un écu minuscule attend d’avoir sa taille, sans figer la page',JSON.stringify(r))}
+  // v1.579 : les refus et les suites d'un état, d'un coup, d'une poussée et d'un soin, là où leurs couches ont été réunies.
+  {const r=await p.evaluate(async()=>{const o={},g=actors.map(a=>JSON.stringify(a)),gm=mode,nt=catalog.talents.length,se=selected,J=document.getElementById('journal'),lignes=new Set(J.children);
+    const donne=(a,effet)=>{const id='essai-couche-'+effet;if(!catalog.talents.some(t=>t.id===id))catalog.talents.push({id,name:effet,type:'pass',famille:'Essai',effet,params:{}});a.talents=[id]};
+    try{const h=actors.find(a=>a.hero),m=actors.find(a=>!a.hero);mode='combat';actors.forEach((a,i)=>{a.horsCarte=false;a.x=10+i*5;a.y=90;a.talents=[];a.states=[];a.max=60;a.hp=60;a.armure=0;delete a.necrose;delete a.radiance});
+     m.x=50;m.y=50;h.x=52;h.y=50;h.vie=3;selected=actors.indexOf(m);
+     o.pose=infligeEtat(h,'Gel')===true&&hasState(h,'Gel');o.annule=infligeEtat(h,'Feu')==='annule'&&!hasState(h,'Gel')&&!hasState(h,'Feu');
+     h.states=['Éthéré'];o.ethere=infligeEtat(h,'Poison')==='immunise'&&encaisse(h,5,m).perdu===0&&encaisse(h,5,null).perdu===0&&h.hp===60&&repousser(h,m)===null;h.states=[];
+     o.perte=encaisse(h,5,m).perdu===5&&h.hp===55;donne(m,'enracine');const x=m.x;o.enracine=repousser(m,h)===null&&m.x===x&&infligeEtat(m,'Au sol')==='immunise';
+     m.talents=[];o.pousse=Array.isArray(repousser(m,h))&&m.x!==x;m.x=50;m.y=50;
+     appliqueNecrose(h,10);h.hp=0;setState(h,'Coma',true);const g0=applyHeal(h,h.max+14,true);o.soin=g0>0&&!hasState(h,'Coma')&&!necroseDe(h)&&radianceDe(h)>0&&h.hp===h.max;h.vie=0;h.hp=0;o.mort=applyHeal(h,5)===0&&h.hp===0;
+     donne(h,'centyeux');setState(h,'Surpris',true);o.surpris=!hasState(h,'Surpris')&&infligeEtat(h,'Surpris')==='immunise';
+     h.talents=[];h.devoreur=true;o.des=desAttaque(h,{white:1}).red===1&&desAttaque(h,null)===null;delete h.devoreur}
+    finally{[...J.children].forEach(l=>{if(!lignes.has(l))l.remove()});mode=gm;catalog.talents.length=nt;actors.splice(0,actors.length,...g.map(x=>JSON.parse(x)));selected=se;render()}return o});
+   dit(Object.keys(r).length===10&&Object.values(r).every(Boolean),'états, dégâts, poussées et soins : ce qui les refuse et ce qui les suit',JSON.stringify(r))}
   /* v1.577 : ce qu'un seuil déclenche se joue une fois, sur l'appareil qui tient la partie, jamais chez un joueur ; la table porte les témoins.
      Puis une frappe et un passage de tour joués : ce que chacun consomme, ce que chacun rend. */
   {const r=await p.evaluate(async()=>{const o={},g=actors.map(a=>JSON.stringify(a)),gm=mode,gn=numeroCombat,gr=round,sp=spectateur,nt=catalog.talents.length,se=selected,J=document.getElementById('journal'),lignes=new Set(J.children),pause=()=>new Promise(ok=>setTimeout(ok,30));

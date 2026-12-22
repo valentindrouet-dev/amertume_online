@@ -280,8 +280,8 @@ function gemmesApresCoup(a,b,r,hpAvant,lost){if(!a||!b||!r||typeof enCombat!=='f
 let tueriesGeste=null;
 function noteTuerie(a,b,opp){if(!a||!a.hero||!b)return;if(!tueriesGeste||tueriesGeste.id!==a.id){tueriesGeste={id:a.id,morts:new Set(),fait:false};const t=tueriesGeste;queueMicrotask(()=>{if(tueriesGeste===t)tueriesGeste=null})}
  tueriesGeste.morts.add(b.id);if(tueriesGeste.morts.size>=2&&!tueriesGeste.fait){tueriesGeste.fait=true;deGemme(a,'tuer-plusieurs',opp||{})}}
-{const en=encaisse;encaisse=function(o,n,de,...x){const hp=o&&o.hp,r=en(o,n,de,...x),s=de===undefined?(typeof auteurCoup!=='undefined'?auteurCoup:null):de;
- if(s&&s.hero&&o&&hp>0&&o.hp===0&&typeof enCombat==='function'&&enCombat()&&hostiles(s,o))noteTuerie(s,o);return r}}
+// Des dégâts encaissés, hors du jet d'une attaque : la mort, et la mort d'un seul coup.
+function gemmesEncaisse(o,s,hp){if(!s||!s.hero||!(hp>0)||o.hp!==0||!hostiles(s,o))return;noteTuerie(s,o);if(!o.hero&&hp>=(Number(o.max)||Infinity))deGemme(s,'tuer-pv-max')}
 /* v1.155 — Le critique de soin : deux dés verts ou plus à 6, roulés par un aventurier pour un soin de talent dans le même geste
    — pas un objet ni une potion. Le jet et le soin se croisent dans le même tour de boucle, dans un ordre ou dans l'autre. */
 let soinObjet=0,critSoin=null;
@@ -290,20 +290,23 @@ function noteCritSoin(champ,a){if(!critSoin){const c=critSoin={};queueMicrotask(
 {const rb=rollOnBoard;rollOnBoard=function(lignes,from,...x){try{if(from&&from.hero&&!soinObjet&&typeof enCombat==='function'&&enCombat()&&Array.isArray(lignes)&&lignes.length){
   const l=Array.isArray(lignes[0])&&typeof lignes[0][0]==='number'?[{dice:lignes}]:lignes,six=l.reduce((n,g)=>n+((g&&g.dice)||[]).filter(([v,c])=>v===6&&c===4).length,0);
   if(six>=2)noteCritSoin('jet',from)}}catch(e){signaleErreur(e,'noteCritSoin')}return rb(lignes,from,...x)}}
-{const ah=applyHeal;applyHeal=function(o,...x){const g=ah(o,...x);if(g>0&&!soinObjet&&typeof enCombat==='function'&&enCombat())noteCritSoin('soin');return g}}
+// Un soin reçu : le critique de soin, le soin donné à un autre, le coma quitté, et les PV soignés au bilan.
+function gemmesSoin(o,g,h,coma){if(!soinObjet)noteCritSoin('soin');const allie=!!h&&h.hero&&memeCamp(h,o);
+ if(allie&&h!==o)deGemme(h,'soigner-allie');if(coma&&o.hp>0)releve(o);if(allie)ajouteBilan(h,'donne',g)}
 // Un coup partagé : ceux qui l'ont pris à la place de la cible.
 function gemmesProtege(b,partage){if(!b||!partage||typeof enCombat!=='function'||!enCombat())return;
  const dits=[...(partage.gardien||[]),...(partage.rempart||[]),...(partage.garde||[])];if(!dits.length)return;
  actors.forEach(h=>{if(!h||!h.hero||h===b)return;const nom=nomNum(h);if(dits.some(d=>String(d).startsWith(nom))||h.garde===b.id||h.garde2===b.id&&(partage.gardien||[]).length)deGemme(h,'proteger-allie')})}
 {const fi=finInvisible;finInvisible=function(a,...x){const etait=!!a&&(hasState(a,'Invisible')||hasState(a,'Caché'));const r=fi(a,...x);if(etait)dernierInvisible={id:a.id,t:performance.now()};return r}}
-// Un soin qui va à un autre, en combat : au soigneur.
-{const ah=applyHeal;applyHeal=function(o,...x){const g=ah(o,...x);if(g>0&&typeof enCombat==='function'&&enCombat()){const h=(typeof talentEnCours!=='undefined'&&talentEnCours&&talentEnCours.a)||actors[selected];
- if(h&&h.hero&&h!==o&&memeCamp(h,o))deGemme(h,'soigner-allie')}return g}}
-// Un état élémentaire posé sur un autre, en combat : à qui l'a posé.
-{const ie=infligeEtat;infligeEtat=function(o,etat,...x){const r=ie(o,etat,...x);
- // v1.154 : tout état posé sur un adversaire, à la couleur de l'état.
- if(r===true&&o&&!o.hero&&typeof enCombat==='function'&&enCombat()){const s=(typeof auteurCoup!=='undefined'&&auteurCoup)||(typeof talentEnCours!=='undefined'&&talentEnCours&&talentEnCours.a)||null;
-  if(s&&s.hero&&s!==o)deGemme(s,'etat-elementaire',{etat})}return r}}
+/* Un état posé (r, le retour d'infligeEtat) : refusé, l'Ancré qui tient ; pris, à qui l'a posé — v1.154, tout état posé sur un adversaire,
+   à la couleur de l'état ; un état positif sur un allié ; Au sol, Aveugle — et à qui le reçoit : le Blindage, trois crans. */
+function gemmesEtat(o,etat,r){if(!o)return;if(r==='immunise'){if(o.hero)deGemme(o,'ancre');return}if(r!==true)return;
+ const c=auteurCoup||null,s=c||(talentEnCours&&talentEnCours.a)||null,h=sourceG();
+ if(!o.hero&&s&&s.hero&&s!==o)deGemme(s,'etat-elementaire',{etat});
+ if(c&&c.hero&&c!==o&&memeCamp(c,o)&&ETATS_POSITIFS.includes(etat))deGemme(c,'etat-positif-allie',{etat});else gemmesEtatAllie(o,etat);
+ if(!o.hero&&h&&h.hero&&hostiles(h,o)){auteursEtats.set(o.id+'|'+etat,h.id);if(etat==='Au sol')deGemme(h,'deplacement-force');if(etat==='Aveugle')deGemme(h,'etat-precision')}
+ if(o.hero&&etat==='Blindage')deGemme(o,'gain-armure');
+ notesCrans(o);noteEtatInflige(o,1)}
 // Quitter le contact sans rien perdre.
 {const dO=degatsOpportunite;degatsOpportunite=function(a,avant,...x){const hp=a&&a.hp,menace=typeof enCombat==='function'&&enCombat()&&a&&a.hero&&alive(a)&&(avant||[]).some(e=>peutFrapperOpportunite(e)&&hostiles(e,a));
  const r=dO(a,avant,...x);if(menace&&alive(a)&&a.hp===hp){const apres=new Set(contactsDe(a));if((avant||[]).some(e=>!apres.has(e)&&peutFrapperOpportunite(e)&&hostiles(e,a)))deGemme(a,'degager-sans-do')}return r}}
@@ -484,12 +487,8 @@ function seRapprochait(o){const p=posDebutTour.get(o&&o.id);if(!p||(Math.abs(p.x
  if(b.hero&&hostiles(a,b)&&!touche&&(aDistance||r.orbe))deGemme(b,'distance-ratee');
  return res}}
 // Un état positif posé sur un autre aventurier, par un talent ou un geste : à qui l'a posé.
-{const pose=(o,etat)=>{if(!o||!ETATS_POSITIFS.includes(etat)||typeof enCombat!=='function'||!enCombat())return;const s=(typeof talentEnCours!=='undefined'&&talentEnCours&&talentEnCours.a)||null;
-  if(s&&s.hero&&s!==o&&memeCamp(s,o))deGemme(s,'etat-positif-allie',{etat})};
- const ie=infligeEtat;infligeEtat=function(o,etat,...x){const r=ie(o,etat,...x);if(r===true){const s=(typeof auteurCoup!=='undefined'&&auteurCoup)||null;
-  if(s&&s.hero&&s!==o&&memeCamp(s,o)&&ETATS_POSITIFS.includes(etat)&&enCombat())deGemme(s,'etat-positif-allie',{etat});else pose(o,etat)}return r};
- const ae=ajouteEtat;ajouteEtat=function(o,etat,n,...x){const r=ae(o,etat,n,...x);if(r>0&&n>0)pose(o,etat);return r};
- const ss=setState;setState=function(o,etat,mis,...x){const avant=!!o&&hasState(o,etat),r=ss(o,etat,mis,...x);if(mis&&!avant&&o&&hasState(o,etat))pose(o,etat);return r}}
+function gemmesEtatAllie(o,etat){if(!ETATS_POSITIFS.includes(etat))return;const s=(talentEnCours&&talentEnCours.a)||null;
+ if(s&&s.hero&&s!==o&&memeCamp(s,o))deGemme(s,'etat-positif-allie',{etat})}
 // La fin du tour : chaque aventurier debout, sans adversaire au contact et sans PV perdus ce tour. Puis les positions du tour suivant.
 // v1.578 : les trois dés de fin de tour, dans leur ordre : deux adversaires ou plus au contact ; sous un quart de ses PV, debout ; intouché.
 function gemmesFinDeTour(){if(!enCombatG()||(typeof spectateur==='function'&&spectateur()))return;const debout=a=>a&&a.hero&&!a.horsCarte&&alive(a)&&!estMort(a);
@@ -504,12 +503,10 @@ const enCombatG=()=>typeof enCombat==='function'&&enCombat();
 const sourceG=()=>(typeof talentEnCours!=='undefined'&&talentEnCours&&talentEnCours.a)||(typeof auteurCoup!=='undefined'&&auteurCoup)||null;
 // Qui a posé chaque état sur chaque adversaire : la mort par ses dégâts lui revient.
 const auteursEtats=new Map();
-{const ie=infligeEtat;infligeEtat=function(o,etat,...x){const r=ie(o,etat,...x);if(r===true&&o&&!o.hero&&enCombatG()){const s=sourceG();
-  if(s&&s.hero&&hostiles(s,o)){auteursEtats.set(o.id+'|'+etat,s.id);if(etat==='Au sol')deGemme(s,'deplacement-force');if(etat==='Aveugle')deGemme(s,'etat-precision')}}
- if(r===true&&o&&o.hero&&etat==='Blindage'&&enCombatG())deGemme(o,'gain-armure');return r}}
-{const ae=ajouteEtat;ajouteEtat=function(o,etat,n,...x){const r=ae(o,etat,n,...x);if(r>0&&n>0&&o&&!o.hero&&enCombatG()){const s=sourceG();if(s&&s.hero&&hostiles(s,o))auteursEtats.set(o.id+'|'+etat,s.id)}return r}}
-{const sd=subitDegatsEtat;subitDegatsEtat=function(o,etat,n,...x){const hp=o&&o.hp,r=sd(o,etat,n,...x);
- if(o&&!o.hero&&hp>0&&o.hp===0&&enCombatG()){const id=auteursEtats.get(o.id+'|'+etat),h=id&&actors.find(a=>a&&a.id===id);if(h&&h.hero)deGemme(h,'tuer-par-etat')}return r}}
+// Les dégâts d'un état : la mort, à qui l'a posé ; un aventurier qui les subit et reste debout.
+function gemmesDegatsEtat(o,etat,hp,r){if(!o||!(hp>0))return;
+ if(!o.hero&&o.hp===0){const id=auteursEtats.get(o.id+'|'+etat),h=id&&actors.find(a=>a&&a.id===id);if(h&&h.hero)deGemme(h,'tuer-par-etat')}
+ if(o.hero&&o.hp>0&&r.perdu>0&&['Poison','Saignée','Feu'].includes(etat))deGemme(o,'degats-etat-debout',{etat})}
 // Une Maîtrise, ou un talent « une fois par combat » : son premier usage du combat.
 {const pt=payeTalent;payeTalent=function(ctx,...x){const r=pt(ctx,...x);const a=ctx&&ctx.a,t=ctx&&ctx.talent;
  if(a&&a.hero&&t&&t.id&&enCombatG()&&(t.type==='mait'||(typeof limiteTalent==='function'&&limiteTalent(t)==='combat')||/une fois par combat/i.test(String(t.effects||'')))){
@@ -517,11 +514,13 @@ const auteursEtats=new Map();
  return r}}
 // Sortir du coma, pendant le combat : à celui qui se relève, et à celui qui l'a soigné.
 function releve(o){if(!o||!o.hero||!enCombatG())return;deGemme(o,'relever-coma');const h=(typeof talentEnCours!=='undefined'&&talentEnCours&&talentEnCours.a)||actors[selected];if(h&&h.hero&&h!==o&&alive(h))deGemme(h,'relever-coma')}
-{const ah=applyHeal;applyHeal=function(o,...x){const coma=!!o&&(o.hp<=0||hasState(o,'Coma')),g=ah(o,...x);if(coma&&g>0&&o.hp>0)releve(o);return g}}
-{const ss=setState;setState=function(o,etat,mis,...x){const avant=!!o&&etat==='Coma'&&!mis&&hasState(o,'Coma'),r=ss(o,etat,mis,...x);if(avant&&!hasState(o,'Coma')&&o.hp>0)releve(o);return r}}
+// Un état ôté : le coma quitté ; Entravé ou Au sol, quitté pendant le combat.
+function gemmesEtatOte(o,etat){if(etat==='Coma'&&o.hp>0)releve(o);if(o.hero&&(etat==='Entravé'||etat==='Au sol')&&!finCombatEnCours&&alive(o))deGemme(o,'liberation',{etat})}
 // Repousser, attirer : à qui pousse ou tire. Le pas forcé ne compte ni pour « bouger le premier », ni pour « a agi ».
 let forceEnCours=0;
-{const rp=repousser;repousser=function(b,a,...x){forceEnCours++;let r;try{r=rp(b,a,...x)}finally{forceEnCours--}if(r&&a&&a.hero&&b&&hostiles(a,b)&&enCombatG())deGemme(a,'deplacement-force');return r}}
+function gemmesRepousse(b,a,r){if(!a||!b||!hostiles(a,b))return;if(r&&a.hero)deGemme(a,'deplacement-force');
+ // Ni repoussé ni mis Au sol : la Carrure qui refuse la poussée, l'Ancré qui tient.
+ if(r===null&&b.hero&&carrureContre(b,a))deGemme(b,'ancre')}
 {const ra=rapprocher;rapprocher=function(b,a,...x){forceEnCours++;let r;try{r=ra(b,a,...x)}finally{forceEnCours--}if(r&&a&&a.hero&&b&&hostiles(a,b)&&enCombatG())deGemme(a,'deplacement-force');return r}}
 // L'Armure gagnée.
 {const da=donneArmure;donneArmure=function(a,n,...x){const r=da(a,n,...x);if(a&&a.hero&&Math.trunc(Number(n))>0&&enCombatG())deGemme(a,'gain-armure');return r}}
@@ -538,8 +537,6 @@ const aAgi=o=>!!o&&agisTour.get(o.id)===cleTour();
   if(b.hero&&hostiles(a,b)&&touche&&(Number(r.damage)||0)>0&&!(lost>0)&&b.hp>0)deGemme(b,'absorber-armure');
   if(!a.hero)agisTour.set(a.id,k)}
  return ac(a,b,r,hpAvant,lost,...x)}}
-{const en=encaisse;encaisse=function(o,n,de,...x){const hp=o&&o.hp,r=en(o,n,de,...x),s=de===undefined?(typeof auteurCoup!=='undefined'?auteurCoup:null):de;
- if(s&&s.hero&&o&&!o.hero&&hp>0&&hp>=(Number(o.max)||Infinity)&&o.hp===0&&enCombatG()&&hostiles(s,o))deGemme(s,'tuer-pv-max');return r}}
 
 /* ---------- v1.183 — Encore des déclencheurs, les titres de fin de combat, le bilan qui les nourrit ---------- */
 let finCombatEnCours=false,titresDerniers=null;
@@ -565,34 +562,23 @@ function noteContactTour(a,debut){if(!a||!a.hero)return;const k=cleTour(),au=auC
   e.ids.add(vers.id);if(e.ids.size>=3&&!e.fait){e.fait=true;deGemme(de,'blesser-3')}
   if(typeof rangeOf==='function'&&rangeOf(de)==='distance'&&typeof contactsDe==='function'&&!contactsDe(de).length&&typeof ajouteBilan==='function')ajouteBilan(de,'tir',n)}
  return r}}
-// Les dégâts d'un état en fin de tour, debout.
-{const sd=subitDegatsEtat;subitDegatsEtat=function(o,etat,n,...x){const hp=o&&o.hp,r=sd(o,etat,n,...x);
- if(o&&o.hero&&hp>0&&o.hp>0&&r&&r.perdu>0&&['Poison','Saignée','Feu'].includes(etat)&&enCombatG())deGemme(o,'degats-etat-debout',{etat});return r}}
 // Trois crans d'un même état (une fois par combat et par état) ; Rage 3 ; et, au bilan, les crans infligés aux adversaires.
 function notesCrans(o){if(!o||!o.hero||!enCombatG())return;const s=suiviGemmes(o);if(!s.parCombat||typeof s.parCombat!=='object')s.parCombat={};
  ETATS_CUMULES.forEach(e=>{if(compteEtat(o,e)<3)return;const kc='crans-etat-3:'+e;if(s.parCombat[kc]===numeroCombat)return;s.parCombat[kc]=numeroCombat;deGemme(o,'crans-etat-3',{etat:e})});
  if(compteEtat(o,'Rage')>=3)deGemme(o,'rage-3')}
 function noteEtatInflige(o,n){if(!o||o.hero||!(n>0)||!enCombatG()||typeof ajouteBilan!=='function')return;const s=sourceG();if(s&&s.hero&&hostiles(s,o))ajouteBilan(s,'etats',n)}
-{const ae=ajouteEtat;ajouteEtat=function(o,etat,n,...x){const r=ae(o,etat,n,...x);if(n>0){notesCrans(o);if(r>0)noteEtatInflige(o,Math.trunc(n))}return r}}
-{const ie=infligeEtat;infligeEtat=function(o,etat,...x){const r=ie(o,etat,...x);if(r===true){notesCrans(o);noteEtatInflige(o,1)}
- // Carrure Imposante : l'Au sol refusé.
- if(r==='immunise'&&o&&o.hero&&enCombatG())deGemme(o,'ancre');return r}}
+function gemmesCrans(o,etat,n,r){if(r>0){gemmesEtatAllie(o,etat);const s=sourceG();if(o&&!o.hero&&s&&s.hero&&hostiles(s,o))auteursEtats.set(o.id+'|'+etat,s.id)}
+ notesCrans(o);if(r>0)noteEtatInflige(o,Math.trunc(n))}
 // Le repos court.
 {const rc=reposCourt;reposCourt=function(a,...x){const pris=!!a&&a.reposPris===true,r=rc(a,...x);if(a&&a.hero&&!pris&&a.reposPris===true)deGemme(a,'repos-court');return r}}
-// Se libérer d'Entravé, se relever d'Au sol, pendant le combat.
-{const ss=setState;setState=function(o,etat,mis,...x){const avait=!!o&&o.hero&&!mis&&(etat==='Entravé'||etat==='Au sol')&&hasState(o,etat),r=ss(o,etat,mis,...x);
- if(avait&&!finCombatEnCours&&enCombatG()&&alive(o)&&!hasState(o,etat))deGemme(o,'liberation',{etat});return r}}
-// Ni repoussé ni mis Au sol : la Carrure qui refuse la poussée, l'Ancré qui tient.
-{const rp=repousser;repousser=function(b,a,...x){const r=rp(b,a,...x);if(r===null&&b&&b.hero&&a&&hostiles(a,b)&&enCombatG()&&typeof carrureContre==='function'&&carrureContre(b,a))deGemme(b,'ancre');return r}}
 {const fa=fenetreAncre;fenetreAncre=function(b,x,activer,laisser,...y){return fa(b,x,()=>{if(b&&b.hero&&enCombatG())deGemme(b,'ancre');if(activer)activer()},laisser,...y)}}
 // Le pas d'un aventurier : au contact, hors du contact.
 {const am=afterMove;afterMove=function(a,...x){const r=am(a,...x);if(a&&a.hero&&!forceEnCours&&enCombatG())noteContactTour(a);return r}}
-// Les objets employés, et les PV soignés aux autres, au bilan.
+// Les objets employés, au bilan.
 const objetsVus=new Set();
 function noteObjet(a){if(!a||!a.hero||!enCombatG()||typeof ajouteBilan!=='function')return;if(objetsVus.has(a.id))return;objetsVus.add(a.id);queueMicrotask(()=>objetsVus.delete(a.id));ajouteBilan(a,'objets',1)}
 if(typeof appliquerObjet==='function'){const ao=appliquerObjet;appliquerObjet=function(a,...x){const r=ao(a,...x);noteObjet(a);return r}}
 if(typeof appliquerEffetObjet==='function'){const ae=appliquerEffetObjet;appliquerEffetObjet=function(a,...x){const r=ae(a,...x);noteObjet(a);return r}}
-{const ah=applyHeal;applyHeal=function(o,...x){const g=ah(o,...x);if(g>0&&enCombatG()&&typeof ajouteBilan==='function'){const h=(typeof talentEnCours!=='undefined'&&talentEnCours&&talentEnCours.a)||actors[selected];if(h&&h.hero&&o&&memeCamp(h,o))ajouteBilan(h,'donne',g)}return g}}
 /* Les titres : à la fin du combat, chaque distinction des Stats de Combat va à son meilleur aventurier — l'Intouchable au moins
    blessé de la troupe — et lui vaut une Brisure de sa couleur, comptée au bilan ; la ligne du journal retient qui a eu quoi. */
 function titresDuCombat(){const R=reglesGemmes(),b=typeof bilanDuCombat==='function'?bilanDuCombat():null,out={};if(!b)return out;

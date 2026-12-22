@@ -4004,7 +4004,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("/action/i.test(nomPlanch
  assert.ok(idx.includes("const dit=avecTalent(ctx,()=>fn(a,params,talent));finInvisible(a);")&&idx.includes("ajouteBilan(a,'coups',1);finInvisible(a);")&&idx.includes(" a.crie=true;finInvisible(a);"),'Invisible prend fin');}
 /* v0.661 — Les statistiques comptent les dégâts réels du coup, au-delà des PV qui restaient à la cible. */
 {const idx=fs.readFileSync('index.html','utf8');
- assert.ok(idx.includes("compteDegats(de===undefined?auteurCoup:de,a,perdu>0?Math.max(perdu,Math.trunc(n)):0);")&&idx.includes("compteDegats(a,b,lost>0?Math.max(lost,damage):0);"),'les dégâts réels comptent');}
+ assert.ok(idx.includes("compteDegats(src,a,perdu>0?Math.max(perdu,Math.trunc(n)):0);")&&idx.includes("compteDegats(a,b,lost>0?Math.max(lost,damage):0);"),'les dégâts réels comptent');}
 /* v0.660 — Une cible tuée par un coup, Coupure ou Insaisissable ne reçoit pas les états qui viennent après les dégâts. */
 {const idx=fs.readFileSync('index.html','utf8');
  assert.ok(idx.includes("if(!r.failed&&!blocked&&lost>0){if(b.hp>0)afflictions.forEach(")&&idx.includes("if(b.hp>0)etats.forEach(e=>{const issue=infligeEtat(b,e);")&&idx.includes("if(poison&&b.hp>0&&")&&idx.includes("if(e.hp>0)for(let i=0;i<n;i++)if(infligeEtat(e,'Poison')===true)k++;"),'pas d’état sur un mort');}
@@ -5105,8 +5105,8 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
 /* v0.537 — Stats de Combat : chaque combattant compte ses chiffres là où le geste a lieu, ils voyagent avec lui ; la fin
    du combat les fige dans sa ligne du journal, que « Stats de Combat » ouvre chez chacun. */
 {const page=fs.readFileSync('index.html','utf8'),src=fs.readFileSync('editor.js','utf8'),vivant=fs.readFileSync('live.js','utf8'),ia=fs.readFileSync('ia.js','utf8');
- assert.ok(page.includes('function encaisse(a,n,de,marque){')&&page.includes('compteDegats(de===undefined?auteurCoup:de,a,perdu>0?Math.max(perdu,Math.trunc(n)):0);')&&page.includes("compteDegats(a,b,lost>0?Math.max(lost,damage):0);")
-  &&page.includes("auteurCoup=a;queueMicrotask(()=>{auteurCoup=null});ajouteBilan(a,'coups',1);")&&page.includes("ajouteBilan(a,'crit',1)")&&page.includes("applyHeal=function(a,m){const g=soinSansBilan(a,m);if(g>0)ajouteBilan(a,'soin',g);return g}"),'les compteurs de dégâts, coups, critiques et soins');
+ assert.ok(page.includes('function encaisse(a,n,de,marque){')&&page.includes('compteDegats(src,a,perdu>0?Math.max(perdu,Math.trunc(n)):0);')&&page.includes("compteDegats(a,b,lost>0?Math.max(lost,damage):0);")
+  &&page.includes("auteurCoup=a;queueMicrotask(()=>{auteurCoup=null});ajouteBilan(a,'coups',1);")&&page.includes("ajouteBilan(a,'crit',1)")&&page.includes("let g=soinBrut(a,m);if(g>0)ajouteBilan(a,'soin',g);"),'les compteurs de dégâts, coups, critiques et soins');
  assert.ok((page.match(/compteDistance\(/g)||[]).length>=7&&ia.includes("compteDistance(a,depart);if(typeof passeMurs==='function')passeMurs(a,[depart,{x:a.x,y:a.y}]);afterMove(a);"),'la distance, là où un mouvement connaît son départ');
  assert.ok(page.includes('bilan:r.detail&&r.detail.bilan||undefined'),'le bilan figé au journal, rejoué');
  assert.ok(vivant.includes("'enrage','bilan',\n 'xp','level','skills','endu','vieMax','pvBonus','sexe','race','malusPieges','enjambe','franchis','etatsPieges','tenuPar','entendu','discret','crie','ecoutes','connu','analysesFaites','debutTour','avantPiege','muraille','murailleImmo','carapaceRecue','inspiration','metier','gemmesSuivi'];")&&vivant.includes("const detail={...(meta&&meta.bilan?{bilan:meta.bilan}:{}),")&&vivant.includes('bilan:rec.detail&&typeof rec.detail===\'object\'&&rec.detail.bilan||undefined'),'en ligne : les compteurs et la ligne du bilan');
@@ -5326,13 +5326,13 @@ assert.ok(fs.existsSync('img/points/pa.webp')&&fs.existsSync('img/points/pm.webp
  const a={hp:20,max:20,armure:8,states:[]};assert.equal(C.applyDamage(a,10),2);assert.equal(a.hp,18);assert.equal(a.armure,undefined);
  const h={hero:true,vie:2,endu:3,role:'',race:''},base=C.pvMaximum([],h);assert.equal(C.pvMaximum([],{...h,necrose:4}),base-4);assert.equal(C.pvMaximum([],{...h,radiance:5}),base+5);
  assert.ok(ix.includes('function appliqueNecrose(a,n)')&&ix.includes("if(afflictions.includes('Nécrose')&&!insensibleA(b,'Nécrose'))appliqueNecrose(b,lost)")&&ix.includes("let armureDit='';")
-  &&ix.includes("if((etat==='Poison'||etat==='Nécrose')&&r!=='immunise')perdRadiance(a)")&&ix.includes("leveNecrose(a);perdRadiance(a);")&&ix.includes('actors.forEach(a=>{delete a.armure;finFormeGeant(a)});')
+  &&ix.includes("if((etat==='Poison'||etat==='Nécrose')&&r!=='immunise')perdRadiance(o)")&&ix.includes("leveNecrose(a);perdRadiance(a);")&&ix.includes('actors.forEach(a=>{delete a.armure;finFormeGeant(a)});')
   &&ed.includes("applyHeal(a,total,p.radiant==='oui')")&&ed.includes('name="radiant"')&&ed.includes("field('Armure','aa'+i,")&&lv.includes("'necrose','radiance','armure','pvBase',")&&css.includes('.pv-armure{'),'v0.900');}
 /* v0.899 — Les Talents d'Espèce du Nain : Vision des profondeurs, Ventre de Pierre, Ancré dans le Sol, Rancune ; la pierre sur la carte. */
 {const C=require('./combat.js'),ix=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8'),mp=fs.readFileSync('maps.js','utf8'),lv=fs.readFileSync('live.js','utf8');
  assert.equal(C.especeDe('nain').extension,'dnd');['visionprofondeurs','ventrepierre','ancresol','rancune'].forEach(k=>assert.ok(C.TALENTS_CODES[k]&&C.TALENTS_CODES[k].espece,k));
  assert.equal(C.cleanObjet({nom:'x',pierre:true,test:{comp:3,reussites:2}}).pierre,true);{const m=C.cleanMap({coffres:[{x:1,y:1,w:5,h:5,cache:true,pierre:true}],doors:[{x:1,y:1,w:5,h:5,secret:true,pierre:true}]});assert.equal(m.coffres[0].pierre,true);assert.equal(m.doors[0].pierre,true)}
- assert.ok(ix.includes("function ajouteRancune(b,a)")&&ix.includes("bonus+=bonusRancune(a,b);")&&ix.includes("function fenetreAncre(b,x,activer,laisser,oui)")&&ix.includes("(etat==='Poison'&&porteEffet(talentsCodes(a),'ventrepierre'))")
+ assert.ok(ix.includes("function ajouteRancune(b,a)")&&ix.includes("bonus+=bonusRancune(a,b);")&&ix.includes("function fenetreAncre(b,x,activer,laisser,oui)")&&ix.includes("(etat==='Poison'&&(porteEffet(c,'ventrepierre')||porteEffet(c,'masquerespiratoire')))")
   &&ix.includes("x.code.cle==='visionnoir'||x.code.cle==='visionprofondeurs'")&&ed.includes("c.semisForge.push('espece-nain')")&&ed.includes("if(a&&(t.effet==='gageur'||t.effet==='rancune')){const g=gagesEl(a,t.effet==='rancune'?'rancunes':'gages');if(g)panneau.append(g)}")
   &&ed.includes("porteEffet(talentsCodes(a),'ventrepierre')&&cleNomObjet(o.name).includes('potion')")&&mp.includes("reussites+pierre(d)>=")&&mp.includes("reussites+pierre(c)>=")&&lv.includes("'malefice','rancunes',"),'v0.899');}
 /* v0.898 — Réglages d'une classe ou d'une espèce et leur équipement de départ ; la forge de l'éditeur d'adversaire, pièce unique. */
@@ -5370,7 +5370,7 @@ assert.ok(fs.existsSync('img/planches/ESPECES.webp')&&fs.readFileSync('planches.
 {const C=require('./combat.js'),h=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8');
  assert.equal(C.mouvementPropre({hero:true,espece:'ressuscite'}),7,'v0.889 : Vitesse 7');assert.ok(C.ETATS_JEU.includes('Sommeil'),'v0.889 : Sommeil');
  const a={states:[]};C.setState(a,'Sommeil',true);assert.deepEqual(a.states,['Sommeil','Au sol'],'v0.889 : endormi, Au sol');
- assert.ok(h.includes('function enduranceInattendue(b,damage,hpAvant){')&&h.includes("if(etreinte&&avant<=0){a.poussiere=true;")&&h.includes("||((etat==='Poison'||etat==='Sommeil')&&porteEffet(talentsCodes(a),'immarcescible'))")
+ assert.ok(h.includes('function enduranceInattendue(b,damage,hpAvant){')&&h.includes("if(etreinte&&avant<=0){a.poussiere=true;")&&h.includes("||((etat==='Poison'||etat==='Sommeil')&&porteEffet(c,'immarcescible'))")
   &&h.includes("if(a.hero&&Number(a.savoirAnterieur)===i&&porteEffet(talentsCodes(a),'savoiranterieur'))jet.reussites+=1;")&&h.includes("geste('Se réveiller',")
   &&ed.includes("c.semisForge.push('espece-ressuscite')")&&ed.includes('const especeAvecSavoir=c=>'),'v0.889 : Ressuscité');}
 /* v1.189 — Les titres entre aventuriers seulement ; ceux qui donnent une Brisure en premier, en doré. */
@@ -5805,7 +5805,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("rose:'#b04a8a',plasma:'#
 /* v0.839 — Intervention : le coup d'un adversaire attend 10 s le choix du porteur, « ! » au-dessus de lui ; Intervenir le pose au contact et prend sa Réaction. */
 {const page=fs.readFileSync('index.html','utf8'),cb=fs.readFileSync('combat.js','utf8'),lv=fs.readFileSync('live.js','utf8');
  assert.ok(cb.includes("intervention:{cle:'intervention',nom:'Intervention',type:'reac',"),'v0.839 : le talent Intervention');
- assert.ok(page.includes("const attackSansIntervention=attack;")&&page.includes("const iv=interventionPossible(a,vises);if(iv){demandeIntervention(iv,a,opts);return}")
+ assert.ok(page.includes("return attackSansIntervention(opts)}")&&page.includes("const iv=interventionPossible(a,vises);if(iv){demandeIntervention(iv,a,opts);return}")
   &&page.includes("const minuterie=setTimeout(()=>fini(false),10000);")&&page.includes("if(bouge){croises=avant;ramasseContacts(g,croises,depart,mapSize(),walls());")&&page.includes("degatsOpportunite(g,[...croises]);render();scheduleSave()}"),'v0.839 : la pause, le choix, le déplacement');
  assert.ok(page.includes("(typeof interventionMarque!=='undefined'&&interventionMarque===a.id))marque=")&&lv.includes("rec.effet==='intervention'&&typeof interventionRecue==='function'"),'v0.839 : le « ! » et la réponse du joueur par la table');}
 /* v0.838 — Gardien : allié visible, la moitié de ses dégâts au contact, Totalité et Deux alliés ; Gardé en vert. */
@@ -6559,7 +6559,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 {const ed=fs.readFileSync('editor.js','utf8'),ix=fs.readFileSync('index.html','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ix.includes("talentPills(a,false,true)")&&ed.includes("const deux=!!deuxRangs&&!cases,GRANDS=['act','abon','mvt','reac']")&&css.includes('#gear .cat-pill.gear-carre,#gear .cat-pill.gear-carre:not(.talent-carre):not(.best-carre){width:39px;min-width:39px;height:39px;min-height:39px}'),'v1.357');}
 /* v1.358 — Mannequin : neutre, ne lance pas le combat, aucune sphère sur un coup qui le vise, attaques sans PA. */
 {const cb=fs.readFileSync('combat.js','utf8'),ix=fs.readFileSync('index.html','utf8'),gm=fs.readFileSync('gemmes.js','utf8');assert.ok(cb.includes("mannequin:{cle:'mannequin',nom:'Mannequin',type:'pass',monstre:true")&&cb.includes("if(!a.pnj){if(typeof root.estMannequin==='function'&&root.estMannequin(a))")
- &&ix.includes("if(a&&estMannequin(a)&&!(opts&&opts.sansAction))opts={...(opts||{}),sansAction:true};")&&gm.includes("if(typeof coupSurMannequin==='function'&&coupSurMannequin()&&!(opts&&opts.manuel))return null;"),'v1.358');}
+ &&ix.includes("if(a&&!opts.sansAction&&estMannequin(a))opts={...opts,sansAction:true};")&&gm.includes("if(typeof coupSurMannequin==='function'&&coupSurMannequin()&&!(opts&&opts.manuel))return null;"),'v1.358');}
 /* v1.359 — Goliath : Poigne à 1 dé rouge ; Forme de Géant jusqu'à la fin du tour. */
 {const ix=fs.readFileSync('index.html','utf8');assert.ok(ix.includes("attack({vises:[j],desSeuls:DICE_KEYS.map(c=>c==='red'?1:0),sansArme:true,"),'v1.359');}
 /* v1.360 — Publication : 8 dés par fiche (le dé violet) acceptés ; la copie publiée bornée ; le message nomme la fiche en cause. */

@@ -11087,11 +11087,11 @@ function gagneArcanes(a,r){const n=r&&!r.failed?Math.trunc(Number(r.doublesBleus
  a.arcanes=Math.min(999,arcanesDe(a)+n);floatNumber(a,'+'+n+' Arcane'+(n>1?'s':''),'gain')}
 /* Un sort lancé : les Arcanes armés s'y ajoutent en dés Bleus et se dépensent ; sa limite se note quand il part (une attaque ne la
    notait pas d'elle-même). */
-{const at=attack;attack=function(opts={},...x){const ctx=opts&&opts.talentCtx||talentEnCours,a=ctx&&ctx.a,t=ctx&&ctx.talent;if(!a||!estSort(t))return at(opts,...x);
+function avecArcanes(opts){const ctx=opts.talentCtx||talentEnCours,a=ctx&&ctx.a,t=ctx&&ctx.talent;if(!a||!estSort(t))return opts;
  const n=arcanesPrets(a),apres=opts.apres,o={...opts,apres:(r={},...y)=>{if(r.partis){if(n){a.arcanes=arcanesDe(a)-n;delete a.arcanesPrets}noteLimite(a,t)}return apres?apres(r,...y):undefined}};
  if(n&&Array.isArray(o.desSeuls))o.desSeuls=o.desSeuls.map((v,c)=>c===DICE_KEYS.indexOf('blue')?(Math.trunc(Number(v))||0)+n:v);
  else if(n)o.desEnPlus=DICE_KEYS.map((k,c)=>(Math.trunc(Number((opts.desEnPlus||[])[c]))||0)+(k==='blue'?n:0));
- return at(o,...x)}}
+ return o}
 // Faille Permanente : un coup dont un dé Bleu blesse inflige aussi Faille (au contact comme à distance).
 {const e=etatsTalentsCoup;etatsTalentsCoup=function(a,b,r,...x){const l=e(a,b,r,...x);
  if(a&&r&&!r.failed&&r.detail&&r.detail.couleurs.includes(DICE_KEYS.indexOf('blue'))&&porteEffet(talentsCodes(a),'faillepermanente')&&!l.includes('Faille'))l.push('Faille');return l}}

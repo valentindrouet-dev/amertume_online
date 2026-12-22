@@ -3,7 +3,7 @@
 <style>
 /* Killam Bold, fournie par Valentin, pour les chiffres des caractéristiques. Sous-ensemble
    latin en WOFF2 : 48 Ko au lieu des 188 Ko du TTF d'origine, qui reste dans fonts/. */
-@font-face{font-family:'Killam';src:url('./fonts/killam-bold.woff2?v=1.578') format('woff2');
+@font-face{font-family:'Killam';src:url('./fonts/killam-bold.woff2?v=1.579') format('woff2');
  font-weight:700;font-style:normal;font-display:swap}
 
 /* Deux palettes, un seul jeu de règles : tout le décor passe par ces jetons, si bien
@@ -138,9 +138,9 @@ body.sombre{color-scheme:dark;--bg:#10171a;--panel:#182226;--panel-2:#131d21;--f
 .sheet.a-logo .sheet-head h1{flex:0 1 auto;min-width:0;line-height:39px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}/* La fiche prend la hauteur de ce qu'elle montre — talents et équipement dépliés compris — et le journal, calé dessous, prend tout le reste. */#sheet{min-height:0}.j-entry{font-size:14px;line-height:1.45;color:var(--ink);white-space:pre-line}/* La flèche en vol : un trait sombre à pointe claire, tourné vers sa cible. *//* Le souffle d'un tir : une rafale claire et étirée, deux filets d'air par-dessus. *//* Les coups, lisibles et toujours les mêmes : au contact, un trait de balayage fend l'air sur la cible, puis un choc — un anneau qui s'élargit ; à distance, un projectile file en ligne droite du tireur à la cible, puis le même choc. Blanc cerné de sombre : visible sur toute carte. Chaque geste dure le même temps, au même rythme. */.vfx{position:absolute;pointer-events:none;z-index:5;will-change:transform,opacity;transform:translate(-50%,-50%)}.vfx svg{display:block;width:100%;height:100%;overflow:visible}.vfx-planche{background:0 0/1600% 100% no-repeat}.vfx-piege svg{filter:drop-shadow(0 0 6px #ff8a2acc)}.vfx-piege .souffle{fill:#ff7a1f;fill-opacity:.6;stroke:#ffc35a;stroke-width:4}.vfx-piege .coeur{fill:#fff4cf}
 .vfx-choc .onde{fill:none;stroke:#fff6dc;stroke-width:7}.vfx-choc svg{filter:drop-shadow(0 0 1px #000d) drop-shadow(0 0 5px #ffc85acc)}.vfx-etincelles .gerbe{stroke:#fff6dc;stroke-width:4.5;stroke-linecap:round}.vfx-etincelles svg{filter:drop-shadow(0 0 1px #000d) drop-shadow(0 0 4px #ffc85acc)}.vfx-fleche{transform:none}.vfx-foudre{transform:none;background:center/100% 100% no-repeat}.vfx-foudre-impact{background:center/contain no-repeat}.vfx-fleche .hampe-ombre{stroke:#000a;stroke-width:5;fill:none}.vfx-fleche .hampe{stroke:#f1e4c8;stroke-width:2.6;fill:none}.vfx-fleche .plume{fill:#b8452e;stroke:#0009;stroke-width:1}.vfx-fleche .pointe{fill:#e9eef2;stroke:#000b;stroke-width:1.2}.vfx-fleche svg{filter:drop-shadow(0 0 3px #fff8)}/* Le balayage d'un coup au contact : un arc d'air, clair au bord, qui tourne autour de l'attaquant. *//* La parole : le socle de qui parle, puis ses mots. */.j-chat{display:flex;align-items:flex-start;gap:8px;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:7px;padding:4px 8px;margin:2px 0}.j-avatar{flex:none;width:24px;height:24px;border-radius:50%;overflow:hidden;background:#d9cfbd;color:#2a2118;display:grid;place-items:center;font:700 12px 'Killam',Georgia,serif}.j-avatar img{width:100%;height:100%;object-fit:cover;display:block}.j-avatar.mj{background:var(--accent);color:#fff}.j-corps{min-width:0}.j-texte{white-space:pre-wrap;overflow-wrap:anywhere}.journal-vider{margin-left:auto;font:600 11px system-ui;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}.journal-vider:hover{color:var(--ink);border-color:var(--ink)}.journal-session+.journal-vider{margin-left:6px}.journal-title:has(.journal-session:not([hidden])){flex-wrap:wrap;white-space:nowrap;row-gap:6px}.journal-title .journal-vider{white-space:nowrap;flex:none}.journal-title .journal-session{letter-spacing:.5px}.journal-chat{display:flex;gap:6px;margin-top:8px;flex:none}.journal-chat input{flex:1;min-width:0;font:14px system-ui;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}.journal-chat button{flex:none;padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--accent);cursor:pointer;font-size:14px}/* Un cartouche léger, de la couleur de l'action : bleu pour un coup, violet pour un talent, une analyse ou un orbe, vert pour un soin, rouge pour une perte, ambre pour un état, or pour une révélation, brun pour la carte. */.j-entry.ton{--ton:#3f7bc0;border:1px solid color-mix(in srgb,var(--ton) 30%,transparent);background:color-mix(in srgb,var(--ton) 7%,transparent);border-radius:7px;padding:3px 8px;margin:2px 0}.j-entry.ton-attaque{--ton:#3f7bc0}.j-entry.ton-talent{--ton:#8a63c9}.j-entry.ton-competence{--ton:#2f7d45}.j-entry.ton-soin{--ton:#2f8a63}.j-entry.ton-degats{--ton:#b8483a}.j-entry.ton-etat{--ton:#a2691f}.j-entry.ton-reveal{--ton:#9d7b1e}.j-entry.ton-carte{--ton:#8a6d3b}.ton-butin{--ton:#a8832c}.j-turn{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin:5px 0 1px}.j-turn::before,.j-turn::after{content:"";flex:1;height:1px;background:var(--line)}.j-name{font-weight:700}.j-key{font-weight:700}.j-num{font-weight:800;color:var(--ink)}.j-num.j-perte{color:#b4553a}.j-num.j-tresor{color:#9d7b1e}.j-num.j-pv{color:#3d7f4b}.j-num.j-ok{color:#2e8b3e}.j-num.j-ko{color:#b8402d}.j-dice{opacity:.7}/* La ligne d'attaque : le logo de l'arme entre les deux noms, les dégâts cliquables, le détail des dés dessous. */.j-attaque .logo-equip{width:20px;height:20px;vertical-align:-5px;margin:0 1px;filter:drop-shadow(0 1px 1px #0006)}.j-degats{font-weight:800;color:#b4553a}.j-degats.cliquable{cursor:pointer;border-bottom:1px dashed currentColor}.j-degats.cliquable:hover,.j-degats.ouvert{color:#d0644a}.j-detail{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px}.j-de{display:grid;place-items:center;width:24px;height:24px;border-radius:6px;font:800 12px/1 system-ui;color:#1b2124;background-color:var(--die);background-image:linear-gradient(158deg,#ffffff66,#ffffff00 42%,#0000002e);box-shadow:inset 0 1px 0 #ffffff8c,inset 0 -2px 3px #00000026,0 2px 4px #0000005e}.j-de.dark{color:#f4f6f2}.j-de.barre{opacity:.35;filter:grayscale(1);box-shadow:none}.j-de.relance{margin-left:8px}.j-plus{font:600 12px system-ui;color:var(--muted)}.j-plus.total{font-weight:800;color:var(--ink)}.j-badge{display:inline-block;background:#8d3b32;color:#ffe6df;border-radius:5px;padding:1px 7px;font-weight:700;font-size:12px}
 /* Le socle qui arrive du réseau glisse jusqu'à sa place. */.token.glisse{transition:left .18s linear,top .18s linear}/* v0.951 : le pointeur du Bond Féroce, vert où il retombe, rouge barré où il ne peut pas. */.bond-visee{position:absolute;z-index:7;transform:translate(-50%,-50%);border-radius:50%;border:3px dashed #2e9b5f;background:rgba(46,155,95,.25);pointer-events:none;display:grid;place-items:center;font:bold 28px system-ui;color:#c0392b}.bond-visee.non{border-color:#c0392b;background:rgba(192,57,43,.22)}.bond-visee[hidden]{display:none}/* L'orbe en vol : une bille lumineuse de la couleur de ses dés. */.orbe-vol{position:absolute;will-change:transform,opacity;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:5;background:radial-gradient(circle at 35% 35%,#fff9,var(--orbe) 55%,transparent 72%);box-shadow:0 0 14px 5px var(--orbe),0 0 44px 16px color-mix(in srgb,var(--orbe) 55%,transparent)}/* L'orbe de feu : un cœur blanc, une écorce d'ambre et une flamme qui bat autour. Seuls
-   transform et opacity s'animent — le compositeur mène le vol sans le fil principal. */.orbe-vol.feu{background:radial-gradient(circle at 38% 34%,#fff6e0 0 16%,#ffce5e 36%,var(--orbe) 62%,transparent 74%);box-shadow:0 0 16px 6px var(--orbe),0 0 46px 18px #ff5a1e5c}.orbe-vol.feu::after{content:'';position:absolute;inset:-22%;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 50% 66%,#ffb14ab3,#ff5a1e4d 45%,transparent 72%);animation:flamme .26s ease-in-out infinite alternate}@keyframes flamme{from{transform:scale(.86) rotate(-9deg);opacity:.7}to{transform:scale(1.2) rotate(10deg);opacity:1}}@media(prefers-reduced-motion:reduce){.orbe-vol.feu::after{animation:none}}/* Un envoi refusé se voit sur le bouton de la table. */#open-live[data-souci]{color:#b8483a;border-color:#b8483a}</style><link rel="stylesheet" href="./editor.css?v=1.578">
-<link rel="stylesheet" href="./refonte.css?v=1.578"></head><body><div id="busy-cover">Chargement de la partie enregistrée…</div><script>/* v1.488 : chez tous, MJ compris, la carte reste voilée jusqu'à ce que la partie enregistrée soit posée (finish, editor.js) : plus d'image fantôme de la scène par défaut au rechargement. */document.body.classList.add('partie-attendue');setTimeout(()=>document.body.classList.remove('partie-attendue'),15000);/* v1.365 : chez un joueur qui revient à sa table, la carte est voilée dès la première ligne de la page, avant tout rendu : la scène par défaut ne se montre plus un instant. live.js reprend le voile et le lève au premier état de la table. */try{if(localStorage.getItem('amertume-mj-appareil')!=='1'&&(new URL(location.href).searchParams.get('table')||localStorage.getItem('amertume-table'))){document.body.classList.add('table-attendue');document.body.classList.add('joueur-en-ligne')}}catch(e){}</script>
-<header><div class="brand"><span class="brand-ligne"><span class="brand-nom">Amertüme</span><span class="ver">v1.578</span></span><span class="brand-online">ONLINE</span></div><div class="view-controls"><label for="view">Vue</label><select id="view" autocomplete="off"><option value="mj">Maître du jeu</option><option value="player">Joueur</option></select><label id="owner-label" for="owner" hidden>Mon aventurier</label><select id="owner" hidden><option value="0">Éla</option><option value="1">Kaël</option></select></div></header>
+   transform et opacity s'animent — le compositeur mène le vol sans le fil principal. */.orbe-vol.feu{background:radial-gradient(circle at 38% 34%,#fff6e0 0 16%,#ffce5e 36%,var(--orbe) 62%,transparent 74%);box-shadow:0 0 16px 6px var(--orbe),0 0 46px 18px #ff5a1e5c}.orbe-vol.feu::after{content:'';position:absolute;inset:-22%;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 50% 66%,#ffb14ab3,#ff5a1e4d 45%,transparent 72%);animation:flamme .26s ease-in-out infinite alternate}@keyframes flamme{from{transform:scale(.86) rotate(-9deg);opacity:.7}to{transform:scale(1.2) rotate(10deg);opacity:1}}@media(prefers-reduced-motion:reduce){.orbe-vol.feu::after{animation:none}}/* Un envoi refusé se voit sur le bouton de la table. */#open-live[data-souci]{color:#b8483a;border-color:#b8483a}</style><link rel="stylesheet" href="./editor.css?v=1.579">
+<link rel="stylesheet" href="./refonte.css?v=1.579"></head><body><div id="busy-cover">Chargement de la partie enregistrée…</div><script>/* v1.488 : chez tous, MJ compris, la carte reste voilée jusqu'à ce que la partie enregistrée soit posée (finish, editor.js) : plus d'image fantôme de la scène par défaut au rechargement. */document.body.classList.add('partie-attendue');setTimeout(()=>document.body.classList.remove('partie-attendue'),15000);/* v1.365 : chez un joueur qui revient à sa table, la carte est voilée dès la première ligne de la page, avant tout rendu : la scène par défaut ne se montre plus un instant. live.js reprend le voile et le lève au premier état de la table. */try{if(localStorage.getItem('amertume-mj-appareil')!=='1'&&(new URL(location.href).searchParams.get('table')||localStorage.getItem('amertume-table'))){document.body.classList.add('table-attendue');document.body.classList.add('joueur-en-ligne')}}catch(e){}</script>
+<header><div class="brand"><span class="brand-ligne"><span class="brand-nom">Amertüme</span><span class="ver">v1.579</span></span><span class="brand-online">ONLINE</span></div><div class="view-controls"><label for="view">Vue</label><select id="view" autocomplete="off"><option value="mj">Maître du jeu</option><option value="player">Joueur</option></select><label id="owner-label" for="owner" hidden>Mon aventurier</label><select id="owner" hidden><option value="0">Éla</option><option value="1">Kaël</option></select></div></header>
 <div class="intro" hidden><h1>Les ruines du passage</h1></div>
 <main class="layout"><aside class="stack left"><section class="panel"><div class="turn-head"><div class="eyebrow" id="titre-tour">Tour de combat</div><div class="turn" id="round">01</div></div><div id="bloc-activation" hidden><h2>Activation</h2><div class="checks"><label><input type="checkbox" id="action"> Action</label><label><input type="checkbox" id="move"> Mvt / Analyse</label><label><input type="checkbox" id="item"> Objet</label></div><div class="divider"></div></div><div class="turn-actions"><button class="full" id="next">Tour suivant →</button><button id="reset-round" title="Revenir au tour 1 : activations, cibles, états et analyses remis à zéro, adversaires à nouveau inconnus" aria-label="Réinitialiser le tour de combat">↺</button></div><div class="side-actions"><button id="start-combat" class="primary" hidden>⚔ Début du combat</button><button id="tour-ennemi" hidden>Tour ennemi</button><button id="end-combat" hidden>Fin du combat</button></div></section><section class="panel"><h2>COMBATTANTS</h2><div id="actors"></div><button type="button" class="ajout-camp" id="new-hero" title="Ajouter un aventurier à la scène" aria-label="Ajouter un aventurier à la scène" hidden>+</button><button type="button" class="ajout-camp" id="new-monster" title="Ajouter un adversaire à la scène" aria-label="Ajouter un adversaire à la scène" hidden>+</button></section><section class="panel pv-panel" id="pv-panel" hidden><div class="eyebrow">Points de vie</div><div class="hp-buttons" id="hp-buttons"></div><button type="button" id="sortir-combat" class="sortir-combat" hidden></button></section></aside>
 <div class="stack"><section class="panel map-panel"><div class="mapbar"><div class="mapbar-h1"><strong id="carte-titre">CARTE TACTIQUE</strong><button class="icon-btn toggle-portees" id="portees">◎</button><button class="icon-btn toggle-portees" id="fouilles-vue">🔍</button><button class="icon-btn toggle-portees" id="distances-vue">📏</button><button class="icon-btn toggle-portees" id="coffres-bulles" hidden>🧰</button><button class="icon-btn toggle-portees" id="redim-panneaux" type="button" title="Redimensionner les panneaux" aria-label="Redimensionner les panneaux" aria-pressed="false">⇔</button><div class="zoom-bar"><button id="zoom-out" aria-label="Dézoomer">−</button><span id="zoom-label">100 %</span><button id="zoom-in" aria-label="Zoomer">+</button><button id="zoom-reset" title="Ajuster la carte au cadre">Ajuster</button><button id="zoom-centre" title="Centrer sur le token sélectionné" aria-label="Centrer sur le token sélectionné">Centrer</button><button id="zoom-zone" title="Cadrer la zone du token sélectionné" aria-label="Cadrer la zone du token sélectionné">Zone</button></div></div><div class="mapbar-h2" hidden><label class="file"><button id="upload">Importer une carte</button><input class="sr" type="file" id="mapfile" accept="image/png,image/jpeg,image/webp"></label><button class="icon-btn" id="reset-map" title="Retirer la carte de fond" aria-label="Retirer la carte de fond">🗑</button></div></div><div class="map" id="map" aria-label="Carte tactique. Déplacez les tokens par glissement ou avec les flèches du clavier."><div id="map-view"><svg class="plan" viewBox="0 0 800 480" preserveAspectRatio="none" aria-hidden="true"><g class="walls" fill="#172326" stroke="#57635c" stroke-width="3"></g><g fill="#9da797" font-family="system-ui" font-size="12" letter-spacing="4"><text x="305" y="130">COUR INTÉRIEURE</text><text x="318" y="462">ENTRÉE SUD</text></g></svg><svg id="map-shapes" aria-hidden="true"></svg><svg id="map-coffres" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><canvas id="fog" aria-hidden="true"></canvas><svg id="map-doors" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><svg id="murs-elem" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="contact-ring" hidden></div><svg id="aim" aria-hidden="true"><defs><marker id="shot-ok" markerUnits="userSpaceOnUse" viewBox="0 0 19 17" markerWidth="19" markerHeight="17" refX="16" refY="8.5" orient="auto"><path d="M0 .9 19 8.5 0 16.1 5.6 8.5Z" fill="#3f7bc0"/></marker><marker id="shot-no" markerUnits="userSpaceOnUse" viewBox="0 0 19 17" markerWidth="19" markerHeight="17" refX="16" refY="8.5" orient="auto"><path d="M0 .9 19 8.5 0 16.1 5.6 8.5Z" fill="#e0483c"/></marker><marker id="shot-done" markerUnits="userSpaceOnUse" viewBox="0 0 19 17" markerWidth="19" markerHeight="17" refX="16" refY="8.5" orient="auto"><path d="M0 .9 19 8.5 0 16.1 5.6 8.5Z" fill="#8b969b"/></marker><marker id="shot-mvt" markerUnits="userSpaceOnUse" viewBox="0 0 19 17" markerWidth="19" markerHeight="17" refX="16" refY="8.5" orient="auto"><path d="M0 .9 19 8.5 0 16.1 5.6 8.5Z" fill="#cf9152"/></marker></defs><path id="aim-mouvement" class="aim-fleche mvt" marker-end="url(#shot-mvt)"/><path id="aim-arrow" class="aim-fleche"/></svg><div id="marquee" hidden aria-hidden="true"></div><div id="floaters" aria-hidden="true"></div></div><div id="barre-mouvement" hidden aria-hidden="true"></div></div></section>
@@ -148,8 +148,8 @@ body.sombre{color-scheme:dark;--bg:#10171a;--panel:#182226;--panel-2:#131d21;--f
 <aside class="stack right"><section class="panel sheet" id="sheet"><div class="sheet-head"><span class="avatar sheet-logo" id="sheet-logo" hidden></span><h1 id="name"></h1><span class="sheet-class" id="kind"></span><button type="button" class="sheet-class" id="pnj-camp" hidden></button></div><p class="muted" id="class"></p><div class="chips" id="sheet-chips"></div><div class="stat-row" id="stats"></div><div class="lifebar big" id="hpbar"><span class="lifebar-fill" id="hpfill"></span><span class="lifebar-text" id="hp"></span></div><div class="comp-ronds" id="skills" hidden></div><details class="bloc-replie" id="bloc-talents" open><summary><span class="bloc-titre">Talents</span><span class="compte" id="talents-compte"></span></summary><div id="sheet-talents"></div></details><div class="bloc-fixe" id="bloc-gear"><div class="bloc-tete"><span class="bloc-titre">Objets</span><span class="compte" id="gear-compte"></span></div><div id="gear"></div></div><div class="divider" hidden></div></section><section class="panel"><h2 class="journal-title"><span aria-hidden="true">📜</span> Journal de combat<button type="button" id="journal-session" class="journal-vider journal-session" hidden title="Nouvelle session : le journal repart de zéro, ici et chez les joueurs, et rien d’avant ne revient au chargement">Nouvelle session</button><button type="button" id="journal-vider" class="journal-vider" hidden title="Vider le journal, ici et chez les joueurs de la table">Vider</button></h2><ol class="journal" id="journal" aria-live="polite"></ol><form id="journal-chat" class="journal-chat" autocomplete="off"><input id="journal-texte" maxlength="300" placeholder="Dire quelque chose…" aria-label="Écrire au journal"><button type="submit" title="Envoyer">➤</button></form></section></aside></main>
 <div id="state-menu" role="menu" aria-label="États" hidden></div>
 
-<script src="./polygon-clipping.umd.min.js?v=1.578"></script>
-<script src="./combat.js?v=1.578"></script>
+<script src="./polygon-clipping.umd.min.js?v=1.579"></script>
+<script src="./combat.js?v=1.579"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -305,26 +305,62 @@ function bilanDuCombat(){const l=actors.filter(a=>a&&!a.horsCarte&&(a.hero||acti
  const t0=chronoCombat(),duree=t0?Math.max(0,Math.round((Date.now()-t0)/1000)):0;
  return {tours:round,...(duree?{duree}:{}),liste:[...l.map(ligneBilan),...bilanPartis.filter(x=>!ids.has(x.id))].slice(0,60)}}
 function notePartisBilan(liste){if(!enCombat())return;(liste||[]).forEach(a=>{if(actifBilan(a)){bilanPartis=bilanPartis.filter(x=>x.id!==a.id);bilanPartis.push(ligneBilan(a))}})}
-// Un soin, d'où qu'il vienne : ce que le combattant regagne compte à son bilan.
-{const soinSansBilan=applyHeal;applyHeal=function(a,m){const g=soinSansBilan(a,m);if(g>0)ajouteBilan(a,'soin',g);return g}}
+/* v1.579 — Un soin, d'où qu'il vienne, d'un seul tenant et dans l'ordre. Il lève la Nécrose ; radiant — case du talent ou de l'objet —,
+   son surplus devient des PV max et des PV en plus. Un mort ne regagne rien. */
+const soinBrut=applyHeal;
+applyHeal=function(a,montant,radiant){if(!a)return 0;const m=Math.max(0,Math.trunc(Number(montant))||0);
+ if(a.hero===true&&a.vie!==undefined&&a.vie!==null&&Math.trunc(Number(a.vie))<=0)return 0;
+ const coma=a.hp<=0||hasState(a,'Coma'),rad=radiant===true||!!(talentEnCours&&talentEnCours.talent&&talentEnCours.talent.radiant===true);
+ if(m>0)leveNecrose(a);let g=soinBrut(a,m);if(g>0)ajouteBilan(a,'soin',g);
+ if(rad&&m>g){const extra=m-g,avant={nec:necroseDe(a),rad:radianceDe(a)};a.radiance=avant.rad+extra;majPVMax(a,avant);a.hp=Math.min(a.max,a.hp+extra);if(a.hp>0)setState(a,'Coma',false);g+=extra}
+ if(!(g>0))return g;
+ const soigneur=(talentEnCours&&talentEnCours.a)||actors[selected];
+ if(enCombat()&&soigneur&&soigneur.hero)dernierSoin={id:soigneur.id,round,combat:numeroCombat};
+ joueVfx('soin',a,a);if(enCombat())tente(()=>gemmesSoin(a,g,soigneur,coma),'gemmes, soin');
+ return g};
 /* Les statistiques comptent les dégâts réels du coup, au-delà des PV qui restaient : 40 sur un adversaire à 33 PV comptent 40.
    Un coup qui n'a rien retiré, Blindage consommé, ne compte rien. */
-function encaisse(a,n,de,marque){const blinde=Math.trunc(n)>0&&hasState(a,'Blindage'),perdu=applyDamage(a,n);compteDegats(de===undefined?auteurCoup:de,a,perdu>0?Math.max(perdu,Math.trunc(n)):0);
- floatNumber(a,blinde?'Blindage':'−'+(Math.trunc(n)||0)+(marque||''),blinde?'nul':'perte');return {perdu,blinde}}
+function encaisse(a,n,de,marque){const src=de===undefined?auteurCoup:de,hp=a&&a.hp;
+ /* v1.535 : un Éthéré ne perd rien d'un dégât physique — opportunité, épines, terrain, dés physiques lancés à part. Passent : un coup déjà
+    jugé (dés non physiques, Plasma), un dé bleu ou noir lancé à part, et les dégâts du Feu, de la Foudre et du Gel. v1.537 : l'opportunité
+    (marquée « ⚠ ») ne passe jamais, même juste après un coup non physique. L'Intangible n'en perd rien non plus, à moins d'être percé. */
+ if(Math.trunc(n)>0&&((ethereProtege(a,src,false)&&(!ethereOuvert(a)||marque===' ⚠'))||(estIntangible(a)&&!jetPerce(a)&&!percePour(a,src,false)))){
+  floatNumber(a,'0','nul');return {perdu:0,blinde:false}}
+ if(a&&n>0)n=plancherPV(a,degatsSubisModifies(a,n));
+ if(a&&de&&n>0){if(de.hero&&porteTalent(a,'traque'))a.traqueId=de.id;
+  if(natureDe(de)==='mortvivant'&&porteEffet(talentsCodes(a),'maitresnonvie'))n=Math.ceil(n/2)}
+ const blinde=Math.trunc(n)>0&&hasState(a,'Blindage'),perdu=applyDamage(a,n);compteDegats(src,a,perdu>0?Math.max(perdu,Math.trunc(n)):0);
+ floatNumber(a,blinde?'Blindage':'−'+(Math.trunc(n)||0)+(marque||''),blinde?'nul':'perte');
+ // Ce que la blessure réveille : Endurance inattendue (et l'Acharnement, qu'elle appelle), puis le Bouclier de Feu.
+ if(perdu>0){enduranceInattendue(a,Math.trunc(Number(n))||0,hp);bouclierFeuApres(a,src,perdu)}
+ if(enCombat())tente(()=>gemmesEncaisse(a,src,hp),'gemmes, dégâts');
+ return {perdu,blinde}}
 /* Les dégâts d'un état sur « o » : un porteur qui les ignore n'en perd rien ; au palier 2 de
    l'amélioration, ceux de son état le soignent ; les anciennes améliorations, ceux de tout état
    ignoré, ou deux fois. Renvoie le mot du journal : « −4 », « +4 PV », « sans effet ». */
 const ignoreDegatsDe=(c,etat)=>c.filter(x=>x.code.cle==='ignoredegats'&&String(x.params&&x.params.etat||'Feu')===etat);
-function subitDegatsEtat(o,etat,n){const c=talentsCodes(o),ignores=ignoreDegatsDe(c,etat),ignore=insensibleA(o,etat)||ignores.length>0;
+function degatsEtatBruts(o,etat,n){const c=talentsCodes(o),ignores=ignoreDegatsDe(c,etat),ignore=insensibleA(o,etat)||ignores.length>0;
  if(!ignore){const {perdu,blinde}=encaisse(o,n,null);return {dit:blinde?'Blindage consommé':'−'+perdu,perdu,soin:0,blinde}}
  const f=porteEffet(c,'soinetatdouble')?2:porteEffet(c,'soinetat')||ignores.some(x=>voletOuvert(x,'soin'))?1:0;
  if(!f){floatNumber(o,'0','nul');return {dit:'sans effet',perdu:0,soin:0}}
  const g=applyHeal(o,n*f);floatNumber(o,'+'+g,'gain');return {dit:'+'+g+' PV',perdu:0,soin:g}}
-{const sd=subitDegatsEtat;subitDegatsEtat=function(o,etat,n,...x){const hp=o&&o.hp,r=sd(o,etat,n,...x),a=auteurEtat(o,etat);
- if(a&&r&&r.perdu>0&&enCombat()&&!o.orbeStatique){const k=Math.max(r.perdu,Math.trunc(Number(n))||0);ajouteBilan(a,'inf',k);ajouteBilan(a,'infEtat',k);if(a.bilan)a.bilan.pic=Math.max(Number(a.bilan.pic)||0,k);if(a.statsVie)a.statsVie.pic=Math.max(Number(a.statsVie.pic)||0,k);if(hp>0&&o.hp===0)ajouteBilan(a,'abat',1)}
- return r}}
-{const ie=infligeEtat;infligeEtat=function(o,etat,...x){const r=ie(o,etat,...x);if(r===true)noteAuteurEtat(o,etat);return r};
- const ae=ajouteEtat;ajouteEtat=function(o,etat,n,...x){const r=ae(o,etat,n,...x);if(r>0&&n>0)noteAuteurEtat(o,etat);return r}}
+function subitDegatsEtat(o,etat,n){const hp=o&&o.hp;
+ if(['Feu','Foudre','Gel'].includes(etat)&&estEthere(o))permetEthere(o);
+ // Vulnérable au Feu : 1 dé rouge de plus quand le Feu brûle. Inflammable le remplace.
+ if(etat==='Feu'&&porteTalent(o,'vulnerablefeu')&&!porteTalent(o,'inflammable')){const d=d6();rollOnBoard([{dice:[[d,2]]}],o,null);n+=d;log(nomNum(o)+' brûle comme du bois sec : +'+d+'.',{ton:'degats'})}
+ let r;
+ // Héritage fiélon : l'état de son héritage le soigne.
+ if(o&&etat&&etat===heritageEtat(o)){const g=applyHeal(o,n);floatNumber(o,'+'+g,'gain');r={dit:'+'+g+' PV',perdu:0,soin:g}}
+ else{r=degatsEtatBruts(o,etat,n);const a=auteurEtat(o,etat);
+  if(a&&r.perdu>0&&enCombat()&&!o.orbeStatique){const k=Math.max(r.perdu,Math.trunc(Number(n))||0);ajouteBilan(a,'inf',k);ajouteBilan(a,'infEtat',k);if(a.bilan)a.bilan.pic=Math.max(Number(a.bilan.pic)||0,k);if(a.statsVie)a.statsVie.pic=Math.max(Number(a.statsVie.pic)||0,k);if(hp>0&&o.hp===0)ajouteBilan(a,'abat',1)}}
+ if(etat==='Feu')joueVfx('etat-brulure',o,o);
+ if(enCombat())tente(()=>gemmesDegatsEtat(o,etat,hp,r),'gemmes, dégâts d’état');
+ return r}
+// Des crans ajoutés ou ôtés à un état cumulable ; la Rage compte double pour qui porte le talent. Renvoie le compte qui en résulte.
+const ajouteEtatBrut=ajouteEtat;
+ajouteEtat=function(o,etat,n){const r=ajouteEtatBrut(o,etat,etat==='Rage'&&n>0&&rageDoublee(o)?n*2:n);
+ if(n>0){if(r>0)noteAuteurEtat(o,etat);if(enCombat())tente(()=>gemmesCrans(o,etat,n,r),'gemmes, crans')}
+ return r};
 // Ce qu'un état a fait à son porteur, en toutes lettres pour le journal.
 const ditSubi=r=>r.blinde?'Blindage consommé':r.soin?r.soin+' PV rendus':r.perdu?r.perdu+' PV perdus':'aucun dégât';
 function afterAction(a){if(!a||!alive(a))return;
@@ -536,9 +572,17 @@ function diceToPool(dice){return dice?DICE_KEYS.map(k=>Math.max(0,Math.min(12,Nu
 // L'équipement fait foi ; à défaut, les valeurs propres du combattant (monstres).
 /* Les dés d'une attaque, avec ceux que les talents y ajoutent : Coup de Bouclier, un bouclier équipé, un dé rouge de plus, deux
    avec l'amélioration, noirs avec l'autre. Le jet et chaque bulle les lisent ici : ce qui part est ce qui se lit. */
-function desAttaque(a,dice){if(!dice)return dice;const c=a&&a.shieldId&&typeof talentsCodes==='function'&&items().some(o=>o&&o.id===a.shieldId)?talentsCodes(a):null;
- if(!c||!porteEffet(c,'coupbouclier'))return dice;const k=porteEffet(c,'coupboucliernoir')?'black':'red';
- return {...dice,[k]:(Number(dice[k])||0)+(porteEffet(c,'coupbouclierplus')?2:1)}}
+function desAttaque(a,dice){if(!dice||!a)return dice;let d=dice;const plus=(k,n=1)=>{d={...d,[k]:(Number(d[k])||0)+n}},at=activeAttack(a);
+ if(a.shieldId&&items().some(o=>o&&o.id===a.shieldId)){const c=talentsCodes(a);if(porteEffet(c,'coupbouclier'))plus(porteEffet(c,'coupboucliernoir')?'black':'red',porteEffet(c,'coupbouclierplus')?2:1)}
+ if(a.formeGeant&&at&&(at.range||'contact')==='contact')plus('red');
+ if(a.devoreur)plus('red');
+ if(at&&at.armeFeu&&at.range==='distance'&&porteEffet(talentsCodes(a),'tireurallstein'))plus('black');
+ if(a.maitriseTPrete)plus('blue');
+ if(ascensionPrete(a))plus('white');
+ if(a.ingenieuxPret)plus('black');
+ // Hors de l'étoile : 1 dé blanc de plus à sa première attaque.
+ if(!a.hero&&enCombat()&&a.etoileSortie!==numeroCombat&&porteTalent(a,'horsetoile'))plus('white');
+ return d}
 function poolOf(a){return diceToPool(desAttaque(a,activeAttack(a).dice))||a.pool||[0,0,0,0,0,0,0,0]}
 /* v0.961 : les dés qu'un effet du moment ajoute à toute attaque, arme ou talent à dés fixes : Forme de Géant et Ascension au
    contact, Dévoreur, Maîtrise Tellurique, Ingénieux. Le jet et la bulle les lisent ici. */
@@ -2410,17 +2454,43 @@ function thesauriser(a){const c=talentsCodes(a),base=orbesPermis(c);
    dit « immunise », pour que le journal le raconte au lieu de se taire. */
 const infligeEtatBrut=infligeEtat;
 // Insensible à un état : un talent Invulnérable, l'invulnérabilité gagnée d'un objet, ou la pièce portée qui en rend insensible.
-function insensibleA(a,etat){return !!a&&(etatRefuse(talentsCodes(a),etat)||immuniseEtat(a,etat)||passifsPortes(a,items()).etats.includes(etat)
+function insensibleA(a,etat){if(!a)return false;const c=talentsCodes(a);return etatRefuse(c,etat)||immuniseEtat(a,etat)||passifsPortes(a,items()).etats.includes(etat)
  // v0.889 : Immarcescible (Ressuscité), insensible au Poison et au Sommeil.
- ||((etat==='Poison'||etat==='Sommeil')&&porteEffet(talentsCodes(a),'immarcescible'))
- // v0.899 : Ventre de Pierre (Nain), insensible au Poison.
- ||(etat==='Poison'&&porteEffet(talentsCodes(a),'ventrepierre'))
- // v1.007 : Acrobate (Ombrelame), jamais Au sol.
- ||(etat==='Au sol'&&porteEffet(talentsCodes(a),'acrobate')))}
-infligeEtat=function(a,etat){
- // Insensible : l'affection ne prend pas.
- if(insensibleA(a,etat))return 'immunise';
- return infligeEtatBrut(a,etat)};
+ ||((etat==='Poison'||etat==='Sommeil')&&porteEffet(c,'immarcescible'))
+ // v0.899 : Ventre de Pierre (Nain) et le Masque respiratoire, insensibles au Poison ; la Chair recomposée, à la Saignée aussi.
+ ||(etat==='Poison'&&(porteEffet(c,'ventrepierre')||porteEffet(c,'masquerespiratoire')))
+ ||((etat==='Saignée'||etat==='Poison')&&porteEffet(c,'chairrecomposee'))
+ // v1.007 : jamais Au sol : Acrobate (Ombrelame), Pied sûr, un Enraciné.
+ ||(etat==='Au sol'&&(porteEffet(c,'acrobate')||porteEffet(c,'piedsur')||enracineDe(a)))
+ // Jamais Surpris : Cent yeux, et la troupe face à une bête sous le répulsif.
+ ||(etat==='Surpris'&&(porteEffet(c,'centyeux')||repousse(a)))
+ ||(!!etat&&etat===etatAscendance(a))}
+/* v1.579 — Poser un état, d'un seul tenant et dans l'ordre (treize couches se recouvraient, réparties dans quatre fichiers).
+   Renvoie vrai s'il est posé, faux s'il était déjà là, ou ce qui l'a arrêté : « immunise », « annule » (Feu et Gel), « onde ». */
+infligeEtat=function(o,etat){const source=auteurCoup||(talentEnCours&&talentEnCours.a)||null,auSol=!!o&&hasState(o,'Au sol'),r=refuseEtat(o,etat)||infligeEtatBrut(o,etat);
+ if(r===true)noteAuteurEtat(o,etat);
+ if((etat==='Poison'||etat==='Nécrose')&&r!=='immunise')perdRadiance(o);
+ if(r===true)suitesEtat(o,etat,source,auSol);
+ if(enCombat())tente(()=>gemmesEtat(o,etat,r),'gemmes, état');
+ return r};
+// Ce qui empêche un état de prendre ; rien s'il prend.
+function refuseEtat(o,etat){
+ // v1.535 : Éthéré refuse les états physiques ; un coup qui le perce pose les siens.
+ if(o&&ETATS_PHYSIQUES.includes(etat)&&ethereProtege(o,auteurCoup,true))return 'immunise';
+ if(etat==='Surpris'&&o&&porteEffet(talentsCodes(o),'pasdefeuille'))return 'immunise';
+ // v0.904 : le Feu et le Gel s'annulent.
+ const contraire=etat==='Feu'?'Gel':etat==='Gel'?'Feu':'';
+ if(o&&contraire&&hasState(o,contraire)&&!insensibleA(o,etat)){setState(o,contraire,false);floatNumber(o,contraire+' éteint','nul');return 'annule'}
+ if(etat==='Au sol'&&carrureContre(o,auteurCoup||actors[selected]))return 'immunise';
+ return insensibleA(o,etat)?'immunise':''}
+// L'état a pris : la réaction de qui le subit, son effet à l'écran, et le Tangible d'un coup, qui ne dure qu'un tour.
+function suitesEtat(o,etat,source,auSol){
+ if(etat==='Au sol'){const x=ancreDispo(o);if(x)fenetreAncre(o,x,()=>{setState(o,'Au sol',false);log(nomNum(o)+' · '+(x.talent&&x.talent.name||'Ancré dans le Sol')+' : '+phraseJournal(x.talent,'ancresol','debout'),{ton:'talent'})},null)}
+ if(etat==='Charme'&&source&&source!==o){const l=Array.isArray(o.charmePar)?o.charmePar:[];if(!l.includes(source.id))o.charmePar=[...l,source.id]}
+ if((etat==='Aveugle'||etat==='Sommeil'||etat==='Charme')&&enCombat()){const x=sangDispo(o);if(x){o.sangFeerique=numeroCombat;
+  fenetreAncre(o,x,()=>{setState(o,etat,false);if(etat==='Sommeil'&&!auSol)setState(o,'Au sol',false);log(nomNum(o)+' · '+(x.talent&&x.talent.name||'Sang Féerique')+' : '+phraseJournal(x.talent,'sangfeerique','ignore',{etat}),{ton:'talent'})},()=>{delete o.sangFeerique})}}
+ montreEtat(o,etat);
+ if(etat==='Tangible'&&enCombat()){if(jetPerce(o)&&jetPerceSur&&jetPerceSur.sel)ajouteEtatBref(o,'Tangible',round+1);else if(auteurCoup&&!jetPerce(o))ajouteEtatBref(o,'Tangible',round)}}
 /* Les dés qu'une cible encaisse vraiment : ceux dont elle n'est pas devenue insensible.
    Ce qui est écarté ne compte plus — ni pour les dégâts, ni pour les doubles. */
 function desRecus(b,dice){const gardes=[],ecartes=[],portes=[...passifsPortes(b,items()).des,...desRefuses(talentsCodes(b))];
@@ -3429,9 +3499,6 @@ function coupureAdieu(a,avant,c,pousse){const ad=c.find(x=>x.code.cle==='insaisi
  const t=c.find(x=>x.code.cle==='lamevent'),p=t?t.params:paramsTalent({effet:'lamevent'});
  if(!degatsOmbrelame(a,p)&&!etatsOmbrelame(a,p).length)return;
  log(frappeOmbrelame(a,p,quittes).replace(/^Coupure : /,'Coupure d’Adieu : '),{ton:'talent'})}
-// v1.332 : repoussé hors du contact d'un adversaire, le porteur de Coupure d'Adieu lui inflige Coupure.
-{const rp=repousser;repousser=function(b,...x){const avant=b&&enCombat()?[...contactsDe(b)]:[],r=rp(b,...x);
- if(r&&b&&avant.length&&typeof talentsCodes==='function'){const c=talentsCodes(b);if(porteEffet(c,'insaisisadieu'))coupureAdieu(b,avant,c,true)}return r}}
 /* Ombre fuyante : à la fin du tour, en combat, au contact d'aucun adversaire, le porteur d'Insaisissable gagne Invisible ; et Onde
    au palier 2. Le contact se lit dans les deux sens : dans la zone de contact d'un grand adversaire, même hors de la sienne, on est
    au contact. */
@@ -3472,7 +3539,6 @@ function rageEnCombat(o,cle){if(!o||!enCombat()||!actors.includes(o)||!alive(o)|
 function gagneRage(o,n){n=Math.trunc(Number(n))||0;if(n<1)return 0;ajouteEtat(o,'Rage',n);const k=n*(rageDoublee(o)?2:1);floatNumber(o,'+'+k+' Rage','gain');return k}
 // v1.322 : Rage Infinie — chaque gain de Rage du porteur compte double, d'où qu'il vienne.
 function rageDoublee(o){return !!o&&typeof talentsCodes==='function'&&porteEffet(talentsCodes(o),'ragedouble')}
-{const ae=ajouteEtat;ajouteEtat=function(o,etat,n,...x){if(etat==='Rage'&&n>0&&rageDoublee(o))n=n*2;return ae(o,etat,n,...x)}}
 {const enrage0=enrage;enrage=function(a){enrage0(a);if(!a)return;
  actors.forEach(o=>{const x=rageEnCombat(o,'ragecritique');if(x&&(o===a||voletOuvert(x,'allies')&&!hostiles(o,a)))gagneRage(o,1)})}}
 {const compte0=compteDegats;compteDegats=function(de,vers,n){compte0(de,vers,n);if(!(n>0)||!vers||vers.orbeStatique)return;
@@ -3638,7 +3704,25 @@ function provocation(a,p,talent){
    quitter une zone de contact coûte les dégâts d'opportunité, celle du pousseur comprise. */
 /* « info », s'il est donné, apprend ce qui a arrêté la cible avant le bout de sa course : un mur, ou un adversaire du
    pousseur contre lequel elle bute ; rien si elle est allée au bout. */
-function repousser(b,a,loin,de,info){const size=mapSize();if(!size.width||!alive(b))return null;
+function repousser(b,a,loin,de,info){let r=null;
+ // Le pas forcé ne compte ni pour « bouger le premier », ni pour « a agi » (gemmes.js).
+ forceEnCours++;
+ try{
+  // v1.543 : un Éthéré que rien ne perce n'est repoussé que par un cri ou un orbe.
+  if(b&&a&&!pousseeVocale&&!lanceurOrbe&&hostiles(a,b)&&ethereProtege(b,a,true))floatNumber(b,'Éthéré','nul');
+  else if(enracineDe(b))floatNumber(b,'Enraciné','nul');
+  else if(carrureContre(b,a))floatNumber(b,'Carrure Imposante','nul');
+  else{const x=b&&a&&b!==a&&hostiles(a,b)?ancreDispo(b):null;
+   if(!x)r=repousseEtCoupe(b,a,loin,de,info);
+   else fenetreAncre(b,x,()=>log(nomNum(b)+' · '+(x.talent&&x.talent.name||'Ancré dans le Sol')+' : '+phraseJournal(x.talent,'ancresol','recule'),{ton:'talent'}),
+    ()=>{const c=repousseEtCoupe(b,a,loin,de,info);if(c&&c.length)setTimeout(()=>{degatsOpportunite(b,c);render();scheduleSave()},220)})}
+ }finally{forceEnCours--}
+ if(enCombat())tente(()=>gemmesRepousse(b,a,r),'gemmes, poussée');
+ return r}
+// v1.332 : repoussé hors du contact d'un adversaire, le porteur de Coupure d'Adieu lui inflige Coupure.
+function repousseEtCoupe(b,a,loin,de,info){const avant=b&&enCombat()?[...contactsDe(b)]:[],r=pousseBrute(b,a,loin,de,info);
+ if(r&&b&&avant.length){const c=talentsCodes(b);if(porteEffet(c,'insaisisadieu'))coupureAdieu(b,avant,c,true)}return r}
+function pousseBrute(b,a,loin,de,info){const size=mapSize();if(!size.width||!alive(b))return null;
  const ax=a.x/100*size.width,ay=a.y/100*size.height,bx=b.x/100*size.width,by=b.y/100*size.height;
  let dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy);if(!d){dx=1;dy=0;d=1}
  // Le socle entier hors du disque de contact du porteur — du sien aussi, entre tailles inégales.
@@ -4590,7 +4674,7 @@ function saveChecks(){const a=actors[selected];if(!a)return;
 const SKILL_TINTS=['47,138,99','168,105,31','122,92,184','157,123,30','176,88,54','101,120,111','53,119,184','44,140,133'];
 const STAT_TINTS={vie:'122,92,184',endu:'44,140,133',pv:'214,86,118',def:'96,110,118',dmg:'180,72,58',xp:'157,123,30',pa:'63,143,224',pm:'207,145,82'};
 const TYPE_NOMS={standard:'Standard',solitaire:'Solitaire',alpha:'Élite',boss:'Boss'};
-const IMG_V='1.578';
+const IMG_V='1.579';
 function imgUrl(nom){return './img/'+String(nom).split('/').map(encodeURIComponent).join('/')+'?v='+IMG_V}
 /* Les états et leur jeton, tels qu'ils sont peints sur la table. « Aucun » n'en a pas —
    c'est l'absence d'état — ni « Coma », que la barre de vie dit déjà, ni « Affaibli »,
@@ -6173,7 +6257,6 @@ function enduranceInattendue(b,damage,hpAvant){if(!b||!(damage>0)||b.enduranceAt
  d.append(l);const c=document.createElement('span');c.className='choix-intervention-compte';d.append(c);
  (typeof pileFenetres==='function'?pileFenetres():document.body).append(d);
  const minu=setTimeout(()=>choix(false),10000)}
-{const e0=encaisse;encaisse=function(a,n,de,marque){if(a&&de&&n>0&&natureDe(de)==='mortvivant'&&porteEffet(talentsCodes(a),'maitresnonvie'))n=Math.ceil(n/2);const avant=a&&a.hp,r=e0(a,n,de,marque);if(r&&r.perdu>0)enduranceInattendue(a,Math.trunc(Number(n))||0,avant);return r}}
 /* v0.897 — Le Fielsang. Une apparence se garde par référence : l'image écrite si ce n'est pas une donnée embarquée, sinon le
    modèle du bestiaire, sinon le combattant copié. */
 function imageApparence(r){if(!r)return '';if(typeof r.image==='string'&&r.image)return r.image;
@@ -6280,13 +6363,6 @@ function fenetreAncre(b,x,activer,laisser,oui){b.ancreAttente=true;const nom=x.t
  d.append(l);const c=document.createElement('span');c.className='choix-intervention-compte';d.append(c);
  (typeof pileFenetres==='function'?pileFenetres():document.body).append(d);
  const minu=setTimeout(()=>choix(false),10000)}
-{const r0=repousser;repousser=function(b,a,loin,de,info){const x=b&&a&&b!==a&&hostiles(a,b)?ancreDispo(b):null;if(!x)return r0(b,a,loin,de,info);
- fenetreAncre(b,x,()=>log(nomNum(b)+' · '+(x.talent&&x.talent.name||'Ancré dans le Sol')+' : '+phraseJournal(x.talent,'ancresol','recule'),{ton:'talent'}),
-  ()=>{const c=r0(b,a,loin,de,info);if(c&&c.length&&typeof degatsOpportunite==='function')setTimeout(()=>{degatsOpportunite(b,c);render();scheduleSave()},220)});
- return null}}
-{const ie=infligeEtat;infligeEtat=function(a,etat){const r=ie(a,etat);
- if(r===true&&etat==='Au sol'){const x=ancreDispo(a);if(x)fenetreAncre(a,x,()=>{setState(a,'Au sol',false);log(nomNum(a)+' · '+(x.talent&&x.talent.name||'Ancré dans le Sol')+' : '+phraseJournal(x.talent,'ancresol','debout'),{ton:'talent'})},null)}
- return r}}
 /* v0.900 — Les états de PV. La Nécrose retire des PV max les PV que ses coups ont fait perdre, cumulés ; elle ne tombe qu'au
    soin, au repos. La Radiance : le surplus d'un soin radiant monte les PV max d'autant ; perdue à la Nécrose, au Poison, au
    repos. L'Armure : des points pris avant les PV, après le Blindage ; elle tombe à la fin du combat. */
@@ -6313,17 +6389,17 @@ function appliqueNecrose(a,n){n=Math.max(0,Math.trunc(Number(n))||0);if(!a||!n)r
   if(typeof poseCibles==='function')poseCibles(a,[]);floatNumber(a,etreinte?'Poussière':'Mort','perte');
   log(nomNum(a)+(etreinte?' tombe en poussière, rongé par la Nécrose.':' succombe à la Nécrose : il est mort.'),{ton:'degats'})}}
 function donneArmure(a,n){n=Math.max(0,Math.trunc(Number(n))||0);if(!a||!n)return;a.armure=armureDe(a)+n;floatNumber(a,'+'+n+' Armure','gain')}
-// Un soin lève la Nécrose ; radiant — case du talent ou de l'objet —, son surplus devient des PV max et des PV en plus.
-{const ah=applyHeal;applyHeal=function(a,montant,radiant){if(!a)return 0;const m=Math.max(0,Math.trunc(Number(montant))||0);
- if(a.hero===true&&a.vie!==undefined&&a.vie!==null&&Math.trunc(Number(a.vie))<=0)return 0;
- const rad=radiant===true||!!(typeof talentEnCours!=='undefined'&&talentEnCours&&talentEnCours.talent&&talentEnCours.talent.radiant===true);
- if(m>0)leveNecrose(a);const g=ah(a,m);
- if(rad&&m>g){const extra=m-g,avant={nec:necroseDe(a),rad:radianceDe(a)};a.radiance=avant.rad+extra;majPVMax(a,avant);a.hp=Math.min(a.max,a.hp+extra);if(a.hp>0)setState(a,'Coma',false);return g+extra}
- return g}}
-// Ôter la Nécrose d'un clic (menu des états) la lève pour de bon ; la fin d'un combat ne la lève pas.
-setState=function(a,etat,pose){if(etat==='Nécrose'&&!pose&&a&&necroseDe(a))return leveNecrose(a);return setStateBrut(a,etat,pose)};
+/* v1.579 — Mettre ou ôter un état, d'un seul tenant (huit couches). Ôter la Nécrose d'un clic (menu des états) la lève pour de bon ; la fin
+   d'un combat ne la lève pas. Surpris ne prend pas sur Pas de feuille, Cent yeux, ni sous le répulsif. */
+setState=function(a,etat,pose){
+ if(pose&&etat==='Surpris'&&a&&(repousse(a)||porteTalent(a,'centyeux')||porteEffet(talentsCodes(a),'pasdefeuille')))return;
+ const avait=!!a&&hasState(a,etat),r=etat==='Nécrose'&&!pose&&a&&necroseDe(a)?leveNecrose(a):setStateBrut(a,etat,pose);
+ if(etat==='Charme'&&!pose&&a)delete a.charmePar;
+ if(!a||hasState(a,etat)===avait)return r;
+ if(pose&&!avait)montreEtat(a,etat);
+ if(enCombat())tente(()=>pose?gemmesEtatAllie(a,etat):gemmesEtatOte(a,etat),'gemmes, état mis ou ôté');
+ return r};
 {const l0=leveEtats;leveEtats=function(a,fin,garder){return l0(a,fin,[...(Array.isArray(garder)?garder:[]),'Nécrose'])}}
-{const ie=infligeEtat;infligeEtat=function(a,etat){const r=ie(a,etat);if((etat==='Poison'||etat==='Nécrose')&&r!=='immunise')perdRadiance(a);return r}}
 VEILLE.push(()=>actors.forEach(a=>{if(a&&necroseDe(a)&&!hasState(a,'Nécrose'))setStateBrut(a,'Nécrose',true)}));
 /* La barre de PV : les PV en vert ; à droite, la Radiance dorée, la Nécrose, l'Armure — chacune à sa part des PV max.
    v1.526 : la Nécrose à l'extrémité droite de la jauge (le bout des PV max qu'elle ôte), le vide des PV perdus avant elle. */
@@ -6362,8 +6438,6 @@ const RANGS_SOCLE=['small','medium','large','huge'];
 function rangTaille(o){const i=RANGS_SOCLE.indexOf(o&&o.socle);return i<0?1:i}
 // Carrure Imposante : un plus petit ne le repousse ni ne le met Au sol.
 function carrureContre(b,src){return !!b&&!!src&&b!==src&&hostiles(src,b)&&rangTaille(src)<rangTaille(b)&&porteEffet(talentsCodes(b),'carrure')}
-{const r0=repousser;repousser=function(b,a,loin,de,info){if(carrureContre(b,a)){floatNumber(b,'Carrure Imposante','nul');return null}return r0(b,a,loin,de,info)}}
-{const ie=infligeEtat;infligeEtat=function(a,etat){if(etat==='Au sol'){const src=auteurCoup||actors[selected];if(carrureContre(a,src))return 'immunise'}return ie(a,etat)}}
 /* Poigne : une Attaque au contact à mains nues, 2 dés rouges + Dégâts, qui met Au sol ; seulement contre plus petit que soi. */
 function ciblePoigne(a){if(!a)return null;const size=mapSize(),l=adversairesAuContact(a).filter(([o])=>rangTaille(o)<rangTaille(a));if(!l.length)return null;
  const v=l.find(([,i])=>i===a.target||(a.targets||[]).includes(i));return (v||l.sort((u,w)=>tokenDistance(a,u[0],size)-tokenDistance(a,w[0],size))[0])[1]}
@@ -6391,13 +6465,9 @@ VEILLE.push(()=>{if(view==='mj'&&catalog&&Array.isArray(catalog.semisForge)&&!ca
 // v1.359 : Forme de Géant ne dure que jusqu'à la fin du tour (et toujours, au plus tard, jusqu'à la fin du combat).
 // v1.373 : hors combat — combat fini, carte changée, ou forme prise avant cette version —, la Forme de Géant tombe. Chez le MJ (ou hors ligne) seulement : la table la porte aux joueurs.
 VEILLE.push(()=>{if(enCombat())return;let n=0;actors.forEach(o=>{if(o&&o.formeGeant){finFormeGeant(o);n++}});if(n&&typeof scheduleSave==='function')scheduleSave()});
-{const d0=desAttaque;desAttaque=function(a,dice){const d=d0(a,dice);if(!d||!a||!a.formeGeant||(activeAttack(a).range||'contact')!=='contact')return d;return {...d,red:(Number(d.red)||0)+1}}}
 /* v0.904 — Le Gel cumulable ne bloque plus le pas : seul un mouvement réduit à rien l'immobilise. Le Feu et le Gel s'annulent :
    qui porte l'un et reçoit l'autre perd le premier, sans prendre le second. */
 function gelImmobile(a){return !!a&&hasState(a,'Gel')&&distanceMouvement(a,items())<=0}
-{const ie=infligeEtat;infligeEtat=function(a,etat){const contraire=etat==='Feu'?'Gel':etat==='Gel'?'Feu':'';
- if(a&&contraire&&hasState(a,contraire)&&!insensibleA(a,etat)){setState(a,contraire,false);floatNumber(a,contraire+' éteint','nul');return 'annule'}
- return ie(a,etat)}}
 /* v0.915 — L'Elfe. Pas de Feuille : en forêt (le lieu de la carte), le terrain difficile ne gêne pas ; jamais Surpris.
    Surpris : ni Action, ni talent, ni mouvement jusqu'au tour suivant. Charme : le charmé n'attaque pas qui l'a charmé, jusqu'à
    la fin du combat. Sang Féerique : réaction, une fois par combat, contre Aveugle, Sommeil ou Charme. Transe : +1 dé vert au repos court. */
@@ -6409,16 +6479,8 @@ const surpris=a=>!!a&&hasState(a,'Surpris');
 {const bt=boutonsTalents;boutonsTalents=function(a){const l=bt(a);if(surpris(a))l.forEach(b=>{if(b){b.peut=false;b.rayonne=false;b.titre='Surpris : ne peut pas agir ce tour.'}});return l}}
 const charmeurs=a=>a&&hasState(a,'Charme')&&Array.isArray(a.charmePar)?a.charmePar:[];
 {const cg=ciblesDuGeste;ciblesDuGeste=function(a,cle,p,talent){const l=cg(a,cle,p,talent),c=charmeurs(a);return c.length&&Array.isArray(l)?l.filter(j=>!(actors[j]&&c.includes(actors[j].id))):l}}
-{const ss=setState;setState=function(a,etat,pose){if(pose&&etat==='Surpris'&&a&&porteEffet(talentsCodes(a),'pasdefeuille'))return;const r=ss(a,etat,pose);if(etat==='Charme'&&!pose&&a)delete a.charmePar;return r}}
 function sangDispo(b){if(!b||!alive(b)||b.ancreAttente||b.sangFeerique===numeroCombat||typeof talentsCodes!=='function')return null;const x=talentsCodes(b).find(t=>t.code.cle==='sangfeerique');
  return x&&!dejaJoue(b,x.talent,x.code)?x:null}
-{const ie=infligeEtat;infligeEtat=function(a,etat){
- if(etat==='Surpris'&&a&&porteEffet(talentsCodes(a),'pasdefeuille'))return 'immunise';
- const source=auteurCoup||(talentEnCours&&talentEnCours.a)||null,solAvant=a&&hasState(a,'Au sol'),r=ie(a,etat);
- if(r===true&&etat==='Charme'&&source&&source!==a){const l=Array.isArray(a.charmePar)?a.charmePar:[];if(!l.includes(source.id))a.charmePar=[...l,source.id]}
- if(r===true&&(etat==='Aveugle'||etat==='Sommeil'||etat==='Charme')&&enCombat()){const x=sangDispo(a);if(x){a.sangFeerique=numeroCombat;
-  fenetreAncre(a,x,()=>{setState(a,etat,false);if(etat==='Sommeil'&&!solAvant)setState(a,'Au sol',false);log(nomNum(a)+' · '+(x.talent&&x.talent.name||'Sang Féerique')+' : '+phraseJournal(x.talent,'sangfeerique','ignore',{etat}),{ton:'talent'})},()=>{delete a.sangFeerique})}}
- return r}}
 {const rc=reposCourt;reposCourt=function(a){const avant=a&&a.reposCourts;rc(a);
  if(a&&a.reposCourts!==avant&&alive(a)&&porteEffet(talentsCodes(a),'transe')){const de=d6(),g=applyHeal(a,de);floatNumber(a,'+'+g,'gain');log(nomNum(a)+' · Transe : '+phraseJournal(talentDe(a,'transe'),'transe','soin',{soin:g,de}),{ton:'soin'})}}}
 /* v0.916 — L'Humain. Second Souffle : gratuit, une fois entre deux repos courts, 1 dé vert de PV. Débrouillard : réaction, une
@@ -6451,7 +6513,6 @@ function bonusCosmopolite(h,xp){if(!h||!xp||!porteEffet(talentsCodes(h),'cosmopo
    de l'Ascendance à chaque combattant au contact. */
 const ETATS_ASCENDANCE={rouge:'Feu',bleu:'Gel',jaune:'Foudre',violet:'Poison'};
 function etatAscendance(a){return a&&ETATS_ASCENDANCE[a.ascendance]&&porteEffet(talentsCodes(a),'ascendance')?ETATS_ASCENDANCE[a.ascendance]:''}
-{const ia=insensibleA;insensibleA=function(a,etat){return ia(a,etat)||(!!etat&&etat===etatAscendance(a))}}
 function dansLeSouffle(a,q,o,size,px){const ax=a.x/100*size.width,ay=a.y/100*size.height,dir=Math.atan2(q.y/100*size.height-ay,q.x/100*size.width-ax);
  const vx=o.x/100*size.width-ax,vy=o.y/100*size.height-ay,d=Math.hypot(vx,vy),r=tokenOf(o)/2;
  if(d-r-tokenOf(a)/2>4*px+.5)return false;if(d<=r)return true;
@@ -6516,7 +6577,6 @@ const ETATS_HERITAGE={infernal:'Feu',abyssal:'Poison',chtonien:'Nécrose',charog
 function heritageEtat(a){return a&&ETATS_HERITAGE[a.heritage]&&porteEffet(talentsCodes(a),'heritagefielon')?ETATS_HERITAGE[a.heritage]:''}
 function etatsDuCoup(a){const charge=(rangeOf(a)==='distance'?'':a.ignition)||'';
  return [...(activeAttack(a).etats||[]),...(charge?[charge]:[]),...(etatsCoup?etatsCoup.etats:[]),...(activeAttack(a).gear&&effetsForge(a).necrose>0?['Nécrose']:[])]}
-{const sd=subitDegatsEtat;subitDegatsEtat=function(o,etat,n){if(o&&etat&&etat===heritageEtat(o)){const g=applyHeal(o,n);floatNumber(o,'+'+g,'gain');return {dit:'+'+g+' PV',perdu:0,soin:g}}return sd(o,etat,n)}}
 // Des dés bleus contre la DEF d'une cible : la somme de ceux qui passent, et les dés pour la piste.
 function desBleusContre(o,n){const des=Array.from({length:n},()=>d6()),seuil=defPlafonnee(defOf(o));return {des,somme:des.filter(v=>passeDef([v,3],seuil,false)).reduce((s,v)=>s+v,0)}}
 function frappeEtatBleue(a,o,n,etat){const {des,somme}=desBleusContre(o,n);rollOnBoard([{dice:des.map(v=>[v,3])}],a,o);
@@ -6548,7 +6608,6 @@ function acharnement(b,hpAvant){if(!b||b.hp>0||!(hpAvant>0)||b.enduranceAttente|
  fenetreAncre(b,x,()=>{delete b.enduranceAttente;b.acharnement=numeroCombat;b.hp=Math.max(1,b.hp);if(hasState(b,'Coma'))setState(b,'Coma',false);
   log(nomNum(b)+' · '+(x.talent&&x.talent.name||'Acharnement')+' : '+phraseJournal(x.talent,'acharnement','debout'),{ton:'talent'})},()=>{delete b.enduranceAttente})}
 {const ei=enduranceInattendue;enduranceInattendue=function(b,damage,hpAvant){ei(b,damage,hpAvant);acharnement(b,hpAvant)}}
-{const en=encaisse;encaisse=function(a,...x){const avant=a&&a.hp,r=en(a,...x);acharnement(a,avant);return r}}
 /* v0.929 — Le Charognard. Remodelage : trois formes, gardées jusqu'au prochain Remodelage (« forme ») ; Glouton passe en taille G.
    Dévoreur : un adversaire vivant tombé, au contact, disparaît ; 2 dés verts de PV et +1 dé rouge à la prochaine Attaque. Chair
    Recomposée : ni Saignée ni Poison. Mémoire de la Charogne : +1 dé au Savoir de l'Analyse d'un vivant. */
@@ -6583,8 +6642,6 @@ function devoreur(a,p,talent){const refus=refusSouffle(a);if(refus)return refus;
 // Un cadavre dévoré chez un joueur s'en va chez le MJ.
 {let retire=false;VEILLE.push(()=>{if(view==='mj'&&!retire){const l=actors.map((o,i)=>o&&o.devore&&!o.hero?i:-1).filter(i=>i>=0);
  if(l.length){retire=true;try{removeActors(l,false)}finally{retire=false}}}})}
-{const d0=desAttaque;desAttaque=function(a,dice){const d=d0(a,dice);if(!d||!a||!a.devoreur)return d;return {...d,red:(Number(d.red)||0)+1}}}
-{const ia=insensibleA;insensibleA=function(a,etat){return ia(a,etat)||((etat==='Saignée'||etat==='Poison')&&!!a&&typeof talentsCodes==='function'&&porteEffet(talentsCodes(a),'chairrecomposee'))}}
 {const an=analyse;analyse=function(i){const a=actors[selected],o=actors[i];if(!a||!o||natureDe(o)!=='vivant'||!porteEffet(talentsCodes(a),'memoirecharogne'))return an(i);
  const sr=skillRoll;skillRoll=(n,...x)=>sr(n+1,...x);try{return an(i)}finally{skillRoll=sr}}}
 /* v0.930 — L'Allsteiner. Bouffée de Vapeur : Brûlant ou Fumée, au choix dans sa fenêtre. Tireur d'Allstein : +1 dé noir aux tirs
@@ -6627,9 +6684,6 @@ function dessineFumees(){const vue=$('map-view');if(!vue)return;vue.querySelecto
  actors.forEach(a=>{if(!a||!a.fumee)return;const f=a.fumee,d=contactRadius(tokenPx()*((typeof SOCLE_TAILLES!=='undefined'&&SOCLE_TAILLES[f.taille])||1))*2;
   const e=document.createElement('div');e.className='nuage-fumee';e.style.left=f.x+'%';e.style.top=f.y+'%';e.style.width=e.style.height=d+'px';vue.append(e)})}
 {const r0=render;render=function(...x){const r=r0(...x);try{dessineFumees()}catch(e){signaleErreur(e,'dessineFumees')}return r}}
-{const d0=desAttaque;desAttaque=function(a,dice){const d=d0(a,dice);if(!d||!a)return d;const at=activeAttack(a);
- if(!at||!at.armeFeu||(at.range||'contact')!=='distance'||!porteEffet(talentsCodes(a),'tireurallstein'))return d;return {...d,black:(Number(d.black)||0)+1}}}
-{const ia=insensibleA;insensibleA=function(a,etat){return ia(a,etat)||(etat==='Poison'&&!!a&&typeof talentsCodes==='function'&&porteEffet(talentsCodes(a),'masquerespiratoire'))}}
 const SERUM_ID='objet-serum-instable';
 {const rc=reposCourt;reposCourt=function(a){const avant=a&&a.reposCourts;rc(a);
  if(!a||a.reposCourts===avant||!porteEffet(talentsCodes(a),'experiencesinterdites')||(a.inventaire||[]).includes(SERUM_ID))return;
@@ -6671,7 +6725,6 @@ function refusMaitriseT(a){if(!a||!alive(a))return 'Aucun combattant actif.';if(
  return enCombat()&&a.maitriseT===numeroCombat?'Déjà prise : une fois par combat.':''}
 function maitriseTellurique(a,p,talent){const refus=refusMaitriseT(a);if(refus)return refus;a.maitriseT=numeroCombat;a.maitriseTPrete=true;floatNumber(a,'+1 dé Mystique','gain');
  return nomNum(a)+' · '+(talent&&talent.name||'Maîtrise Tellurique')+' : '+phraseJournal(talent,'maitrisetellurique','prete')}
-{const d0=desAttaque;desAttaque=function(a,dice){const d=d0(a,dice);if(!d||!a||!a.maitriseTPrete)return d;return {...d,blue:(Number(d.blue)||0)+1}}}
 {const ob=orbe;orbe=function(a,...x){if(!a||!a.maitriseTPrete)return ob(a,...x);const dO=desOrbe;desOrbe=(...y)=>{const d=dO(...y);return d?{...d,plus:(d.plus||0)+1}:d};
  try{const r=ob(a,...x);delete a.maitriseTPrete;return r}finally{desOrbe=dO}}}
 {const ei=enduranceInattendue;enduranceInattendue=function(b,damage,hpAvant){ei(b,damage,hpAvant);const de=auteurCoup;
@@ -6709,8 +6762,6 @@ function ascension(a,p,talent){const refus=refusBond(a);if(refus)return refus;co
   ote=pointeurVisee(a,juge)};
  vise();return null}
 const ascensionPrete=a=>!!a&&a.ascension===round&&enCombat()&&(activeAttack(a).range||'contact')==='contact';
-{const d0=desAttaque;desAttaque=function(a,dice){const d=d0(a,dice);if(!d||!ascensionPrete(a))return d;return {...d,white:(Number(d.white)||0)+1}}}
-{const ia=insensibleA;insensibleA=function(a,etat){return ia(a,etat)||(etat==='Au sol'&&!!a&&typeof talentsCodes==='function'&&porteEffet(talentsCodes(a),'piedsur'))}}
 {const dm=distanceMouvement;distanceMouvement=function(a,...x){const d=dm(a,...x);if(!a||typeof talentsCodes!=='function'||!porteEffet(talentsCodes(a),'souffledescimes'))return d;
  return d+Math.min(compteEtat(a,'Gel'),mouvementPropre(a))}}
 // Touche-à-Tout : une compétence par palier de talents atteint au-delà du premier (v1.317 : plus de niveaux), choisie dans une fenêtre ; chacune donne +1.
@@ -6751,7 +6802,6 @@ function ingenieux(a,p,talent){const refus=refusIngenieux(a);if(refus)return ref
  if(talent&&talent.id)a.usages={...(a.usages&&typeof a.usages==='object'?a.usages:{}),['talent:'+talent.id]:'court'};
  a.ingenieuxPret=true;floatNumber(a,'+1 dé noir','gain');return nomNum(a)+' · '+(talent&&talent.name||'Ingénieux')+' : '+phraseJournal(talent,'ingenieux','pret')}
 // Une Attaque : le dé noir rejoint ses dés ; tous les coups d'une même attaque le portent, puis il s'en va.
-{const d0=desAttaque;desAttaque=function(a,dice){const d=d0(a,dice);if(!d||!a||!a.ingenieuxPret)return d;return {...d,black:(Number(d.black)||0)+1}}}
 // Un test de compétence : un dé de plus, compté comme les autres. Le score lu juste avant le jet dit qui le lance.
 var testeurIngenieux=null;
 {const vc=valeurCompetence;valeurCompetence=function(a,k){testeurIngenieux=a&&a.ingenieuxPret?a:null;if(testeurIngenieux)queueMicrotask(()=>{testeurIngenieux=null});return vc(a,k)}}
@@ -6775,12 +6825,6 @@ function noteLimite(a,t){const k=limiteTalent(t);if(!a||!t||!t.id)return;
 function dmgArmes(a){if(!a)return 0;return (Number(bonusEquipement(a,items()).dmg)||0)-(Number(bonusEquipement({...a,weapons:[]},items()).dmg)||0)}
 const degatsSansArmes=a=>Math.max(0,degatsDe(a)-dmgArmes(a));
 let porteeSansArme=null;
-{const at0=attack;attack=function(opts={}){const a=actors[selected];if(!opts||!opts.sansArme||!a)return at0(opts);
- // v1.007 : « portee » force la portée du coup sans arme ; « sansDegats » lui retire le bonus de dégâts du porteur.
- // v1.341 : le tireur se reconnaît à son identifiant (pas seulement à l'objet), et la portée vaut aussi pour la portée du coup.
- const aa=activeAttack,dd=degatsDe,nu={...attaqueMainsNues(),range:opts.portee==='distance'?'distance':'contact',etats:[],gear:false,useOwnDamage:!opts.sansDegats},meme=x=>!!x&&(x===a||(!!a.id&&x.id===a.id));
- activeAttack=x=>meme(x)?nu:aa(x);degatsDe=x=>meme(x)?Math.max(0,dd(x)-dmgArmes(x)):dd(x);const avant=porteeSansArme;porteeSansArme={id:a.id,range:nu.range};
- try{return at0(opts)}finally{activeAttack=aa;degatsDe=dd;porteeSansArme=avant}}}
 {const r0=reachTo;reachTo=function(a,b,rang,portee,...x){if(!portee&&porteeSansArme&&a&&a.id===porteeSansArme.id)portee=porteeSansArme.range;return r0(a,b,rang,portee,...x)}}
 /* v0.970 — Les talents d'adversaires du roncier. Les adversaires n'ont pas d'IA : le MJ les joue. Ce qui choisit une cible
    (Pique, Acharnement) l'impose au moment où le MJ prend l'adversaire en main ; ce qui arrive au début ou à la fin d'un tour
@@ -6821,28 +6865,16 @@ function enlace(a){if(!a||!alive(a))return;const n=Math.max(0,Math.trunc(degatsD
 function degatsSubisModifies(b,n){return porteTalent(b,'inflammable')&&hasState(b,'Feu')?n*2:n}
 // v1.351 : Racine de vie ne retient plus à 1 PV ; le plancher reste un point d'accroche, sans effet.
 function plancherPV(b,n){return n}
-{const en=encaisse;encaisse=function(a,n,de,...x){let v=n;if(a&&v>0){v=degatsSubisModifies(a,v);v=plancherPV(a,v)}
- if(a&&de&&de.hero&&v>0&&porteTalent(a,'traque'))a.traqueId=de.id;return en(a,v,de,...x)}}
-// Vulnérable au Feu : 1 dé rouge de plus quand le Feu brûle. Inflammable le remplace.
-{const sd=subitDegatsEtat;subitDegatsEtat=function(o,etat,n,...x){let v=n;
- if(etat==='Feu'&&porteTalent(o,'vulnerablefeu')&&!porteTalent(o,'inflammable')){const d=d6();rollOnBoard([{dice:[[d,2]]}],o,null);v+=d;log(nomNum(o)+' brûle comme du bois sec : +'+d+'.',{ton:'degats'})}
- return sd(o,etat,v,...x)}}
 // Pique : le dernier aventurier qui a soigné ; Acharnement : le dernier qui l'a blessé.
 let dernierSoin=null;
-{const ah=applyHeal;applyHeal=function(a,...x){const g=ah(a,...x);if(g>0&&enCombat()){const h=(typeof talentEnCours!=='undefined'&&talentEnCours&&talentEnCours.a)||actors[selected];
- if(h&&h.hero)dernierSoin={id:h.id,round,combat:numeroCombat}}return g}}
 function cibleImposee(m){if(!m||m.hero||!enCombat()||!alive(m))return -1;let id=null;
  if(porteTalent(m,'pique')&&dernierSoin&&dernierSoin.combat===numeroCombat&&round-dernierSoin.round<=1)id=dernierSoin.id;
  if(!id&&porteTalent(m,'traque')&&m.traqueId)id=m.traqueId;
  const i=id?actors.findIndex(o=>o.id===id&&surCarteAdv(o)):-1;return i}
-{const at0=attack;attack=function(opts={}){const a=actors[selected],i=cibleImposee(a);if(i>=0&&!(opts&&opts.vises))opts={...(opts||{}),vises:[i]};return at0(opts)}}
 // Immobiles : Enraciné, Brindille enracinée, Ysembrin en phase 2 ; Entravé ne quitte pas son contact.
 const pointsBruts=pointsRestants;
 const entraveActif=a=>hasState(a,'Entravé')&&actors.some(o=>o.id===a.entravePar&&alive(o));
 {const pr=pointsRestants;pointsRestants=function(a,quoi){if(quoi==='mouvement'&&enCombat()&&(enracineDe(a)||entraveActif(a)||hasState(a,'Immobilisé')))return 0;return pr(a,quoi)}}
-{const r0=repousser;repousser=function(b,a,loin,de,info){if(enracineDe(b)){floatNumber(b,'Enraciné','nul');return null}return r0(b,a,loin,de,info)}}
-{const ia=insensibleA;insensibleA=function(a,etat){return ia(a,etat)||(etat==='Au sol'&&enracineDe(a))||(etat==='Surpris'&&porteTalent(a,'centyeux'))}}
-{const sst=setState;setState=function(a,etat,pose,...x){if(pose&&etat==='Surpris'&&porteTalent(a,'centyeux'))return;return sst(a,etat,pose,...x)}}
 {const dop=degatsOpportunite;degatsOpportunite=function(a,avant,...x){if(Array.isArray(avant))avant=avant.filter(e=>!enracineDe(e));return dop(a,avant,...x)}}
 function seLiberer(a){if(!a)return;saveChecks();savePool();if(enCombat())depensePoint(a,'mouvement');
  const k=COMPETENCES.indexOf('Force'),jet=skillRoll(valeurCompetence(a,k)-1,d6),n=Math.max(1,Math.trunc(Number(a.entraveReussites))||2);rollOnBoard([{dice:jet.des.slice(0,40).map(v=>[v,0])}],a,null);
@@ -6963,9 +6995,20 @@ addEventListener('resize',()=>{if(typeof placeCellule==='function')placeCellule(
  z.addEventListener('drop',e=>{const b=e.target.closest&&e.target.closest('.barre-actions button[data-talent]');if(!b||!e.dataTransfer||![...e.dataTransfer.types].includes('application/x-plasma'))return;
   e.preventDefault();b.classList.remove('recoit-plasma');document.body.classList.remove('plasma-en-main');const a=actors[selected],t=talent(b.dataset.talent);
   if(!a||!t||t.plasma!==true||!controlled(selected))return;if(posePlasma(a,t.id,1)){render();scheduleSave()}})}}
-const attackSansIntervention=attack;
-attack=function(opts={}){if(interventionAttente)return;
- const ctxT=opts.talentCtx||talentEnCours,a=actors[selected];
+/* v1.579 — L'Attaque, d'un seul tenant et dans l'ordre (huit couches se recouvraient, réparties dans trois fichiers) : ce que le lanceur y
+   ajoute (attack), ce que la cible peut répondre avant le coup (attaqueAnnoncee), puis le coup (attackSansIntervention, attaqueSeule). */
+function attack(opts={}){const a=actors[selected];let faite=null;
+ // Les attaques « 1 tour sur 2 » et « 1 fois par combat » d'un adversaire (refusTempsAttaque, maps.js) se notent si le coup pouvait partir.
+ if(a&&!a.hero&&enCombat()&&!(opts&&opts.potion)){const at=activeAttack(a);if(at&&!refusAttaque(a,at))faite=at.name}
+ const r=attaqueAnnoncee(avecArcanes(avecEnduit(a,opts)));
+ if(faite){const l=a.attaquesFaites&&a.attaquesFaites.c===numeroCombat?a.attaquesFaites.l:{};a.attaquesFaites={c:numeroCombat,l:{...l,[faite]:round}};
+  a.attaqueTour=numeroCombat+':'+round;if(porteTalent(a,'horsetoile'))a.etoileSortie=numeroCombat}
+ return r}
+function attaqueAnnoncee(opts){const a=actors[selected],ctxT=opts.talentCtx||talentEnCours;
+ // v1.108 : sur une carte PvP, frapper un autre aventurier lance aussi le combat.
+ if(a&&!enCombat()&&(adversairesRevelesDebout().length||(typeof carteJcJ==='function'&&carteJcJ()&&a.hero))&&exigeCombat(a))return;
+ if(a&&!opts.sansAction&&estMannequin(a))opts={...opts,sansAction:true};
+ if(interventionAttente)return;
  if(!opts.apresIntervention&&!ctxT&&!tirEnVol&&a&&!a.hero&&enCombat()&&controlled(selected)&&alive(a)){
   const portee=rangeOf(a)==='distance'?'distance':'contact';let vises=[];
   try{vises=opts.vises?ciblesAtteignables(a,opts.vises,portee):ciblesAttaque(a,portee)}catch(e){signaleErreur(e,'ciblesAtteignables')}
@@ -6977,8 +7020,15 @@ attack=function(opts={}){if(interventionAttente)return;
   for(const j of vises){const g=actors[j],x=bouclierFeuAvant(g,a);if(!x)continue;const sel=selected;
    demandeBouclierFeu(g,a,x,n=>{if(n&&alive(g))g.bouclierReduit={de:a.id,n:bouclierFeu(g,a,x,n)};
     setTimeout(()=>{selected=sel;if(alive(a))attackSansIntervention({...opts,apresIntervention:true});render();scheduleSave()},n?260:0)});return}}
- return attackSansIntervention(opts)};
-function attack(opts={}){
+ return attackSansIntervention(opts)}
+function attackSansIntervention(opts={}){const a=actors[selected],i=cibleImposee(a);if(i>=0&&!opts.vises)opts={...opts,vises:[i]};
+ if(!opts.sansArme||!a)return attaqueSeule(opts);
+ // v1.007 : « portee » force la portée du coup sans arme ; « sansDegats » lui retire le bonus de dégâts du porteur.
+ // v1.341 : le tireur se reconnaît à son identifiant (pas seulement à l'objet), et la portée vaut aussi pour la portée du coup.
+ const aa=activeAttack,dd=degatsDe,nu={...attaqueMainsNues(),range:opts.portee==='distance'?'distance':'contact',etats:[],gear:false,useOwnDamage:!opts.sansDegats},meme=x=>!!x&&(x===a||(!!a.id&&x.id===a.id));
+ activeAttack=x=>meme(x)?nu:aa(x);degatsDe=x=>meme(x)?Math.max(0,dd(x)-dmgArmes(x)):dd(x);const avant=porteeSansArme;porteeSansArme={id:a.id,range:nu.range};
+ try{return attaqueSeule(opts)}finally{activeAttack=aa;degatsDe=dd;porteeSansArme=avant}}
+function attaqueSeule(opts={}){
  if(tirEnVol)return;const ctxT=opts.talentCtx||talentEnCours;if(ctxT)ctxT.pris=true;renonceGeste();
  saveChecks();savePool();const a=actors[selected];if(!a)return;
  // v1.105 : « libre » — un coup qu'un talent d'un autre fait porter (Provocation — Allié Gardé) part chez qui joue ce talent.
@@ -7206,7 +7256,6 @@ $('next').onclick=()=>{if(view!=='mj')return;tourSuivant()};
   }return r}}
 {const rt=remiseAuTourUn;remiseAuTourUn=function(...x){actors.forEach(a=>{if(a){delete a.orbesDette;delete a.pmProchain;delete a.bouclierAttente;delete a.bouclierReduit;delete a.bouclierRefus}});return rt(...x)}}
 // v1.303 : Bouclier de Feu après les dégâts de toute source adverse ; « de » vide — un état — n'ouvre rien.
-{const e1=encaisse;encaisse=function(a,n,de,...x){const r=e1(a,n,de,...x);const src=de===undefined?(typeof auteurCoup!=='undefined'?auteurCoup:null):de;if(r&&r.perdu>0)bouclierFeuApres(a,src,r.perdu);return r}}
 // Le coma d'un porteur qui hésite encore attend sa réponse : relevé par le bouclier, il ne perd pas de VIE.
 {const ca=comaAventuriers;comaAventuriers=function(...x){const pris=actors.filter(a=>a&&a.bouclierAttente&&!a.enduranceAttente);pris.forEach(a=>a.enduranceAttente=true);
  try{return ca(...x)}finally{pris.forEach(a=>delete a.enduranceAttente)}}}
@@ -7421,11 +7470,6 @@ window.estMannequin=a=>{if(!a||a.hero||typeof porteTalent!=='function')return fa
  const v=verdictsMannequin.get(a);if(v&&v[0]===k)return v[1];const r=porteTalent(a,'mannequin');verdictsMannequin.set(a,[k,r]);return r};
 let coupSurMannequin=false;
 window.coupSurMannequin=()=>coupSurMannequin;
-{const at=attack;attack=function(opts={}){const a=actors[selected];if(a&&estMannequin(a)&&!(opts&&opts.sansAction))opts={...(opts||{}),sansAction:true};return at(opts)}}
-{const at0=attack;attack=function(opts={}){const a=actors[selected];
- // v1.108 : sur une carte PvP, frapper un autre aventurier lance aussi le combat.
- if(a&&!enCombat()&&(adversairesRevelesDebout().length||(typeof carteJcJ==='function'&&carteJcJ()&&a.hero))&&exigeCombat(a))return;
- return at0(opts)}}
 /* v1.090 — Détresse : l'allié Gardé du porteur — ou, amélioré, tout allié à son contact — subit les dégâts d'une attaque ou d'un
    talent adverse : le porteur gagne Rage 1 (Rage 2, amélioré). Une fois par coup, même partagé avec un Gardien ou un Rempart. */
 let detresseVus=null;
@@ -7478,20 +7522,15 @@ function bonusMuraille(a){if(!a||!enCombat())return 0;const k=cleMuraille();if(a
 render();
 /* v1.448 — Un état posé se voit : la planche de son état sur le socle (img/vfx/etat-*.webp ; le Feu, son explosion, plus petite). L'état
    posé ici part aux autres tables par « diffuserEffet » ; un joueur ne voit rien sur un socle qu'il ne voit pas. Une même pose ne joue qu'une
-   fois (infligeEtat passe par setState), et l'explosion d'une boule de feu tient lieu de celle du Feu qu'elle pose. Posé après tous les
-   autres habillages de setState et d'infligeEtat. */
+   fois (infligeEtat passe par setState), et l'explosion d'une boule de feu tient lieu de celle du Feu qu'elle pose. */
 const VFX_ETATS={Feu:'etat-feu',Gel:'etat-gel','Nécrose':'etat-necrose',Foudre:'etat-foudre',Poison:'etat-poison','Saignée':'etat-saignee','Gardé':'bouclier'},vfxRecents=new Map();
 function vfxEtat(a,etat){const nom=VFX_ETATS[etat];if(!nom||!a||!a.id||a.horsCarte||typeof a.x!=='number'||!socleVuIci(a))return false;
  const k=a.id+'|'+etat,t=performance.now();if((vfxRecents.get(k)||0)>t)return false;vfxRecents.set(k,t+900);plancheVfx(nom,a,a,0);return true}
-{const pose=(a,etat)=>{if(vfxEtat(a,etat)&&typeof diffuserEffet==='function')diffuserEffet('etat',a,a,etat)};
- const ss=setState;setState=function(a,etat,mis,...x){const avant=!!a&&hasState(a,etat),r=ss(a,etat,mis,...x);if(mis&&!avant&&a&&hasState(a,etat))pose(a,etat);return r};
- const ie=infligeEtat;infligeEtat=function(a,etat,...x){const r=ie(a,etat,...x);if(r===true)pose(a,etat);return r}}
+function montreEtat(a,etat){if(vfxEtat(a,etat)&&typeof diffuserEffet==='function')diffuserEffet('etat',a,a,etat)}
 /* v1.450 — Une planche jouée ici, et chez les autres tables (« diffuserEffet » 'planche') ; une fois par socle et par planche en 700 ms.
    Le Feu qui brûle (au passage du tour, Attisement), un soin reçu, de l'Armure gagnée, un coup critique, des dés de Plasma lancés. */
 function joueVfx(nom,de,vers){if(!vers||!vers.id||!PLANCHES_VFX[nom]||vers.horsCarte||typeof vers.x!=='number')return;const k=vers.id+'|'+nom,t=performance.now();
  if((vfxRecents.get(k)||0)>t)return;vfxRecents.set(k,t+700);if(socleVuIci(vers))plancheVfx(nom,de&&typeof de.x==='number'?de:vers,vers,0);if(typeof diffuserEffet==='function')diffuserEffet('planche',de||vers,vers,nom)}
-{const sd=subitDegatsEtat;subitDegatsEtat=function(o,etat,...x){const r=sd(o,etat,...x);if(etat==='Feu')joueVfx('etat-brulure',o,o);return r}}
-{const ah=applyHeal;applyHeal=function(a,...x){const g=ah(a,...x);if(g>0)joueVfx('soin',a,a);return g}}
 {const da=donneArmure;donneArmure=function(a,n,...x){const r=da(a,n,...x);if(a&&Math.trunc(Number(n))>0)joueVfx('bouclier',a,a);return r}}
 /* v1.454 — Un point dépensé s'évanouit : quand un combattant perd un PA ou un PM pendant le tour, la bille qui s'éteint (autour du médaillon de
    la barre d'action) ou celle qui part (sous son jeton, dans la liste des combattants) grossit et s'efface. Rien au passage du tour, ni pour
@@ -7517,6 +7556,6 @@ function evanouitBille(parent,cls,ref){if(!parent||calmeVfx())return;const g=doc
    ou le premier qui est à lui). Vaut aussi pour la Vue Joueur du MJ. */
 {const r0=render;render=function(...x){try{if(view!=='mj'&&!(typeof spectateur==='function'&&spectateur())&&!(selected!==null&&actors[selected]&&controlled(selected))){
   let k=actors[owner]&&controlled(owner)?owner:actors.findIndex((a,j)=>a&&a.hero&&controlled(j));if(k>=0){selected=k;markOnly(k)}}}catch(e){signaleErreur(e,'markOnly')}return r0.apply(this,x)}}
-</script><script src="./catalog.js?v=1.578"></script><script src="./planches-calcul.js?v=1.578"></script><script src="./planches.js?v=1.578"></script><script src="./actualites.js?v=1.578"></script><script src="./editor.js?v=1.578"></script><script src="./maps.js?v=1.578"></script><script src="./domaine.js?v=1.578"></script><script src="./regles.js?v=1.578"></script><script src="./gemmes.js?v=1.578"></script><script src="./import-adversaires.js?v=1.578"></script><script src="./campagnes.js?v=1.578"></script><script src="./firebase-config.js?v=1.578"></script><script src="./shared-data.js?v=1.578"></script><script src="./shared.js?v=1.578"></script>
-<script src="./live.js?v=1.578"></script>
-<script src="./ia-tour.js?v=1.578"></script><script src="./combat-v2.js?v=1.578"></script></body></html>
+</script><script src="./catalog.js?v=1.579"></script><script src="./planches-calcul.js?v=1.579"></script><script src="./planches.js?v=1.579"></script><script src="./actualites.js?v=1.579"></script><script src="./editor.js?v=1.579"></script><script src="./maps.js?v=1.579"></script><script src="./domaine.js?v=1.579"></script><script src="./regles.js?v=1.579"></script><script src="./gemmes.js?v=1.579"></script><script src="./import-adversaires.js?v=1.579"></script><script src="./campagnes.js?v=1.579"></script><script src="./firebase-config.js?v=1.579"></script><script src="./shared-data.js?v=1.579"></script><script src="./shared.js?v=1.579"></script>
+<script src="./live.js?v=1.579"></script>
+<script src="./ia-tour.js?v=1.579"></script><script src="./combat-v2.js?v=1.579"></script></body></html>
