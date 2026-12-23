@@ -219,6 +219,52 @@ try{
   dit(r.plusDeDetection&&r.sansAuto,'plus de détection ; sans mur détecté, pas de bouton',JSON.stringify(r));
   dit(r.separes&&r.montre&&r.restentAuto===0&&r.restent===2&&r.annule===1,'un mur détecté d’avant s’efface d’un coup, sans toucher aux murs tracés, et l’effacement s’annule')}
 
+ /* ---------- v1.584 — Importer un masque de collision : du PNG aux bloqueurs, aperçu, annulation, enregistrement ---------- */
+ etape='Masque de collision';console.log(etape);
+ {const png=(w,h,dessin)=>p.evaluate(([w,h,d])=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#607050';x.fillRect(0,0,w,h);
+    x.fillStyle=x.strokeStyle='#ff00ff';new Function('x','w','h',d)(x,w,h);return c.toDataURL('image/png')},[w,h,dessin]);
+  const choisit=async url=>{await p.setInputFiles('#masque-fichier',{name:'masque.png',mimeType:'image/png',buffer:Buffer.from(url.split(',')[1],'base64')});await p.waitForFunction(()=>masqueDialog.open,{timeout:5000})};
+  const etat=()=>p.evaluate(()=>({ouvert:masqueDialog.open,n:matiereDe(mapDraft).length,bilan:document.getElementById('masque-bilan').textContent,info:document.getElementById('masque-info').textContent,
+   valide:!document.getElementById('masque-valider').disabled,alerte:!document.getElementById('masque-alerte').hidden,apercu:document.querySelectorAll('#masque-apercu .masque-skin').length}));
+  // Un mur rond creux, un mur droit percé d'une porte, un pilier : 4 bloqueurs.
+  const MURS="x.lineWidth=w*.02;x.beginPath();x.arc(w*.25,h*.5,w*.12,0,7);x.stroke();x.fillRect(w*.5,h*.48,w*.15,h*.04);x.fillRect(w*.7,h*.48,w*.2,h*.04);x.fillRect(w*.8,h*.2,w*.03,w*.03)";
+  const fond=await png(800,500,'');
+  await p.evaluate(async f=>{showPage('maps');const m=newMap();m.name='Essai masque';m.image=f;m.ratio=1.6;m.doors=[{x:65,y:48,w:5,h:4,open:false}];ajouteMatiere(m,[[2,2],[6,2],[6,6],[2,6]]);
+   undoStack=[];redoStack=[];document.querySelector('[data-famille="blocage"].famille-outil').click();renderMapList();renderCanvas()},fond);
+  dit(await p.isVisible('#map-masque'),'le bouton est parmi les outils de blocage');
+  await choisit(await png(800,500,MURS));let e=await etat();
+  dit(e.valide&&!e.alerte&&e.apercu===1&&e.n===1&&/^4 bloqueurs/.test(e.bilan)&&/aux dimensions de la carte/.test(e.info),'l’aperçu montre 4 bloqueurs, rien n’est encore posé',JSON.stringify(e));
+  await p.click('#masque-annuler');e=await etat();
+  dit(!e.ouvert&&e.n===1&&await p.evaluate(()=>undoStack.length===0),'« Annuler » ne laisse rien');
+  await choisit(await png(1600,1000,MURS));e=await etat();
+  dit(e.valide&&!e.alerte&&/remis à l’échelle/.test(e.info),'un masque deux fois plus grand est remis à l’échelle',e.info);
+  await p.click('#masque-valider');
+  const pose=await p.evaluate(()=>{const m=mapDraft,mur=(x,y)=>matiereSous(m,[x,y])>=0,
+     coupe=(a,b)=>!!wallsBetween({x:a[0],y:a[1]},{x:b[0],y:b[1]},obstaclesFrom(m)),ferme=coupe([67.5,30],[67.5,70]);m.doors[0].open=true;const ouverte=coupe([67.5,30],[67.5,70]);m.doors[0].open=false;
+   return {arrete:coupe([60,30],[60,70])&&coupe([25,50],[25,80])&&!coupe([25,50],[30,52]),porteArrete:ferme&&!ouverte,n:matiereDe(m).length,natif:matiereDe(m).every(q=>Object.keys(q).join()==='anneaux'),anneau:mur(13,50),creux:!mur(25,50),porte:!mur(67.5,50),murs:mur(60,50)&&mur(80,50),ancien:mur(4,4),
+    portes:JSON.stringify(m.doors),pas:undoStack.length}});
+  dit(pose.n===5&&pose.natif&&pose.anneau&&pose.creux&&pose.murs&&pose.ancien&&pose.arrete,'validés, ce sont des bloqueurs du jeu, le mur rond reste creux, l’ancien tracé reste',JSON.stringify(pose));
+  dit(pose.porte&&pose.porteArrete&&pose.portes==='[{"x":65,"y":48,"w":5,"h":4,"open":false}]'&&pose.pas===1,'le passage reste libre, la porte est intacte, un seul pas d’annulation');
+  const h=await p.evaluate(()=>{const s=()=>JSON.stringify(matiereDe(mapDraft)),apres=s();undo();const n=matiereDe(mapDraft).length;redo();const pareil=s()===apres;
+   mapSel={kind:'matiere',i:matiereSous(mapDraft,[81,21])};const ote=supprimeSelection(),reste=matiereDe(mapDraft).length;undo();return {n,pareil,ote,reste,fin:s()===apres,s:apres}});
+  dit(h.n===1&&h.pareil&&h.ote&&h.reste===4&&h.fin,'l’import s’annule et se rétablit d’un coup, un bloqueur seul s’efface',JSON.stringify({...h,s:0}));
+  // Une copie retouchée et un autre rapport : l'avertissement barre « Valider » tant qu'on ne l'accepte pas.
+  await choisit(await png(1000,1000,MURS));e=await etat();const barre=!e.valide&&e.alerte;await p.check('#masque-etirer');
+  dit(barre&&(await etat()).valide,'d’autres proportions : averti, et « Valider » attend l’accord');
+  await p.click('#masque-annuler');
+  await choisit(await png(800,500,''));e=await etat();dit(!e.valide&&/Aucune surface magenta/.test(e.bilan),'sans magenta, rien à importer');await p.click('#masque-annuler');
+  // Remplacer : ce qui est verrouillé et les portes restent.
+  await p.evaluate(()=>{matiereDe(mapDraft)[matiereSous(mapDraft,[4,4])].verrou=true});
+  await choisit(await png(800,500,'x.fillRect(w*.4,h*.1,w*.1,h*.1)'));await p.check('#masque-remplacer');await p.click('#masque-valider');
+  const r=await p.evaluate(()=>{const o={n:matiereDe(mapDraft).length,v:matiereDe(mapDraft).filter(q=>q.verrou).length,portes:mapDraft.doors.length};undo();return o});
+  dit(r.n===2&&r.v===1&&r.portes===1,'« Remplacer » garde les portes et ce qui est verrouillé',JSON.stringify(r));
+  await p.evaluate(()=>{delete matiereDe(mapDraft)[matiereSous(mapDraft,[4,4])].verrou});
+  // Enregistré, publié, exporté : le même tracé partout.
+  await enregistre(p);await p.reload();await p.waitForFunction(()=>{const c=document.getElementById('busy-cover');return !c||c.hidden},{timeout:20000});await p.waitForTimeout(600);
+  const g=await p.evaluate(s=>{const m=maps.find(x=>x.name==='Essai masque'),pareil=x=>JSON.stringify(x.matiere)===s;return {relu:!!m&&pareil(m),exporte:!!m&&pareil(readMapsFile(JSON.stringify(packMaps([m])))[0]),publie:!!m&&publicMaps().some(pareil)}},h.s);
+  dit(g.relu&&g.exporte&&g.publie,'rechargée, exportée ou publiée, la carte porte les mêmes bloqueurs',JSON.stringify(g));
+  await p.evaluate(()=>{const i=maps.findIndex(x=>x.name==='Essai masque');if(i>=0)maps.splice(i,1);mapDraft=maps[0]||null;renderMapList();showPage('table')})}
+
  /* ---------- v1.413 — L'IA au tour par tour : les aventuriers d'abord, puis les adversaires seuls, puis le tour suivant ---------- */
  etape='IA au tour par tour';console.log(etape);
  {await p.evaluate(()=>{window.__avantIA=structuredClone(actors);showPage('table')});

@@ -670,6 +670,37 @@ const sommets=m=>C.matiereDe(m).map(p=>p.anneaux.map(r=>r.length));
  const sortie=C.packMaps([{ratio:R,matiere:[],doors:[{x:1,y:1,w:5,h:2,a:30,secret:true,keyLocked:true},{x:1,y:1,w:5,h:2,a:180},{x:1,y:1,w:5,h:2,a:'x'}]}]).maps[0].doors;
  assert.deepEqual(sortie.map(d=>[d.a,!!d.secret,!!d.keyLocked]),[[30,true,true],[undefined,false,false],[undefined,false,false]]);}
 // Un polygone verrouillé résiste à la découpe, et transmet son verrou à ce qui fond avec lui.
+/* v1.584 — Le masque de collision : du magenta à la matière, trous et passages compris. */
+{const W=600,H=400,MAG=[255,0,255],SOL=[96,112,80];
+ const plan=(f,t=55,s=2)=>{const a=new Uint8ClampedArray(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++)a.set([...(f(x+.5,y+.5)||SOL),255],(y*W+x)*4);
+  return C.polygonesDuMasque(C.masqueMagenta(a,t),W,H,s)};
+ const dans=(l,x,y)=>l.some(p=>C.polygoneContient(p,[x/W*100,y/H*100])),trous=l=>l.map(p=>p.anneaux.length-1);
+ // Un mur droit ressort au pixel près, en quatre points.
+ assert.deepEqual(plan((x,y)=>x>60&&x<300&&y>40&&y<80&&MAG),[{anneaux:[[[10,10],[50,10],[50,20],[10,20]]]}]);
+ // Un mur rond reste un anneau, du contour exact à la simplification la plus forte.
+ for(const s of [0,2,10]){const l=plan((x,y)=>{const d=Math.hypot(x-300,y-200);return d<150&&d>144&&MAG},55,s);
+  assert.deepEqual(trous(l),[1]);assert.ok(!dans(l,300,200)&&!dans(l,300,80)&&!dans(l,10,10));
+  for(let k=0;k<24;k++){const t=k/24*Math.PI*2;if(s<10)assert.ok(dans(l,300+Math.cos(t)*147,200+Math.sin(t)*147))}
+  if(s)assert.ok(l[0].anneaux[0].length<60)}
+ // Des piliers isolés, un par un ; une poussière de quatre pixels disparaît.
+ assert.equal(plan((x,y)=>(Math.hypot(x%100-50,y%100-50)<9||(x>5&&x<7&&y>5&&y<7))&&MAG).length,24);
+ // Une pièce close garde son intérieur vide, et le pilier qu'elle contient.
+ {const l=plan((x,y)=>((x>100&&x<500&&y>50&&y<350&&!(x>112&&x<488&&y>62&&y<338))||(Math.abs(x-300)<10&&Math.abs(y-200)<10))&&MAG);
+  assert.deepEqual(trous(l).sort(),[0,1]);assert.ok(dans(l,106,200)&&dans(l,300,200)&&!dans(l,200,200))}
+ // Un passage reste ouvert, même étroit et même simplifié au plus fort : entre deux murs, et dans la pièce qu'il ouvre.
+ for(const s of [0,2,10]){assert.equal(plan((x,y)=>y>190&&y<202&&Math.abs(x-300)>2&&MAG,55,s).length,2);
+  assert.deepEqual(trous(plan((x,y)=>x>100&&x<500&&y>50&&y<350&&!(x>112&&x<488&&y>62&&y<338)&&!(Math.abs(x-300)<3&&y<100)&&MAG,55,s)),[0])}
+ // Les magentas voisins passent, les autres couleurs jamais ; sans magenta, rien.
+ {const varie=(x,y)=>x>60&&x<300&&y>40&&y<80&&[255-(x*7+y*3)%50,(x*5+y)%50,255-(x+y*11)%50];
+  assert.equal(plan(varie).length,1);assert.equal(plan(varie)[0].anneaux[0].length,4);assert.equal(plan(varie,0).filter(p=>p.anneaux[0].length===4).length,0)}
+ for(const c of [[255,0,0],[0,0,255],[0,255,255],[0,255,0],[255,255,255],[0,0,0],[128,0,128],[255,120,200]])assert.deepEqual(plan(()=>c),[]);
+ // Un bruit serré est refusé, pas avalé.
+ assert.throws(()=>plan((x,y)=>(Math.floor(x/4)+Math.floor(y/4))%2&&x%4>1&&y%4<3&&MAG,55,0),/Trop de surfaces|trop complexe/i);
+ // Posé comme avec les outils : il fond avec ce qu'il touche, garde le verrou, laisse le reste et les portes.
+ const m=carteVide();m.doors=[{x:20,y:10,w:5,h:5}];C.ajouteMatiere(m,rectP(5,5,10,10));C.matiereDe(m)[0].verrou=true;C.ajouteMatiere(m,rectP(80,80,5,5));
+ C.ajoutePolygones(m,plan((x,y)=>x>60&&x<300&&y>40&&y<80&&MAG));
+ assert.equal(m.matiere.length,2);assert.equal(m.matiere.filter(p=>p.verrou).length,1);assert.deepEqual(m.doors,[{x:20,y:10,w:5,h:5}]);
+ assert.ok(!C.matiereTropLourde(m.matiere)&&C.matiereTropLourde(Array(601).fill(m.matiere[0])));}
 {const m=carteVide();C.ajouteMatiere(m,rectP(0,0,20,20));C.matiereDe(m)[0].verrou=true;
  C.retireMatiere(m,rectP(5,5,5,5));assert.deepEqual(sommets(m),[[4]]);          // Rien n'est entamé.
  C.ajouteMatiere(m,rectP(15,5,20,5));assert.equal(C.matiereDe(m).length,1);assert.ok(C.matiereDe(m)[0].verrou);

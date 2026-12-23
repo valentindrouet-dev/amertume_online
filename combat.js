@@ -661,11 +661,59 @@ function migreMatiere(map){const r=Math.max(.05,Number(map.ratio)||16/9);
    qui se chevauchent bloquent comme une seule. v1.408 : la détection est retirée ; ceci reste pour les cartes qui portent déjà
    des murs détectés, que l'on peut toujours effacer d'un coup. Sans mur « auto », rien ne change. */
 const matiereAuto=l=>l.map(p=>({...p,auto:true}));
-function ajouteMatiere(map,forme){const avant=matiereDe(map);
- if(!forme||forme.length<3)return avant;
+function ajouteMatiere(map,forme){return !forme||forme.length<3?matiereDe(map):ajoutePolygones(map,[{anneaux:[forme]}])}
+// La même union, pour des polygones entiers, trous compris : l'import d'un masque les pose tous d'un coup.
+function ajoutePolygones(map,polys){const avant=matiereDe(map);
  const autos=avant.filter(p=>p.auto),siens=avant.filter(p=>!p.auto);
- map.matiere=[...autos,...garderVerrous(depuisClip(Clipper.union(versClip(siens),[[anneauFerme(forme)]])),siens)];
+ map.matiere=[...autos,...garderVerrous(depuisClip(Clipper.union(versClip(siens),versClip(polys))),siens)];
  return map.matiere}
+/* ---------- v1.584 — Le masque de collision : une image dont les murs sont peints en magenta (#FF00FF) ----------
+   L'image devient un masque de zéros et de uns, le masque des contours, les contours des polygones de matière, à trous, en pour
+   cent de carte : les mêmes que ceux des outils. Rien d'autre ne reste de l'image. */
+function masqueMagenta(rgba,tolerance){const n=rgba.length>>2,t=Math.max(0,Math.min(120,Number(tolerance)||0)),out=new Uint8Array(n);
+ for(let i=0,k=0;i<n;i++,k+=4)out[i]=rgba[k]>=255-t&&rgba[k+1]<=t&&rgba[k+2]>=255-t&&rgba[k+3]>=128?1:0;
+ return out}
+/* Les contours suivent les bords des pixels, le plein à main droite : un extérieur a une aire positive, un trou une aire négative.
+   Deux pixels qui ne se touchent que par la pointe sont soudés d'abord : aucun coin n'est ambigu, et un trait en biais reste d'un tenant. */
+function contoursMasque(masque,w,h){const m=masque.slice(),plein=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&m[y*w+x]===1;
+ for(let bouge=true;bouge;){bouge=false;for(let k=0,y=0;y<h-1;y++,k++)for(let x=0;x<w-1;x++,k++){
+  if(m[k]!==m[k+1]&&m[k]===m[k+w+1]&&m[k+1]===m[k+w]){m[k]=m[k+1]=1;bouge=true}}}
+ const vus=new Uint8Array(w*h),out=[];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!plein(x,y)||plein(x,y-1)||vus[y*w+x])continue;
+  const pts=[];let px=x,py=y,dx=1,dy=0,aire=0;
+  do{if(dx===1)vus[py*w+px]=1;
+   const nx=px+dx,ny=py+dy;aire+=px*ny-nx*py;px=nx;py=ny;
+   // Au bout du côté : les deux pixels devant, à main gauche puis à main droite, disent s'il faut tourner.
+   const g=plein(px+(dx+dy-1)/2,py+(dy-dx-1)/2),d=plein(px+(dx-dy-1)/2,py+(dy+dx-1)/2);
+   if(g){pts.push([px,py]);[dx,dy]=[dy,-dx]}else if(!d){pts.push([px,py]);[dx,dy]=[-dy,dx]}
+  }while(px!==x||py!==y||dx!==1||dy!==0);
+  out.push({pts:[pts.pop(),...pts],aire:aire/2})}
+ return out}
+/* La simplification ne change jamais ce que le plan dit : autant de murs et autant de vides qu'avant. Un mur percé, un passage
+   bouché ou une pièce comblée se voit à ce compte ; la tolérance est alors réduite, jusqu'au contour au pixel près. */
+const MASQUE_MAX={polygones:600,trous:199,sommets:4000};
+function polygonesDuMasque(masque,w,h,simplification){const miette=Math.max(9,w*h*1e-5);
+ const boucles=contoursMasque(masque,w,h).filter(c=>Math.abs(c.aire)>=miette);
+ if(boucles.reduce((t,c)=>t+c.pts.length,0)>2e5)throw Error('Masque trop complexe : ses contours sont trop découpés. Peins des aplats nets, sans texture.');
+ const ext=boucles.filter(c=>c.aire>0).map(c=>({...c,trous:[],b:c.pts.reduce((b,[x,y])=>[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)],[w,h,0,0])}))
+  .sort((a,b)=>a.aire-b.aire);
+ if(ext.length>MASQUE_MAX.polygones)throw Error('Trop de surfaces séparées : '+ext.length+', pour '+MASQUE_MAX.polygones+' au plus. Le masque est sans doute bruité.');
+ // Un trou revient au plus petit extérieur qui contient le pixel plein sous son premier coin.
+ boucles.filter(c=>c.aire<0).forEach(c=>{const x=c.pts[0][0]+.5,y=c.pts[0][1]+.5;
+  const e=ext.find(e=>x>e.b[0]&&y>e.b[1]&&x<e.b[2]&&y<e.b[3]&&pointInPolygon([x,y],e.pts));if(e)e.trous.push(c)});
+ const contour=(e,t)=>[e,...e.trous].map(c=>anneauFerme(simplifyClosed(c.pts,t)));
+ // Le contour simplifié d'un mur, à la plus forte tolérance qui lui laisse ses vides et le garde d'un seul tenant.
+ const simple=e=>{for(;e.t>=.5;e.t*=.75){try{const mp=Clipper.union([contour(e,e.t)]);if(mp.length===1&&mp[0].length===1+e.trous.length)return mp[0]}catch(x){}}
+  return contour(e,0)};
+ ext.forEach(e=>{e.t=Math.max(0,Number(simplification)||0);e.poly=simple(e)});
+ // Deux murs séparés le restent : ceux que la simplification a fait se toucher reprennent plus finement.
+ const touche=(a,b)=>{if(a.b[0]-a.t>b.b[2]+b.t||b.b[0]-b.t>a.b[2]+a.t||a.b[1]-a.t>b.b[3]+b.t||b.b[1]-b.t>a.b[3]+a.t)return false;
+  try{return Clipper.union([a.poly],[b.poly]).length!==2}catch(x){return true}};
+ ext.forEach((a,i)=>ext.slice(0,i).forEach(b=>{while((a.t>=.5||b.t>=.5)&&touche(a,b))[a,b].forEach(e=>{e.t*=.75;e.poly=simple(e)})}));
+ const polys=ext.map(e=>e.poly);
+ return depuisClip(polys.map(p=>p.map(r=>r.map(([x,y])=>[Math.round(x/w*1e5)/1e3,Math.round(y/h*1e5)/1e3]))))}
+// Au-delà, la carte ne pourrait plus se publier (shared-data.js) : l'import le dit plutôt que de couper.
+function matiereTropLourde(polys){return polys.length>MASQUE_MAX.polygones||polys.some(p=>p.anneaux.length-1>MASQUE_MAX.trous||p.anneaux.some(r=>r.length>MASQUE_MAX.sommets))}
 /* Découper : la forme de l'outil est ôtée de la matière libre. Un polygone verrouillé
    résiste : la découpe passe à côté sans l'entamer. */
 function retireMatiere(map,forme){const avant=matiereDe(map);
@@ -4137,7 +4185,7 @@ function deplaceZone(zone,dx,dy){const z=zoneValide(zone);if(!z)return null;
  dx=Math.max(-Math.min(...xs),Math.min(100-Math.max(...xs),Number(dx)||0));
  dy=Math.max(-Math.min(...ys),Math.min(100-Math.max(...ys),Number(dy)||0));
  return z.map(([x,y])=>[x+dx,y+dy])}
-const api={defLancee,dureePerce,metres,normaliseBourse,tireBourse,phraseRichesses,ALIGNEMENTS,alignementDe,campDe,duCoteTroupe,memeCamp,hostiles,dominateurDe,coffrePolygon,montantDegats,degatsPeril,phraseMontant,PARAMS_MONTANT,texteBrut,valeursReglage,variablesPhrase,DEF_MAX,defPlafonnee,passeDef,FACES_DND,lireDegatsDnd,moyennePoignee,moyenneDesAmertume,CONVERSION_COULEURS,conversionDegats,normaliseRecette,rendementReste,recetteDelta,appliqueDelta,manqueRecette,normaliseDepots,fonctionsPosees,lisQte,normaliseReserve,CLE_MATERIAU,visionPolygon,pointLibre,cleanMonster,pointsDuModele,Clipper,matiereDe,migreMatiere,ajouteMatiere,retireMatiere,refondMatiere,polygoneContient,matiereSous,boitePolygone,transformePolygone,contoursMatiere,capsulePolygon,trouPorte,doorFrame,doorPolygon,anglePoignee,redimPorteTournee,polyInReach,uncontainPoints,cleanMatiere,ENCRE_TOL,packMaps,readMapsFile,cleanMap,BRUIT_PAS,BRUIT_PAS_PORTE,BRUIT_ATTAQUE,BRUIT_CRI,metresDiscretion,formuleDegats,lisFormuleDegats,tireDegats,cleanPiege,cleanPertes,malusDe,DETECTION_PIEGE,DESAMORCAGE_PIEGE,cleanObjet,TYPES_RESSOURCE_BASE,normaliseTypesRessources,normaliseQuantite,tireQuantite,normaliseRecolte,TAILLES_OBJET,MAP_FORMAT,polyTouchesDisc,rayHitsSegment,contourBox,simplifyClosed,encreDroite,ENCRE_TOL,wallShape,contoursOf,shapeContains,rectInReach,polygonArea,fillPolygonGrid,packMask,unpackMask,maskChars,regridMask,rayHitsRect,reachPolygon,resolveAttack,contactRadius,tokenDistance,inContact,socleFacteur,SOCLE_TAILLES,sightBlockers,hasLineOfSight,crosses,wallsBetween,segmentHitsPolys,
+const api={defLancee,dureePerce,metres,normaliseBourse,tireBourse,phraseRichesses,ALIGNEMENTS,alignementDe,campDe,duCoteTroupe,memeCamp,hostiles,dominateurDe,coffrePolygon,montantDegats,degatsPeril,phraseMontant,PARAMS_MONTANT,texteBrut,valeursReglage,variablesPhrase,DEF_MAX,defPlafonnee,passeDef,FACES_DND,lireDegatsDnd,moyennePoignee,moyenneDesAmertume,CONVERSION_COULEURS,conversionDegats,normaliseRecette,rendementReste,recetteDelta,appliqueDelta,manqueRecette,normaliseDepots,fonctionsPosees,lisQte,normaliseReserve,CLE_MATERIAU,visionPolygon,pointLibre,cleanMonster,pointsDuModele,Clipper,matiereDe,migreMatiere,ajouteMatiere,ajoutePolygones,masqueMagenta,polygonesDuMasque,matiereTropLourde,retireMatiere,refondMatiere,polygoneContient,matiereSous,boitePolygone,transformePolygone,contoursMatiere,capsulePolygon,trouPorte,doorFrame,doorPolygon,anglePoignee,redimPorteTournee,polyInReach,uncontainPoints,cleanMatiere,ENCRE_TOL,packMaps,readMapsFile,cleanMap,BRUIT_PAS,BRUIT_PAS_PORTE,BRUIT_ATTAQUE,BRUIT_CRI,metresDiscretion,formuleDegats,lisFormuleDegats,tireDegats,cleanPiege,cleanPertes,malusDe,DETECTION_PIEGE,DESAMORCAGE_PIEGE,cleanObjet,TYPES_RESSOURCE_BASE,normaliseTypesRessources,normaliseQuantite,tireQuantite,normaliseRecolte,TAILLES_OBJET,MAP_FORMAT,polyTouchesDisc,rayHitsSegment,contourBox,simplifyClosed,encreDroite,ENCRE_TOL,wallShape,contoursOf,shapeContains,rectInReach,polygonArea,fillPolygonGrid,packMask,unpackMask,maskChars,regridMask,rayHitsRect,reachPolygon,resolveAttack,contactRadius,tokenDistance,inContact,socleFacteur,SOCLE_TAILLES,sightBlockers,hasLineOfSight,crosses,wallsBetween,segmentHitsPolys,
  rectPolygon,traitPolygon,TRAIT_EPAISSEUR,obstaclesFrom,indexMurs,rayonContre,formesAutour,uncontain,spreadInZone,
  CALQUES_DOMAINE,ETATS_BATIMENT,NOM_ETAT_BATIMENT,calqueDuBatiment,cleanSegments,cleanEtiquettes,traceCoupure,
  etatAdvBonus,segmentsMur,distSegments,dansPolygone,toucheMur,franchitMur,coutParDefaut,coutTalent,XP_PAR_MARQUE,marquesGagnees,marquesDisponibles,NIVEAUX_XP,niveauDeXp,xpDuNiveau,niveauxXpValides,seuilsXp,XP_PALIER_MAX,COMPETENCES,NOM_CARAC,libelleBonus,CARACS_AFFIXE,CARACS_POINTS,bonusTalents,bonusDebutCombat,metresBonus,bonusDe,vieDe,enduDe,elusMeneur,bonusDuMeneur,RARETES,rareteDe,NOM_RARETE,CARACS_EQUIP,ETATS_POSITIFS,FORGE_TYPE_ADV,FORGE_MAX_TYPE_ADV,plafondForgeAdv,forgeAdvEffectif,clesAffixes,repetable,ECHELLE_DEFAUT,RANG_RARETE,valeurTexte,valeurTiree,USAGES_AFFIXE,TYPES_ARME,typeArmeDe,ACCORDS,accordDe,formeAffixe,valeurAffixe,normaliseBonusEquip,bonusEquipement,bonusVide,rempliAnneaux,calculeZones,zoneAu,
