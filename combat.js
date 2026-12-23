@@ -61,7 +61,7 @@ function defLancee(r,{des=0,rouge=false,noire=false,blocage=0,solidite=false,eth
  if(!r||r.failed||(!n&&!b))return r;const jets=Array.from({length:n},()=>roll());
  const fixe=(r.dice||[]).reduce((t,[v,c])=>t+(v!==r.failleFace&&((c===5&&!noire&&solidite!=='noir')||(c===2&&!rouge&&!noire&&!solidite&&!ethere))?v:0),0);
  const reduit=Math.min(Math.max(0,r.damage-(r.bleed||0)-fixe),jets.reduce((t,v)=>t+v,0)+b);
- return Object.defineProperties({...r,damage:r.damage-reduit},{mystique:{value:r.mystique,enumerable:false},detail:{value:{...(r.detail||{}),bloque:reduit},enumerable:false},
+ return Object.defineProperties({...r,damage:r.damage-reduit},{mystique:{value:r.mystique,enumerable:false},detail:{value:{...(r.detail||{}),bloque:reduit},enumerable:false},doublesBleus:{value:r.doublesBleus,enumerable:false},
   v2:{value:{def:0,defV2:{des:jets,rouge:!!rouge&&!noire,noire:!!noire,blocage:b,reduit}},enumerable:false}})}
 /* Portée : le rayon de contact vaut 3 tailles de token en diamètre. Les positions
    sont en pourcentage de la carte, converties en pixels avec sa taille affichée. */

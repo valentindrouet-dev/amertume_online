@@ -11126,6 +11126,9 @@ Object.assign(TALENTS_EFFETS,{
  if(!c){c=document.createElement('div');c.id='cellule-plasma';c.className='cellule-plasma'}if(!barre.contains(c))barre.append(c);c.hidden=false;
  const peut=view==='mj'||controlled(selected),prets=arcanesPrets(a);
  c.replaceChildren(...Array.from({length:n},(_,k)=>{const d=document.createElement('span');d.className='de-plasma de-arcane'+(k<prets?' arme':'');
+  // v1.581 : au survol, combien il en a, combien sont prêts, et ce qu'un clic fait.
+  surveille(d,()=>{const b=document.createElement('div');b.className='talent-detail large bulle-extension';b.style.setProperty('--teinte','#1ea8e0');const t=document.createElement('p');t.className='talent-bulle-nom';t.append(Object.assign(document.createElement('b'),{textContent:n+' Arcane'+(n>1?'s':'')+(prets?', '+prets+' au prochain sort':'')}));
+   const e=document.createElement('p');e.className='palier-effet';texteEnrichi(e,'Cliquez sur un Arcane pour ajouter 1 {bleu} au prochain sort lancé ; cliquez encore pour le reprendre.');b.append(t,e);ouvrirBulle(d,b,'bulle-talent')});
   if(peut)d.onclick=e=>{e.stopPropagation();const p=arcanesPrets(a)+(k<prets?-1:1);if(p>0)a.arcanesPrets=p;else delete a.arcanesPrets;render();scheduleSave()};return d}));
  placeCellule();return r}}
 /* v1.572 — La barre du Grimoire : au-dessus de la jauge d'XP, à gauche des onglets, le grimoire ouvert (kit-grimoire) et ses 6 cases ; les sorts
