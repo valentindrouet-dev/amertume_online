@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.582","d":"2026-12-23","t":"Dés en relief sur la Table (option)"},
 {"v":"1.581","d":"2026-12-23","t":"Les Arcanes de l'Arcaniste reviennent"},
 {"v":"1.580","d":"2026-12-22","t":"Rangement interne : l'affichage"},
 {"v":"1.579","d":"2026-12-22","t":"Rangement interne : attaque, dégâts, états et soins"},

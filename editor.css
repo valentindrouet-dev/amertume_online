@@ -5495,3 +5495,12 @@ body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.u-
 .vfx-carte .vfx-image.seule{width:100%;aspect-ratio:auto;background-size:contain;background-position:center}
 .vfx-carte b{font-size:14px;word-break:break-all}.vfx-carte p{margin:0;font-size:13px;line-height:1.35}
 .vfx-carte code{font-size:12px;color:var(--muted);word-break:break-word}
+/* v1.582 : les dés en relief — des cubes aux couleurs des dés du jeu, qui roulent sur la carte. */
+.des-relief{position:absolute;inset:0;z-index:8;overflow:hidden;pointer-events:none}
+.des-relief>*{position:absolute}
+.de-relief{transform-style:preserve-3d;font-family:'Killam',Georgia,serif;font-weight:900;line-height:1;color:#1b2124}
+.de-relief.dark{color:#f4f6f2}
+.de-relief>b{position:absolute;inset:0;display:grid;place-items:center;border-radius:14%;backface-visibility:hidden;background:linear-gradient(158deg,#ffffff66,#ffffff00 42%,#0000002e) var(--die);box-shadow:inset 0 0 0 1px #0000002e}
+.de-relief>b.cote{background-image:linear-gradient(#0000002e,#0000005e)}
+.des-relief>i{border-radius:30%;background:#0000005e;filter:blur(5px)}
+.des-attend{visibility:hidden}

@@ -650,6 +650,9 @@ function poserLigne(rec){if(!rec||typeof rec!=='object')return;
  if(rec.genre==='attaque'){const r=rec.detail&&typeof rec.detail==='object'?rec.detail:null;
   const d=r?{...(Array.isArray(r.plasma)?{plasma:r.plasma.slice(0,6)}:{}),dice:decodeDes(Array.isArray(r.des)?r.des:[]),origine:r.origine,faille:r.faille,bonus:r.bonus,saignee:r.saignee,def:Number.isInteger(r.def)?r.def:null,solidite:!!r.solidite,double:!!r.double,total:r.total}:null;
   if(d&&r.defV2&&typeof r.defV2==='object'&&Array.isArray(r.defV2.des))d.defV2={des:r.defV2.des.slice(0,6).map(v=>Math.trunc(Number(v))||0),rouge:!!r.defV2.rouge,noire:!!r.defV2.noire,blocage:Math.trunc(Number(r.defV2.blocage))||0};
+  // v1.582 : chez qui a allumé les dés en relief, le jet d'un autre roule aussi ; pas au rejeu du journal.
+  if(d&&!journalRejoue&&desRelief()){const a=acteurDuJournal(rec.a),b=acteurDuJournal(rec.b),v=d.defV2;
+   rouleEnRelief([{dice:d.dice,faille:d.faille,plasma:d.plasma,de:a,vers:b},...(v&&v.des.length?[{dice:v.des.map(x=>[x,v.noire?5:v.rouge?2:0]),de:b,vers:a}]:[])].filter(l=>l.dice.length),a,b)}
   logAttaqueLocal(acteurDuJournal(rec.a),acteurDuJournal(rec.b),typeof rec.logo==='string'?rec.logo:'',String(rec.corps||''),d,rec.suite?String(rec.suite):'')}
  else logLocal(String(rec.texte||''),{badge:rec.badge?String(rec.badge):undefined,ton:typeof rec.ton==='string'?rec.ton:undefined,bilan:rec.detail&&typeof rec.detail==='object'&&rec.detail.bilan||undefined,
   sources:rec.detail&&typeof rec.detail==='object'&&Array.isArray(rec.detail.sources)?rec.detail.sources:undefined})}
@@ -673,7 +676,10 @@ function ecouterJournal(){journalPremier=true;
    journalVus.add(ch.doc.id);poserLigneEnDirect(ch.doc.data())})},()=>{})}
 /* Chez un joueur, une ligne du MJ arrive souvent avant l'état de la table qui la suit : elle se range sous le tour où le MJ l'a
    écrite, et non sous celui que la page connaît encore. « Le combat commence » ouvre son tour 1 ; « Fin du combat » n'en ouvre aucun. */
-function poserLigneEnDirect(rec){if(estMJ()||!rec||typeof rec!=='object'||rec.genre==='effet'||!Number.isFinite(rec.tour)){poserLigne(rec);return}
+function poserLigneEnDirect(rec){
+ // v1.582 : le chiffre et l'éclat d'un coup arrivent juste avant sa ligne, qui porte les dés : ils l'attendent, puis les dés.
+ if(rec&&rec.genre==='effet'&&['flottant','planche','etat'].includes(rec.effet)&&desRelief()){setTimeout(()=>apresDes(()=>poserLigne(rec)),250);return}
+ if(estMJ()||!rec||typeof rec!=='object'||rec.genre==='effet'||!Number.isFinite(rec.tour)){poserLigne(rec);return}
  const texte=rec.genre==='texte'&&!rec.a?String(rec.texte||''):'',debut=texte==='⚔ Le combat commence.',fin=/^Fin du combat/.test(texte);
  if(!debut&&!fin&&!enCombat()){poserLigne(rec);return}
  const r0=round,m0=mode;if(debut){mode='combat';logRound=null}else if(fin)mode='exploration';else round=rec.tour;
@@ -1173,7 +1179,9 @@ async function connexionMJ(){if(!auth){document.addEventListener('amertume-fireb
    ouvre l'affichage (render, index.html). */
 let rendusGroupes=0,renduDemande=false,rendusIds='';
 const idsActeurs=()=>actors.map(a=>a&&a.id).join(',');
-function renduRemis(){if(rendusGroupes&&idsActeurs()===rendusIds){renduDemande=true;return true}rendusIds=idsActeurs();return false}
+function renduRemis(){if(rendusGroupes&&idsActeurs()===rendusIds){renduDemande=true;return true}
+ // v1.582 : les dés en relief roulent encore ; les PV perdus ne se montrent qu'à leur arrêt.
+ if(jetEnRelief&&idsActeurs()===rendusIds){jetEnRelief.rendu=true;return true}rendusIds=idsActeurs();return false}
 function groupeRendus(fn){rendusGroupes++;if(rendusGroupes===1){renduDemande=false;rendusIds=idsActeurs()}
  try{return fn()}finally{rendusGroupes--;if(!rendusGroupes&&renduDemande){renduDemande=false;render()}}}
 /* v1.172 — « Joueurs connectés » ne paraît que lorsqu'une table en ligne est ouverte. */

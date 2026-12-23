@@ -471,6 +471,17 @@ try{
      idIconeMarque=()=>P[0].fichier+'#1';render();const m=document.querySelector('.map-panel>.barre-actions>.barre-xp-marque'),n=xpDisponible(actors[i],catalog.talents);o.apres=!!m&&!!m.querySelector(':scope>img.marque-ico')&&m.querySelectorAll('.marque-ico').length===1&&document.querySelectorAll('.barre-xp-marque').length===1&&m.querySelector('b').textContent===String(marquesGagnees(actors[i]))&&m.classList.contains('a-depenser')===(n>=1)}
     finally{idIconeMarque=f;selected=sel;render()}return o});
    dit(r.absent||(r.avant&&r.apres),'Jauge d’XP : l’icône de la Marque remplace l’étoile de secours une fois chargée ; les Marques à dépenser dessus',JSON.stringify(r))}
+  // v1.582 : dés en relief — éteints d'origine ; allumés, le chiffre, le journal et les PV attendent l'arrêt des dés, qu'une touche avance.
+  {const r=await p.evaluate(async()=>{const o={eteint:!desRelief()},b=$('des-relief-switch');b.click();o.allume=desRelief()&&b.textContent==='Désactiver';showPage('table');render();
+    const h=actors.find(x=>x.hero&&!x.horsCarte),m=actors.find(x=>x!==h&&!x.horsCarte&&alive(x)),hp=m.hp,att=t=>new Promise(k=>setTimeout(k,t)),vu=()=>{const f=[...document.querySelectorAll('.floater')].some(x=>x.textContent==='−777'),l=[...document.querySelectorAll('#journal li')].find(x=>/Essai des dés/.test(x.textContent));return [f,!!l&&getComputedStyle(l).visibility==='visible',!!jetEnRelief&&jetEnRelief.rendu]};
+    const jet=async()=>{document.querySelectorAll('.floater').forEach(x=>x.remove());floatNumber(m,'−777','perte');rollOnBoard([{dice:[[6,2],[5,3]]}],h,m);log('Essai des dés '+Math.random(),{local:true,toujours:true});render();await att(60)};
+    await jet();o.pendant=vu();o.faces=[...document.querySelectorAll('.de-relief')].map(x=>x.dataset.v+x.querySelector('b:not(.cote)').textContent).join();await att(1300);o.apres=vu();
+    [...document.querySelectorAll('#journal li')].forEach(x=>{if(/Essai des dés/.test(x.textContent))x.remove()});
+    await jet();dispatchEvent(new KeyboardEvent('keydown',{key:'Shift'}));await att(30);o.touche=vu();
+    b.click();document.querySelectorAll('.des-relief').forEach(x=>x.remove());floatNumber(m,'−777','perte');rollOnBoard([{dice:[[6,2]]}],h,m);o.off=!desRelief()&&!jetEnRelief&&!document.querySelector('.de-relief')&&vu()[0];
+    [...document.querySelectorAll('#journal li')].forEach(x=>{if(/Essai des dés/.test(x.textContent))x.remove()});return o});
+   dit(r.eteint&&r.allume&&r.pendant.join()==='false,false,true'&&r.faces==='66,55'&&r.apres.join()==='true,true,false'&&r.touche.join()==='true,true,false'&&r.off,
+    'Dés en relief : rien ne dit le résultat avant l’arrêt des dés ; une touche les arrête ; éteints, tout paraît aussitôt',JSON.stringify(r))}
   // v1.561 : il ne reste que les Éclats : une bourse d'avant se convertit (1 Brisure = 1, 1 Brôme = 5) et un prix du sphérier une seule fois (×1, ×10, ×100).
   {const r=await p.evaluate(()=>{const a=structuredClone(actors.find(x=>x.hero));a.id=crypto.randomUUID();a.richesses={or:3,'brisure-rubis':2,'eclat-rubis':1,'brome-rubis':1};normalizeActor(a);
     const c={items:[],monsters:[],talents:[{id:'t-ecl',name:'Essai éclats',spherier:true,effet:'bonus',type:'pass',params:{carac:'pa',valeur:1},prixGemmes:{taille:'eclat',n:3,plus:[{taille:'brome',variete:'saphir',n:2},{variete:'rubis',n:4}]}}]};

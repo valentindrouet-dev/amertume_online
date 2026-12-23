@@ -1487,6 +1487,7 @@ settingsPage.innerHTML='<section class="cat-panel panel">'
  +'<button id="theme-switch" class="primary"></button></div>'
  +'<div class="reglage"><div><strong>Nouvel habillage</strong></div><button id="habillage-switch"></button></div>'
  +'<div class="reglage"><div><strong>Journal en transparence</strong></div><button id="journal-translucide-switch"></button></div>'
+ +'<div class="reglage"><div><strong>Dés en relief</strong><p class="muted">Les dés roulent sur la Table ; le résultat ne paraît qu’à leur arrêt. Un clic les arrête.</p></div><button id="des-relief-switch"></button></div>'
  +'<div class="reglage"><div><strong>Afficher les raccourcis claviers</strong></div><button id="raccourcis-chiffres-switch"></button></div>'
  +'<div id="bloc-perf" class="reglage" hidden><div><strong>Indice de performance</strong><p class="muted">En bas à gauche, pour le MJ seul : images par seconde et plus longue image.</p></div><button id="perf-switch"></button></div>'
  +'<div class="divider"></div><h3 class="reglage-titre">Raccourcis de la carte</h3>'
@@ -7998,6 +7999,8 @@ poseHabillage();
 $('habillage-switch').onclick=()=>{try{localStorage.setItem(HABILLAGE_CLE,habillageVoulu()?'0':'1')}catch(e){}poseHabillage()};
 $('raccourcis-chiffres-switch').onclick=()=>{try{localStorage.setItem(RACCOURCIS_CHIFFRES_CLE,raccourcisChiffres()?'0':'1')}catch(e){}poseRaccourcisChiffres()};
 $('journal-translucide-switch').onclick=()=>{try{localStorage.setItem(JOURNAL_TRANSLUCIDE_CLE,journalTranslucide()?'0':'1')}catch(e){}poseJournalTranslucide()};
+const poseDesRelief=()=>{$('des-relief-switch').textContent=desRelief()?'Désactiver':'Activer'};poseDesRelief();
+$('des-relief-switch').onclick=()=>{try{localStorage.setItem(DES_RELIEF_CLE,desRelief()?'0':'1')}catch(e){}poseDesRelief()};
 $('perf-switch').onclick=()=>{try{localStorage.setItem(INDICE_PERF_CLE,indicePerfVoulu()?'0':'1')}catch(e){}poseIndicePerf();renderSettings()};
 $('raccourcis-reset').onclick=()=>{raccourcis={...RACCOURCIS_DEFAUT};saveShortcuts();renderSettings();
  noterReglage('Touches d’origine rétablies et enregistrées.')};
@@ -9201,7 +9204,7 @@ const REGLAGES_APPAREIL=['amertume-aimant','amertume-famille-outils','amertume-r
     des panneaux, fiches et lieux repliés, carte éditée, tri des aventuriers, plis de la forge, thème, vue, onglet ouvert, table en ligne. */
  'amertume-zooms','amertume-tailles','amertume-fenetres','amertume-colonnes','amertume-heros-replies','amertume-lieux-replies','amertume-carte-editee',
  'amertume-tri-heros','amertume-forge-plis','amertume-theme','amertume-vue','amertume-page','amertume-table','amertume-indice-perf'];
-REGLAGES_APPAREIL.push('amertume-journal-translucide','amertume-habillage','amertume-journal-taille','amertume-raccourcis-chiffres');
+REGLAGES_APPAREIL.push('amertume-journal-translucide','amertume-habillage','amertume-journal-taille','amertume-raccourcis-chiffres','amertume-des-relief');
 ANNEXES_SAUVEGARDE.push({nom:'le journal',
  lit:()=>{garderJournal();let j=[];try{j=JSON.parse(localStorage.getItem(JOURNAL_CLE)||'[]')}catch(e){}return {journal:Array.isArray(j)?j:[]}},
  pose:s=>{if(!Array.isArray(s.journal))return;localStorage.setItem(JOURNAL_CLE,JSON.stringify(s.journal));$('journal').replaceChildren();logRound=null;rejouerJournalGarde()}},
