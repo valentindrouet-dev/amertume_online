@@ -105,7 +105,7 @@ function choisirAttaqueIA(a,j){const b=actors[j],liste=attackChoices(a,items());
  if(k<0)k=liste.findIndex(porte);if(k<0)return null;a.activeAttack=k;return liste[k]}
 // Un coup, attendu jusqu'à ce que ses dégâts tombent ; au plus tard trois secondes et demie.
 function attaqueIA(j){return new Promise(res=>{let fini=false;const fin=()=>{if(!fini){fini=true;res()}};
- try{attack({vises:[j],apres:fin})}catch(e){log('IA : '+e.message,{local:true});fin()}
+ try{const a=actors[selected];attack({vises:completeCibles(a,[j],rangeOf(a)==='distance'?'distance':'contact'),tourbillon:true,apres:fin})}catch(e){log('IA : '+e.message,{local:true});fin()}
  setTimeout(fin,3500)})}
 // Toutes ses Actions sur la cible, tant qu'elle tient et qu'il la porte. Renvoie le nombre de coups partis.
 async function attaquesIA(a,j){let coups=0;

@@ -747,6 +747,14 @@ try{
      render();const g2=[...document.querySelectorAll('#actors .groupe-combattants')].find(x=>/Neutres/.test(x.textContent));o.boutons=g2?g2.querySelectorAll('.soin-camp,.vaincus-camp').length:0}
     finally{poseCibles(h,[]);actors.splice(actors.indexOf(clone),1);const e=e0,k=0;e.x=g[k].x;e.y=g[k].y;if(g[k].hc)e.horsCarte=g[k].hc;e.vu=g[k].vu;e.hidden=g[k].hid;if(Array.isArray(t0))poseCibles(h,t0);render()}return o});
    dit(r.absent||((r.mur||r.charge)&&r.neutre&&r.boutons===2),'Charge : la cible désignée avant la plus proche, un PNJ neutre jamais ; Neutres : soin et retrait du camp',JSON.stringify(r))}
+  // v1.583 : Double Attaque — une seule cible désignée, le coup prend l'autre au contact, à distance aussi.
+  {const r=await p.evaluate(()=>{const m=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x)&&!x.pnj),h=actors.filter(x=>x.hero&&!x.horsCarte&&alive(x)).slice(0,3);if(!m||h.length<3)return {absent:true};
+    const s=mapSize(),tk=tokenPx(),tous=[m,...h],g=tous.map(e=>[e.x,e.y]),t0=m.talents,sel=selected,tg=m.targets,ao=activeObstacles,o={},id=(catalog.talents.find(t=>t.effet==='doubleattaque')||{}).id,cree=!id&&{id:'essai-double',name:'Double',effet:'doubleattaque',type:'pass',params:{cibles:2}};
+    try{activeObstacles=()=>[];if(cree)catalog.talents.push(cree);m.x=50;m.y=50;[[1.2,0],[-1.2,0],[8,0]].forEach(([dx],i)=>{h[i].x=50+dx*tk/s.width*100;h[i].y=50});m.talents=[...(t0||[]),id||cree.id];selected=actors.indexOf(m);const J=h.map(x=>actors.indexOf(x));
+     const n=(c,p)=>{poseCibles(m,c);return ciblesAttaque(m,p).map(j=>J.indexOf(j)).join('')};
+     o.contact=n([J[1]],'contact');o.distance=n([J[1]],'distance');o.loin=n([J[2]],'contact').length;m.talents=t0;o.sans=n([J[1]],'distance')}
+    finally{activeObstacles=ao;if(cree)catalog.talents.pop();m.talents=t0;poseCibles(m,Array.isArray(tg)?tg:[]);tous.forEach((e,i)=>{[e.x,e.y]=g[i]});selected=sel;render()}return o});
+   dit(!r.absent&&r.contact==='10'&&r.distance==='10'&&r.loin===2&&r.sans==='1','Double Attaque : une cible désignée, la seconde prise au contact, à distance aussi',JSON.stringify(r))}
   // v1.513 : autant de repos courts que de niveaux.
   {const r=await p.evaluate(()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const g={xp:a.xp,rc:a.reposCourts};a.xp=seuilsXp()[4];a.reposCourts=1;const o={niveau:niveauDeXp(a.xp),max:reposMax(a),restants:reposRestants(a)};a.xp=g.xp;a.reposCourts=g.rc;return o});
    dit(r.absent||(r.niveau===5&&r.max===5&&r.restants===4),'Autant de repos courts que de niveaux',JSON.stringify(r))}

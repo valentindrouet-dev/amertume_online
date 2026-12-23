@@ -63,7 +63,8 @@ async function triaEnMain(a,geste){const avant=actors[selected]?actors[selected]
  finally{if(actors[selected]===a){const k=avant===null?-1:actors.findIndex(o=>o.id===avant);selected=k>=0?k:null;marked=marques}render();scheduleSave()}}
 // Un coup, attendu jusqu'à ce que ses dégâts tombent ; au plus tard trois secondes et demie.
 function triaCoup(j){return new Promise(res=>{let fini=false;const fin=()=>{if(!fini){fini=true;res()}};
- try{attack({vises:[j],apres:fin})}catch(e){fin();throw e}setTimeout(fin,3500)})}
+ // v1.583 : Double Attaque et Tourbillon valent aussi pour un adversaire joué par l'IA.
+ try{const a=actors[selected];attack({vises:completeCibles(a,[j],rangeOf(a)==='distance'?'distance':'contact'),tourbillon:true,apres:fin})}catch(e){fin();throw e}setTimeout(fin,3500)})}
 // Le refus se demande une fois l'adversaire en main et sa cible désignée : c'est ainsi que la table juge un coup.
 async function triaFrappe(a,j){const at=triaAttaque(a,j);if(!at)return false;
  const avant=pointsRestants(a,'action');await triaEnMain(a,async()=>{poseCibles(a,[j]);render();if(!refusAttaque(a,at))await triaCoup(j)});return pointsRestants(a,'action')<avant}
