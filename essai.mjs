@@ -303,7 +303,9 @@ try{
      const R=tokenOf(a)/2/mapSize().width*w+16;
      for(const [x0,y0,x1,y1] of portes){const large=x1-x0>y1-y0,cx=(x0+x1)/2,cy=(y0+y1)/2,q=o=>large?[cx/w*100,(cy+o)/h*100]:[(cx+o)/w*100,cy/h*100],i=m.doors.findIndex(d=>Math.hypot(d.x+d.w/2-cx/w*100,d.y+d.h/2-cy/h*100)<.2),l=[];
       for(const ouvre of [false,true,false]){if(m.doors[i].open!==ouvre){const manoeuvre=manoeuvresPorte.get(m.doors[i]);if(!manoeuvre){l.push('sans clic');continue}manoeuvre();await souffle()}
-       const [ax,ay]=q(-R),[bx,by]=q(R);a.x=ax;a.y=ay;render();computeFog();const vu=fogVis.some(v=>pointInPolygon([bx,by],v));await souffle();moveActor(a,bx,by);l.push((m.doors[i].open?'o':'f')+(vu?1:0)+(Math.hypot(a.x-bx,a.y-by)<.3?1:0))}
+       const [ax,ay]=q(-R),[bx,by]=q(R);a.x=ax;a.y=ay;render();computeFog();const vu=fogVis.some(v=>pointInPolygon([bx,by],v));await souffle();moveActor(a,bx,by);l.push((m.doors[i].open?'o':'f')+(vu?1:0)+(Math.hypot(a.x-bx,a.y-by)<.3?1:0));
+       // Le mur ne se peint pas sous la porte, mais bien à côté d'elle.
+       const g=document.querySelector('#map-shapes .wall-group path.fond'),sous=(x,y)=>g.isPointInFill(new DOMPoint(x/w*100,y/h*100));if(sous(cx,cy)||!sous(...(large?[x0-4,cy]:[cx,y0-4])))l.push('ligne visible')}
       out.push(l.join())}
      pos.forEach(([x,u,v,hc])=>{x.x=u;x.y=v;x.horsCarte=hc});selected=choisi;currentMapId=avant;render();showPage('maps');return out},[W,H,PORTES]);
    dit(jeu.length===7&&jeu.every(x=>x==='f00,o11,f00'),'à la table, les 7 portes : closes, ni passage ni regard ; ouvertes, les deux',JSON.stringify(jeu));

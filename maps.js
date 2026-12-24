@@ -38,7 +38,7 @@ function draftSkin(m){const cle=geometryKey(m);
  return skinCache.contours}
 function mapShapes(m){const cle=geometryKey(m);
  if(shapeCache.cle!==cle){const murs=wallShape(m);
-  shapeCache={cle,murs,formes:[murs,...doorBlocks(m).map(t=>({contours:[t]}))],formesVue:[murs,...doorBlocksVue(m).map(t=>({contours:[t]}))]}}
+  shapeCache={cle,murs,peints:murPeint(m,murs),formes:[murs,...doorBlocks(m).map(t=>({contours:[t]}))],formesVue:[murs,...doorBlocksVue(m).map(t=>({contours:[t]}))]}}
  return shapeCache}
 /* ---------- La sélection d'une zone de blocage ---------- */
 /* Un clic dans la matière désigne le polygone qui le contient — toute la zone d'un seul
@@ -702,7 +702,8 @@ function renderMapLayer(){const svg=$('map-shapes'),portes=$('map-doors'),m=curr
  const formes=mapShapes(m);
  // Un passage secret clos ne perce plus la matière : le mur se peint plein pour tout le
  // monde, MJ compris, et c'est le trait violet — lui seul — qui le lui signale.
- if(formes.murs.contours.length)svg.append(svgMatiere([formes.murs.contours],null,'wall-group'));
+ // v1.588 : une porte close cache la ligne de blocage qu'elle recouvre.
+ if(formes.peints.contours.length)svg.append(svgMatiere([formes.peints.contours],null,'wall-group'));
  renderPortes();renderCoffres();renderPieges();renderObjets();renderLumieres()}
 /* ---------- Les objets à la table ----------
    Un objet visible est un socle comme un autre, doré, que chacun peut ouvrir : on y lit

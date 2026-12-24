@@ -1057,7 +1057,10 @@ function encreDroite(carves,tol){return (carves||[]).map(p=>{
    limite, c'est un gros bloc et non un mur, on n'y creuse que la porte elle-même. */
 // v0.988 : une fenêtre close ne perce pas le mur : la ligne de blocage dessous tient seule ; ouverte, elle s'ouvre comme une porte.
 /* v0.993 : une porte close ne perce pas le mur non plus : la ligne de blocage dessous arrête la vue et le passage ; ouverte,
-   elle s'ouvre. Une porte posée dans un vide du mur, sans matière dessous, se bouche encore de son seul rectangle. */
+   elle s'ouvre. Une porte posée dans un vide du mur, sans matière dessous, se bouche encore de son seul rectangle.
+   v1.588 : une porte close arrête aussi d'elle-même, sur tout son rectangle, et cache la ligne de blocage dessous (murPeint). La matière
+   reste entière sous elle : aucun jour aux jambages. Une fenêtre, et un passage secret que nul n'a découvert, restent du mur. */
+const porteCouvre=d=>!!d&&!d.fenetre&&!d.open&&(!d.secret||!!d.decouvert)&&d.w>0&&d.h>0;
 function doorPierces(d){return !!d&&!!d.open}
 function porteSurMatiere(d,map){return matiereDe(map).some(p=>polygoneContient(p,[d.x+d.w/2,d.y+d.h/2]))}
 function rectsOverlap(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h}
@@ -1121,10 +1124,10 @@ function trouPorte(d,map){if(!d||!(d.w>0&&d.h>0))return null;
  return [pt(lo,-autre),pt(hi,-autre),pt(hi,autre),pt(lo,autre)]}
 // Une porte close rebouche exactement le trou qu'elle avait percé, prolongement compris.
 function doorBlocks(map){const l=(map&&map.doors||[]).filter(d=>d&&d.w>0&&d.h>0);
- return [...l.filter(d=>d.fenetre&&d.open).map(d=>trouPorte(d,map)),...l.filter(d=>!d.fenetre&&!d.open&&!porteSurMatiere(d,map)).map(d=>doorPolygon(d,map.ratio))].filter(Boolean)}
+ return [...l.filter(d=>d.fenetre&&d.open).map(d=>trouPorte(d,map)),...l.filter(d=>!d.fenetre&&!d.open&&(porteCouvre(d)||!porteSurMatiere(d,map))).map(d=>doorPolygon(d,map.ratio))].filter(Boolean)}
 /* v0.971 : une fenêtre ne se traverse jamais, et on ne tire pas à travers ; ouverte, elle laisse passer le regard et la lumière.
    Le regard et la lumière n'ont donc pour bouchons que les portes et les fenêtres closes. */
-function doorBlocksVue(map){return (map&&map.doors||[]).filter(d=>d&&!d.fenetre&&!d.open&&d.w>0&&d.h>0&&!porteSurMatiere(d,map)).map(d=>doorPolygon(d,map.ratio)).filter(Boolean)}
+function doorBlocksVue(map){return (map&&map.doors||[]).filter(d=>d&&!d.fenetre&&!d.open&&d.w>0&&d.h>0&&(porteCouvre(d)||!porteSurMatiere(d,map))).map(d=>doorPolygon(d,map.ratio)).filter(Boolean)}
 /* Géométrie effectivement opposée au regard et aux tirs : la matière percée de ses portes,
    puis chaque porte close. Dessin et calcul y puisent ensemble, donc l'ombre commence
    exactement là où le mur est peint. */
@@ -1133,6 +1136,10 @@ function wallShape(map){const polys=matiereDe(map);
  let mp=versClip(polys);
  if(mp.length&&trous.length)mp=Clipper.difference(mp,...trous.map(t=>[[anneauFerme(t)]]));
  return {contours:depuisClip(mp).flatMap(p=>p.anneaux)}}
+// Le mur tel qu'il se peint à la table : sans ce que ses portes closes recouvrent.
+function murPeint(map,murs){const l=(map&&map.doors||[]).filter(porteCouvre);if(!l.length||!murs.contours.length)return murs;
+ // Si la découpe échoue, le mur se peint entier : l'affichage de la table n'en dépend pas.
+ try{return {contours:depuisClip(Clipper.difference(Clipper.xor(...murs.contours.map(c=>[anneauFerme(c)])),...l.map(d=>[anneauFerme(doorPolygon(d,map.ratio))]))).flatMap(p=>p.anneaux)}}catch(e){return murs}}
 function obstaclesFrom(map){if(!map)return [];
  return [wallShape(map),...doorBlocks(map).map(t=>({contours:[t]}))]}
 // Une porte se manœuvre au contact : son rectangle doit entrer dans le rayon du token.
@@ -4338,7 +4345,7 @@ function deplaceZone(zone,dx,dy){const z=zoneValide(zone);if(!z)return null;
  dx=Math.max(-Math.min(...xs),Math.min(100-Math.max(...xs),Number(dx)||0));
  dy=Math.max(-Math.min(...ys),Math.min(100-Math.max(...ys),Number(dy)||0));
  return z.map(([x,y])=>[x+dx,y+dy])}
-const api={defLancee,dureePerce,metres,normaliseBourse,tireBourse,phraseRichesses,ALIGNEMENTS,alignementDe,campDe,duCoteTroupe,memeCamp,hostiles,dominateurDe,coffrePolygon,montantDegats,degatsPeril,phraseMontant,PARAMS_MONTANT,texteBrut,valeursReglage,variablesPhrase,DEF_MAX,defPlafonnee,passeDef,FACES_DND,lireDegatsDnd,moyennePoignee,moyenneDesAmertume,CONVERSION_COULEURS,conversionDegats,normaliseRecette,rendementReste,recetteDelta,appliqueDelta,manqueRecette,normaliseDepots,fonctionsPosees,lisQte,normaliseReserve,CLE_MATERIAU,visionPolygon,pointLibre,cleanMonster,pointsDuModele,Clipper,matiereDe,migreMatiere,ajouteMatiere,ajoutePolygones,masqueMagenta,polygonesDuMasque,contoursRetraites,poseMasque,portesDuMasque,posePorte,jugePorte,etireRecalage,RECALAGE_NEUTRE,matiereTropLourde,retireMatiere,refondMatiere,polygoneContient,matiereSous,boitePolygone,transformePolygone,contoursMatiere,capsulePolygon,trouPorte,doorFrame,doorPolygon,anglePoignee,redimPorteTournee,polyInReach,uncontainPoints,cleanMatiere,ENCRE_TOL,packMaps,readMapsFile,cleanMap,BRUIT_PAS,BRUIT_PAS_PORTE,BRUIT_ATTAQUE,BRUIT_CRI,metresDiscretion,formuleDegats,lisFormuleDegats,tireDegats,cleanPiege,cleanPertes,malusDe,DETECTION_PIEGE,DESAMORCAGE_PIEGE,cleanObjet,TYPES_RESSOURCE_BASE,normaliseTypesRessources,normaliseQuantite,tireQuantite,normaliseRecolte,TAILLES_OBJET,MAP_FORMAT,polyTouchesDisc,rayHitsSegment,contourBox,simplifyClosed,encreDroite,ENCRE_TOL,wallShape,contoursOf,shapeContains,rectInReach,polygonArea,fillPolygonGrid,packMask,unpackMask,maskChars,regridMask,rayHitsRect,reachPolygon,resolveAttack,contactRadius,tokenDistance,inContact,socleFacteur,SOCLE_TAILLES,sightBlockers,hasLineOfSight,crosses,wallsBetween,segmentHitsPolys,
+const api={defLancee,dureePerce,metres,normaliseBourse,tireBourse,phraseRichesses,ALIGNEMENTS,alignementDe,campDe,duCoteTroupe,memeCamp,hostiles,dominateurDe,coffrePolygon,montantDegats,degatsPeril,phraseMontant,PARAMS_MONTANT,texteBrut,valeursReglage,variablesPhrase,DEF_MAX,defPlafonnee,passeDef,FACES_DND,lireDegatsDnd,moyennePoignee,moyenneDesAmertume,CONVERSION_COULEURS,conversionDegats,normaliseRecette,rendementReste,recetteDelta,appliqueDelta,manqueRecette,normaliseDepots,fonctionsPosees,lisQte,normaliseReserve,CLE_MATERIAU,visionPolygon,pointLibre,cleanMonster,pointsDuModele,Clipper,matiereDe,migreMatiere,ajouteMatiere,ajoutePolygones,masqueMagenta,polygonesDuMasque,contoursRetraites,poseMasque,portesDuMasque,posePorte,jugePorte,murPeint,etireRecalage,RECALAGE_NEUTRE,matiereTropLourde,retireMatiere,refondMatiere,polygoneContient,matiereSous,boitePolygone,transformePolygone,contoursMatiere,capsulePolygon,trouPorte,doorFrame,doorPolygon,anglePoignee,redimPorteTournee,polyInReach,uncontainPoints,cleanMatiere,ENCRE_TOL,packMaps,readMapsFile,cleanMap,BRUIT_PAS,BRUIT_PAS_PORTE,BRUIT_ATTAQUE,BRUIT_CRI,metresDiscretion,formuleDegats,lisFormuleDegats,tireDegats,cleanPiege,cleanPertes,malusDe,DETECTION_PIEGE,DESAMORCAGE_PIEGE,cleanObjet,TYPES_RESSOURCE_BASE,normaliseTypesRessources,normaliseQuantite,tireQuantite,normaliseRecolte,TAILLES_OBJET,MAP_FORMAT,polyTouchesDisc,rayHitsSegment,contourBox,simplifyClosed,encreDroite,ENCRE_TOL,wallShape,contoursOf,shapeContains,rectInReach,polygonArea,fillPolygonGrid,packMask,unpackMask,maskChars,regridMask,rayHitsRect,reachPolygon,resolveAttack,contactRadius,tokenDistance,inContact,socleFacteur,SOCLE_TAILLES,sightBlockers,hasLineOfSight,crosses,wallsBetween,segmentHitsPolys,
  rectPolygon,traitPolygon,TRAIT_EPAISSEUR,obstaclesFrom,indexMurs,rayonContre,formesAutour,uncontain,spreadInZone,
  CALQUES_DOMAINE,ETATS_BATIMENT,NOM_ETAT_BATIMENT,calqueDuBatiment,cleanSegments,cleanEtiquettes,traceCoupure,
  etatAdvBonus,segmentsMur,distSegments,dansPolygone,toucheMur,franchitMur,coutParDefaut,coutTalent,XP_PAR_MARQUE,marquesGagnees,marquesDisponibles,NIVEAUX_XP,niveauDeXp,xpDuNiveau,niveauxXpValides,seuilsXp,XP_PALIER_MAX,COMPETENCES,NOM_CARAC,libelleBonus,CARACS_AFFIXE,CARACS_POINTS,bonusTalents,bonusDebutCombat,metresBonus,bonusDe,vieDe,enduDe,elusMeneur,bonusDuMeneur,RARETES,rareteDe,NOM_RARETE,CARACS_EQUIP,ETATS_POSITIFS,FORGE_TYPE_ADV,FORGE_MAX_TYPE_ADV,plafondForgeAdv,forgeAdvEffectif,clesAffixes,repetable,ECHELLE_DEFAUT,RANG_RARETE,valeurTexte,valeurTiree,USAGES_AFFIXE,TYPES_ARME,typeArmeDe,ACCORDS,accordDe,formeAffixe,valeurAffixe,normaliseBonusEquip,bonusEquipement,bonusVide,rempliAnneaux,calculeZones,zoneAu,

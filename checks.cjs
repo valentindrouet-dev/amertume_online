@@ -611,6 +611,14 @@ const sommets=m=>C.matiereDe(m).map(p=>p.anneaux.map(r=>r.length));
  secret.doors[0].open=true;assert.equal(C.wallShape(secret).contours.length,2);
  const bloc={ratio:16/9,matiere:[{anneaux:[rectP(0,0,100,100)]}],doors:[{x:48,y:42,w:6,h:6,open:true}]};
  assert.deepEqual(C.trouPorte(bloc.doors[0],bloc).map(p=>p.map(v=>+v.toFixed(9))),[[48,42],[48,48],[54,48],[54,42]]);}
+/* v1.588 — Une porte close arrête d'elle-même la vue et le passage, et cache la ligne de blocage qu'elle recouvre. */
+{const peint=(m,x,y)=>C.murPeint(m,C.wallShape(m)).contours.reduce((v,c)=>v!==C.pointInPolygon([x,y],c),false),vue=m=>[C.wallShape(m),...C.doorBlocksVue(m).map(t=>({contours:[t]}))];
+ for(const a of [0,30]){const m=(o={})=>({ratio:1,matiere:[{anneaux:[C.doorPolygon({x:10,y:49,w:80,h:2,a},1)]}],doors:[{x:45,y:46,w:10,h:8,open:false,a,...o}]}),t=a*Math.PI/180,p=(u,v)=>[50+u*Math.cos(t)-v*Math.sin(t),50+u*Math.sin(t)+v*Math.cos(t)],pt=(u,v)=>{const [x,y]=p(u,v);return {x,y}};
+  // Sa face arrête le regard et le corps, avant la ligne ; la ligne ne se peint plus sous elle, et reste à côté.
+  const k=m();assert.ok(C.wallsBetween(pt(0,-6),pt(0,-2),vue(k))&&C.wallsBetween(pt(0,-6),pt(0,-2),C.obstaclesFrom(k)));assert.ok(!peint(k,...p(0,0))&&!peint(k,...p(4.5,0))&&peint(k,...p(20,0))&&peint(k,...p(-20,0)));
+  // Ouverte : rien. Une fenêtre close, un passage secret : du mur, peint comme lui, sans rien trahir. Découvert : une porte.
+  assert.ok(!C.wallsBetween(pt(0,-9),pt(0,9),vue(m({open:true}))));for(const o of [{fenetre:true},{secret:true}]){const s=m(o);assert.ok(peint(s,...p(0,0))&&!C.wallsBetween(pt(0,-6),pt(0,-2),vue(s))&&C.wallsBetween(pt(0,-6),pt(0,6),vue(s)))}
+  const d=m({secret:true,decouvert:true});assert.ok(!peint(d,...p(0,0))&&C.wallsBetween(pt(0,-6),pt(0,-2),vue(d)))}}
 /* Les portes de biais. Une porte garde son rectangle et gagne un angle ; sans angle, elle
    est la porte d'avant bit pour bit. Tracée le long d'un mur incliné, elle en prend
    l'épaisseur, le perce en deux, le bloque close et le libère ouverte. */
