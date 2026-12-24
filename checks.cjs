@@ -704,7 +704,7 @@ const sommets=m=>C.matiereDe(m).map(p=>p.anneaux.map(r=>r.length));
 /* v1.585 — Le recalage et le retrait du masque. */
 {const W=600,H=400,N=C.RECALAGE_NEUTRE,Cl=require('./polygon-clipping.umd.min.js'),clip=l=>l.map(p=>p.anneaux.map(r=>[...r,r[0]]));
  const pose=(f,retrait=0,o={})=>{const w=o.w||W,h=o.h||H,m=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)m[y*w+x]=f((x+.5)*W/w,(y+.5)*H/h)?1:0;
-  const rec={...N,...o.rec},c=C.contoursRetraites(m,w,h,o.s??2,retrait,{doors:o.portes||[]},o.polys||[],rec,W,H),p=C.poseMasque(c.traces,c.w,c.h,rec,W,H);return {...p,reduit:c.reduit,brut:m}};
+  const rec={...N,...o.rec},c=C.contoursRetraites(m,w,h,o.s??2,retrait,{doors:o.portes||[]},o.polys||[],rec,W,H),p=C.poseMasque(c.traces,c.w,c.h,rec,W,H);return {...p,reduit:c.reduit,couvert:c.couvert,brut:m}};
  const px=l=>l.map(p=>p.anneaux.map(r=>r.map(([x,y])=>[Math.round(x*W/1e1)/10,Math.round(y*H/1e1)/10]))),compte=l=>l.length+'/'+l.reduce((t,p)=>t+p.anneaux.length-1,0);
  const mur=(x,y)=>x>60&&x<540&&y>100&&y<160,rond=(x,y)=>{const d=Math.hypot(x-300,y-200);return d<150&&d>126},piece=(x,y)=>x>100&&x<500&&y>50&&y<350&&!(x>112&&x<488&&y>62&&y<338);
  // Réglages au neutre : exactement l'import de la v1.584.
@@ -723,6 +723,12 @@ const sommets=m=>C.matiereDe(m).map(p=>p.anneaux.map(r=>r.length));
   const l=pose((x,y)=>{const u=(x-300)*c+(y-200)*s,v=(y-200)*c-(x-300)*s;return Math.abs(u)>30&&Math.abs(u)<250&&Math.abs(v)<11},r,{portes:[d]}).polys,q=C.doorPolygon({...d,x:44.9,w:10.2},W/H);
   assert.equal(l.length,2);assert.equal(clip(l).filter(p=>Cl.intersection([p],[[...q,q[0]]]).length).length,2,'porte '+t+'°, retrait '+r)}
  for(const r of [1,2,5,12]){const X={anneaux:[[[50,50],[80,50],[80,51],[50,51]]]},l=pose((x,y)=>x>270&&x<300&&y>50&&y<350,r,{polys:[X]}).polys;assert.ok(Cl.intersection(clip(l),[[[49.9,50],[50,50],[50,51],[49.9,51],[49.9,50]]]).length,'raccord, retrait '+r)}
+ // v1.586 : un ancien tracé des mêmes murs, qui en dépasse par endroits, ne change rien au retrait ; il est signalé.
+ for(const r of [3,10]){const vieux=[];for(let k=0;k<17;k++){const t=k/17*Math.PI*2;vieux.push([(300+Math.cos(t)*152)/W*100,(200+Math.sin(t)*152)/H*100])}
+  const creux=vieux.map(([x,y])=>[50+(x-50)*.82,50+(y-50)*.82]),avec=pose(rond,r,{polys:[{anneaux:[vieux,creux]}]});assert.deepEqual(avec.polys,pose(rond,r).polys);assert.ok(avec.couvert&&!pose(rond,r).couvert)}
+ // Une piqûre près du bord d'un mur ne laisse pas de boucle ; un vrai petit vide de 16 px reste, à tout retrait.
+ for(const r of [1,5,20])assert.equal(compte(pose((x,y)=>mur(x,y)&&!(Math.abs(x-300)<8&&Math.abs(y-130)<8),r).polys),'1/1');
+ assert.deepEqual(px(pose((x,y)=>mur(x,y)&&!(Math.abs(x-300)<3&&Math.abs(y-105)<3),10).polys),px(pose(mur,10).polys));
  // Tout à la fois : le calcul point par point, et ce qui sort de la carte est coupé.
  {const rec={x:20,y:-10,ex:80,ey:110,a:25},t=25*Math.PI/180,f=(x,y)=>{const p=(x-300)*.8,q=(y-200)*1.1;return [320+p*Math.cos(t)-q*Math.sin(t),190+p*Math.sin(t)+q*Math.cos(t)]};
   const [[r]]=px(pose((x,y)=>x>200&&x<400&&y>180&&y<220,0,{rec}).polys);[[200,180],[400,180],[400,220],[200,220]].forEach(([x,y],i)=>{const v=f(x,y);assert.ok(Math.hypot(r[i][0]-v[0],r[i][1]-v[1])<.2)});

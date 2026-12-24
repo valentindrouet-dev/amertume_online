@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.586","d":"2026-12-24","t":"Retrait des murs : plus de bavures sur un ancien tracé"},
 {"v":"1.585","d":"2026-12-24","t":"Masque de collision : retrait des murs et recalage"},
 {"v":"1.584","d":"2026-12-23","t":"Importer un masque de collision"},
 {"v":"1.583","d":"2026-12-23","t":"Double Attaque touche bien deux cibles"},

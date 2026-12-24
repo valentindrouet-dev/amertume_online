@@ -743,7 +743,7 @@ function etireRecalage(r,cw,ch,sx,sy,dx,dy,verrou){const t=r.a*Math.PI/180,c=Mat
    un mur ne recule pas. Les pixels s'en vont du bord vers le cœur, et jamais celui qui couperait un mur, ouvrirait une pièce ou
    effacerait un pilier. Un mur garde ainsi six pixels de carte d'épaisseur, ou la moitié de la sienne s'il est plus fin (« reduit »). */
 const MASQUE_MUR=3;
-function retraitMasque(brut,w,h,kx,ky,retrait,fixe){const n=w*h,m=nettoieMasque(soudeMasque(brut,w,h),w,h),coeur=retrait+MASQUE_MUR,R=coeur+Math.max(kx,ky),demi=Math.min(kx,ky)/2;
+function retraitMasque(brut,w,h,kx,ky,retrait,fixe){const n=w*h,m=nettoieMasque(soudeMasque(brut,w,h),w,h,144/kx/ky),coeur=retrait+MASQUE_MUR,R=coeur+Math.max(kx,ky),demi=Math.min(kx,ky)/2;
  const plein=new Uint8Array(n),g=new Float32Array(n),d=new Float32Array(n);for(let i=0;i<n;i++)plein[i]=m[i]|(fixe?fixe[i]:0);
  // La distance au vide : par colonne d'abord, puis par ligne, sans regarder plus loin que R. Hors de l'image, rien ne ronge.
  for(let i=0;i<n;i++)g[i]=!plein[i]?0:i<w?R:Math.min(R,g[i-w]+ky);
@@ -773,24 +773,33 @@ function retraitMasque(brut,w,h,kx,ky,retrait,fixe){const n=w*h,m=nettoieMasque(
  while(file.length){const i=file.pop(),x=i%w;for(const j of [x?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(j>=0&&j<n&&!libre[j]&&m[j]&&!out[j]){libre[j]=1;file.push(j)}}
  for(let i=0;i<n;i++)if(m[i]&&!libre[i])out[i]=1;
  return {masque:out,reduit}}
-// Les poussières s'en vont avant le retrait, qui en ferait des trous : taches isolées, et piqûres dans les murs.
-function nettoieMasque(m,w,h){const n=w*h,miette=mietteMasque(w,h),vu=new Uint8Array(n),file=new Int32Array(n);
+/* Les poussières s'en vont avant le retrait : taches isolées, et piqûres dans les murs. Une piqûre s'élargirait d'autant de chaque côté :
+   un vide clos de moins de 12 × 12 px de carte (« piqure », en pixels du masque) n'est pas une pièce, on le bouche. */
+function nettoieMasque(m,w,h,piqure){const n=w*h,miette=mietteMasque(w,h),trou=Math.max(miette,piqure),vu=new Uint8Array(n),file=new Int32Array(n);
  for(let s=0;s<n;s++){if(vu[s])continue;const v=m[s];let q=0,fin=1,bord=false;file[0]=s;vu[s]=1;
   while(q<fin){const i=file[q++],x=i%w;if(!x||x===w-1||i<w||i>=n-w)bord=true;
    if(x&&!vu[i-1]&&m[i-1]===v){vu[i-1]=1;file[fin++]=i-1}if(x<w-1&&!vu[i+1]&&m[i+1]===v){vu[i+1]=1;file[fin++]=i+1}
    if(i>=w&&!vu[i-w]&&m[i-w]===v){vu[i-w]=1;file[fin++]=i-w}if(i<n-w&&!vu[i+w]&&m[i+w]===v){vu[i+w]=1;file[fin++]=i+w}}
-  if(fin<miette&&(v||!bord))for(let k=0;k<fin;k++)m[file[k]]=1-v}
+  if(v?fin<miette:!bord&&fin<trou)for(let k=0;k<fin;k++)m[file[k]]=1-v}
  return m}
 /* Une porte, réduite à une bande de six pixels au plus dans son axe, et élargie de a dans sa longueur, de b dans son épaisseur : assez
    pour que le mur la touche encore, sans lui rendre toute son épaisseur. */
 function bandePorte(d,cw,ch,a,b){let w=d.w/100*cw,h=d.h/100*ch;if(w>=h){h=Math.min(h,2*MASQUE_MUR)+2*b;w+=2*a}else{w=Math.min(w,2*MASQUE_MUR)+2*b;h+=2*a}
  const W=w/cw*100,H=h/ch*100;return doorPolygon({...d,x:d.x+(d.w-W)/2,y:d.y+(d.h-H)/2,w:W,h:H},cw/ch)}
+// Un polygone de la carte (en pour cent), rempli sur la grille du masque.
+const surMasque=(g,w,h,r,cw,ch,anneaux)=>{const rep=repereMasque(r,cw,ch);rempliAnneaux(g,w,h,anneaux.map(a=>a.map(([x,y])=>rep.retour([x/100*cw,y/100*ch]).map(v=>v*100))),1)};
 /* Ce contre quoi un mur ne recule pas, sur la grille du masque : les portes, élargies d'un peu plus que le retrait pour que le
-   mur garde le contact, et les bloqueurs en place, d'un pixel. */
-function fixesDuMasque(map,polys,w,h,r,cw,ch,retrait){const rep=repereMasque(r,cw,ch),g=new Uint8Array(w*h),marge=retrait+3;
- const pose=anneaux=>rempliAnneaux(g,w,h,anneaux.map(a=>a.map(([x,y])=>rep.retour([x/100*cw,y/100*ch]).map(v=>v*100))),1);
+   mur garde le contact, et les bloqueurs en place, d'un pixel. D'un bloqueur en place ne compte que ce qui part du mur, comme un mur qui
+   bute contre un autre : un ancien tracé des mêmes murs, qui les longe et en dépasse à peine, hérisserait le retrait de dents. */
+function fixesDuMasque(map,polys,w,h,r,cw,ch,retrait,masque){const g=new Uint8Array(w*h),marge=retrait+3,pose=anneaux=>surMasque(g,w,h,r,cw,ch,anneaux);
  (polys||[]).forEach(p=>pose(p.anneaux));
- if((polys||[]).length){const a=g.slice();for(let i=0,y=0;y<h;y++)for(let x=0;x<w;x++,i++)if(a[i]){if(x)g[i-1]=1;if(x<w-1)g[i+1]=1;if(y)g[i-w]=1;if(y<h-1)g[i+w]=1}}
+ if((polys||[]).length){const a=g.slice();for(let i=0,y=0;y<h;y++)for(let x=0;x<w;x++,i++)if(a[i]){if(x)g[i-1]=1;if(x<w-1)g[i+1]=1;if(y)g[i-w]=1;if(y<h-1)g[i+w]=1}
+  const file=new Int32Array(w*h),vu=new Uint8Array(w*h),bout=(retrait+3)/Math.max(cw*r.ex/100/w,ch*r.ey/100/h);
+  for(let s=0;s<g.length;s++){if(vu[s]||!g[s])continue;if(masque[s]){g[s]=0;continue}
+   let q=0,fin=1,contact=0;file[0]=s;vu[s]=1;
+   while(q<fin){const i=file[q++],x=i%w;let touche=0;for(const j of [x?i-1:-1,x<w-1?i+1:-1,i-w,i+w]){if(j<0||j>=g.length)continue;if(masque[j])touche=1;else if(g[j]&&!vu[j]){vu[j]=1;file[fin++]=j}}contact+=touche}
+   // Sa longueur, hors du mur : son aire sur sa largeur de contact.
+   if(fin<contact*Math.max(bout,contact/2))for(let k=0;k<fin;k++)g[file[k]]=0}}
  (map&&map.doors||[]).filter(d=>d&&d.w>0&&d.h>0).forEach(d=>pose([bandePorte(d,cw,ch,marge,marge)]));
  return g}
 /* L'import complet, jusqu'aux contours en pixels du masque. Sans retrait, le chemin de la v1.584. Avec, un masque plus grossier que
@@ -799,9 +808,9 @@ function contoursRetraites(masque,w,h,simplification,retrait,map,polys,r,cw,ch){
  if(!(retrait>0))return {traces:traceMasque(masque,w,h,simplification),w,h,reduit:false};
  const px=cw*r.ex/100/w,py=ch*r.ey/100/h,k=Math.max(1,Math.min(Math.ceil(Math.max(px,py)-.2),Math.floor(Math.sqrt(9e6/(w*h))))),W=w*k,H=h*k;
  let gros=masque;if(k>1){gros=new Uint8Array(W*H);for(let y=0,i=0;y<H;y++){const l=Math.floor(y/k)*w;for(let x=0;x<W;x++,i++)gros[i]=masque[l+Math.floor(x/k)]}}
- const e=retraitMasque(gros,W,H,px/k,py/k,retrait,fixesDuMasque(map,polys,W,H,r,cw,ch,retrait));
+ const e=retraitMasque(gros,W,H,px/k,py/k,retrait,fixesDuMasque(map,polys,W,H,r,cw,ch,retrait,gros));
  // Le contact avec un bloqueur en place dépasse d'un retrait à peine : la simplification reste en dessous.
- const s=simplification>.7*retrait&&polys&&polys.length&&fixesDuMasque(null,polys,W,H,r,cw,ch,0).some((v,i)=>v&&gros[i])?.7*retrait:simplification;
+ const s=simplification>.7*retrait&&polys&&polys.length&&fixesDuMasque(null,polys,W,H,r,cw,ch,retrait,gros).some(v=>v)?.7*retrait:simplification;
  let traces=traceMasque(e.masque,W,H,s*k,1);
  // Elle a pu raboter les quelques pixels qui touchent une porte : le contour d'origine les rend, dans l'axe de la porte d'abord.
  const marge=retrait+3,rep=repereMasque(r,cw,ch),portes=(map&&map.doors||[]).filter(d=>d&&d.w>0&&d.h>0);
@@ -809,7 +818,9 @@ function contoursRetraites(masque,w,h,simplification,retrait,map,polys,r,cw,ch){
   [[anneauFerme(bandePorte(d,cw,ch,marge,large?marge:0).map(([x,y])=>{const [u,v]=rep.retour([x/100*cw,y/100*ch]);return [u*W,v*H]}))]])));
  const origine=portes.length&&traces.length?traceMasque(gros,W,H,simplification*k):[];
  if(origine.length){const avec=c=>c.length?Clipper.union(traces,c):traces;let t=avec(contacts(false));if(t.length>traces.length)t=avec(contacts(true));traces=t}
- return {traces,w:W,h:H,reduit:e.reduit}}
+ // Ce que le retrait dégage, un bloqueur en place le recouvre-t-il encore ? Alors le retrait ne se verra pas (« couvert »).
+ let ote=0,dessous=0;if(polys&&polys.length){const g=new Uint8Array(W*H);polys.forEach(p=>surMasque(g,W,H,r,cw,ch,p.anneaux));for(let i=0;i<g.length;i++)if(gros[i]&&!e.masque[i]){ote++;dessous+=g[i]}}
+ return {traces,w:W,h:H,reduit:e.reduit,couvert:dessous>.2*ote}}
 // Au-delà, la carte ne pourrait plus se publier (shared-data.js) : l'import le dit plutôt que de couper.
 function matiereTropLourde(polys){return polys.length>MASQUE_MAX.polygones||polys.some(p=>p.anneaux.length-1>MASQUE_MAX.trous||p.anneaux.some(r=>r.length>MASQUE_MAX.sommets))}
 /* Découper : la forme de l'outil est ôtée de la matière libre. Un polygone verrouillé

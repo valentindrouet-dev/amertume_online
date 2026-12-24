@@ -4623,6 +4623,7 @@ function analyseMasque(vif){const j=masqueJob;if(!j)return;clearTimeout(masqueMi
   if(j.c){const p=poseMasque(j.c.traces,j.c.w,j.c.h,r,j.cw,j.ch);j.polys=p.polys;
    if(p.hors)avis.push('Une partie du masque sort de la carte : elle est coupée.');
    if(j.c.reduit)avis.push('Des murs sont trop fins pour ce retrait : ils gardent 6 px d’épaisseur, ou la moitié de la leur.')}
+  if(j.c&&j.c.couvert)avis.push('Des bloqueurs déjà tracés recouvrent ces murs : le retrait ne se verra pas tant qu’ils restent. '+(remplace?'Ils sont verrouillés : déverrouille-les d’abord.':'Coche « Remplacer les bloqueurs déjà tracés ».'));
   const n=j.polys.length,s=j.polys.reduce((t,p)=>t+p.anneaux.reduce((u,r)=>u+r.length,0),0);
   if(s>MASQUE_POINTS||matiereTropLourde(j.polys))throw Error('Trop de détails pour une carte ('+s+' points). Augmente la simplification.');
   b.textContent=n?n+(n>1?' bloqueurs trouvés, ':' bloqueur trouvé, ')+s+' points.':'Aucune surface magenta (#FF00FF) trouvée. Rien à importer.'
