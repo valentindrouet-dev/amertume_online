@@ -4565,7 +4565,9 @@ $('map-murs-auto-effacer').onclick=()=>{const m=mapDraft;if(!m||!matiereDe(m).so
    est lue une seule fois, à l'import (combat.js : masqueMagenta, polygonesDuMasque), puis oubliée. Rien n'est posé avant « Valider »,
    les portes ne sont jamais touchées, et ⌘Z défait l'import d'un coup.
    v1.585 — Le masque se recale (place, échelles, rotation) et ses murs reculent (« Retrait des murs »). Les contours restent dans les
-   pixels du masque : un recalage repart toujours d'eux, sans relire la couleur. Ces réglages ne vivent que le temps de la fenêtre. */
+   pixels du masque : un recalage repart toujours d'eux, sans relire la couleur. Ces réglages ne vivent que le temps de la fenêtre.
+   v1.587 — Masque bicolore : un rectangle orange (#FF6600) entre deux murs devient une porte native, la même que celle de l'outil Porte,
+   posée avec les murs, d'un seul pas d'annulation. */
 // 5 000 points : au-delà, le rendu de la table se sent (0,1 s à 5 000, 0,5 s à 20 000).
 const MASQUE_COTE=3000,MASQUE_RATIO=.01,MASQUE_POINTS=5000;
 const masqueDialog=dialog('masque-fenetre','Importer un masque de collision','<form id="masque-form"><div class="masque-tete"><p class="muted" id="masque-info"></p>'
@@ -4573,6 +4575,7 @@ const masqueDialog=dialog('masque-fenetre','Importer un masque de collision','<f
  +'<div class="masque-corps"><div class="masque-vue"><div class="masque-cadre" id="masque-cadre" aria-label="Aperçu du masque sur la carte"><div id="masque-apercu"></div></div>'
  +'<p id="masque-bilan" role="status"></p><p class="notice" id="masque-avis" hidden></p><p class="form-error" id="masque-alerte" hidden></p>'
  +'<label class="field-check" id="masque-etirer-ligne" hidden><input type="checkbox" id="masque-etirer">Étirer le masque sur la carte malgré tout</label>'
+ +'<label class="field-check" id="masque-portes-ligne" hidden><input type="checkbox" id="masque-portes"><span id="masque-portes-texte"></span></label>'
  +'<label class="field-check" id="masque-remplacer-ligne"><input type="checkbox" id="masque-remplacer">Remplacer les bloqueurs déjà tracés, sauf ceux qui sont verrouillés</label></div><div class="masque-reglages">'
  +'<label>Tolérance de la couleur : <output id="masque-tol-valeur"></output><input type="range" id="masque-tol" min="0" max="120" step="5"></label>'
  +'<label>Simplification des contours : <output id="masque-simple-valeur"></output><input type="range" id="masque-simple" min="0" max="10" step="0.5"></label>'
@@ -4596,13 +4599,13 @@ async function ouvreMasque(fichier){const m=mapDraft;if(!m||view!=='mj')return;
   const carte=m.image?await new Promise(ok=>{const i=new Image();i.onload=()=>ok([i.naturalWidth,i.naturalHeight]);i.onerror=()=>ok(null);i.src=m.image}):null;
   if(m!==mapDraft)return;
   const ratio=m.ratio||16/9,ecart=Math.abs(w/h/ratio-1)>MASQUE_RATIO;
-  masqueJob={m,w:c.width,h:c.height,rgba:cx.getImageData(0,0,c.width,c.height).data,ecart,polys:[],
+  masqueJob={m,w:c.width,h:c.height,rgba:cx.getImageData(0,0,c.width,c.height).data,ecart,polys:[],portes:[],trait:Math.round(8*k),
    cw:carte?carte[0]:w,ch:(carte?carte[0]:w)/ratio,rec:{...RECALAGE_NEUTRE},z:1,px:0,py:0};
   $('masque-info').textContent='Masque de '+w+' × '+h+' px'+(!carte?' ; cette carte n’a pas d’image de fond.':carte[0]===w&&carte[1]===h?', aux dimensions de la carte.':' ; carte de '+carte[0]+' × '+carte[1]+' px. Il est remis à l’échelle de la carte.');
   $('masque-alerte').hidden=$('masque-etirer-ligne').hidden=!ecart;
   if(ecart)$('masque-alerte').textContent='Les proportions diffèrent : '+(w/h).toFixed(3).replace('.',',')+' pour le masque, '+ratio.toFixed(3).replace('.',',')+' pour la carte. L’image a sans doute été recadrée : les murs risquent d’être décalés.';
   $('masque-etirer').checked=$('masque-remplacer').checked=false;$('masque-remplacer-ligne').hidden=!matiereDe(m).some(p=>!p.verrou);
-  $('masque-tol').value=55;$('masque-simple').value=2;$('masque-retrait').value=0;$('masque-opacite').value=60;$('masque-verrou').checked=true;$('masque-recal').open=false;
+  $('masque-tol').value=55;$('masque-simple').value=2;$('masque-retrait').value=0;$('masque-opacite').value=60;$('masque-verrou').checked=$('masque-portes').checked=true;$('masque-recal').open=false;
   const a=$('masque-apercu');a.style.setProperty('--ratio',ratio);a.style.backgroundImage=m.image?'url("'+m.image+'")':'';
   a.replaceChildren(masqueBoite());masqueDialog.showModal();zoomeMasque();analyseMasque()
  }catch(e){masqueJob=null;alert('Import du masque impossible : '+e.message)}}
@@ -4611,26 +4614,34 @@ function masqueBoite(){const b=document.createElement('div');b.className='masque
  [['nw',-1,-1],['n',0,-1],['ne',1,-1],['e',1,0],['se',1,1],['s',0,1],['sw',-1,1],['w',-1,0]].forEach(([g,x,y])=>{const p=document.createElement('span');p.className='grip '+g;p.dataset.sx=x;p.dataset.sy=y;b.append(p)});return b}
 /* « vif » : pendant un geste ou une saisie, les contours déjà calculés suivent le recalage ; le retrait, qui dépend des portes et de
    l'échelle, est refait juste après. « Valider » attend ce calcul : ce qui est posé est ce que l'aperçu montre. */
-function analyseMasque(vif){const j=masqueJob;if(!j)return;clearTimeout(masqueMinuteur);const b=$('masque-bilan'),v=id=>$(id).value,fr=x=>String(x).replace('.',',');b.className='';j.polys=[];
+function analyseMasque(vif){const j=masqueJob;if(!j)return;clearTimeout(masqueMinuteur);const b=$('masque-bilan'),v=id=>$(id).value,fr=x=>String(x).replace('.',',');b.className='';j.polys=[];j.portes=[];let refus=[];
  $('masque-tol-valeur').textContent=v('masque-tol');$('masque-simple-valeur').textContent=fr(v('masque-simple'))+' px';$('masque-retrait-valeur').textContent=v('masque-retrait')+' px';$('masque-opacite-valeur').textContent=v('masque-opacite')+' %';
  ['x','y','ex','ey','a'].forEach(k=>{$('masque-'+k).value=Math.round(j.rec[k]*100)/100});
  const a=$('masque-apercu'),r=j.rec,remplace=$('masque-remplacer').checked,deja=remplace?matiereDe(j.m).filter(p=>p.verrou):matiereDe(j.m),avis=[];
  a.style.setProperty('--opacite',v('masque-opacite')/100);
  Object.assign($('masque-boite').style,{left:50+r.x/j.cw*100+'%',top:50+r.y/j.ch*100+'%',width:r.ex+'%',height:r.ey+'%',transform:'translate(-50%,-50%) rotate('+r.a+'deg)'});
- try{const tol=v('masque-tol'),simple=Number(v('masque-simple')),retrait=Number(v('masque-retrait')),cle=[tol,simple,retrait,...(retrait?[...Object.values(r),remplace]:[])].join();
-  if(!vif&&cle!==j.cle){j.cle='';j.c=null;if(j.tol!==tol){j.masque=masqueMagenta(j.rgba,tol);j.tol=tol}
-   j.c=contoursRetraites(j.masque,j.w,j.h,simple,retrait,j.m,deja,r,j.cw,j.ch);j.cle=cle}
+ try{const tol=v('masque-tol'),simple=Number(v('masque-simple')),retrait=Number(v('masque-retrait')),cle=[tol,simple,retrait,...(retrait?[...Object.values(r),remplace,$('masque-portes').checked]:[])].join();
+  if(j.tol!==tol){j.oranges=portesDuMasque(j.rgba,j.w,j.h,masqueMagenta(j.rgba,tol),j.trait);j.tol=tol}
+  const {portes,ambigues,isolees}=j.oranges,vues=portes.map(f=>{const p=posePorte(f,j.w,j.h,r,j.cw,j.ch);return {...p,sort:jugePorte(p,j.m)}}),compte=s=>vues.filter(p=>p.sort===s).length;
+  if($('masque-portes').checked)j.portes=vues.filter(p=>p.sort==='pose');
+  refus=[...vues.filter(p=>p.sort!=='pose'),...[...ambigues,...isolees].map(f=>posePorte(f,j.w,j.h,r,j.cw,j.ch))];
+  $('masque-portes-ligne').hidden=!portes.length;$('masque-portes-texte').textContent='Importer les portes : '+portes.length+(portes.length>1?' trouvées':' trouvée')+(compte('pose')<portes.length?', '+compte('pose')+' à poser':'');
+  [[compte('deja'),'porte déjà en place, gardée telle quelle','portes déjà en place, gardées telles quelles'],[compte('conflit'),'porte non posée : elle chevauche une porte ou une fenêtre en place','portes non posées : elles chevauchent une porte ou une fenêtre en place'],
+   [compte('hors'),'porte non posée : elle sort de la carte','portes non posées : elles sortent de la carte'],[ambigues.length,'forme orange ambiguë, laissée en mur : ce n’est pas un rectangle droit qui joint deux murs. Pose cette porte à la main','formes orange ambiguës, laissées en mur : ce ne sont pas des rectangles droits qui joignent deux murs. Pose ces portes à la main'],
+   [isolees.length,'forme orange loin de tout mur, ignorée','formes orange loin de tout mur, ignorées']].forEach(([n,un,des])=>{if(n)avis.push(n+' '+(n>1?des:un)+'.')});
+  if(!vif&&cle!==j.cle){j.cle='';j.c=null;
+   j.c=contoursRetraites(j.oranges.masque,j.w,j.h,simple,retrait,{doors:[...(j.m.doors||[]),...j.portes.map(p=>p.porte)]},deja,r,j.cw,j.ch);j.cle=cle}
   if(j.c){const p=poseMasque(j.c.traces,j.c.w,j.c.h,r,j.cw,j.ch);j.polys=p.polys;
    if(p.hors)avis.push('Une partie du masque sort de la carte : elle est coupée.');
    if(j.c.reduit)avis.push('Des murs sont trop fins pour ce retrait : ils gardent 6 px d’épaisseur, ou la moitié de la leur.')}
   if(j.c&&j.c.couvert)avis.push('Des bloqueurs déjà tracés recouvrent ces murs : le retrait ne se verra pas tant qu’ils restent. '+(remplace?'Ils sont verrouillés : déverrouille-les d’abord.':'Coche « Remplacer les bloqueurs déjà tracés ».'));
   const n=j.polys.length,s=j.polys.reduce((t,p)=>t+p.anneaux.reduce((u,r)=>u+r.length,0),0);
   if(s>MASQUE_POINTS||matiereTropLourde(j.polys))throw Error('Trop de détails pour une carte ('+s+' points). Augmente la simplification.');
-  b.textContent=n?n+(n>1?' bloqueurs trouvés, ':' bloqueur trouvé, ')+s+' points.':'Aucune surface magenta (#FF00FF) trouvée. Rien à importer.'
- }catch(e){j.polys=[];b.className='form-error';b.textContent=e.message}
+  b.textContent=n?n+(n>1?' bloqueurs trouvés, ':' bloqueur trouvé, ')+s+' points'+(j.portes.length?' ; '+j.portes.length+(j.portes.length>1?' portes à poser':' porte à poser'):'')+'.':'Aucune surface magenta (#FF00FF) trouvée. Rien à importer.'
+ }catch(e){j.polys=[];j.portes=[];b.className='form-error';b.textContent=e.message}
  $('masque-avis').hidden=!avis.length;$('masque-avis').textContent=avis.join(' ');
  a.querySelectorAll(vif?'.masque-skin':'svg').forEach(x=>x.remove());
- [...(vif?[]:[[deja,'wall-skin']]),[j.polys,'masque-skin']].filter(([l])=>l.length).forEach(([l,c])=>$('masque-boite').before(svgMatiere([l.flatMap(p=>p.anneaux)],null,c)));majMasque();
+ [...(vif?[]:[[deja,'wall-skin']]),[j.polys,'masque-skin'],[j.portes,'masque-skin porte'],[refus,'masque-skin porte refus']].filter(([l])=>l.length).forEach(([l,c])=>$('masque-boite').before(svgMatiere([l.flatMap(p=>p.anneaux||[p.coins])],null,c)));majMasque();
  if(vif)$('masque-valider').disabled=true}
 function majMasque(){const j=masqueJob;$('masque-valider').disabled=!j||!j.polys.length||(j.ecart&&!$('masque-etirer').checked)}
 const masqueBientot=()=>{clearTimeout(masqueMinuteur);masqueMinuteur=setTimeout(analyseMasque,120)};
@@ -4669,16 +4680,18 @@ function zoomeMasque(z,cx,cy){const j=masqueJob,a=$('masque-apercu'),w=a.clientW
   e.preventDefault();const n=e.shiftKey?10:1;recaleMasque({...j.rec,x:j.rec.x+d[0]*n,y:j.rec.y+d[1]*n})}}
 // Fenêtre ouverte, ⌘Z, Suppr et les raccourcis du site n'agissent pas sur la carte derrière.
 masqueDialog.addEventListener('keydown',e=>e.stopPropagation());
-$('masque-etirer').onchange=majMasque;$('masque-remplacer').onchange=()=>analyseMasque();$('masque-annuler').onclick=()=>masqueDialog.close();
+$('masque-etirer').onchange=majMasque;$('masque-remplacer').onchange=$('masque-portes').onchange=()=>analyseMasque();$('masque-annuler').onclick=()=>masqueDialog.close();
 masqueDialog.addEventListener('close',()=>{clearTimeout(masqueMinuteur);masqueJob=null;$('masque-apercu').replaceChildren()});
 $('masque-form').onsubmit=e=>{e.preventDefault();majMasque();const j=masqueJob;if(!j||$('masque-valider').disabled||j.m!==mapDraft)return;
  const remplace=$('masque-remplacer').checked,avant=matiereDe(j.m),ote=avant.filter(p=>!p.verrou).length;
  if(remplace&&!confirm('Remplacer '+(ote>1?'les '+ote+' bloqueurs déjà tracés':'le bloqueur déjà tracé')+' par ceux du masque ?\nLes portes et les bloqueurs verrouillés restent en place.'))return;
  // La fusion se fait à part : si elle échoue ou pèse trop, la carte n'a pas bougé.
  const essai={...j.m,matiere:remplace?avant.filter(p=>p.verrou):avant};
- try{ajoutePolygones(essai,j.polys);if(matiereTropLourde(essai.matiere))throw Error('La carte porterait trop de bloqueurs. Augmente la simplification.')}
+ try{ajoutePolygones(essai,j.polys);if(matiereTropLourde(essai.matiere))throw Error('La carte porterait trop de bloqueurs. Augmente la simplification.');
+  // Au-delà, l'enregistrement couperait la liste (combat.js : cleanRects).
+  if((j.m.doors||[]).length+j.portes.length>2000)throw Error('La carte porterait trop de portes : 2 000 au plus.')}
  catch(x){$('masque-bilan').className='form-error';$('masque-bilan').textContent=x.message;return}
- pushUndo();j.m.matiere=essai.matiere;mapSel=null;masqueDialog.close();matiereChangee()};
+ pushUndo();j.m.matiere=essai.matiere;j.m.doors.push(...j.portes.map(p=>p.porte));mapSel=null;masqueDialog.close();matiereChangee()};
 masqueFichier.onchange=()=>{const f=masqueFichier.files[0];masqueFichier.value='';if(f)ouvreMasque(f)};
 {const r=document.querySelector('#map-tools .outils-famille[data-famille="blocage"]');if(r){const b=document.createElement('button');b.type='button';b.id='map-masque';b.textContent='Importer un masque de collision';b.onclick=()=>{if(mapDraft&&view==='mj')masqueFichier.click()};r.append(b)}}
 

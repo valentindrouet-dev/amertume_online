@@ -4,7 +4,7 @@
    d'avant. Une erreur de page, où qu'elle sorte, fait échouer l'essai.
      node essai.mjs            l'essai complet
    Sans Playwright sur la machine, l'essai échoue : ESSAI=non sh publie.sh … le saute, en connaissance de cause. */
-import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import {fileURLToPath} from 'node:url';
+import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
 const RACINE=path.dirname(fileURLToPath(import.meta.url));
 let chromium;
 try{({chromium}=await import('playwright'))}catch(e){try{({chromium}=await import('/opt/node22/lib/node_modules/playwright/index.mjs'))}
@@ -223,6 +223,7 @@ try{
  etape='Masque de collision';console.log(etape);
  {const png=(w,h,dessin)=>p.evaluate(([w,h,d])=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#607050';x.fillRect(0,0,w,h);
     x.fillStyle=x.strokeStyle='#ff00ff';new Function('x','w','h',d)(x,w,h);return c.toDataURL('image/png')},[w,h,dessin]);
+  let __portesBic='[]';
   const choisit=async url=>{await p.setInputFiles('#masque-fichier',{name:'masque.png',mimeType:'image/png',buffer:Buffer.from(url.split(',')[1],'base64')});await p.waitForFunction(()=>masqueDialog.open,{timeout:5000})};
   const etat=()=>p.evaluate(()=>({ouvert:masqueDialog.open,n:matiereDe(mapDraft).length,bilan:document.getElementById('masque-bilan').textContent,info:document.getElementById('masque-info').textContent,
    valide:!document.getElementById('masque-valider').disabled,alerte:!document.getElementById('masque-alerte').hidden,apercu:document.querySelectorAll('#masque-apercu .masque-skin').length}));
@@ -277,11 +278,46 @@ try{
    await p.check('#masque-remplacer');await pret();const montre=await p.evaluate(()=>JSON.stringify(masqueJob.polys));await p.click('#masque-valider');
    const u=await p.evaluate(l=>{const c=l=>l.map(q=>q.anneaux.map(a=>[...a,a[0]])),m=matiereDe(mapDraft),o={reste:Clipper.xor(c(m),c(JSON.parse(l))).length,cles:Object.keys(mapDraft).filter(k=>/masque|recal/.test(k)).length,portes:mapDraft.doors.length};undo();return {...o,annule:JSON.stringify(matiereDe(mapDraft))}},montre);
    dit(u.reste===0&&u.cles===0&&u.portes===1&&u.annule===h.s,'ce qui est posé est l’aperçu, à l’identique ; aucun réglage ne reste sur la carte ; ⌘Z défait tout')}
+  /* v1.587 : le masque bicolore, du PNG à la table. Sept portes, une seule annulation ; chacune barre close, laisse passer ouverte. */
+  {const {W,H,PORTES,plan}=createRequire(import.meta.url)(path.join(RACINE,'plan-bicolore.cjs'));
+   const image=b=>p.evaluate(([w,h,l])=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),d=x.createImageData(w,h);let i=0;l.forEach(([n,...q])=>{for(let k=0;k<n;k++,i+=4)d.data.set([...q,255],i)});x.putImageData(d,0,0);return c.toDataURL('image/png')},
+    [W,H,(px=>{const l=[];for(let i=0;i<px.length;i+=4){const z=l[l.length-1];if(z&&z[1]===px[i]&&z[2]===px[i+1]&&z[3]===px[i+2])z[0]++;else l.push([1,px[i],px[i+1],px[i+2]])}return l})(plan(b))]);
+   const vieux=await image(false),bic=await image(true),lu=()=>p.evaluate(()=>({n:masqueJob.portes.length,texte:document.getElementById('masque-portes-texte').textContent,cache:document.getElementById('masque-portes-ligne').hidden,avis:document.getElementById('masque-avis').textContent,vues:document.querySelectorAll('#masque-apercu .porte:not(.refus)').length,polys:JSON.stringify(masqueJob.polys)}));
+   await p.evaluate(()=>{window.__avantBic={draft:mapDraft,undoStack};const m=newMap();m.name='Essai bicolore';m.ratio=1322/1190;undoStack=[];renderMapList();renderCanvas()});
+   await choisit(vieux);const a=await lu();await p.click('#masque-annuler');await choisit(bic);const b=await lu();
+   dit(a.n===0&&a.cache&&b.n===7&&!b.cache&&b.vues===1&&/7 trouvées/.test(b.texte)&&!b.avis&&a.polys===b.polys,'masque bicolore : 7 portes contre 0, et les mêmes murs',JSON.stringify([a.n,a.cache,b.n,b.texte,b.avis,a.polys===b.polys]));
+   await p.click('#masque-annuler');dit(await p.evaluate(()=>!mapDraft.doors.length&&!matiereDe(mapDraft).length&&!undoStack.length),'annulé, il ne pose ni mur ni porte');
+   await choisit(bic);await p.uncheck('#masque-portes');const s=await lu();await p.click('#masque-valider');
+   const t=await p.evaluate(()=>{const o={n:mapDraft.doors.length,murs:matiereDe(mapDraft).length};undo();return o});dit(s.n===0&&s.vues===0&&s.polys===b.polys&&t.n===0&&t.murs>0,'« Importer les portes » décoché : les traits seuls');
+   await choisit(bic);await p.click('#masque-valider');
+   const u=await p.evaluate(()=>{const n=mapDraft.doors.length,pas=undoStack.length;undo();const z=mapDraft.doors.length+matiereDe(mapDraft).length;redo();return {n,pas,z,r:mapDraft.doors.length,cles:[...new Set(mapDraft.doors.flatMap(d=>Object.keys(d)))].join()}});
+   dit(u.n===7&&u.pas===1&&u.z===0&&u.r===7&&u.cles==='x,y,w,h,locked,open','murs et portes se posent et se défont d’un seul pas, en portes natives',JSON.stringify(u));
+   await p.evaluate(()=>{mapDraft.doors[0].keyLocked=true});await choisit(bic);const d=await lu();await p.click('#masque-valider');
+   dit(d.n===0&&/7 portes déjà en place/.test(d.avis)&&await p.evaluate(()=>mapDraft.doors.length===7&&mapDraft.doors[0].keyLocked===true),'réimporté : aucune porte en double, le verrou reste',d.avis);
+   await p.evaluate(()=>{delete mapDraft.doors[0].keyLocked;undo()});
+   // À la table : le vrai déplacement et le vrai brouillard, des deux côtés de chaque porte, cliquée comme par le MJ.
+   const jeu=await p.evaluate(async([w,h,portes])=>{const m=mapDraft,avant=currentMapId,a=actors.find(x=>x.hero&&!x.horsCarte),pos=actors.map(x=>[x,x.x,x.y,x.horsCarte]),choisi=selected;const out=[];
+     // Personne de sélectionné : en combat, un aventurier ne manœuvre qu'une porte par tour, le MJ autant qu'il veut.
+     selected=null;
+     showPage('table');currentMapId=m.id;actors.forEach(x=>{if(x!==a)x.horsCarte=true});m.fogOff=false;m.echelle={x:8,y:8,t:2};const souffle=()=>new Promise(ok=>setTimeout(ok,20));render();await new Promise(ok=>setTimeout(ok,300));
+     const R=tokenOf(a)/2/mapSize().width*w+16;
+     for(const [x0,y0,x1,y1] of portes){const large=x1-x0>y1-y0,cx=(x0+x1)/2,cy=(y0+y1)/2,q=o=>large?[cx/w*100,(cy+o)/h*100]:[(cx+o)/w*100,cy/h*100],i=m.doors.findIndex(d=>Math.hypot(d.x+d.w/2-cx/w*100,d.y+d.h/2-cy/h*100)<.2),l=[];
+      for(const ouvre of [false,true,false]){if(m.doors[i].open!==ouvre){const manoeuvre=manoeuvresPorte.get(m.doors[i]);if(!manoeuvre){l.push('sans clic');continue}manoeuvre();await souffle()}
+       const [ax,ay]=q(-R),[bx,by]=q(R);a.x=ax;a.y=ay;render();computeFog();const vu=fogVis.some(v=>pointInPolygon([bx,by],v));await souffle();moveActor(a,bx,by);l.push((m.doors[i].open?'o':'f')+(vu?1:0)+(Math.hypot(a.x-bx,a.y-by)<.3?1:0))}
+      out.push(l.join())}
+     pos.forEach(([x,u,v,hc])=>{x.x=u;x.y=v;x.horsCarte=hc});selected=choisi;currentMapId=avant;render();showPage('maps');return out},[W,H,PORTES]);
+   dit(jeu.length===7&&jeu.every(x=>x==='f00,o11,f00'),'à la table, les 7 portes : closes, ni passage ni regard ; ouvertes, les deux',JSON.stringify(jeu));
+   // Tournée et rétrécie, puis enregistrée, exportée, publiée.
+   await p.evaluate(()=>{undo();undoStack=[]});await choisit(bic);await p.evaluate(()=>recaleMasque({x:10,y:5,ex:70,ey:70,a:30}));await p.waitForFunction(()=>!document.getElementById('masque-valider').disabled);const v=await p.evaluate(()=>JSON.stringify(masqueJob.portes.map(x=>x.porte)));await p.click('#masque-valider');
+   const f=await p.evaluate(()=>{const m=mapDraft,c=x=>JSON.stringify(x.doors.map(d=>[d.x,d.y,d.w,d.h,d.a||0]));return {n:m.doors.length,a:m.doors.every(d=>d.a===30),pose:JSON.stringify(m.doors),exporte:c(readMapsFile(JSON.stringify(packMaps([m])))[0])===c(m),publie:publicMaps().some(x=>c(x)===c(m)),image:m.image}});
+   dit(f.n===7&&f.a&&f.pose===v&&f.exporte&&f.publie&&!f.image,'tourné de 30° et réduit : les portes posées sont celles de l’aperçu ; exportées et publiées à l’identique',JSON.stringify({...f,pose:0}));
+   await p.evaluate(()=>{saveMaps();const w=window.__avantBic;mapDraft=w.draft;undoStack=w.undoStack;renderMapList();renderCanvas()});__portesBic=f.pose}
   // Enregistré, publié, exporté : le même tracé partout.
   await enregistre(p);await p.reload();await p.waitForFunction(()=>{const c=document.getElementById('busy-cover');return !c||c.hidden},{timeout:20000});await p.waitForTimeout(600);
   const g=await p.evaluate(s=>{const m=maps.find(x=>x.name==='Essai masque'),pareil=x=>JSON.stringify(x.matiere)===s;return {relu:!!m&&pareil(m),exporte:!!m&&pareil(readMapsFile(JSON.stringify(packMaps([m])))[0]),publie:!!m&&publicMaps().some(pareil)}},h.s);
   dit(g.relu&&g.exporte&&g.publie,'rechargée, exportée ou publiée, la carte porte les mêmes bloqueurs',JSON.stringify(g));
-  await p.evaluate(()=>{const i=maps.findIndex(x=>x.name==='Essai masque');if(i>=0)maps.splice(i,1);mapDraft=maps[0]||null;renderMapList();showPage('table')})}
+  dit(await p.evaluate(s=>{const m=maps.find(x=>x.name==='Essai bicolore'),c=l=>JSON.stringify(l.map(d=>[d.x,d.y,d.w,d.h,d.a||0]));return !!m&&c(m.doors)===c(JSON.parse(s))},__portesBic),'rechargée, la carte bicolore a ses 7 portes');
+  await p.evaluate(()=>{for(const n of ['Essai masque','Essai bicolore']){const i=maps.findIndex(x=>x.name===n);if(i>=0)maps.splice(i,1)}mapDraft=maps[0]||null;renderMapList();showPage('table')})}
 
  /* ---------- v1.413 — L'IA au tour par tour : les aventuriers d'abord, puis les adversaires seuls, puis le tour suivant ---------- */
  etape='IA au tour par tour';console.log(etape);

@@ -701,6 +701,32 @@ const sommets=m=>C.matiereDe(m).map(p=>p.anneaux.map(r=>r.length));
  C.ajoutePolygones(m,plan((x,y)=>x>60&&x<300&&y>40&&y<80&&MAG));
  assert.equal(m.matiere.length,2);assert.equal(m.matiere.filter(p=>p.verrou).length,1);assert.deepEqual(m.doors,[{x:20,y:10,w:5,h:5}]);
  assert.ok(!C.matiereTropLourde(m.matiere)&&C.matiereTropLourde(Array(601).fill(m.matiere[0])));}
+/* v1.587 — Le masque bicolore : sept portes orange, contre aucune sur le masque d'avant, et les mêmes murs au pixel près. */
+{const P=require('./plan-bicolore.cjs'),{W,H}=P,N=C.RECALAGE_NEUTRE,Cl=require('./polygon-clipping.umd.min.js'),lit=b=>{const px=P.plan(b);return C.portesDuMasque(px,W,H,C.masqueMagenta(px,55))},vieux=lit(false),neuf=lit(true);
+ assert.equal(vieux.portes.length,0);assert.deepEqual(vieux.masque,C.masqueMagenta(P.plan(false),55),'un masque sans orange se lit comme avant');
+ assert.deepEqual(neuf.portes.map(f=>[f.x0,f.y0,f.x1,f.y1]).sort(),P.PORTES.map(r=>[...r]).sort());assert.equal(neuf.portes.filter(f=>f.x1-f.x0>f.y1-f.y0).length,4);assert.deepEqual(neuf.masque,vieux.masque,'masques identiques');assert.ok(!neuf.ambigues.length&&!neuf.isolees.length);
+ const jeu=(r,retrait,avec,place=[])=>{const t=r.a*Math.PI/180,vers=(x,y)=>{const p=(x-W/2)*r.ex/100,q=(y-H/2)*r.ey/100;return [(W/2+r.x+p*Math.cos(t)-q*Math.sin(t))/W*100,(H/2+r.y+p*Math.sin(t)+q*Math.cos(t))/H*100]};
+  const m={ratio:W/H,matiere:[],doors:[...place]},l=neuf.portes.map(f=>C.posePorte(f,W,H,r,W,H)),sorts=l.map(p=>C.jugePorte(p,m)),poses=avec?l.filter((p,i)=>sorts[i]==='pose').map(p=>p.porte):[];
+  const c=C.contoursRetraites(neuf.masque,W,H,2,retrait,{doors:[...m.doors,...poses]},[],r,W,H);C.ajoutePolygones(m,C.poseMasque(c.traces,c.w,c.h,r,W,H).polys);m.doors.push(...poses);return {m,vers,sorts}};
+ // Portes closes, ou traits seuls : six espaces et le dehors, tous séparés. Chaque porte barre close et laisse passer ouverte, corps et regard.
+ for(const [r,retrait,avec] of [[N,0,true],[N,8,false],[{x:12,y:-7,ex:88,ey:80,a:0},3,true],[{x:5,y:9,ex:75,ey:60,a:-17},20,true],[{x:0,y:0,ex:72,ey:72,a:90},8,true]]){
+  const {m,vers}=jeu(r,retrait,avec),g=new Uint8Array(W*H),id=new Int8Array(W*H),dit=JSON.stringify(r)+' retrait '+retrait;C.rempliAnneaux(g,W,H,C.wallShape(m).contours,1);C.doorBlocksVue(m).forEach(q=>C.rempliAnneaux(g,W,H,[q],1));
+  Object.entries(P.ESPACES).forEach(([nom,o],k)=>{const [x,y]=vers(...o),s=Math.floor(y/100*H)*W+Math.floor(x/100*W);assert.ok(!g[s]&&!id[s],nom+' : '+dit);const f=[s];id[s]=k+1;
+   while(f.length){const i=f.pop(),x=i%W;for(const j of [x?i-1:-1,x<W-1?i+1:-1,i-W,i+W])if(j>=0&&j<g.length&&!g[j]&&!id[j]){id[j]=k+1;f.push(j)}}});
+  assert.equal(m.doors.length,avec?7:0);
+  if(avec)neuf.portes.forEach((f,k)=>[.1,.5,.9].forEach(l=>{const h=f.x1-f.x0>f.y1-f.y0,p=o=>{const [x,y]=h?vers(f.x0+(f.x1-f.x0)*l,(f.y0+f.y1)/2+o):vers((f.x0+f.x1)/2+o,f.y0+(f.y1-f.y0)*l);return {x,y}};
+   for(const o of [false,true,false]){m.doors[k].open=o;const vue=[C.wallShape(m),...C.doorBlocksVue(m).map(t=>({contours:[t]}))];assert.equal(!!C.wallsBetween(p(-18),p(18),C.obstaclesFrom(m)),!o,'passage, porte '+k+' '+dit);assert.equal(!!C.wallsBetween(p(-18),p(18),vue),!o,'regard, porte '+k+' '+dit)}}));
+  // Enregistrée et relue, la carte garde ses portes, angle compris.
+  assert.deepEqual(C.cleanMap(m).doors.map(d=>[d.x,d.y,d.w,d.h,d.a||0,d.open]),m.doors.map(d=>[d.x,d.y,d.w,d.h,d.a||0,false]))}
+ // Déjà là : gardée, verrou compris. Chevauchée, fenêtre ou hors de la carte : non posée.
+ {const {m}=jeu(N,0,true);assert.deepEqual(new Set(jeu(N,0,true,m.doors).sorts),new Set(['deja']));const v={...m.doors[0],keyLocked:true,locked:true},r=jeu(N,0,true,[v]);assert.equal(r.m.doors.length,7);assert.equal(r.m.doors[0],v);
+  assert.equal(jeu(N,0,true,[{...m.doors[0],w:m.doors[0].w/3}]).sorts[0],'conflit');assert.equal(jeu(N,0,true,[{...m.doors[0],fenetre:true}]).sorts[0],'conflit');assert.ok(jeu({...N,x:500},0,true).sorts.includes('hors'))}
+ // Ambigu : carré, incliné, en travers, creux. Laissé en mur, il ne laisse aucun passage. Loin des murs : ignoré.
+ {const w=300,h=200,lis=f=>{const px=new Uint8ClampedArray(w*h*4);for(let i=0;i<w*h;i++){const x=i%w,y=(i-x)/w,c=f(x,y)?[255,102,0]:y>=90&&y<110&&(x<120||x>=180)?[255,0,255]:[0,0,0];px.set([...c,255],i*4)}return C.portesDuMasque(px,w,h,C.masqueMagenta(px,55))};
+  const net=lis((x,y)=>x>=120&&x<180&&y>=90&&y<110);assert.equal(net.portes.length,1);assert.equal(lis((x,y)=>x>=122&&x<178&&y>=90&&y<110).portes.length,1);
+  for(const f of [(x,y)=>x>=120&&x<180&&y>=70&&y<130,(x,y)=>x>=112&&x<188&&Math.abs(y-100-(x-150)*.2)<9,(x,y)=>x>=120&&x<180&&y>=40&&y<160,(x,y)=>x>=120&&x<180&&y>=80&&y<120&&!(x>=128&&x<172&&y>=88&&y<112)]){const r=lis(f);assert.equal(r.portes.length+'/'+r.ambigues.length,'0/1');
+   const m={ratio:w/h,doors:[],matiere:C.polygonesDuMasque(r.masque,w,h,2)};for(let x=100;x<=200;x+=5)assert.ok(C.wallsBetween({x:x/3,y:5},{x:x/3,y:95},C.obstaclesFrom(m)))}
+  const loin=lis((x,y)=>x>=120&&x<180&&y>=20&&y<40);assert.deepEqual([loin.portes.length,loin.ambigues.length,loin.isolees.length],[0,0,1])}}
 /* v1.585 — Le recalage et le retrait du masque. */
 {const W=600,H=400,N=C.RECALAGE_NEUTRE,Cl=require('./polygon-clipping.umd.min.js'),clip=l=>l.map(p=>p.anneaux.map(r=>[...r,r[0]]));
  const pose=(f,retrait=0,o={})=>{const w=o.w||W,h=o.h||H,m=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)m[y*w+x]=f((x+.5)*W/w,(y+.5)*H/h)?1:0;
