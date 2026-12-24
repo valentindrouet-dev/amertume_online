@@ -259,6 +259,24 @@ try{
   const r=await p.evaluate(()=>{const o={n:matiereDe(mapDraft).length,v:matiereDe(mapDraft).filter(q=>q.verrou).length,portes:mapDraft.doors.length};undo();return o});
   dit(r.n===2&&r.v===1&&r.portes===1,'« Remplacer » garde les portes et ce qui est verrouillé',JSON.stringify(r));
   await p.evaluate(()=>{delete matiereDe(mapDraft)[matiereSous(mapDraft,[4,4])].verrou});
+  /* v1.585 : recaler et amincir. Le geste, les flèches et les champs mènent au même endroit ; ce qui est posé est ce que l'aperçu montrait. */
+  {const rec=()=>p.evaluate(()=>masqueJob.rec),pret=()=>p.waitForFunction(()=>!document.getElementById('masque-valider').disabled,{timeout:5000});
+   await choisit(await png(800,500,MURS));const neutre=await p.evaluate(()=>JSON.stringify(masqueJob.polys)===JSON.stringify(polygonesDuMasque(masqueMagenta(masqueJob.rgba,55),masqueJob.w,masqueJob.h,2)));
+   dit(neutre,'réglages au neutre : les bloqueurs de la v1.584, à l’identique');
+   await p.click('#masque-recal summary');const c=await p.locator('#masque-apercu').boundingBox(),k=800/c.width,cx=c.x+c.width*.45,cy=c.y+c.height*.75;
+   await p.mouse.move(cx,cy);await p.mouse.down();await p.mouse.move(cx+20,cy+8,{steps:3});await p.mouse.move(cx+40,cy+16,{steps:3});const attend=await p.evaluate(()=>document.getElementById('masque-valider').disabled);await p.mouse.up();
+   let r=await rec();dit(attend&&Math.abs(r.x-40*k)<=1&&Math.abs(r.y-16*k)<=1,'glissé, le masque suit la main, et « Valider » attend le calcul',JSON.stringify(r));
+   await p.keyboard.press('ArrowLeft');await p.keyboard.press('Shift+ArrowUp');const f=await rec();dit(f.x===r.x-1&&f.y===r.y-10,'les flèches poussent d’un pixel, de dix avec Maj');
+   await p.keyboard.press('Control+z');await p.keyboard.press('Delete');dit(await p.evaluate(s=>JSON.stringify(matiereDe(mapDraft))===s,h.s),'fenêtre ouverte, ⌘Z et Suppr ne touchent pas la carte derrière');
+   {const g=await p.locator('.masque-boite .grip.w').boundingBox();await p.mouse.move(g.x+g.width/2,g.y+g.height/2);await p.mouse.down();await p.mouse.move(g.x+g.width/2+40,g.y+g.height/2,{steps:3});await p.mouse.up();
+    r=await rec();dit(r.ex<100&&Math.abs(r.ex-r.ey)<.01,'une poignée redimensionne, proportions gardées',JSON.stringify(r))}
+   await p.click('#masque-zoom-plus');await p.click('#masque-reinit');r=await rec();dit(JSON.stringify(r)==='{"x":0,"y":0,"ex":100,"ey":100,"a":0}'&&await p.evaluate(()=>masqueJob.z===1.25),'« Réinitialiser le recalage » remet tout au neutre, sans toucher au zoom');
+   const champ=(id,v)=>p.evaluate(([id,v])=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event(e.type==='number'?'change':'input'))},[id,v]);
+   await champ('masque-a',3);await champ('masque-x',12);await champ('masque-retrait',4);await p.waitForTimeout(200);await pret();
+   const vu=await p.evaluate(()=>JSON.stringify(masqueJob.polys)),bilan=(await etat()).bilan;await champ('masque-opacite',0);dit(vu===await p.evaluate(()=>JSON.stringify(masqueJob.polys))&&/^4 bloqueurs/.test(bilan),'l’opacité ne change rien aux bloqueurs, le retrait n’en perd aucun',bilan);
+   await p.check('#masque-remplacer');await pret();const montre=await p.evaluate(()=>JSON.stringify(masqueJob.polys));await p.click('#masque-valider');
+   const u=await p.evaluate(l=>{const c=l=>l.map(q=>q.anneaux.map(a=>[...a,a[0]])),m=matiereDe(mapDraft),o={reste:Clipper.xor(c(m),c(JSON.parse(l))).length,cles:Object.keys(mapDraft).filter(k=>/masque|recal/.test(k)).length,portes:mapDraft.doors.length};undo();return {...o,annule:JSON.stringify(matiereDe(mapDraft))}},montre);
+   dit(u.reste===0&&u.cles===0&&u.portes===1&&u.annule===h.s,'ce qui est posé est l’aperçu, à l’identique ; aucun réglage ne reste sur la carte ; ⌘Z défait tout')}
   // Enregistré, publié, exporté : le même tracé partout.
   await enregistre(p);await p.reload();await p.waitForFunction(()=>{const c=document.getElementById('busy-cover');return !c||c.hidden},{timeout:20000});await p.waitForTimeout(600);
   const g=await p.evaluate(s=>{const m=maps.find(x=>x.name==='Essai masque'),pareil=x=>JSON.stringify(x.matiere)===s;return {relu:!!m&&pareil(m),exporte:!!m&&pareil(readMapsFile(JSON.stringify(packMaps([m])))[0]),publie:!!m&&publicMaps().some(pareil)}},h.s);

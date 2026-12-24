@@ -4563,15 +4563,27 @@ $('map-murs-auto-effacer').onclick=()=>{const m=mapDraft;if(!m||!matiereDe(m).so
 /* ---------- v1.584 — Importer un masque de collision ----------
    Une copie du plan dont les murs sont peints en magenta (#FF00FF) devient de la matière, la même que celle des outils : l'image
    est lue une seule fois, à l'import (combat.js : masqueMagenta, polygonesDuMasque), puis oubliée. Rien n'est posé avant « Valider »,
-   les portes ne sont jamais touchées, et ⌘Z défait l'import d'un coup. */
+   les portes ne sont jamais touchées, et ⌘Z défait l'import d'un coup.
+   v1.585 — Le masque se recale (place, échelles, rotation) et ses murs reculent (« Retrait des murs »). Les contours restent dans les
+   pixels du masque : un recalage repart toujours d'eux, sans relire la couleur. Ces réglages ne vivent que le temps de la fenêtre. */
 // 5 000 points : au-delà, le rendu de la table se sent (0,1 s à 5 000, 0,5 s à 20 000).
 const MASQUE_COTE=3000,MASQUE_RATIO=.01,MASQUE_POINTS=5000;
-const masqueDialog=dialog('masque-fenetre','Importer un masque de collision','<form id="masque-form"><p class="muted" id="masque-info"></p><div class="masque-cadre"><div id="masque-apercu"></div></div>'
- +'<div class="edit-grid"><label>Tolérance de la couleur : <output id="masque-tol-valeur"></output><input type="range" id="masque-tol" min="0" max="120" step="5"></label>'
- +'<label>Simplification des contours : <output id="masque-simple-valeur"></output><input type="range" id="masque-simple" min="0" max="10" step="0.5"></label></div>'
- +'<p id="masque-bilan" role="status"></p><p class="form-error" id="masque-alerte" hidden></p>'
+const masqueDialog=dialog('masque-fenetre','Importer un masque de collision','<form id="masque-form"><div class="masque-tete"><p class="muted" id="masque-info"></p>'
+ +'<button type="button" id="masque-zoom-moins" aria-label="Dézoomer">−</button><span class="muted" id="masque-zoom">100 %</span><button type="button" id="masque-zoom-plus" aria-label="Zoomer">+</button><button type="button" id="masque-zoom-ajuster">Ajuster</button></div>'
+ +'<div class="masque-corps"><div class="masque-vue"><div class="masque-cadre" id="masque-cadre" aria-label="Aperçu du masque sur la carte"><div id="masque-apercu"></div></div>'
+ +'<p id="masque-bilan" role="status"></p><p class="notice" id="masque-avis" hidden></p><p class="form-error" id="masque-alerte" hidden></p>'
  +'<label class="field-check" id="masque-etirer-ligne" hidden><input type="checkbox" id="masque-etirer">Étirer le masque sur la carte malgré tout</label>'
- +'<label class="field-check" id="masque-remplacer-ligne"><input type="checkbox" id="masque-remplacer">Remplacer les bloqueurs déjà tracés, sauf ceux qui sont verrouillés</label>'
+ +'<label class="field-check" id="masque-remplacer-ligne"><input type="checkbox" id="masque-remplacer">Remplacer les bloqueurs déjà tracés, sauf ceux qui sont verrouillés</label></div><div class="masque-reglages">'
+ +'<label>Tolérance de la couleur : <output id="masque-tol-valeur"></output><input type="range" id="masque-tol" min="0" max="120" step="5"></label>'
+ +'<label>Simplification des contours : <output id="masque-simple-valeur"></output><input type="range" id="masque-simple" min="0" max="10" step="0.5"></label>'
+ +'<label>Retrait des murs : <output id="masque-retrait-valeur"></output><input type="range" id="masque-retrait" min="0" max="20" step="1"></label>'
+ +'<details class="bloc-replie" id="masque-recal"><summary><span class="bloc-titre">Ajustement du masque</span></summary><p class="muted">Glisse le masque sur la carte, tire ses poignées, ou pousse-le aux flèches (1 px ; Maj : 10 px).</p>'
+ +'<div class="edit-grid"><label>Position X (px)<input type="number" id="masque-x" step="1"></label><label>Position Y (px)<input type="number" id="masque-y" step="1"></label>'
+ +'<label>Échelle X (%)<input type="number" id="masque-ex" min="10" max="400" step="0.1"></label><label>Échelle Y (%)<input type="number" id="masque-ey" min="10" max="400" step="0.1"></label>'
+ +'<label>Rotation (°)<input type="number" id="masque-a" min="-180" max="180" step="0.1"></label><label>Opacité : <output id="masque-opacite-valeur"></output><input type="range" id="masque-opacite" min="0" max="100" step="5"></label></div>'
+ +'<label class="field-check"><input type="checkbox" id="masque-verrou">Garder les proportions</label>'
+ +'<button type="button" id="masque-reinit">Réinitialiser le recalage</button></details>'
+ +'</div></div>'
  +'<div class="form-actions"><button type="button" id="masque-annuler">Annuler</button><button class="primary" id="masque-valider">Valider</button></div></form>');
 const masqueFichier=Object.assign(document.createElement('input'),{type:'file',id:'masque-fichier',accept:'image/png',hidden:true});document.body.append(masqueFichier);
 let masqueJob=null,masqueMinuteur=0;
@@ -4584,27 +4596,79 @@ async function ouvreMasque(fichier){const m=mapDraft;if(!m||view!=='mj')return;
   const carte=m.image?await new Promise(ok=>{const i=new Image();i.onload=()=>ok([i.naturalWidth,i.naturalHeight]);i.onerror=()=>ok(null);i.src=m.image}):null;
   if(m!==mapDraft)return;
   const ratio=m.ratio||16/9,ecart=Math.abs(w/h/ratio-1)>MASQUE_RATIO;
-  masqueJob={m,w:c.width,h:c.height,rgba:cx.getImageData(0,0,c.width,c.height).data,ecart,polys:[]};
+  masqueJob={m,w:c.width,h:c.height,rgba:cx.getImageData(0,0,c.width,c.height).data,ecart,polys:[],
+   cw:carte?carte[0]:w,ch:(carte?carte[0]:w)/ratio,rec:{...RECALAGE_NEUTRE},z:1,px:0,py:0};
   $('masque-info').textContent='Masque de '+w+' × '+h+' px'+(!carte?' ; cette carte n’a pas d’image de fond.':carte[0]===w&&carte[1]===h?', aux dimensions de la carte.':' ; carte de '+carte[0]+' × '+carte[1]+' px. Il est remis à l’échelle de la carte.');
   $('masque-alerte').hidden=$('masque-etirer-ligne').hidden=!ecart;
   if(ecart)$('masque-alerte').textContent='Les proportions diffèrent : '+(w/h).toFixed(3).replace('.',',')+' pour le masque, '+ratio.toFixed(3).replace('.',',')+' pour la carte. L’image a sans doute été recadrée : les murs risquent d’être décalés.';
   $('masque-etirer').checked=$('masque-remplacer').checked=false;$('masque-remplacer-ligne').hidden=!matiereDe(m).some(p=>!p.verrou);
-  $('masque-tol').value=55;$('masque-simple').value=2;
+  $('masque-tol').value=55;$('masque-simple').value=2;$('masque-retrait').value=0;$('masque-opacite').value=60;$('masque-verrou').checked=true;$('masque-recal').open=false;
   const a=$('masque-apercu');a.style.setProperty('--ratio',ratio);a.style.backgroundImage=m.image?'url("'+m.image+'")':'';
-  analyseMasque();masqueDialog.showModal()
+  a.replaceChildren(masqueBoite());masqueDialog.showModal();zoomeMasque();analyseMasque()
  }catch(e){masqueJob=null;alert('Import du masque impossible : '+e.message)}}
-function analyseMasque(){const j=masqueJob;if(!j)return;const b=$('masque-bilan');b.className='';j.polys=[];
- $('masque-tol-valeur').textContent=$('masque-tol').value;$('masque-simple-valeur').textContent=$('masque-simple').value.replace('.',',')+' px';
- try{j.polys=polygonesDuMasque(masqueMagenta(j.rgba,$('masque-tol').value),j.w,j.h,$('masque-simple').value);
+// Le cadre du masque et ses huit poignées, par-dessus l'aperçu ; il ne se montre que section « Ajustement » ouverte.
+function masqueBoite(){const b=document.createElement('div');b.className='masque-boite';b.id='masque-boite';
+ [['nw',-1,-1],['n',0,-1],['ne',1,-1],['e',1,0],['se',1,1],['s',0,1],['sw',-1,1],['w',-1,0]].forEach(([g,x,y])=>{const p=document.createElement('span');p.className='grip '+g;p.dataset.sx=x;p.dataset.sy=y;b.append(p)});return b}
+/* « vif » : pendant un geste ou une saisie, les contours déjà calculés suivent le recalage ; le retrait, qui dépend des portes et de
+   l'échelle, est refait juste après. « Valider » attend ce calcul : ce qui est posé est ce que l'aperçu montre. */
+function analyseMasque(vif){const j=masqueJob;if(!j)return;clearTimeout(masqueMinuteur);const b=$('masque-bilan'),v=id=>$(id).value,fr=x=>String(x).replace('.',',');b.className='';j.polys=[];
+ $('masque-tol-valeur').textContent=v('masque-tol');$('masque-simple-valeur').textContent=fr(v('masque-simple'))+' px';$('masque-retrait-valeur').textContent=v('masque-retrait')+' px';$('masque-opacite-valeur').textContent=v('masque-opacite')+' %';
+ ['x','y','ex','ey','a'].forEach(k=>{$('masque-'+k).value=Math.round(j.rec[k]*100)/100});
+ const a=$('masque-apercu'),r=j.rec,remplace=$('masque-remplacer').checked,deja=remplace?matiereDe(j.m).filter(p=>p.verrou):matiereDe(j.m),avis=[];
+ a.style.setProperty('--opacite',v('masque-opacite')/100);
+ Object.assign($('masque-boite').style,{left:50+r.x/j.cw*100+'%',top:50+r.y/j.ch*100+'%',width:r.ex+'%',height:r.ey+'%',transform:'translate(-50%,-50%) rotate('+r.a+'deg)'});
+ try{const tol=v('masque-tol'),simple=Number(v('masque-simple')),retrait=Number(v('masque-retrait')),cle=[tol,simple,retrait,...(retrait?[...Object.values(r),remplace]:[])].join();
+  if(!vif&&cle!==j.cle){j.cle='';j.c=null;if(j.tol!==tol){j.masque=masqueMagenta(j.rgba,tol);j.tol=tol}
+   j.c=contoursRetraites(j.masque,j.w,j.h,simple,retrait,j.m,deja,r,j.cw,j.ch);j.cle=cle}
+  if(j.c){const p=poseMasque(j.c.traces,j.c.w,j.c.h,r,j.cw,j.ch);j.polys=p.polys;
+   if(p.hors)avis.push('Une partie du masque sort de la carte : elle est coupée.');
+   if(j.c.reduit)avis.push('Des murs sont trop fins pour ce retrait : ils gardent 6 px d’épaisseur, ou la moitié de la leur.')}
   const n=j.polys.length,s=j.polys.reduce((t,p)=>t+p.anneaux.reduce((u,r)=>u+r.length,0),0);
   if(s>MASQUE_POINTS||matiereTropLourde(j.polys))throw Error('Trop de détails pour une carte ('+s+' points). Augmente la simplification.');
   b.textContent=n?n+(n>1?' bloqueurs trouvés, ':' bloqueur trouvé, ')+s+' points.':'Aucune surface magenta (#FF00FF) trouvée. Rien à importer.'
  }catch(e){j.polys=[];b.className='form-error';b.textContent=e.message}
- const deja=$('masque-remplacer').checked?matiereDe(j.m).filter(p=>p.verrou):matiereDe(j.m);
- $('masque-apercu').replaceChildren(...[[deja,'wall-skin'],[j.polys,'masque-skin']].filter(([l])=>l.length).map(([l,c])=>svgMatiere([l.flatMap(p=>p.anneaux)],null,c)));majMasque()}
+ $('masque-avis').hidden=!avis.length;$('masque-avis').textContent=avis.join(' ');
+ a.querySelectorAll(vif?'.masque-skin':'svg').forEach(x=>x.remove());
+ [...(vif?[]:[[deja,'wall-skin']]),[j.polys,'masque-skin']].filter(([l])=>l.length).forEach(([l,c])=>$('masque-boite').before(svgMatiere([l.flatMap(p=>p.anneaux)],null,c)));majMasque();
+ if(vif)$('masque-valider').disabled=true}
 function majMasque(){const j=masqueJob;$('masque-valider').disabled=!j||!j.polys.length||(j.ecart&&!$('masque-etirer').checked)}
-['masque-tol','masque-simple'].forEach(id=>$(id).oninput=()=>{$('masque-valider').disabled=true;clearTimeout(masqueMinuteur);masqueMinuteur=setTimeout(analyseMasque,120)});
-$('masque-etirer').onchange=majMasque;$('masque-remplacer').onchange=analyseMasque;$('masque-annuler').onclick=()=>masqueDialog.close();
+const masqueBientot=()=>{clearTimeout(masqueMinuteur);masqueMinuteur=setTimeout(analyseMasque,120)};
+['masque-tol','masque-simple','masque-retrait'].forEach(id=>$(id).oninput=()=>{$('masque-valider').disabled=true;masqueBientot()});
+$('masque-opacite').oninput=()=>{$('masque-opacite-valeur').textContent=$('masque-opacite').value+' %';$('masque-apercu').style.setProperty('--opacite',$('masque-opacite').value/100)};
+// Le recalage change : l'aperçu suit aussitôt, le calcul exact vient dès que la main s'arrête.
+function recaleMasque(rec){const j=masqueJob;if(!j)return;const b=(v,a,z)=>Math.max(a,Math.min(z,v));
+ j.rec={x:b(rec.x,-2*j.cw,2*j.cw),y:b(rec.y,-2*j.ch,2*j.ch),ex:b(rec.ex,10,400),ey:b(rec.ey,10,400),a:b(rec.a,-180,180)};analyseMasque(true);if(!j.geste)masqueBientot()}
+['x','y','ex','ey','a'].forEach(k=>{const i=$('masque-'+k);i.onchange=()=>{const j=masqueJob,v=i.valueAsNumber;if(!j)return;if(!Number.isFinite(v)){analyseMasque();return}
+  const rec={...j.rec,[k]:v},autre={ex:'ey',ey:'ex'}[k];if(autre&&$('masque-verrou').checked)rec[autre]=j.rec[autre]*Math.max(10,Math.min(400,v))/j.rec[k];recaleMasque(rec)};
+ // Entrée valide le champ, pas l'import.
+ i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();i.onchange()}}});
+$('masque-reinit').onclick=()=>recaleMasque({...RECALAGE_NEUTRE});
+$('masque-recal').ontoggle=()=>{const o=$('masque-recal').open;$('masque-fenetre').classList.toggle('ajuste',o);if(o){$('masque-cadre').tabIndex=0;$('masque-cadre').focus({preventScroll:true})}else $('masque-cadre').removeAttribute('tabindex')};
+/* Le zoom et la navigation, comme dans l'éditeur : Ctrl + molette zoome sous le curseur, la molette seule promène la carte agrandie.
+   Section « Ajustement » fermée, on la promène aussi en la glissant ; ouverte, au bouton du milieu. */
+function zoomeMasque(z,cx,cy){const j=masqueJob,a=$('masque-apercu'),w=a.clientWidth,h=a.clientHeight;if(!j)return;
+ if(z){z=Math.min(8,Math.max(1,z));j.px=cx-(cx-j.px)*z/j.z;j.py=cy-(cy-j.py)*z/j.z;j.z=z}
+ j.px=Math.min(0,Math.max(-(j.z-1)*w,j.px));j.py=Math.min(0,Math.max(-(j.z-1)*h,j.py));
+ a.style.transform='translate('+j.px+'px,'+j.py+'px) scale('+j.z+')';a.style.setProperty('--z',j.z);$('masque-zoom').textContent=Math.round(j.z*100)+' %'}
+{const cadre=$('masque-cadre'),a=$('masque-apercu'),milieu=f=>()=>{if(masqueJob)zoomeMasque(masqueJob.z*f,a.clientWidth/2,a.clientHeight/2)};
+ $('masque-zoom-plus').onclick=milieu(1.25);$('masque-zoom-moins').onclick=milieu(1/1.25);$('masque-zoom-ajuster').onclick=milieu(0.001);
+ cadre.addEventListener('wheel',e=>{const j=masqueJob;if(!j)return;const r=a.getBoundingClientRect();
+  if(e.ctrlKey||e.metaKey){e.preventDefault();zoomeMasque(j.z*Math.exp(-e.deltaY*.0035),e.clientX-r.left+j.px,e.clientY-r.top+j.py)}
+  else if(j.z>1){e.preventDefault();j.px-=e.deltaX;j.py-=e.deltaY;zoomeMasque()}},{passive:false});
+ cadre.onpointerdown=e=>{const j=masqueJob;if(!j||j.geste||e.button>1)return;e.preventDefault();cadre.setPointerCapture(e.pointerId);
+  const ajuste=$('masque-recal').open&&!e.button,p=e.target.closest('.grip');if(ajuste)cadre.focus({preventScroll:true});
+  j.geste={id:e.pointerId,x:e.clientX,y:e.clientY,rec:j.rec,px:j.px,py:j.py,mode:!ajuste?'promene':p?'etire':'deplace',sx:p?Number(p.dataset.sx):0,sy:p?Number(p.dataset.sy):0,k:j.cw/a.getBoundingClientRect().width}};
+ // Chaque mouvement repart du recalage d'avant le geste : rien ne s'accumule.
+ cadre.onpointermove=e=>{const j=masqueJob,g=j&&j.geste;if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y,X=dx*g.k,Y=dy*g.k;
+  if(g.mode==='promene'){j.px=g.px+dx;j.py=g.py+dy;zoomeMasque()}
+  else recaleMasque(g.mode==='deplace'?{...g.rec,x:Math.round(g.rec.x+X),y:Math.round(g.rec.y+Y)}:etireRecalage(g.rec,j.cw,j.ch,g.sx,g.sy,X,Y,$('masque-verrou').checked))};
+ const fin=garde=>e=>{const j=masqueJob,g=j&&j.geste;if(!g||e.pointerId!==g.id)return;j.geste=null;if(g.mode==='promene')return;if(!garde)j.rec=g.rec;analyseMasque()};
+ cadre.onpointerup=fin(true);cadre.onpointercancel=fin(false);
+ cadre.onkeydown=e=>{const j=masqueJob,d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!j||!d||e.ctrlKey||e.metaKey||e.altKey||!$('masque-recal').open)return;
+  e.preventDefault();const n=e.shiftKey?10:1;recaleMasque({...j.rec,x:j.rec.x+d[0]*n,y:j.rec.y+d[1]*n})}}
+// Fenêtre ouverte, ⌘Z, Suppr et les raccourcis du site n'agissent pas sur la carte derrière.
+masqueDialog.addEventListener('keydown',e=>e.stopPropagation());
+$('masque-etirer').onchange=majMasque;$('masque-remplacer').onchange=()=>analyseMasque();$('masque-annuler').onclick=()=>masqueDialog.close();
 masqueDialog.addEventListener('close',()=>{clearTimeout(masqueMinuteur);masqueJob=null;$('masque-apercu').replaceChildren()});
 $('masque-form').onsubmit=e=>{e.preventDefault();majMasque();const j=masqueJob;if(!j||$('masque-valider').disabled||j.m!==mapDraft)return;
  const remplace=$('masque-remplacer').checked,avant=matiereDe(j.m),ote=avant.filter(p=>!p.verrou).length;

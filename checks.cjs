@@ -701,6 +701,35 @@ const sommets=m=>C.matiereDe(m).map(p=>p.anneaux.map(r=>r.length));
  C.ajoutePolygones(m,plan((x,y)=>x>60&&x<300&&y>40&&y<80&&MAG));
  assert.equal(m.matiere.length,2);assert.equal(m.matiere.filter(p=>p.verrou).length,1);assert.deepEqual(m.doors,[{x:20,y:10,w:5,h:5}]);
  assert.ok(!C.matiereTropLourde(m.matiere)&&C.matiereTropLourde(Array(601).fill(m.matiere[0])));}
+/* v1.585 — Le recalage et le retrait du masque. */
+{const W=600,H=400,N=C.RECALAGE_NEUTRE,Cl=require('./polygon-clipping.umd.min.js'),clip=l=>l.map(p=>p.anneaux.map(r=>[...r,r[0]]));
+ const pose=(f,retrait=0,o={})=>{const w=o.w||W,h=o.h||H,m=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)m[y*w+x]=f((x+.5)*W/w,(y+.5)*H/h)?1:0;
+  const rec={...N,...o.rec},c=C.contoursRetraites(m,w,h,o.s??2,retrait,{doors:o.portes||[]},o.polys||[],rec,W,H),p=C.poseMasque(c.traces,c.w,c.h,rec,W,H);return {...p,reduit:c.reduit,brut:m}};
+ const px=l=>l.map(p=>p.anneaux.map(r=>r.map(([x,y])=>[Math.round(x*W/1e1)/10,Math.round(y*H/1e1)/10]))),compte=l=>l.length+'/'+l.reduce((t,p)=>t+p.anneaux.length-1,0);
+ const mur=(x,y)=>x>60&&x<540&&y>100&&y<160,rond=(x,y)=>{const d=Math.hypot(x-300,y-200);return d<150&&d>126},piece=(x,y)=>x>100&&x<500&&y>50&&y<350&&!(x>112&&x<488&&y>62&&y<338);
+ // Réglages au neutre : exactement l'import de la v1.584.
+ for(const f of [mur,rond,piece,(x,y)=>Math.abs(y-x*.6)<5]){const r=pose(f);assert.deepEqual(r.polys,C.polygonesDuMasque(r.brut,W,H,2));assert.ok(!r.hors&&!r.reduit)}
+ // 60 px d'épaisseur, 5 de retrait : 50, au même axe ; 20 de retrait : 20. Un masque deux fois plus petit donne pareil, en pixels de carte.
+ assert.deepEqual(px(pose(mur,5).polys),[[[[65,105],[535,105],[535,155],[65,155]]]]);assert.deepEqual(px(pose(mur,20).polys),[[[[80,120],[520,120],[520,140],[80,140]]]]);
+ assert.deepEqual(px(pose(mur,5,{w:300,h:200}).polys),px(pose(mur,5).polys));
+ // L'échelle joue avant le retrait : le mur étiré perd les mêmes cinq pixels, au pixel de carte près.
+ {const [[r]]=px(pose((x,y)=>x>200&&x<400&&y>170&&y<230,5,{rec:{ex:150,ey:50}}).polys);[Math.min(...r.map(q=>q[0])),Math.max(...r.map(q=>q[0])),Math.min(...r.map(q=>q[1])),Math.max(...r.map(q=>q[1]))].forEach((v,i)=>assert.ok(Math.abs(v-[155,445,190,210][i])<1))}
+ // Murs fins, ronds, pièces, piliers : rien ne se coupe, rien ne s'ouvre, rien ne disparaît.
+ for(const f of [mur,rond,piece,(x,y)=>Math.hypot(x%100-50,y%100-50)<9,(x,y)=>Math.abs(y-x*.6-10)<3,(x,y)=>(x>100&&x<200&&y>50&&y<350)||(x>=200&&x<500&&y>200&&y<206)||(x>=500&&x<540&&y>50&&y<350),
+  (x,y)=>y>190&&y<202&&Math.abs(x-300)>2])for(const r of [1,4,9,20])assert.equal(compte(pose(f,r).polys),compte(pose(f).polys),'retrait '+r+' : '+f);
+ assert.ok(pose((x,y)=>Math.abs(y-200)<4&&x>50&&x<550,10).reduit&&!pose(mur,10).reduit);
+ // Une porte close touche encore ses deux murs, droite ou de biais ; un bloqueur en place aussi.
+ for(const t of [0,30])for(const r of [1,2,5,12,20]){const c=Math.cos(t*Math.PI/180),s=Math.sin(t*Math.PI/180),d={x:45,y:48.5,w:10,h:3,a:t};
+  const l=pose((x,y)=>{const u=(x-300)*c+(y-200)*s,v=(y-200)*c-(x-300)*s;return Math.abs(u)>30&&Math.abs(u)<250&&Math.abs(v)<11},r,{portes:[d]}).polys,q=C.doorPolygon({...d,x:44.9,w:10.2},W/H);
+  assert.equal(l.length,2);assert.equal(clip(l).filter(p=>Cl.intersection([p],[[...q,q[0]]]).length).length,2,'porte '+t+'°, retrait '+r)}
+ for(const r of [1,2,5,12]){const X={anneaux:[[[50,50],[80,50],[80,51],[50,51]]]},l=pose((x,y)=>x>270&&x<300&&y>50&&y<350,r,{polys:[X]}).polys;assert.ok(Cl.intersection(clip(l),[[[49.9,50],[50,50],[50,51],[49.9,51],[49.9,50]]]).length,'raccord, retrait '+r)}
+ // Tout à la fois : le calcul point par point, et ce qui sort de la carte est coupé.
+ {const rec={x:20,y:-10,ex:80,ey:110,a:25},t=25*Math.PI/180,f=(x,y)=>{const p=(x-300)*.8,q=(y-200)*1.1;return [320+p*Math.cos(t)-q*Math.sin(t),190+p*Math.sin(t)+q*Math.cos(t)]};
+  const [[r]]=px(pose((x,y)=>x>200&&x<400&&y>180&&y<220,0,{rec}).polys);[[200,180],[400,180],[400,220],[200,220]].forEach(([x,y],i)=>{const v=f(x,y);assert.ok(Math.hypot(r[i][0]-v[0],r[i][1]-v[1])<.2)});
+  const h=pose(mur,3,{rec:{...rec,x:300}});assert.ok(h.hors&&h.polys.length&&h.polys.every(p=>p.anneaux.every(r=>r.every(q=>q.every(v=>v>=0&&v<=100)))));assert.deepEqual(pose(mur,3,{rec:{x:1200}}).polys,[])}
+ // Les poignées : le côté opposé ne bouge pas, les proportions suivent si elles sont verrouillées.
+ {const e=C.etireRecalage;const d=e(N,600,400,1,0,60,99,false);assert.ok(Math.abs(d.x-30)<1e-9&&Math.abs(d.y)<1e-9&&Math.abs(d.ex-110)<1e-9&&d.ey===100);const c=e(N,600,400,-1,-1,60,40,true);
+  assert.ok(Math.abs(c.ex-90)<1e-9&&Math.abs(c.ey-90)<1e-9&&Math.abs(c.x-30)<1e-9&&Math.abs(c.y-20)<1e-9);assert.equal(e(N,600,400,1,1,-5000,-5000,true).ex,10)}}
 {const m=carteVide();C.ajouteMatiere(m,rectP(0,0,20,20));C.matiereDe(m)[0].verrou=true;
  C.retireMatiere(m,rectP(5,5,5,5));assert.deepEqual(sommets(m),[[4]]);          // Rien n'est entamé.
  C.ajouteMatiere(m,rectP(15,5,20,5));assert.equal(C.matiereDe(m).length,1);assert.ok(C.matiereDe(m)[0].verrou);

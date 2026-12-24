@@ -5504,12 +5504,28 @@ body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.u-
 .de-relief>b.cote{background-image:linear-gradient(#0000002e,#0000005e)}
 .des-relief>i{border-radius:30%;background:#0000005e;filter:blur(5px)}
 .des-attend{visibility:hidden}
-/* v1.584 — Importer un masque de collision : l'aperçu garde les proportions de la carte. */
-#masque-fenetre{width:min(1100px,94vw)}
-#masque-fenetre p{margin:8px 0}
-.masque-cadre{display:grid;place-items:center;background:var(--field);border:1px solid var(--line);border-radius:7px;padding:8px}
-#masque-apercu{position:relative;width:min(100%,calc(52dvh * var(--ratio)));aspect-ratio:var(--ratio);background-size:100% 100%}
-#masque-fenetre .edit-grid{grid-template-columns:1fr 1fr;margin-top:12px}
-.masque-skin{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* v1.584 — Importer un masque de collision : l'aperçu garde les proportions de la carte. v1.585 : réglages à droite, zoom, cadre à poignées. */
+#masque-fenetre{width:min(1320px,96vw)}
+#masque-fenetre p{margin:6px 0}
+.masque-tete{display:flex;align-items:center;gap:8px}
+.masque-tete p{flex:1}
+.masque-vue{min-width:0}
+.masque-corps{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;align-items:start}
+.masque-cadre{display:grid;place-items:center;overflow:hidden;background:var(--field);border:1px solid var(--line);border-radius:7px;padding:8px;cursor:grab;touch-action:none}
+.ajuste .masque-cadre{cursor:move}
+#masque-apercu{position:relative;width:min(100%,calc(60dvh * var(--ratio)));aspect-ratio:var(--ratio);background-size:100% 100%;transform-origin:0 0}
+.masque-reglages>label{margin-bottom:10px}
+.masque-reglages .edit-grid{grid-template-columns:1fr 1fr}
+#masque-recal{padding:8px 10px;margin:4px 0 8px}
+#masque-recal .field-check{margin:10px 0}
+#masque-reinit{margin-top:10px}
+.masque-boite{position:absolute;display:none;pointer-events:none;border:calc(2px / var(--z)) dashed #ff00ff}
+.ajuste .masque-boite{display:block}
+.masque-boite .grip{display:block;pointer-events:auto;width:calc(12px / var(--z));height:calc(12px / var(--z))}
+.masque-boite .grip:is(.n,.s){left:calc(50% - 6px / var(--z));cursor:ns-resize}.masque-boite .grip:is(.e,.w){top:calc(50% - 6px / var(--z));cursor:ew-resize}
+.masque-boite .grip:is(.n,.nw,.ne){top:calc(-6px / var(--z))}.masque-boite .grip:is(.s,.sw,.se){bottom:calc(-6px / var(--z))}
+.masque-boite .grip:is(.w,.nw,.sw){left:calc(-6px / var(--z))}.masque-boite .grip:is(.e,.ne,.se){right:calc(-6px / var(--z))}
+.masque-skin{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:var(--opacite)}
 .masque-skin path.bord{fill:none;stroke:#ff00ff;stroke-width:1.6;vector-effect:non-scaling-stroke}
-.masque-skin path.fond{fill:#ff00ff;fill-opacity:.4;stroke:none}
+.masque-skin path.fond{fill:#ff00ff;stroke:none}
+@media(max-width:900px){.masque-corps{grid-template-columns:minmax(0,1fr)}#masque-apercu{width:min(100%,calc(46dvh * var(--ratio)))}}
