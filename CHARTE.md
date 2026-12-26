@@ -113,6 +113,8 @@ Dans tout texte de jeu (bulles, fiches, journal), les mots clés se colorent et 
 
 **Valeur de Radiance** (`.pv-rad-val`) : le chiffre seul, en noir, centré sur la part dorée de la barre de PV.
 **Bloc d’un bonus** (`.detail-tete-sphere`, panneau de droite du sphérier) : sur le fond clair `#ecebe6` des cartes d’amélioration, plus sur le gris sombre des talents sans nature.
+**Chiffres au-dessus des socles (v1.589)** (`.floater`) : Killam 800, cernés de `#1d1a16` (0,17 de leur taille, sous l'encre). Dégâts `#f0705a`, critique `#ffb02e` avec un rebond à l'arrivée, gains `#8fd77e`, le reste `#e7d9b8`, un état à sa couleur. Taille : 42 % du socle ; un coup grossit avec la part des PV max qu'il retire, jusqu'à × 1,6 à la moitié ; un critique, × 1,15 de plus. Un coup, un chiffre : jamais de total, ni entre deux coups, ni entre deux joueurs ; ils s'étagent sans se toucher.
+
 **Chiffre en hausse** (`.en-hausse`, compétence améliorée `.comp-val.haute` sur la fiche) : le doré `#ffc35a`, cerné de `#1d1a16` — une caractéristique ou une compétence qu’un bonus monte.
 **Chiffre d’un coût** (`.cout-marque`, coût en Marques d’un talent ; coût en sphères dans l’arbre des Bonus et sur « Infuser les Sphères », chiffre en bas à gauche de l’icône) : payable, le vert `#a9eb90` ; trop cher ou manquant, le rouge `#e98575` ; payé, blanc — toujours cerné de `#1d1a16`.
 

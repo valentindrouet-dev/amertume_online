@@ -601,7 +601,7 @@ floatNumber=function(cible,texte,genre,seul){floatNumberLocal(cible,texte,genre)
  diffuser(rec)};
 // À l'arrivée : un socle que la troupe ne voit pas ne parle pas chez un joueur.
 function flottantRecu(rec){const texte=String(rec.texte||'').slice(0,60);if(!texte)return;
- const genre=['perte','gain','nul'].includes(rec.logo)?rec.logo:'perte';
+ const genre=['perte','gain','nul','critique'].includes(rec.logo)?rec.logo:'perte';
  if(rec.a&&rec.a.id){const a=actors.find(x=>x.id===rec.a.id);if(!a)return;
   if(!estMJ()){const el=document.querySelector('#map-view .token:not(.lumiere)[data-id="'+CSS.escape(a.id)+'"]');
    if(!el||el.hidden||['unseen','veiled','hors-carte','cachemj'].some(c=>el.classList.contains(c)))return}

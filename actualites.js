@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.589","d":"2026-12-26","t":"Chiffres de dégâts : contour, taille du coup, critique"},
 {"v":"1.588","d":"2026-12-24","t":"Portes fermées : plus de ligne de blocage au travers"},
 {"v":"1.587","d":"2026-12-24","t":"Masque bicolore : murs et portes ensemble"},
 {"v":"1.586","d":"2026-12-24","t":"Retrait des murs : plus de bavures sur un ancien tracé"},
