@@ -484,13 +484,16 @@ function doorProbes(d,marge){const out=[];
  for(const s of [-1,0,1])for(const t of [-1,0,1]){const ku=s*(f.hw+marge),kv=t*(f.hh+marge);
   out.push([(f.cx+f.ux*ku+f.vx*kv)/f.r,f.cy+f.uy*ku+f.vy*kv])}
  return out}
+/* Le point où le regard s'arrête est-il sur la porte même ? Sa propre face, ou la ligne de blocage qu'elle recouvre : elle se voit.
+   Un mur qui dépasse d'un cheveu devant elle (un dixième de token, dans son épaisseur) ne la cache pas ; à ses bouts, rien n'est toléré. */
+function surLaPorte(d,x,y,size){const m=currentMap(),f=doorFrame(d,m&&m.ratio),dx=x*f.r-f.cx,dy=y-f.cy,e=.01,t=e+tokenPx()*.1/size.height*100,long=f.hw>=f.hh;
+ return Math.abs(dx*f.ux+dy*f.uy)<=f.hw+(long?e:t)&&Math.abs(dx*f.vx+dy*f.vy)<=f.hh+(long?t:e)}
 /* Vue à l'instant. Le polygone de vision est en étoile autour de l'observateur : un
    point s'y trouve si, et seulement si, le rayon qui l'y mène ne rencontre aucun mur.
    On interroge donc l'index des murs plutôt que de parcourir les milliers de sommets du
    polygone pour chacune des neuf sondes de chaque porte — douze portes coûtaient quarante
    millisecondes à chaque pas, c'est là que la vue prenait son retard. La face d'une porte
-   close est elle-même un obstacle : on s'arrête un peu avant, d'un rayon de tolérance,
-   là où le regard la touche vraiment. Le verdict est gardé tant que la scène ne bouge
+   close est elle-même un obstacle : le regard qui s'y arrête la voit (surLaPorte). Le verdict est gardé tant que la scène ne bouge
    pas — le brouillard et le calque des portes le demandent tous deux, plusieurs fois. */
 let portesVues={cle:'',vues:new WeakMap(),yeux:[]};
 function doorInSight(d){const size=mapSize();
@@ -500,20 +503,13 @@ function doorInSight(d){const size=mapSize();
   portesVues={cle,vues:new WeakMap(),formes,idx:indexMurs(formes),
    yeux:fogSeers().map(a=>({x:a.x,y:a.y,exclues:formesAutour(a,formes),qui:a}))}}
  if(portesVues.vues.has(d))return portesVues.vues.get(d);
- /* Chaque sonde est un petit disque, comme avant : son centre et huit points de son
-    bord, en pour cent de carte pour un rayon en pixels. Il suffit que l'un d'eux soit
-    en vue — c'est ainsi que la face d'une porte close se laisse voir de devant. */
- /* Le rayon doit arriver à moins de r pixels du point : la face d'une porte close se
-    voit de devant, mais une porte derrière un mur ne se devine plus par le côté — les
-    petits disques autour des sondes passaient à travers la cloison d'à côté. */
- const r=Math.max(6,tokenPx()*.25);
+ /* v1.598 : le regard va jusqu'à la sonde, ou s'arrête sur la porte. Il lui suffisait d'arriver à six pixels : sur une grande
+    carte, c'était presque un token, et une porte se voyait à travers le mur derrière lequel elle se tient. */
  const points=doorProbes(d,0);
  const vu=portesVues.yeux.some(o=>points.some(([x,y])=>{const dx=x-o.x,dy=y-o.y;
-  const L=Math.hypot(dx/100*size.width,dy/100*size.height);
   // Dans le noir, la porte doit aussi être éclairée, ou dans le rayon de cet œil.
   if(!voitPoint(o.qui,x,y))return false;
-  if(L<=r)return true;
-  const t=1-r/L;return rayonContre(portesVues.idx,o.x,o.y,dx,dy,t,o.exclues)>=t}));
+  const t=rayonContre(portesVues.idx,o.x,o.y,dx,dy,1,o.exclues);return t>=1||surLaPorte(d,o.x+dx*t,o.y+dy*t,size)}));
  portesVues.vues.set(d,vu);return vu}
 /* Déjà explorée : la mémoire devant ou derrière la porte, dans son axe — pas sur ses
    côtés, où la case voisine appartient souvent au couloir d'à côté. */
@@ -523,7 +519,8 @@ function doorFaces(d,marge){
  const m=currentMap(),f=doorFrame(d,m&&m.ratio),long=f.hw>=f.hh;
  return [-1,1].map(k=>{const ku=long?0:k*(f.hw+marge),kv=long?k*(f.hh+marge):0;
   return [(f.cx+f.ux*ku+f.vx*kv)/f.r,f.cy+f.uy*ku+f.vy*kv]})}
-function doorRemembered(d){return doorFaces(d,.9).some(([x,y])=>seenAt(x,y))}
+// La marge suit le token (0,9 % à la mesure d'origine), sans descendre sous deux cases de mémoire.
+function doorRemembered(d){return doorFaces(d,Math.max(240/FOG_COLS,Math.min(.9,echelleCarte()*.16))).some(([x,y])=>seenAt(x,y))}
 function doorSeen(d){const m=currentMap();
  if(!oeilJoueur()||!m||m.fogOff||!fogVis)return true;
  return doorInSight(d)||doorRemembered(d)}
@@ -692,6 +689,14 @@ function svgPorte(d,ratio,cls){if(!(Number(d.a)||0))return svgRect(d,cls);
  const el=document.createElementNS(nsSVG,'polygon');
  el.setAttribute('points',doorPolygon(d,ratio).map(q=>q[0].toFixed(3)+','+q[1].toFixed(3)).join(' '));
  if(cls)el.setAttribute('class',cls);return el}
+/* v1.598 — L'intérieur d'une porte close, comme sur les plans de Mike Schley : un cadre noir, une plaque blanche en relief, la
+   lumière en haut à gauche de l'écran, l'ombre en bas à droite, quel que soit l'angle de la porte. */
+function fondPorte(d,ratio){const f=doorFrame(d,ratio),k=Math.min(f.hw,f.hh),g=document.createElementNS(nsSVG,'g');g.setAttribute('class','porte-fond');
+ const coins=i=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([s,t])=>{const u=s*(f.hw-i),v=t*(f.hh-i);return [(f.cx+u*f.ux+v*f.vx)/f.r,f.cy+u*f.uy+v*f.vy]});
+ const pose=(pts,v)=>{const p=document.createElementNS(nsSVG,'polygon');p.setAttribute('points',pts.map(q=>q[0].toFixed(3)+','+q[1].toFixed(3)).join(' '));p.setAttribute('fill','rgb('+v+','+v+','+v+')');g.append(p)};
+ const bord=coins(k*.2),creux=coins(k*.46);pose(coins(0),8);pose(bord,216);
+ [[-f.vx,-f.vy],[f.ux,f.uy],[f.vx,f.vy],[-f.ux,-f.uy]].forEach(([x,y],i)=>{const l=-.55*x-.83*y,j=(i+1)%4;pose([bord[i],bord[j],creux[j],creux[i]],Math.round(216+l*(l>0?45:100)))});
+ return g}
 let ratioDuRendu=false;
 function renderMapLayer(){const svg=$('map-shapes'),portes=$('map-doors'),m=currentMap();
  // La rangée des Actions a pu changer de hauteur : le cadre se recale, et se remesure s'il a bougé.
@@ -1610,6 +1615,7 @@ function renderPortes(){manoeuvresPorte.clear();const portes=$('map-doors'),fene
    render();saveMaps();scheduleSave()};
   manoeuvresPorte.set(d,el.onclick);
   // v0.996 : les portes aussi se peignent sous le brouillard, comme les fenêtres.
+  if(!d.open&&!d.fenetre&&!d.secret)(fenetres||portes).append(fondPorte(d,m.ratio));
   (fenetres||portes).append(el)});portesBoutonsCle='';if($('map-view'))renderBoutonsPortes()}
 /* v0.976 : sur la porte que l'aventurier du joueur touche et peut manœuvrer, un rond aux couleurs d'un Mouvement, comme le rond
    Enjamber d'un piège : un clic l'ouvre ou la ferme. Grisé en combat sans point de Mouvement. */

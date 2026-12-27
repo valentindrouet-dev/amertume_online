@@ -192,6 +192,16 @@ try{
   dit(r.taille===1&&r.bord<.05&&r.centre,'Très grande carte : un petit token garde sa taille, sa place et un bord fin',JSON.stringify(r));
   dit(r.effets.length===2&&r.effets.every(x=>x<2.2)&&r.chiffre>.3&&r.chiffre<1,'… un effet d’attaque et un chiffre de dégâts restent à sa mesure',JSON.stringify(r));
   dit(r.socle===1&&r.poignee===14&&r.dehors,'… le socle témoin se voit en entier, sa poignée reste petite et à côté',JSON.stringify(r))}
+ /* ---------- Une porte derrière un mur ne se voit pas, si près soit-elle ; de face, dans son mur ou de biais, oui ; close, elle a sa plaque ---------- */
+ etape='Portes et vue';console.log(etape);
+ {const r=await p.evaluate(async()=>{const id0=currentMapId,n0=maps.length,vt=vueTroupe,g=actors.map(a=>[a.x,a.y,a.horsCarte]),o={};try{for(const u of [.8,5.68]){const v=u*1.6;
+   const R=(x,y,w,h)=>({anneaux:[[[50+x*u,50+y*v],[50+(x+w)*u,50+y*v],[50+(x+w)*u,50+(y+h)*v],[50+x*u,50+(y+h)*v]]]}),D=(x,y,w,h,k)=>({id:crypto.randomUUID(),x:50+x*u,y:50+y*v,w:w*u,h:h*v,...k});
+   const m=ensure(newMap());m.ratio=1.6;m.echelle.t=u;m.obscuriteOff=true;m.matiere=[R(2.6,-3,.13,6),R(-3,-3,5.73,.13),R(-3.6,-3,.6,1.6),R(-3.6,-.2,.6,3.2),R(-3,2.9,1,.13),R(-.8,2.9,3.53,.13)];
+   m.doors=[D(2.93,.5,1.5,.45),D(.8,-4.9,.45,1.7),D(-3.6,-1.4,.6,1.2),D(-2,2.75,1.2,.4),D(.6,2.8,1,.3,{fenetre:true}),D(.9,-1.6,1.2,.4,{a:35})];
+   vueTroupe=true;currentMapId=m.id;showPage('table');actors.forEach((a,i)=>{a.horsCarte=!!i;a.x=a.y=50});render();await new Promise(ok=>setTimeout(ok,300));resetFog(false,true);render();
+   o[u]=m.doors.map(d=>doorInSight(d)?1:0).join('')+' '+document.querySelectorAll('#map-fenetres .porte-fond').length}
+  }finally{vueTroupe=vt;maps.splice(n0);currentMapId=id0;actors.forEach((a,i)=>{[a.x,a.y,a.horsCarte]=g[i]});render();saveMaps()}return o});
+  dit(r['0.8']==='001111 3'&&r['5.68']==='001111 3','une porte derrière un mur reste cachée, celles de la pièce se voient avec leur plaque',JSON.stringify(r))}
  /* ---------- Ajuster : l'image d'un adversaire remplit son rond, se règle, et n'est jamais remplacée ---------- */
  etape='Ajuster un token';console.log(etape);
  {const r=await p.evaluate(async()=>{const garde=structuredClone(catalog),avant=[...actors],n0=maps.length,draftCarte=mapDraft,o={};try{
