@@ -1,4 +1,4 @@
-# Format d'une aventure (v1.405)
+# Format d'une aventure (v1.405, v1.593)
 
 Une aventure est un seul fichier `.json`, importé dans **Paramètres → Aventures → Importer une aventure**.
 Avant tout ajout, le site montre la liste de ce qui va entrer. Une aventure importée se retire ensuite d'un clic.
@@ -34,6 +34,17 @@ Chaque élément a exactement la forme qu'il a dans la partie du site :
 | `items` | objets de l'Armurerie | `catalog.items` d'une sauvegarde globale ; les exemples de `catalog.js` |
 | `monsters` | modèles du Bestiaire et PNJ | `catalog.monsters` ; les exemples de `catalog.js` |
 | `maps` | cartes, avec leur image en `data:image/webp;base64,…` | `maps` d'une sauvegarde globale, ou l'export de l'onglet Cartes |
+
+## Notes de MJ (v1.593)
+
+Une carte peut porter ses Notes de MJ, que les joueurs ne voient jamais : `"notes": [{ "id": "note-1", "x": 34, "y": 31, "titre": "Le couloir des herbiers", "texte": "…" }]`.
+`x` et `y` en pour cent, 120 caractères de titre, 4 000 de texte, 200 notes par carte.
+
+## Importer sur une carte déjà là (v1.593)
+
+**Cartes → Sauvegarde → ⇧ Importer sur cette carte** lit le même fichier, ou un export de l'onglet Cartes, et ajoute à la carte ouverte ses `foes`, `objets`, `coffres`, `pieges`, `lumieres` et `notes`.
+L'image, les murs, les portes, les terrains et ce qui est déjà posé ne changent pas. Un élément de même `id` et de même nom déjà en place n'est pas reposé.
+Les talents, objets et adversaires du fichier entrent au catalogue, inscrits à l'aventure. ⌘Z retire ce qui a été posé, pas ce qui est entré au catalogue.
 
 ## Identifiants et liens
 

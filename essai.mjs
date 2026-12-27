@@ -177,6 +177,31 @@ try{
   dit(carte,'une carte trouvée s’ouvre dans l’onglet Cartes');dit(!joueur,'un joueur n’ouvre pas la recherche');
   await p.evaluate(()=>showPage('table'))}
 
+ /* ---------- Importer sur la carte ouverte : les poses entrent, le reste ne bouge pas, deux fois n'ajoute rien, ⌘Z reprend tout ---------- */
+ etape='Importer sur cette carte';console.log(etape);
+ {const r=await p.evaluate(async()=>{const garde={catalog:structuredClone(catalog),notes:structuredClone(notesMJ),draft:mapDraft},o={},n0=maps.length;try{
+   const m=ensure(newMap());m.matiere=[{anneaux:[[[1,1],[2,1],[2,9],[1,9]]]}];m.objets=[{id:'mien',nom:'Mon coin',x:5,y:5,taille:'small',visible:true,items:[],tresor:'',test:{comp:3,reussites:1}}];notesDe(m.id).push({id:'ma-note',x:1,y:1,titre:'À moi',texte:'',logo:''});
+   const mur=JSON.stringify(m.matiere),pris=catalog.items[0].id;
+   const paquet={genre:'aventure',id:'essai-poses',nom:'Manoir',items:[{id:pris,name:'Bocal d’essai',category:'object'}],monsters:[{id:'ep-rat',name:'Rat d’essai',pv:4,attacks:[]}],maps:[
+     {name:'Cave',objets:[{id:'z',nom:'Autre étage',x:1,y:1}]},
+     {name:m.name,image:'data:image/webp;base64,AAAA',matiere:[{anneaux:[[[50,50],[60,50],[60,60]]]}],doors:[{x:1,y:1,w:2,h:2}],foes:[{id:'f1',x:30,y:40,tpl:{id:'ep-rat',name:'Rat d’essai'}},{id:'f1',x:35,y:40,cache:true,tpl:{name:'Rat d’essai'}},{id:'f3',x:1,y:1,tpl:{name:'Inconnu d’essai'}}],
+      objets:[{id:'mien',nom:'Établi',x:20,y:20,visible:false,items:[pris],test:{comp:3,reussites:2}}],coffres:[{id:'c',nom:'Malle',x:10,y:10,w:4,h:4}],pieges:[{id:'p',nom:'Trappe',x:50,y:50,w:4,h:4}],lumieres:[{id:'l',nom:'Lampe',x:9,y:9,rayon:4}],notes:[{x:34,y:31,titre:'Le couloir des herbiers',texte:'Paillasses'}]}]};
+   const lis=()=>{const f=lisPoses(JSON.stringify(paquet),'essai.json');apercuPoses(f);return document.getElementById('aventure-corps').innerText},ok=()=>document.getElementById('aventure-oui').click(),etat=()=>[m2().foes.length,m2().objets.length,m2().coffres.length,m2().pieges.length,m2().lumieres.length,notesDe(m.id).length].join(),m2=()=>maps.find(x=>x.id===m.id);
+   o.avant=etat();o.apercu=lis();o.intact=etat()===o.avant&&!catalog.monsters.some(x=>x.name==='Rat d’essai');ok();o.apres=etat();
+   const x=m2(),b=catalog.items.find(y=>y.name==='Bocal d’essai'),rat=catalog.monsters.find(y=>y.name==='Rat d’essai');
+   o.lien=!!b&&b.id!==pris&&x.objets[1].items[0]===b.id&&x.objets[1].id!=='mien'&&x.objets[1].visible===false;o.modele=!!rat&&x.foes.every(f=>f.tpl.id===rat.id&&f.tpl.pv===4)&&x.foes[0].id!==x.foes[1].id&&x.foes[1].cache===true;
+   o.reste=JSON.stringify(x.matiere)===mur&&!x.doors.length&&!x.image&&maps.length===n0+1&&!('notes' in x);
+   notesDe(m.id).push({id:'plus-tard',x:2,y:2,titre:'Écrite ensuite',texte:'',logo:''});
+   undo();o.annule=etat();redo();o.refait=etat();
+   paquet.maps[1].objets.push({id:'n2',nom:'Second passage',x:3,y:3,items:[pris]});paquet.maps[1].foes=[paquet.maps[1].foes[0]];paquet.maps[1].notes=[];paquet.maps[1].coffres=[];paquet.maps[1].pieges=[];paquet.maps[1].lumieres=[];
+   o.second=lis();ok();const y=m2();o.memeObjet=y.objets[y.objets.length-1].nom==='Second passage'&&y.objets[y.objets.length-1].items[0]===b.id&&catalog.items.filter(q=>q.name==='Bocal d’essai').length===1&&y.foes.length===2;
+   // La même aventure importée entière : la carte arrive avec ses notes, que les joueurs ne reçoivent pas.
+   paquet.id='essai-poses-2';paquet.maps[1].notes=[{x:3,y:4,titre:'Note de carte',texte:'x'}];const a=prepareAventure(lisAventure(JSON.stringify(paquet),'e'));ajouteAventure(a);const c=maps[maps.length-1];o.entiere=notesDe(c.id).length===1&&!('notes' in c);
+  }finally{if(aventureDialog.open)aventureDialog.close();catalog=garde.catalog;notesMJ=garde.notes;sauveNotesMJ();maps.splice(n0);mapDraft=garde.draft;undoStack=[];redoStack=[];renderCatalogPages();saveMaps()}return o});
+  dit(r.apercu.includes('Établi')&&r.apercu.includes('Le couloir des herbiers')&&r.apercu.includes('Inconnu d’essai')&&!r.apercu.includes('Autre étage')&&r.intact,'Importer sur cette carte : l’aperçu nomme ce qui va entrer, sur la carte du même nom, sans rien changer encore',r.apercu);
+  dit(r.avant==='0,1,0,0,0,1'&&r.apres==='2,2,1,1,1,2'&&r.lien&&r.modele&&r.reste,'… les éléments et les notes s’ajoutent, liens justes ; image, murs, portes et éléments en place ne bougent pas',JSON.stringify(r));
+  dit(r.annule==='0,1,0,0,0,2'&&r.refait==='2,2,1,1,1,3','… ⌘Z retire l’import, notes comprises, sans toucher aux autres notes ; ⇧⌘Z le remet',r.annule+' / '+r.refait);
+  dit(r.second.includes('(déjà là)')&&r.memeObjet&&r.entiere,'… un second passage n’ajoute que le nouveau ; une aventure entière apporte ses notes, hors de la carte',JSON.stringify([r.second,r.memeObjet,r.entiere]))}
  /* ---------- Une aventure : l'aperçu montre tout, l'import ajoute tout, le retrait ôte tout sauf ce qui sert ailleurs ---------- */
  etape='Aventure';console.log(etape);
  {const r=await p.evaluate(async()=>{const avant={t:catalog.talents.length,o:catalog.items.length,m:catalog.monsters.length,c:maps.length},prisId=catalog.items[0].id;

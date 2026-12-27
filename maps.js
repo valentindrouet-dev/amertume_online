@@ -1819,7 +1819,7 @@ mapsPage.innerHTML=
  +'<div class="side-actions"><button id="map-new" class="primary">+ Nouvelle carte</button><button id="map-copy">Dupliquer</button><button id="map-del">Supprimer</button></div>'
  +'<div class="divider"></div><h2>Paysages</h2><div id="paysage-list"></div><div class="side-actions"><button id="paysage-new" class="primary">+ Nouveau paysage</button><button id="paysage-del" hidden>Supprimer</button></div>'
  +'<div class="divider"></div><h2>Sauvegarde</h2>'
- +'<div class="side-actions"><button id="map-export">⇩ Exporter</button><button id="map-import">⇧ Importer</button></div>'
+ +'<div class="side-actions"><button id="map-export">⇩ Exporter</button><button id="map-import">⇧ Importer</button><button id="map-elements" title="Ajouter à la carte ouverte les adversaires, objets, coffres, pièges, lumières et Notes de MJ d’un fichier">⇧ Importer sur cette carte</button></div>'
  +'<input type="file" id="map-json" accept="application/json,.json" hidden></aside>'
  +'<section class="maps-main panel"><div class="maps-bar"><label class="grow">Nom de la carte<input id="map-name" maxlength="80"></label><label class="map-code">Code<input id="map-code" maxlength="24"></label><label>Lieu<select id="map-lieu"></select></label><label>Bâtiment<select id="map-batiment"></select></label><label class="field-check map-jcj" title="Les aventuriers s’y affrontent : chacun est neutre, ennemi de tous ; pas d’XP sur cette carte."><input type="checkbox" id="map-jcj">PvP</label><label class="field-check map-sans-brisures" title="Aucune gemme gagnée sur cette carte : combat, tests, fin de combat, titres, boss."><input type="checkbox" id="map-sans-brisures">Pas d’Éclats</label><span class="map-xp" id="map-xp"></span>'
  +'<button id="map-image">Image de fond</button><button id="map-image-clear">Retirer l’image</button><button id="map-murs-auto-effacer" hidden>Effacer les murs automatiques</button><button id="map-play" class="primary">Ouvrir la Carte</button><button id="map-progression" hidden>Effacer la progression</button><button id="paysage-play" class="primary">Afficher le paysage</button></div>'
@@ -1882,8 +1882,11 @@ function pushUndo(){if(!mapDraft)return;undoStack.push(structuredClone(mapDraft)
 function refreshHistory(){$('undo').disabled=!undoStack.length;$('redo').disabled=!redoStack.length}
 function applySnapshot(snap){const i=maps.findIndex(m=>m.id===snap.id);if(i<0)return;
  maps[i]=snap;mapDraft=snap;mapSel=null;renderMapList();renderCanvas();saveMaps();if(snap.id===currentMapId)render();refreshHistory()}
-function undo(){if(!undoStack.length||!mapDraft)return;redoStack.push(structuredClone(mapDraft));applySnapshot(undoStack.pop())}
-function redo(){if(!redoStack.length||!mapDraft)return;undoStack.push(structuredClone(mapDraft));applySnapshot(redoStack.pop())}
+// v1.593 : les Notes de MJ vivent hors de la carte ; celles qu'un import a posées (« notesImport ») partent et reviennent avec lui, elles seules.
+function notesDuPas(pas,inverse,remet){const l=pas.notesImport;if(!l)return;delete pas.notesImport;const n=notesDe(pas.id),ids=new Set(l.map(x=>x.id));
+ inverse.notesImport=remet?l:n.filter(x=>ids.has(x.id));notesMJ.cartes[pas.id]=[...n.filter(x=>!ids.has(x.id)),...(remet?l:[])];sauveNotesMJ()}
+function undo(){if(!undoStack.length||!mapDraft)return;const ici=structuredClone(mapDraft),pas=undoStack.pop();notesDuPas(pas,ici,false);redoStack.push(ici);applySnapshot(pas)}
+function redo(){if(!redoStack.length||!mapDraft)return;const ici=structuredClone(mapDraft),pas=redoStack.pop();notesDuPas(pas,ici,true);undoStack.push(ici);applySnapshot(pas)}
 $('undo').onclick=undo;$('redo').onclick=redo;
 // Quand c'est la carte du domaine qu'on édite, ces touches sont à son éditeur (domaine.js).
 const editeDomaine=()=>typeof domaineEdite!=='undefined'&&domaineEdite;

@@ -175,28 +175,33 @@ function lisAventure(texte,nom){let s=null;try{s=JSON.parse(String(texte||'').re
   a[k]=(l||[]).filter(x=>x&&typeof x==='object'&&!Array.isArray(x)&&typeof x.name==='string'&&x.name.trim()).map(x=>structuredClone(x))});
  if(!GENRES_AVENTURE.some(([k])=>a[k].length))throw Error('« '+nom+' » ne contient ni talent, ni objet, ni adversaire, ni carte.');
  return a}
+// Chaque mention d'un ancien identifiant, partout dans l'aventure, devient le nouveau.
+function suisIds(a,neufs){const suit=v=>{if(typeof v==='string')return neufs.has(v)?neufs.get(v):v;if(Array.isArray(v))return v.map(suit);
+  if(v&&typeof v==='object'){for(const c of Object.keys(v))if(c!=='__proto__')v[c]=suit(v[c]);return v}return v};
+ if(neufs.size)GENRES_AVENTURE.forEach(([k])=>{a[k]=a[k].map(x=>{const id=x.id;const y=suit(x);y.id=id;return y})})}
 /* Préparer l'ajout : chaque chose garde son identifiant s'il est libre ; sinon elle en reçoit un neuf, et chaque mention de
    l'ancien dans l'aventure (un talent d'adversaire, un objet posé sur une carte…) suit. Rien n'est encore ajouté. */
 function prepareAventure(a){const pris=new Set([...(catalog.talents||[]),...(catalog.items||[]),...(catalog.monsters||[]),...(maps||[]),...actors].map(x=>x&&x.id).filter(Boolean));
  const neufs=new Map(),vus=new Set();
  GENRES_AVENTURE.forEach(([k])=>a[k].forEach(x=>{const ancien=x.id;if(idSur(ancien)&&!pris.has(ancien)&&!vus.has(ancien)){vus.add(ancien);return}
   const n=crypto.randomUUID();if(idSur(ancien))neufs.set(ancien,n);x.id=n;vus.add(n)}));
- const suit=v=>{if(typeof v==='string')return neufs.has(v)?neufs.get(v):v;if(Array.isArray(v))return v.map(suit);
-  if(v&&typeof v==='object'){for(const c of Object.keys(v))if(c!=='__proto__')v[c]=suit(v[c]);return v}return v};
- if(neufs.size)GENRES_AVENTURE.forEach(([k])=>{a[k]=a[k].map(x=>{const id=x.id;const y=suit(x);y.id=id;return y})});
+ suisIds(a,neufs);
  // Les noms déjà pris, pour le dire dans l'aperçu : rien n'est remplacé, les deux coexistent.
  const noms=k=>new Set((k==='maps'?maps:(catalog[k]||[])).map(x=>x&&x.name).filter(Boolean));
  a.doublons={};GENRES_AVENTURE.forEach(([k])=>{const n=noms(k);a.doublons[k]=a[k].filter(x=>n.has(x.name)).map(x=>x.name)});
  a.renommes=neufs.size;return a}
-function ajouteAventure(a){if(aventuresImportees().some(x=>x.id===a.id))throw Error('« '+a.nom+' » est déjà importée : retire-la d’abord pour la réimporter.');
+// Les Notes de MJ d'une carte du fichier : relues au propre, et ôtées de la carte, que les joueurs reçoivent.
+function sortNotes(m){const n=normaliseNotesMJ({cartes:{x:m.notes}}).cartes.x||[];delete m.notes;return n}
+// « complete » : une aventure déjà inscrite reçoit ce qui lui manque (l'import sur une carte ouverte) au lieu d'être refusée.
+function ajouteAventure(a,complete){const deja=aventuresImportees().find(x=>x.id===a.id);if(deja&&!complete)throw Error('« '+a.nom+' » est déjà importée : retire-la d’abord pour la réimporter.');
  const base={ratio:16/9,fitted:true,image:null,matiere:[],doors:[],start:null,foes:[],objets:[],coffres:[],echelle:{x:8,y:8,t:typeof SOCLE_DEFAUT!=='undefined'?SOCLE_DEFAUT:1}};
  catalog.talents.push(...a.talents);catalog.items.push(...a.items);catalog.monsters.push(...a.monsters);
- maps.push(...a.maps.map(m=>Object.assign(structuredClone(base),m)));
+ a.maps.forEach(m=>{const n=sortNotes(m);if(n.length){notesMJ.cartes[m.id]=n;sauveNotesMJ()}maps.push(Object.assign(structuredClone(base),m))});
  catalog=normalizeCatalog(catalog);
  // Ce qui est vraiment entré, d'après ce qui est là après la normalisation.
  const ici={talents:new Set(catalog.talents.map(x=>x.id)),items:new Set(catalog.items.map(x=>x.id)),monsters:new Set(catalog.monsters.map(x=>x.id)),maps:new Set(maps.map(x=>x.id))};
- const r={id:a.id,nom:a.nom,le:Date.now()};GENRES_AVENTURE.forEach(([k])=>{r[k]=a[k].map(x=>x.id).filter(id=>ici[k].has(id))});
- catalog.aventures=[...aventuresImportees(),r];
+ const r={id:a.id,nom:a.nom,le:Date.now()};GENRES_AVENTURE.forEach(([k])=>{r[k]=[...(deja&&deja[k]||[]),...a[k].map(x=>x.id)].filter(id=>ici[k].has(id))});
+ catalog.aventures=[...aventuresImportees().filter(x=>x.id!==r.id),r];
  if(typeof refreshMapPick==='function')refreshMapPick();renderCatalogPages();render();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'));
  log('Aventure importée : '+a.nom+' — '+resumeAventure(r)+'.',{local:true});renderAventures();return r}
 /* Ce qu'un retrait toucherait : chaque chose de l'aventure encore là, et parmi elles ce qui sert ailleurs. */
@@ -237,6 +242,7 @@ function gardeAvantRetrait(){
   tx.objectStore('state').put(copie,'copie:avant-retrait');
  })}
 
+const nomNote=n=>n.titre||n.texte.slice(0,40)||'Note';
 /* ---------- La fenêtre : l'aperçu d'un import, le bilan d'un retrait ---------- */
 const aventureDialog=dialog('aventure-fenetre','Aventure','<div id="aventure-corps"></div><label class="aventure-aussi" id="aventure-aussi-label" hidden><input type="checkbox" id="aventure-aussi"> Retirer aussi ce qui sert ailleurs</label><div class="form-actions"><button type="button" id="aventure-non">Annuler</button><button type="button" id="aventure-oui" class="primary"></button></div>');
 function listeNoms(titre,noms,marques){const d=document.createElement('div');d.className='aventure-groupe';const h=document.createElement('h3');h.className='reglage-titre';h.textContent=titre+' · '+noms.length;
@@ -244,6 +250,7 @@ function listeNoms(titre,noms,marques){const d=document.createElement('div');d.c
 function apercuAventure(a){const corps=$('aventure-corps');corps.replaceChildren();aventureDialog.querySelector('.dialog-head h2').textContent='Importer « '+a.nom+' »';
  GENRES_AVENTURE.forEach(([k,,des])=>{if(!a[k].length)return;const nom=des.charAt(0).toUpperCase()+des.slice(1);
   corps.append(listeNoms(nom,a[k].map(x=>x.name+(a.doublons[k].includes(x.name)?' (nom déjà pris)':'')),a[k].map(x=>a.doublons[k].includes(x.name))))});
+ {const n=a.maps.flatMap(m=>normaliseNotesMJ({cartes:{x:m.notes}}).cartes.x||[]);if(n.length)corps.append(listeNoms('Notes de MJ',n.map(nomNote)))}
  $('aventure-aussi-label').hidden=true;$('aventure-oui').textContent='Importer';
  $('aventure-oui').onclick=()=>{try{ajouteAventure(a);aventureDialog.close()}catch(e){alert('Import refusé : '+e.message)}};
  $('aventure-non').onclick=()=>aventureDialog.close();aventureDialog.showModal()}
@@ -283,3 +290,56 @@ $('aventure-fichier').onchange=()=>{const f=$('aventure-fichier').files[0];$('av
 {const rs=renderSettings;renderSettings=function(...x){const r=rs.apply(this,x);try{renderAventures()}catch(e){signaleErreur(e,'renderAventures')}return r}}
 renderAventures();
 
+/* ---------- v1.593 — Importer sur la carte ouverte ----------
+   Le bouton « Importer sur cette carte » de l'éditeur lit une aventure, ou un export de cartes, et ajoute à la carte ouverte ce
+   qui s'y pose : adversaires, objets, coffres, pièges, lumières, Notes de MJ. L'image, les murs, les portes, les terrains et ce qui
+   est déjà là ne bougent pas. Les talents, objets et adversaires du fichier entrent au catalogue, inscrits à l'aventure. */
+const GENRES_POSES=[['foes','Adversaires posés',200,f=>f.tpl.name],['objets','Éléments posés',200,o=>o.nom],['coffres','Coffres',100,c=>c.nom],['pieges','Pièges',100,p=>p.nom],['lumieres','Lumières',100,l=>l.nom],['notes','Notes de MJ',200,nomNote]];
+// Le fichier : une aventure préparée (vide pour un export de cartes), et ses cartes.
+function lisPoses(texte,nom){let s=null;try{s=JSON.parse(String(texte||'').replace(/^\uFEFF/,'').trim())}catch(e){}
+ if(s&&s.format===MAP_FORMAT&&Array.isArray(s.maps)){const maps=s.maps.filter(m=>m&&typeof m==='object').map((m,i)=>({...m,notes:Array.isArray(s.notesMJ)?s.notesMJ[i]:[]}));
+  return {a:{id:'',nom,talents:[],items:[],monsters:[],maps,doublons:{talents:[],items:[],monsters:[],maps:[]}},maps}}
+ const a=lisAventure(texte,nom),r=aventuresImportees().find(x=>x.id===a.id),connus=new Map();
+ // Déjà importée (un autre étage, un fichier corrigé) : ce qu'elle a apporté se retrouve par son identifiant, sinon par son nom.
+ if(r)['talents','items','monsters'].forEach(k=>{const l=(catalog[k]||[]).filter(y=>(r[k]||[]).includes(y.id));
+  a[k]=a[k].filter(x=>{const d=l.find(y=>y.id===x.id)||l.find(y=>y.name===x.name);if(d&&idSur(x.id)&&d.id!==x.id)connus.set(x.id,d.id);return !d})});
+ suisIds(a,connus);prepareAventure(a);return {a,maps:a.maps}}
+/* Ce qu'une carte du fichier poserait sur celle-ci, au propre. Déjà là — même identifiant, même nom —, un élément ne se pose pas
+   deux fois ; un identifiant pris par autre chose est changé. Un adversaire que ni le Bestiaire ni le fichier ne connaît reste dehors. */
+function posesDe(src,m,a){const liste=k=>Array.isArray(src[k])?src[k].filter(x=>x&&typeof x==='object'):[],modele=t=>{const d=modeleActuel(t);return d!==t?d:a.monsters.find(x=>x.id===t.id)||a.monsters.find(x=>x.name===t.name)||(Number(t.pv)>0?t:null)};
+ const foes=liste('foes').filter(f=>f.tpl&&typeof f.tpl==='object'),out={inconnus:foes.filter(f=>!modele(f.tpl)).map(f=>String(f.tpl.name||'Adversaire')),deja:{},trop:''};
+ const brut={foes:foes.filter(f=>modele(f.tpl)).map(f=>({...f,tpl:modele(f.tpl)})),...Object.fromEntries(['objets','coffres','pieges','lumieres','notes'].map(k=>[k,liste(k)]))},propre=cleanMap({...brut,ratio:m.ratio,matiere:[]});
+ propre.notes=sortNotes({notes:brut.notes});
+ GENRES_POSES.forEach(([k,nom,max,dit])=>{const la=k==='notes'?notesDe(m.id):m[k]||[],pris=new Map(la.map(x=>[x.id,x])),vus=new Set(pris.keys());
+  out.deja[k]=[];out[k]=propre[k].filter(x=>{const d=pris.get(x.id);if(d&&dit(d)===dit(x)){out.deja[k].push(dit(x));return false}if(!x.id||vus.has(x.id))x.id=crypto.randomUUID();vus.add(x.id);return true});
+  if(brut[k].length>max||la.length+out[k].length>max)out.trop=nom+' : '+max+' au plus par carte.'});
+ const objets=new Set([...catalog.items,...a.items].map(o=>o&&o.id));
+ out.perdus=[...out.foes.flatMap(f=>f.inventaire||[]),...['objets','coffres','lumieres'].flatMap(k=>out[k].flatMap(x=>x.items||[]))].filter(id=>!objets.has(id)).length;
+ return out}
+function posePoses(o,a){const m=ensure(mapDraft);
+ if(a.id&&(a.talents.length||a.items.length||a.monsters.length))ajouteAventure({...a,maps:[]},true);
+ pushUndo();GENRES_POSES.forEach(([k])=>{if(k!=='notes')m[k].push(...o[k])});
+ if(o.notes.length){undoStack[undoStack.length-1].notesImport=o.notes;notesDe(m.id).push(...o.notes);sauveNotesMJ()}
+ mapSel=null;renderCanvas();saveMaps();if(m.id===currentMapId)render();
+ log('Importé sur « '+m.name+' » : '+(GENRES_POSES.filter(([k])=>o[k].length).map(([k,nom])=>nom.toLowerCase()+' '+o[k].length).join(', ')||'rien')+'.',{local:true})}
+function apercuPoses(f){const corps=$('aventure-corps'),oui=$('aventure-oui'),m=mapDraft;let o=null;
+ const dit=(texte,classe)=>{const p=document.createElement('p');p.className=classe;p.textContent=texte;corps.append(p)};
+ const montre=i=>{const src=f.maps[i];o=posesDe(src,m,f.a);corps.replaceChildren();
+  if(f.maps.length>1){const l=document.createElement('label'),s=document.createElement('select');l.textContent='Carte du fichier';f.maps.forEach((x,j)=>s.add(new Option(x.name||'Carte '+(j+1),j)));s.value=i;s.onchange=()=>montre(Number(s.value));l.append(s);corps.append(l)}
+  dit('L’image, les murs, les portes et ce qui est déjà posé ne bougent pas.','muted');
+  GENRES_POSES.forEach(([k,nom,,n])=>{const l=o[k].map(n),d=o.deja[k];if(l.length||d.length)corps.append(listeNoms(nom,[...l,...d.map(x=>x+' (déjà là)')],[...l.map(()=>false),...d.map(()=>true)]))});
+  [['talents','Nouveaux talents'],['items','Nouveaux objets de l’Armurerie'],['monsters','Nouveaux adversaires du Bestiaire']].forEach(([k,nom])=>{if(f.a[k].length)corps.append(listeNoms(nom,f.a[k].map(x=>x.name+(f.a.doublons[k].includes(x.name)?' (nom déjà pris)':'')),f.a[k].map(x=>f.a.doublons[k].includes(x.name))))});
+  if(Number(src.ratio)>0&&Math.abs(src.ratio/m.ratio-1)>.03)dit('Cette carte n’a pas les proportions du fichier : les éléments risquent d’être décalés.','form-error');
+  if(o.inconnus.length)dit('Absents du Bestiaire et du fichier, non posés : '+o.inconnus.join(', ')+'.','form-error');
+  if(o.perdus)dit(o.perdus+(o.perdus>1?' objets contenus sont inconnus':' objet contenu est inconnu')+' de l’Armurerie : ils manqueront.','form-error');
+  if(o.trop)dit(o.trop,'form-error');
+  const rien=!GENRES_POSES.some(([k])=>o[k].length);if(rien)dit('Rien de nouveau à poser sur cette carte.','muted');oui.disabled=rien||!!o.trop};
+ aventureDialog.querySelector('.dialog-head h2').textContent='Importer sur « '+m.name+' »';$('aventure-aussi-label').hidden=true;oui.textContent='Importer';
+ montre(Math.max(0,f.maps.findIndex(x=>x.name===m.name)));
+ oui.onclick=()=>{if(!mapDraft||mapDraft.id!==m.id)return aventureDialog.close();try{posePoses(o,f.a);aventureDialog.close()}catch(e){alert('Import refusé : '+e.message)}};
+ $('aventure-non').onclick=()=>aventureDialog.close();aventureDialog.showModal()}
+aventureDialog.addEventListener('close',()=>{$('aventure-oui').disabled=false});
+const posesFichier=document.createElement('input');posesFichier.type='file';posesFichier.id='poses-fichier';posesFichier.accept='.json,application/json';posesFichier.hidden=true;document.body.append(posesFichier);
+$('map-elements').onclick=()=>{if(view==='mj'&&mapDraft&&!estPaysage(mapDraft)&&!editeDomaine())posesFichier.click()};
+posesFichier.onchange=()=>{const f=posesFichier.files[0];posesFichier.value='';if(!f)return;
+ f.text().then(t=>{const p=lisPoses(t,f.name);if(!p.maps.length)throw Error('ce fichier ne contient pas de carte.');apercuPoses(p)}).catch(e=>alert('Import refusé : '+e.message))};
