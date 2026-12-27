@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.592","d":"2026-12-27","t":"Dégâts : effet SLAASH, coups en cascade"},
 {"v":"1.591","d":"2026-12-27","t":"Chiffres de dégâts : bond au choc, couleurs vives"},
 {"v":"1.590","d":"2026-12-27","t":"Chiffres de dégâts : nouvelle police, apparition nerveuse"},
 {"v":"1.589","d":"2026-12-26","t":"Chiffres de dégâts : contour, taille du coup, critique"},
