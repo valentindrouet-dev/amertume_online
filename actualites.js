@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.599","d":"2026-12-27","t":"Portes closes : cadre noir, pierre usée, plus de trait orange"},
 {"v":"1.598","d":"2026-12-27","t":"Portes cachées par les murs, et leur intérieur"},
 {"v":"1.597","d":"2026-12-27","t":"Effets et dégâts à la mesure des petits tokens"},
 {"v":"1.596","d":"2026-12-27","t":"Petits tokens des grandes cartes à la bonne échelle"},

@@ -689,14 +689,24 @@ function svgPorte(d,ratio,cls){if(!(Number(d.a)||0))return svgRect(d,cls);
  const el=document.createElementNS(nsSVG,'polygon');
  el.setAttribute('points',doorPolygon(d,ratio).map(q=>q[0].toFixed(3)+','+q[1].toFixed(3)).join(' '));
  if(cls)el.setAttribute('class',cls);return el}
-/* v1.598 — L'intérieur d'une porte close, comme sur les plans de Mike Schley : un cadre noir, une plaque blanche en relief, la
-   lumière en haut à gauche de l'écran, l'ombre en bas à droite, quel que soit l'angle de la porte. */
-function fondPorte(d,ratio){const f=doorFrame(d,ratio),k=Math.min(f.hw,f.hh),g=document.createElementNS(nsSVG,'g');g.setAttribute('class','porte-fond');
+/* v1.599 — L'intérieur d'une porte close, comme sur les plans de Mike Schley : un cadre noir épais, une plaque de pierre claire au
+   relief doux, la lumière en haut à gauche de l'écran, quel que soit l'angle de la porte, et un grain usé par-dessus. Verrouillée,
+   un filet clair court entre le cadre et la plaque. */
+function fondPorte(d,ratio){const f=doorFrame(d,ratio),k=Math.min(f.hw,f.hh),g=document.createElementNS(nsSVG,'g'),plaque=document.createElementNS(nsSVG,'g');g.setAttribute('class','porte-fond');plaque.style.filter='blur('+(k*.035).toFixed(4)+'px)'; // en unités du calque : cent pour toute la carte
+
  const coins=i=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([s,t])=>{const u=s*(f.hw-i),v=t*(f.hh-i);return [(f.cx+u*f.ux+v*f.vx)/f.r,f.cy+u*f.uy+v*f.vy]});
- const pose=(pts,v)=>{const p=document.createElementNS(nsSVG,'polygon');p.setAttribute('points',pts.map(q=>q[0].toFixed(3)+','+q[1].toFixed(3)).join(' '));p.setAttribute('fill','rgb('+v+','+v+','+v+')');g.append(p)};
- const bord=coins(k*.2),creux=coins(k*.46);pose(coins(0),8);pose(bord,216);
- [[-f.vx,-f.vy],[f.ux,f.uy],[f.vx,f.vy],[-f.ux,-f.uy]].forEach(([x,y],i)=>{const l=-.55*x-.83*y,j=(i+1)%4;pose([bord[i],bord[j],creux[j],creux[i]],Math.round(216+l*(l>0?45:100)))});
+ const pose=(ou,pts,fond)=>{const p=document.createElementNS(nsSVG,'polygon');p.setAttribute('points',pts.map(q=>q[0].toFixed(3)+','+q[1].toFixed(3)).join(' '));p.setAttribute('fill',fond);ou.append(p)};
+ const pierre=v=>'rgb('+Math.round(v)+','+Math.round(v*.98)+','+Math.round(v*.945)+')',bord=coins(k*.36),creux=coins(k*.56);
+ pose(g,coins(-k*.1),'rgb(8,8,8)'); // il déborde un peu : au bord du brouillard, le décor ne dépasse pas
+ if(d.keyLocked)pose(g,coins(k*.27),'#f3d7a6');g.append(plaque);pose(plaque,bord,pierre(214));
+ [[-f.vx,-f.vy],[f.ux,f.uy],[f.vx,f.vy],[-f.ux,-f.uy]].forEach(([x,y],i)=>{const l=-.55*x-.83*y,j=(i+1)%4;pose(plaque,[bord[i],bord[j],creux[j],creux[i]],pierre(214+l*(l>0?36:62)))});
+ pose(g,bord,'url(#porte-grain)');
  return g}
+/* Le grain, une seule fois dans le calque : il ne se recharge pas à chaque rendu. Une image de deux tokens de côté, posée sur la carte :
+   chaque porte en montre un autre morceau. */
+let grainPorte=null;
+function grainPortes(m){if(!grainPorte){grainPorte=document.createElementNS(nsSVG,'defs');grainPorte.innerHTML='<pattern id="porte-grain" patternUnits="userSpaceOnUse"><image preserveAspectRatio="none" href="'+imgUrl('ui/porte-grain.webp')+'"/></pattern>'}
+ const l=2*echelleSocle(m),h=l*(Number(m.ratio)||16/9);grainPorte.querySelectorAll('pattern,image').forEach(e=>{e.setAttribute('width',l);e.setAttribute('height',h)});return grainPorte}
 let ratioDuRendu=false;
 function renderMapLayer(){const svg=$('map-shapes'),portes=$('map-doors'),m=currentMap();
  // La rangée des Actions a pu changer de hauteur : le cadre se recale, et se remesure s'il a bougé.
@@ -1615,8 +1625,8 @@ function renderPortes(){manoeuvresPorte.clear();const portes=$('map-doors'),fene
    render();saveMaps();scheduleSave()};
   manoeuvresPorte.set(d,el.onclick);
   // v0.996 : les portes aussi se peignent sous le brouillard, comme les fenêtres.
-  if(!d.open&&!d.fenetre&&!d.secret)(fenetres||portes).append(fondPorte(d,m.ratio));
-  (fenetres||portes).append(el)});portesBoutonsCle='';if($('map-view'))renderBoutonsPortes()}
+  (fenetres||portes).append(el);
+  if(!d.open&&!d.fenetre&&!d.secret){el.classList.add('pleine');el.after(fondPorte(d,m.ratio))}});(fenetres||portes).append(grainPortes(m));portesBoutonsCle='';if($('map-view'))renderBoutonsPortes()}
 /* v0.976 : sur la porte que l'aventurier du joueur touche et peut manœuvrer, un rond aux couleurs d'un Mouvement, comme le rond
    Enjamber d'un piège : un clic l'ouvre ou la ferme. Grisé en combat sans point de Mouvement. */
 let portesBoutonsCle='';

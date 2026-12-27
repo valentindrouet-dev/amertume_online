@@ -199,9 +199,9 @@ try{
    const m=ensure(newMap());m.ratio=1.6;m.echelle.t=u;m.obscuriteOff=true;m.matiere=[R(2.6,-3,.13,6),R(-3,-3,5.73,.13),R(-3.6,-3,.6,1.6),R(-3.6,-.2,.6,3.2),R(-3,2.9,1,.13),R(-.8,2.9,3.53,.13)];
    m.doors=[D(2.93,.5,1.5,.45),D(.8,-4.9,.45,1.7),D(-3.6,-1.4,.6,1.2),D(-2,2.75,1.2,.4),D(.6,2.8,1,.3,{fenetre:true}),D(.9,-1.6,1.2,.4,{a:35})];
    vueTroupe=true;currentMapId=m.id;showPage('table');actors.forEach((a,i)=>{a.horsCarte=!!i;a.x=a.y=50});render();await new Promise(ok=>setTimeout(ok,300));resetFog(false,true);render();
-   o[u]=m.doors.map(d=>doorInSight(d)?1:0).join('')+' '+document.querySelectorAll('#map-fenetres .porte-fond').length}
+   o[u]=m.doors.map(d=>doorInSight(d)?1:0).join('')+' '+document.querySelectorAll('#map-fenetres .porte-fond').length+' '+[...new Set([...document.querySelectorAll('#map-fenetres .door.pleine')].map(e=>getComputedStyle(e).stroke))]}
   }finally{vueTroupe=vt;maps.splice(n0);currentMapId=id0;actors.forEach((a,i)=>{[a.x,a.y,a.horsCarte]=g[i]});render();saveMaps()}return o});
-  dit(r['0.8']==='001111 3'&&r['5.68']==='001111 3','une porte derrière un mur reste cachée, celles de la pièce se voient avec leur plaque',JSON.stringify(r))}
+  dit(r['0.8']==='001111 3 none'&&r['5.68']==='001111 3 none','une porte derrière un mur reste cachée, celles de la pièce se voient avec leur plaque',JSON.stringify(r))}
  /* ---------- Ajuster : l'image d'un adversaire remplit son rond, se règle, et n'est jamais remplacée ---------- */
  etape='Ajuster un token';console.log(etape);
  {const r=await p.evaluate(async()=>{const garde=structuredClone(catalog),avant=[...actors],n0=maps.length,draftCarte=mapDraft,o={};try{
