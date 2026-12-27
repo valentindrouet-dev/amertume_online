@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.596","d":"2026-12-27","t":"Petits tokens des grandes cartes à la bonne échelle"},
 {"v":"1.595","d":"2026-12-27","t":"Vignettes toujours rondes"},
 {"v":"1.594","d":"2026-12-27","t":"Ajuster l'image d'un token dans son rond"},
 {"v":"1.593","d":"2026-12-27","t":"Importer sur la carte ouverte, notes de MJ comprises"},

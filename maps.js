@@ -209,7 +209,7 @@ function renderLumieres(){const vue=$('map-view'),m=currentMap();
   const piece=(l.items||[]).map(id=>(catalog.items||[]).find(x=>x&&x.id===id)).find(Boolean),im=iconeDeLumiere(l);
   if(im){im.classList.add('logo-objet');t.append(im);t.classList.add('avec-logo')}else t.textContent='🔥';
   t.setAttribute('aria-label',l.nom);
-  t.style.left=l.x+'%';t.style.top=l.y+'%';t.style.setProperty('--token',(tokenPx()*SOCLE_TAILLES.small)+'px');
+  t.style.left=l.x+'%';t.style.top=l.y+'%';poseTailleToken(t,tokenPx()*SOCLE_TAILLES.small);
   t.onmousedown=e=>e.preventDefault();
   // Posé au sol, l'objet montre sa bulle au survol, dès qu'il est dans la zone de contact d'un aventurier.
   if(l.pose&&piece&&typeof surveille==='function')surveille(t,()=>{if(!actors.some(a=>a&&a.hero&&alive(a)&&!a.horsCarte&&lumiereAPortee(a,l)))return;
@@ -736,7 +736,7 @@ function renderObjets(){const vue=$('map-view'),m=currentMap();
   t.dataset.objet=o.id||String(i);
   if(indiceATester(o))survolIndice(t,o);
   t.style.left=o.x+'%';t.style.top=o.y+'%';
-  t.style.setProperty('--token',tokenPx()*(SOCLE_TAILLES[o.taille]||1)+'px');
+  poseTailleToken(t,tokenPx()*(SOCLE_TAILLES[o.taille]||1));
   t.title=o.nom+(objetVu(o)?'':' · caché — '+skillNames[o.test.comp]+' × '+o.test.reussites);
   t.setAttribute('aria-label',t.title);
   /* Au survol, la bulle : la pièce qu'il contient, telle qu'à l'Armurerie, et sa description. Au
@@ -2375,7 +2375,7 @@ let clicObjet=null,clicCoffre=null,clicPiege=null,piegeLie=null;
 let clicLumiere=null;
 function lumiereEl(i,l,formes){const el=document.createElement('div');
  el.className='shape lumiere'+(mapSel&&mapSel.kind==='lumiere'&&mapSel.i===i?' selected':'');
- const socle=Math.max(8,$('map-canvas').clientWidth*echelleSocle(mapDraft)/100),d=socle*2*l.rayon;
+ const socle=$('map-canvas').clientWidth*echelleSocle(mapDraft)/100,d=socle*2*l.rayon;
  el.style.width=el.style.height=d+'px';el.style.margin=(-d/2)+'px 0 0 '+(-d/2)+'px';
  el.style.left=l.x+'%';el.style.top=l.y+'%';el.dataset.kind='lumiere';el.dataset.i=i;
  // Le halo, découpé par les murs et les portes closes comme à la table ; le cœur et la poignée restent entiers.
@@ -2391,10 +2391,12 @@ function lumiereEl(i,l,formes){const el=document.createElement('div');
  el.append(halo,coeur,grip);el.title=l.nom+' · '+l.rayon+' m — double-clic pour modifier';
  el.ondblclick=e=>{e.stopPropagation();openLumiere(i)};
  return el}
+// Comme à la table (poseTailleToken) : sous 28 px, dessiné à 28 px puis réduit, pour que son contour garde sa proportion.
+function poseTailleForme(el,px){const r=Math.min(1,px/TOKEN_NET),t=px/r;el.style.width=el.style.height=t+'px';el.style.margin=(-t/2)+'px 0 0 '+(-t/2)+'px';
+ el.style.fontSize=(t*.47)+'px';el.style.setProperty('--reduit',r)}
 function objetEl(i,o){const el=document.createElement('div');
  el.className='shape objet'+(o.visible?'':' cache')+(o.locked?' locked':'')+(mapSel&&mapSel.kind==='objet'&&mapSel.i===i?' selected':'');
- const t=Math.max(10,$('map-canvas').clientWidth*echelleSocle(mapDraft)/100*(SOCLE_TAILLES[o.taille]||1));
- el.style.width=el.style.height=t+'px';el.style.margin=(-t/2)+'px 0 0 '+(-t/2)+'px';el.style.fontSize=(t*.47)+'px';
+ poseTailleForme(el,$('map-canvas').clientWidth*echelleSocle(mapDraft)/100*(SOCLE_TAILLES[o.taille]||1));
  el.style.left=o.x+'%';el.style.top=o.y+'%';el.dataset.kind='objet';el.dataset.i=i;
  poseLogoObjet(el,o);
  // v1.057 : dans l'éditeur aussi, l'objet — indice, ressource, coffre de groupe — a sa bulle au survol, celle de la table, vue du MJ.
@@ -2405,8 +2407,7 @@ function foeEl(i,f){const el=document.createElement('div');
  const modele=modeleActuel(f.tpl)||f.tpl||{};
  el.className='shape foe'+(modele.pnj?' pnj al-'+alignementPose(f):'')+(f.locked?' locked':'')+(f.cache?' cache':'')+(mapSel&&mapSel.kind==='foe'&&mapSel.i===i?' selected':'');
  // Même taille relative qu'en partie, socle compris : un petit reste petit, un énorme énorme.
- const t=Math.max(10,$('map-canvas').clientWidth*echelleSocle(mapDraft)/100*socleFacteur(f.tpl));
- el.style.width=el.style.height=t+'px';el.style.margin=(-t/2)+'px 0 0 '+(-t/2)+'px';el.style.fontSize=(t*.47)+'px';
+ poseTailleForme(el,$('map-canvas').clientWidth*echelleSocle(mapDraft)/100*socleFacteur(f.tpl));
  el.style.left=f.x+'%';el.style.top=f.y+'%';el.dataset.kind='foe';el.dataset.i=i;
  /* Le socle porte l'illustration du bestiaire, comme à la table : on reconnaît d'un coup
     d'œil ce qu'on a posé, au lieu d'une initiale commune à toute une famille. */
@@ -2437,15 +2438,15 @@ function dessineTraits(){const c=$('map-canvas'),m=mapDraft;if(!c||!m)return;
   courbe.pts.forEach(q=>{const o=document.createElementNS(nsSVG,'ellipse'),r=Math.max(.05,Number(m.ratio)||16/9),rx=.5/Math.max(1,zoomC);
    o.setAttribute('cx',q.x);o.setAttribute('cy',q.y);o.setAttribute('rx',rx);o.setAttribute('ry',rx*r);o.setAttribute('class','courbe-point');svg.append(o)})}}
 function echelleEl(){const m=mapDraft;if(!m)return null;ensure(m);
- const large=$('map-canvas').clientWidth||600,t=Math.max(8,large*echelleSocle(m)/100);
+ const large=$('map-canvas').clientWidth||600,t=large*echelleSocle(m)/100;
  const el=document.createElement('div');el.className='echelle-token';
- el.style.width=el.style.height=t+'px';el.style.margin=(-t/2)+'px 0 0 '+(-t/2)+'px';
+ el.style.width=el.style.height='calc('+t+'px * var(--z))';
  el.style.left=m.echelle.x+'%';el.style.top=m.echelle.y+'%';
  const nom=document.createElement('span');nom.className='echelle-nom';nom.textContent='SOCLE';
  const poignee=document.createElement('span');poignee.className='echelle-grip';
  poignee.dataset.echelleGrip='1';poignee.title='Tirer pour régler l’échelle';
  el.append(nom,poignee);
- el.title='Socle témoin : promène-le sur la carte pour comparer, tire son coin pour régler la taille des socles. Invisible en partie.';
+ el.title='Socle témoin : promène-le sur la carte pour comparer, tire sa poignée pour régler la taille des socles. Invisible en partie.';
  return el}
 /* L'échelle appartient à la carte ouverte dans l'éditeur, et à elle seule : le panneau
    la nomme, pour qu'on ne croie jamais régler toutes les cartes d'un coup. */
@@ -2741,9 +2742,9 @@ $('map-canvas').addEventListener('pointermove',e=>{
   j.x=Math.max(0,Math.min(100,d.orig.x+p.x-d.from.x));
   j.y=Math.max(0,Math.min(100,d.orig.y+p.y-d.from.y));renderCanvas();return}
  if(d.mode==='echelle-taille'){const j=mapDraft.echelle,r=$('map-canvas').getBoundingClientRect();
-  // Le rayon suit le doigt : la largeur du socle vaut deux fois l'écart à son centre.
-  const dx=(p.x-j.x)/100*r.width,dy=(p.y-j.y)/100*r.height;
-  j.t=Math.max(.6,Math.min(40,2*Math.hypot(dx,dy)/Math.max(1,r.width)*100));
+  // La taille suit l'écart du doigt au centre, à proportion de celui du départ : la poignée est hors du socle, il ne saute pas à la prise.
+  const ecart=q=>Math.hypot((q.x-j.x)*r.width,(q.y-j.y)*r.height);
+  j.t=Math.max(.6,Math.min(40,d.orig.t*ecart(p)/Math.max(1,ecart(d.from))));
   renderCanvas();return}
  if(d.mode==='pinceau'){const der=pinceauDernier;
   if(!der||Math.hypot(p.x-der.x,p.y-der.y)>=pinceauTaille()/2){
@@ -2774,7 +2775,7 @@ $('map-canvas').addEventListener('pointermove',e=>{
   renderCanvas();return}
  const cible=shapeAt(d);if(!cible)return;
  if(d.mode==='tourne'){cible.a=anglePoignee(d.centre,p,mapDraft.ratio,e.shiftKey);renderCanvas();return}
- if(d.kind==='lumiere'&&d.grip==='rayon'){const r=$('map-canvas').getBoundingClientRect(),socle=Math.max(8,r.width*echelleSocle(mapDraft)/100);
+ if(d.kind==='lumiere'&&d.grip==='rayon'){const r=$('map-canvas').getBoundingClientRect(),socle=r.width*echelleSocle(mapDraft)/100;
   cible.rayon=Math.max(.5,Math.min(40,Math.round(Math.hypot((p.x-cible.x)/100*r.width,(p.y-cible.y)/100*r.height)/socle*2)/2));renderCanvas();return}
  if(d.kind==='foe'||d.kind==='objet'||d.kind==='lumiere'||d.kind==='notemj'){cible.x=p.x;cible.y=p.y}
  else if(d.mode==='create'||d.mode==='cut'){cible.x=Math.min(d.from.x,p.x);cible.y=Math.min(d.from.y,p.y);cible.w=Math.abs(p.x-d.from.x);cible.h=Math.abs(p.y-d.from.y);
@@ -4089,7 +4090,7 @@ function bulleNoteMJ(n){const d=document.createElement('div');d.className='gear-
 let clicNote=null;
 {const rc=renderCanvas;renderCanvas=function(...x){const r=rc(...x);try{const c=$('map-canvas'),m=mapDraft;if(!c||!m)return r;
   notesDe(m.id).forEach((n,i)=>{const el=document.createElement('div');el.className='shape notemj'+(n.locked?' locked':'')+(mapSel&&mapSel.kind==='notemj'&&mapSel.i===i?' selected':'');
-   const t=Math.max(10,c.clientWidth*echelleSocle(m)/100*.8);el.style.width=el.style.height=t+'px';el.style.margin=(-t/2)+'px 0 0 '+(-t/2)+'px';
+   poseTailleForme(el,c.clientWidth*echelleSocle(m)/100*.8);
    el.style.left=n.x+'%';el.style.top=n.y+'%';el.dataset.kind='notemj';el.dataset.i=i;logoNoteMJ(el,n);
    if(typeof surveille==='function')surveille(el,()=>ouvrirBulle(el,bulleNoteMJ(n),'bulle-gear'));c.append(el)});
   if(!notesDe(m.id).length)delete notesMJ.cartes[String(m.id)];

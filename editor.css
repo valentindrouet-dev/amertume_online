@@ -132,6 +132,8 @@ body.page-maps .intro,body.page-maps .mj-tools,body.page-maps main.layout,body.p
 .shape.selected{outline:calc(2px / var(--z)) solid var(--accent);outline-offset:0;z-index:2}
 .grip{position:absolute;width:calc(9px / var(--z));height:calc(9px / var(--z));background:var(--accent);border:calc(1px / var(--z)) solid var(--on-accent);border-radius:calc(2px / var(--z));display:none}
 .shape.selected:not(.locked) .grip{display:block}.shape.foe .grip{display:none!important}
+/* Un petit socle se dessine à 28 px puis se réduit (poseTailleForme) ; son cadre de sélection garde son épaisseur à l'écran. */
+.shape:is(.foe,.objet,.notemj){transform:scale(var(--reduit,1))}.shape:is(.foe,.objet,.notemj).selected{outline-width:calc(2px / var(--z) / var(--reduit,1))}
 .grip.nw{left:calc(-5px / var(--z));top:calc(-5px / var(--z));cursor:nwse-resize}.grip.ne{right:calc(-5px / var(--z));top:calc(-5px / var(--z));cursor:nesw-resize}
 .grip.sw{left:calc(-5px / var(--z));bottom:calc(-5px / var(--z));cursor:nesw-resize}.grip.se{right:calc(-5px / var(--z));bottom:calc(-5px / var(--z));cursor:nwse-resize}
 #map-list{max-height:min(46vh,420px);overflow:auto;margin-bottom:12px}
@@ -190,7 +192,7 @@ body.page-maps .intro,body.page-maps .mj-tools,body.page-maps main.layout,body.p
 .lasso-layer.obscur polygon,.lasso-layer.obscur polyline{stroke:#5b6670;fill:#05070a55}
 .lasso-layer.bloc polygon,.lasso-layer.bloc polyline{stroke:#6c7d85;fill:#0b111466}
 /* Le « ! » d'un adversaire qui a entendu sans voir, au-dessus de sa jauge. */
-#pv-layer .entendu{position:absolute;transform:translate(-50%,-100%);margin-top:calc(var(--token) * -.5 - 6px);font:900 max(16px,calc(var(--token)*.75))/1 'Killam',Georgia,serif;color:#ffd23f;-webkit-text-stroke:1px #2a1a05;text-shadow:0 0 3px #000,0 2px 4px #000c,0 0 10px #ffb40080;pointer-events:none}
+#pv-layer .entendu{position:absolute;transform:translate(-50%,-100%);margin-top:calc(var(--token) * -.5 - min(6px,var(--token) * .2));font:900 max(min(16px,24px * var(--dezoom,1)),calc(var(--token)*.75))/1 'Killam',Georgia,serif;color:#ffd23f;-webkit-text-stroke:1px #2a1a05;text-shadow:0 0 3px #000,0 2px 4px #000c,0 0 10px #ffb40080;pointer-events:none}
 #pv-layer .entendu.neuf{animation:entendu-surgit .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes entendu-surgit{0%{transform:translate(-50%,-40%) scale(.2);opacity:0}100%{transform:translate(-50%,-100%) scale(1);opacity:1}}.lasso-layer.obscur-gomme polygon,.lasso-layer.obscur-gomme polyline{stroke:#c9a86a;fill:#c9a86a33}
 .sw-door{background:#c98a4b;border:1px solid #e8b878}
@@ -349,12 +351,12 @@ body.vue-paysage #map-view>*,body.vue-paysage .attack-card,body.vue-paysage #pis
   100%{opacity:0;transform:translate(-50%,-50%)}}}
 /* Le socle témoin de l'éditeur : rond comme un vrai socle, mais dessiné en pointillé
    pour qu'on ne le confonde jamais avec un combattant. Il ne quitte pas cette page. */
-.echelle-token{position:absolute;z-index:6;border-radius:50%;cursor:grab;
+.echelle-token{position:absolute;z-index:6;border-radius:50%;cursor:grab;box-sizing:border-box;transform:translate(-50%,-50%) scale(calc(1 / var(--z)));
  border:2px dashed #3f7bc0;background:#3f7bc022;display:grid;place-items:center;touch-action:none}
 .echelle-token:hover{background:#3f7bc033}
-.echelle-nom{font:700 9px/1 system-ui;letter-spacing:1px;color:#3f7bc0;pointer-events:none;
+.echelle-nom{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);font:700 9px/1 system-ui;letter-spacing:1px;color:#3f7bc0;pointer-events:none;
  text-shadow:0 1px 2px var(--panel)}
-.echelle-grip{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;border-radius:50%;
+.echelle-grip{position:absolute;right:-16px;bottom:-16px;width:14px;height:14px;border-radius:50%;
  background:#3f7bc0;border:2px solid var(--panel);cursor:nwse-resize}.sw-secret{background:#b06fd033;border:2px dashed #b06fd0}
 .sw-start{background:#8bbd9c26;border:1px dashed #8bbd9c}
 .sw-cut{background:#7faddc38;border:1px dashed #7faddc}.sw-key{background:repeating-linear-gradient(45deg,#c98a4b 0 4px,#8d5f31 4px 8px);border:1px solid #f3d7a6}.sw-foe{background:#6d443c;border:2px solid #d29180;border-radius:50%;width:15px;height:15px}
@@ -5414,9 +5416,9 @@ body>header>nav.tabs:has(button.on[data-page]:hover) .envoi-onglet,body>header>n
 @media (prefers-reduced-motion:reduce){#pv-layer :is(.debut-bouton,.debut-marque.bulle-reaction){animation:none;filter:drop-shadow(0 0 4px #ffcf5a)}}
 /* v1.502 — La bulle du talent qui attend : plus grande (0,6 socle), au-dessus de la barre de PV, et elle flotte comme la flèche de
    sélection ; l'icône garde de l'air dans son carré. */
-#pv-layer .debut-boutons{margin-top:calc(var(--token) / -2 - 16px);animation:bulle-flotte .7s ease-in-out infinite alternate}
-#pv-layer .debut-marque.bulle-reaction{margin-top:calc(var(--token) / -2 - 16px);animation:bulle-flotte .7s ease-in-out infinite alternate,bulle-reaction-rayonne 1.1s ease-in-out infinite}
-#pv-layer .debut-bouton,#pv-layer .debut-marque.bulle-reaction{width:calc(var(--token)*.6);height:calc(var(--token)*.7);min-width:28px;min-height:33px;max-width:none;max-height:none}
+#pv-layer .debut-boutons{margin-top:calc(var(--token) / -2 - min(16px,var(--token) * .5));animation:bulle-flotte .7s ease-in-out infinite alternate}
+#pv-layer .debut-marque.bulle-reaction{margin-top:calc(var(--token) / -2 - min(16px,var(--token) * .5));animation:bulle-flotte .7s ease-in-out infinite alternate,bulle-reaction-rayonne 1.1s ease-in-out infinite}
+#pv-layer .debut-bouton,#pv-layer .debut-marque.bulle-reaction{width:calc(var(--token)*.6);height:calc(var(--token)*.7);min-width:min(28px,40px * var(--dezoom,1));min-height:min(33px,47px * var(--dezoom,1));max-width:none;max-height:none}
 #pv-layer :is(.debut-bouton,.debut-marque.bulle-reaction) img{left:23%;right:23%;top:17%;bottom:39%;width:54%;height:44%}
 @keyframes bulle-flotte{from{transform:translate(-50%,calc(-100% - 7px))}to{transform:translate(-50%,calc(-100% + 2px))}}
 @media (prefers-reduced-motion:reduce){#pv-layer .debut-boutons,#pv-layer .debut-marque.bulle-reaction{animation:none}}

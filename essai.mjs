@@ -177,6 +177,18 @@ try{
   dit(carte,'une carte trouvée s’ouvre dans l’onglet Cartes');dit(!joueur,'un joueur n’ouvre pas la recherche');
   await p.evaluate(()=>showPage('table'))}
 
+ /* ---------- Très grande carte : un petit token garde sa vraie taille et ses proportions, le socle témoin se règle sans se cacher ---------- */
+ etape='Petits tokens';console.log(etape);
+ {const r=await p.evaluate(async()=>{const id0=currentMapId,draft=mapDraft,n0=maps.length,vue=[mapZoom,mapPanX,mapPanY],a=actors.find(x=>x.hero),g={x:a.x,y:a.y,h:a.horsCarte},o={};try{
+   const m=ensure(newMap());m.echelle.t=.8;m.echelle.x=m.echelle.y=50;showPage('table');currentMapId=m.id;a.x=a.y=50;a.horsCarte=false;render();mapZoom=6;applyMapZoom();
+   const t=document.querySelector('#map-view .token[data-id="'+a.id+'"]'),e=t.getBoundingClientRect(),c=document.getElementById('map').getBoundingClientRect(),v=t.getBoundingClientRect().width/t.offsetWidth;
+   o.taille=+(e.width/(c.width*.8/100*6)).toFixed(2);o.bord=+(t.clientLeft*v/e.width).toFixed(3);
+   o.centre=Math.hypot(e.left+e.width/2-(c.left+mapPanX+c.width/2*6),e.top+e.height/2-(c.top+mapPanY+c.height/2*6))<3;
+   mapDraft=m;showPage('maps');renderCanvas();zoomC=6;applyCanvasZoom();const s=document.querySelector('.echelle-token').getBoundingClientRect(),q=document.querySelector('.echelle-grip').getBoundingClientRect(),W=document.getElementById('map-canvas').clientWidth;
+   o.socle=+(s.width/(W*.8/100*6)).toFixed(2);o.poignee=Math.round(q.width);o.dehors=q.left>=s.right-1&&q.top>=s.bottom-1;
+  }finally{zoomC=1;panCX=panCY=0;applyCanvasZoom();maps.splice(n0);currentMapId=id0;mapDraft=draft;[mapZoom,mapPanX,mapPanY]=vue;Object.assign(a,{x:g.x,y:g.y,horsCarte:g.h});showPage('table');render();applyMapZoom();saveMaps()}return o});
+  dit(r.taille===1&&r.bord<.05&&r.centre,'Très grande carte : un petit token garde sa taille, sa place et un bord fin',JSON.stringify(r));
+  dit(r.socle===1&&r.poignee===14&&r.dehors,'… le socle témoin se voit en entier, sa poignée reste petite et à côté',JSON.stringify(r))}
  /* ---------- Ajuster : l'image d'un adversaire remplit son rond, se règle, et n'est jamais remplacée ---------- */
  etape='Ajuster un token';console.log(etape);
  {const r=await p.evaluate(async()=>{const garde=structuredClone(catalog),avant=[...actors],n0=maps.length,draftCarte=mapDraft,o={};try{
