@@ -177,6 +177,25 @@ try{
   dit(carte,'une carte trouvée s’ouvre dans l’onglet Cartes');dit(!joueur,'un joueur n’ouvre pas la recherche');
   await p.evaluate(()=>showPage('table'))}
 
+ /* ---------- Ajuster : l'image d'un adversaire remplit son rond, se règle, et n'est jamais remplacée ---------- */
+ etape='Ajuster un token';console.log(etape);
+ {const r=await p.evaluate(async()=>{const garde=structuredClone(catalog),avant=[...actors],n0=maps.length,draftCarte=mapDraft,o={};try{
+   const c=document.createElement('canvas');c.width=100;c.height=200;c.getContext('2d').fillRect(0,0,100,200);const image=c.toDataURL('image/webp');
+   const m={...structuredClone(catalog.monsters[0]),id:'aj-spectre',name:'Spectre d’essai',image};delete m.cadrage;catalog.monsters.push(m);
+   const a=fromMonster(m);a.id='aj-1';a.x=a.y=50;a.vu=a.revealed=true;actors.push(a);const carte=newMap();carte.foes=[{x:20,y:20,tpl:structuredClone(m)}];render();
+   const im=()=>document.querySelector('.token[data-id="aj-1"]>.portrait')||[...document.querySelectorAll('.token>.portrait')].find(x=>x.src===image);
+   o.plein=getComputedStyle(im()).objectFit+im().style.transform;
+   openActor(null,false,catalog.monsters.length-1);const b=document.getElementById('token-cadrage');o.bouton=!!b&&!b.hidden;b.click();
+   await document.getElementById('cadrage-image').decode();glisseCadrage(0,-54);o.haut={...cadrageEssai};zoomeCadrage(2);glisseCadrage(-1000,0);o.bord={...cadrageEssai};document.getElementById('cadrage-oui').click();
+   o.pasEncore=!m.cadrage&&!a.cadrage;document.getElementById('actor-form').requestSubmit();
+   const m2=catalog.monsters.find(x=>x.id==='aj-spectre'),v=actors.find(x=>x.id==='aj-1');
+   o.garde=[m2.cadrage,v.cadrage,maps.find(x=>x.id===carte.id).foes[0].tpl.cadrage].map(x=>JSON.stringify(x));o.image=m2.image===image&&v.image===image;
+   o.style=im().style.transform+' '+im().style.clipPath;const l=structuredClone(catalog);normalizeCatalog(l);o.relu=JSON.stringify(l.monsters.find(x=>x.id==='aj-spectre').cadrage);
+   openActor(null,false,catalog.monsters.indexOf(m2));document.getElementById('token-cadrage').click();document.getElementById('cadrage-centre').click();document.getElementById('cadrage-oui').click();document.getElementById('actor-form').requestSubmit();
+   const v2=actors.find(x=>x.id==='aj-1');o.retour=!('cadrage' in v2)&&!catalog.monsters.find(x=>x.id==='aj-spectre').cadrage&&!im().style.transform;
+  }finally{if(cadrageDialog.open)cadrageDialog.close();if(actorDialog.open)actorDialog.close();catalog=garde;actors.splice(0,actors.length,...avant);maps.splice(n0);mapDraft=draftCarte;renderCatalogPages();render();saveMaps()}return o});
+  dit(r.plein==='cover'&&r.bouton&&r.haut.y===25&&r.haut.x===50&&r.bord.x===100&&r.bord.y===33.33&&r.pasEncore,'Ajuster un token : l’image remplit le rond ; glissée et zoomée, elle garde son centre et ses bords, et rien ne change avant d’enregistrer',JSON.stringify(r));
+  dit(r.garde.every(x=>x===JSON.stringify(r.bord))&&r.relu===r.garde[0]&&r.image&&r.style.startsWith('scale(2)')&&r.style.includes('circle(25%')&&r.retour,'… le réglage gagne le Bestiaire, la table et les cartes, l’image reste la même ; « Recentrer » l’efface',JSON.stringify(r))}
  /* ---------- Importer sur la carte ouverte : les poses entrent, le reste ne bouge pas, deux fois n'ajoute rien, ⌘Z reprend tout ---------- */
  etape='Importer sur cette carte';console.log(etape);
  {const r=await p.evaluate(async()=>{const garde={catalog:structuredClone(catalog),notes:structuredClone(notesMJ),draft:mapDraft},o={},n0=maps.length;try{

@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.594","d":"2026-12-27","t":"Ajuster l'image d'un token dans son rond"},
 {"v":"1.593","d":"2026-12-27","t":"Importer sur la carte ouverte, notes de MJ comprises"},
 {"v":"1.592","d":"2026-12-27","t":"Dégâts : effet SLAASH, coups en cascade"},
 {"v":"1.591","d":"2026-12-27","t":"Chiffres de dégâts : bond au choc, couleurs vives"},

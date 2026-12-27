@@ -2411,7 +2411,7 @@ function foeEl(i,f){const el=document.createElement('div');
  /* Le socle porte l'illustration du bestiaire, comme à la table : on reconnaît d'un coup
     d'œil ce qu'on a posé, au lieu d'une initiale commune à toute une famille. */
  if(f.tpl&&f.tpl.image){const im=document.createElement('img');im.className='portrait';
-  im.src=f.tpl.image;im.alt='';im.draggable=false;el.append(im)}
+  im.src=f.tpl.image;im.alt='';im.draggable=false;poseCadrage(im,f.tpl.cadrage);el.append(im)}
  else el.textContent=(f.tpl.name||'?')[0];
  el.title=f.tpl.name;return el}
 // Ne creuse que les zones libres : une zone verrouillée résiste au grattage.

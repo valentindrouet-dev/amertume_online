@@ -201,7 +201,7 @@ function importe(sansNom){const rapport={crees:0,remplaces:0,ignores:0,coquilles
   const deja=faits.get(k)||x.existant;
   if(deja&&x.choix!=='remplacer'){rapport.ignores++;return}
   relieTalents(x.modele,x.talents,rapport);x.avis.forEach(a=>rapport.avis.push(x.modele.name+' : '+a));
-  if(deja){const i=catalog.monsters.indexOf(deja);const m={...x.modele,id:deja.id};if(i>=0)catalog.monsters[i]=m;else catalog.monsters.push(m);faits.set(k,m);rapport.remplaces++;remplaces.push(m)}
+  if(deja){const i=catalog.monsters.indexOf(deja);const m={...x.modele,id:deja.id,...(deja.cadrage&&deja.image===x.modele.image?{cadrage:deja.cadrage}:{})};if(i>=0)catalog.monsters[i]=m;else catalog.monsters.push(m);faits.set(k,m);rapport.remplaces++;remplaces.push(m)}
   else{const m={...x.modele,id:crypto.randomUUID()};catalog.monsters.push(m);faits.set(k,m);rapport.crees++}});
  normalizeCatalog(catalog);
  // Remplacé, un modèle met à jour ceux qui combattent déjà sous son nom.
