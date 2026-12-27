@@ -125,6 +125,8 @@ body.page-maps .intro,body.page-maps .mj-tools,body.page-maps main.layout,body.p
 .shape.foe{width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#6d443c;border:2px solid #d29180;display:grid;place-items:center;font:bold 14px Georgia;color:#f6e2dc;box-shadow:0 3px 8px #0007}
 .shape.foe.hidden-foe{opacity:.55;border-style:dashed}
 /* L'illustration du bestiaire tient tout le socle, comme sur la table de jeu. */
+/* v1.595 : un portrait haut ou large ne déforme plus son rond : la case de la grille garde la taille du rond, pas celle de l'image. */
+.avatar,#hero-grid.en-vignettes .accueil-avatar,.jeton-cible{grid-template:100%/100%}:is(#hero-grid.en-vignettes .accueil-avatar,.jeton-cible) img{object-position:50% 0}
 .shape.foe>.portrait{width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:50%;pointer-events:none;display:block}
 /* Le contour de sélection épouse la forme : décalé, il doublait chaque trait à l'écran. */
 .shape.selected{outline:calc(2px / var(--z)) solid var(--accent);outline-offset:0;z-index:2}

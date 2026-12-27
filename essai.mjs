@@ -185,6 +185,8 @@ try{
    const a=fromMonster(m);a.id='aj-1';a.x=a.y=50;a.vu=a.revealed=true;actors.push(a);const carte=newMap();carte.foes=[{x:20,y:20,tpl:structuredClone(m)}];render();
    const im=()=>document.querySelector('.token[data-id="aj-1"]>.portrait')||[...document.querySelectorAll('.token>.portrait')].find(x=>x.src===image);
    o.plein=getComputedStyle(im()).objectFit+im().style.transform;
+   // La fenêtre « Ajouter un adversaire » : une image haute y tient dans un rond, elle ne s'étire pas.
+   openScenePicker('foe');const v0=[...document.querySelectorAll('.pick-ligne .avatar img')].find(x=>x.src===image);await v0.decode();{const t=v0.getBoundingClientRect(),c=v0.parentElement;o.rond=[t.width,t.height,c.clientWidth].map(Math.round)}sceneDialog2.close();
    openActor(null,false,catalog.monsters.length-1);const b=document.getElementById('token-cadrage');o.bouton=!!b&&!b.hidden;b.click();
    await document.getElementById('cadrage-image').decode();glisseCadrage(0,-54);o.haut={...cadrageEssai};zoomeCadrage(2);glisseCadrage(-1000,0);o.bord={...cadrageEssai};document.getElementById('cadrage-oui').click();
    o.pasEncore=!m.cadrage&&!a.cadrage;document.getElementById('actor-form').requestSubmit();
@@ -195,6 +197,7 @@ try{
    const v2=actors.find(x=>x.id==='aj-1');o.retour=!('cadrage' in v2)&&!catalog.monsters.find(x=>x.id==='aj-spectre').cadrage&&!im().style.transform;
   }finally{if(cadrageDialog.open)cadrageDialog.close();if(actorDialog.open)actorDialog.close();catalog=garde;actors.splice(0,actors.length,...avant);maps.splice(n0);mapDraft=draftCarte;renderCatalogPages();render();saveMaps()}return o});
   dit(r.plein==='cover'&&r.bouton&&r.haut.y===25&&r.haut.x===50&&r.bord.x===100&&r.bord.y===33.33&&r.pasEncore,'Ajuster un token : l’image remplit le rond ; glissée et zoomée, elle garde son centre et ses bords, et rien ne change avant d’enregistrer',JSON.stringify(r));
+  dit(r.rond[0]>20&&r.rond[0]===r.rond[1]&&r.rond[1]===r.rond[2],'… dans « Ajouter un adversaire », sa vignette reste ronde',JSON.stringify(r.rond));
   dit(r.garde.every(x=>x===JSON.stringify(r.bord))&&r.relu===r.garde[0]&&r.image&&r.style.startsWith('scale(2)')&&r.style.includes('circle(25%')&&r.retour,'… le réglage gagne le Bestiaire, la table et les cartes, l’image reste la même ; « Recentrer » l’efface',JSON.stringify(r))}
  /* ---------- Importer sur la carte ouverte : les poses entrent, le reste ne bouge pas, deux fois n'ajoute rien, ⌘Z reprend tout ---------- */
  etape='Importer sur cette carte';console.log(etape);
