@@ -6183,7 +6183,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
 {const page=fs.readFileSync('index.html','utf8');
  assert.ok(page.includes("const COULEURS_ETATS={'Poison':'#b968d3','Blindage':'#689fd3','Feu':'#f0903a','Foudre':'#f2d14a','Gel':'#8fd3f7',")
   &&page.includes("if(etat&&COULEURS_ETATS[etat])el.style.color=COULEURS_ETATS[etat];")
-  &&page.includes("el.style.top='calc('+cible.y+'% - '+(tokenOf(cible)*.62+rang*fs*1.1)+'px)';"),'couleur des états et pile des mots');}
+  &&page.includes("while(rang<8&&poses.some(x=>touche(x,n)))n.haut=base- ++rang*fs*1.1;")&&page.includes("x.el.style.top='calc('+x.y+'% - '+(x.py-x.haut)+'px)'"),'couleur des états et pile des mots');}
 /* v0.516 — Dominateur, générique : contre les adversaires avec l'état réglé, le double, +x ou +xdx de dégâts, ou pas d'échec. */
 {const C=require('./combat.js'),page=fs.readFileSync('index.html','utf8'),src=fs.readFileSync('editor.js','utf8');
  const ph=p=>C.texteBrut(C.phraseTalent('dominateur',p));
@@ -6760,7 +6760,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 {const ed=fs.readFileSync('editor.js','utf8'),lv=fs.readFileSync('live.js','utf8');assert.ok(ed.includes("const JETON_LEGER_MAX=16000;")&&ed.includes("{const ip=imagePourTable;imagePourTable=async function(url){const l=await jetonLeger(url);return l||ip(url)}}")
  &&lv.includes("}).catch(()=>brouillardsPousses.delete(m.id))},8000)}")&&lv.includes("b.title=enLigne?'Table en ligne, dernière minute : '"),'v1.390');}
 /* v1.391 */ {const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ed.includes("arm.after(sep,b);b.hidden=sep.hidden=!ok;")&&css.includes("#inventaire-table{--fond:#f6e8cf;color:#6b4320}"),'v1.391');}
-/* v1.392 */ {const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8'),pg=fs.readFileSync('index.html','utf8');assert.ok(ed.includes("getPropertyValue('--teinte-bulle')")&&css.includes("#inventaire-table{--teinte-bulle:#8a6440}")&&pg.includes("let rang=0;while(rang<8&&gene(rang))rang++;"),'v1.392');}
+/* v1.392 */ {const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8'),pg=fs.readFileSync('index.html','utf8');assert.ok(ed.includes("getPropertyValue('--teinte-bulle')")&&css.includes("#inventaire-table{--teinte-bulle:#8a6440}")&&pg.includes("let rang=0;while(rang<8&&poses.some(x=>touche(x,n)))"),'v1.392');}
 /* v1.393 */ {const mp=fs.readFileSync('maps.js','utf8');assert.ok(mp.includes("const combatEntame=()=>round>1||actors.some(a=>!a.horsCarte&&pointsUses(a,'action')>0);")&&mp.includes("tokensLocked&&(verrouDebutCombat||!combatEntame())"),'v1.393');}
 /* v1.394 */ {const lv=fs.readFileSync('live.js','utf8'),gm=fs.readFileSync('gemmes.js','utf8'),pg=fs.readFileSync('index.html','utf8');assert.ok(lv.includes("if(typeof d.locked==='boolean'&&(!estMJ()||!verrouConnu))tokensLocked=d.locked;verrouConnu=true;")&&gm.includes("cote=Math.round(Math.max(16,q.width*.62))")&&pg.includes("Math.round(Math.min(2.4,tok*.1)*e)"),'v1.394');}
 
