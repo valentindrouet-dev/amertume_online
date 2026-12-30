@@ -2,12 +2,12 @@
    Une forge d'adversaires : profil, attaques, équipement et talents se règlent à gauche, sur un modèle du Bestiaire ; sa fiche suit à droite,
    avec son coût en XP. Le même fichier sert Amertume Online et Amertume Active Online.
    Les prix viennent du « Créateur d'ennemis » de Valentin, adapté de la Forge de Sprueborn (Bitter Old Painters, CC BY-NC-SA 4.0) :
-   16 points pour un adversaire de 14 PV et DEF 2, puis tant de points par écart ; 1 point vaut 1 XP. */
+   16 points pour un adversaire de 14 PV et DEF 2, puis tant de points par écart ; 1 point vaut 0,5 XP, à l'échelle du Bestiaire. */
 const CREUSET_DES={bone:0,white:2,red:5,blue:7,yellow:7,black:10,purple:7,green:2};
 const CREUSET_TYPES={standard:1,alpha:2,solitaire:3,boss:4};
 let creusetOuvert=false,creuset=null,creusetDuels=0;
 // Les prix que le MJ a changés, gardés avec la campagne : { des, talents, xp }.
-function creusetReglages(){const r=(typeof catalog!=='undefined'&&catalog&&catalog.creuset)||{};return {des:{...CREUSET_DES,...r.des},talents:{...r.talents},xp:Number(r.xp)>0?Number(r.xp):1}}
+function creusetReglages(){const r=(typeof catalog!=='undefined'&&catalog&&catalog.creuset)||{};return {des:{...CREUSET_DES,...r.des},talents:{...r.talents},xp:Number(r.xp)>0?Number(r.xp):.5}}
 /* Ce qu'une DEF laisse passer d'un coup de référence — 2 dés blancs, 1 rouge, 1 noir et 3 de bonus, 17 en moyenne —, calculé exactement :
    la DEF est lancée, et sa couleur dit combien de ces dés elle réduit.
    shortcut: un seul coup de référence pour tous les niveaux d'aventuriers, à revoir si les prix de DEF sonnent faux à haut niveau. */

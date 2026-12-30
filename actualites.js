@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.608","d":"2026-12-30","t":"Le Creuset : XP à l’échelle du Bestiaire"},
 {"v":"1.607","d":"2026-12-30","t":"Le Creuset : la forge d’adversaires"},
 {"v":"1.606","d":"2026-12-30","t":"La DEF se lance, plus de seuil"},
 {"v":"1.605","d":"2026-12-30","t":"DEF rouge et noire sans Combat v2, pointeur des boutons"},
