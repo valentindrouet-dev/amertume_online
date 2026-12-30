@@ -69,10 +69,10 @@ const REGLES_SECTIONS=[];
 Object.assign(REGLES_DES,{
  0:'Aucun effet particulier. Il passe la DEF si sa face la dépasse.',
  1:'Retiré avant tout calcul si sa face est celle d’un autre dé lancé : il ne compte alors ni pour l’échec, ni pour le critique, ni pour les dégâts.',
- 2:'Passe <b>toujours</b> la DEF.',
+ 2:'Passe <b>toujours</b> la DEF, sauf une DEF rouge ou noire.',
  3:'Sa valeur <b>double</b> si un autre dé gardé montre la même face (les dés de Plasma comptent).',
  4:'Ne frappe jamais : il sert aux <b>soins</b> (Vie, potions, repos…).',
- 5:'Passe <b>toujours</b> la DEF. Ses 1 ne comptent pas pour l’échec.',
+ 5:'Passe <b>toujours</b> la DEF, sauf une DEF noire. Ses 1 ne comptent pas pour l’échec.',
  6:'Sa valeur est multipliée par le numéro du tour, <b>×3 au plus</b>.',
  7:'Passe la DEF si sa face la dépasse, et inflige alors <b>Poison</b> de la valeur de sa face à la cible, en plus de ses dégâts. Ses 1 ne comptent pas pour l’échec.',
  8:'Lancé à chaque attaque d’un porteur de Faille : <b>tous les dés tombés sur sa face</b> sortent du compte. Il ne blesse jamais.'});
@@ -115,7 +115,7 @@ REGLES_SECTIONS.push(
    rgCarte(RG.crit,'4. Faille',rgEl('p','','Si l’attaquant porte Faille, le dé rose écarte tous les dés de sa face.')),
    // v2.001 : sous Combat v2, la DEF se lance (voir la section Combat v2).
    typeof combatV2!=='undefined'&&combatV2?rgCarte(RG.pass,'5. DEF (Combat v2)',rgEl('p','',rgHtml('La DEF n’écarte plus de dé : tous comptent. La cible lance ensuite ses <b>dés de DEF</b> et en ôte la somme, plus son <b>Blocage</b>, aux dégâts.'))):
-   rgCarte(RG.pass,'5. DEF',rgEl('p','',rgHtml('Un dé ne compte que si sa face <b>dépasse la DEF</b> (0 à '+rgN(typeof DEF_MAX!=='undefined'&&DEF_MAX,6)+'). Un <b>6</b> passe <b>toujours</b> et inflige ses 6 dégâts, même contre DEF 6. Le Lourd et le Mortel passent toujours.'))),
+   rgCarte(RG.pass,'5. DEF',rgEl('p','',rgHtml('Un dé ne compte que si sa face <b>dépasse la DEF</b> (0 à '+rgN(typeof DEF_MAX!=='undefined'&&DEF_MAX,6)+'). Un <b>6</b> passe <b>toujours</b> et inflige ses 6 dégâts, même contre DEF 6. Le Lourd et le Mortel passent toujours, mais une <b>DEF rouge</b> écarte aussi les Lourds, et une <b>DEF noire</b> les Lourds et les Mortels. La couleur la plus forte de ce qu’on porte l’emporte.'))),
    rgCarte(RG.vert,'6. Total',rgEl('p','',rgHtml('Somme des dés qui passent (Mystique doublé, Phase multiplié). Si <b>au moins un dé passe</b>, on ajoute le <b>bonus de Dégâts</b> et la <b>Saignée</b> de la cible.')))),
   rgEl('h3','','Exemple'),
   rgCalcul(rgDe(0,5),rgDe(2,2),rgDe(3,4),rgDe(3,4),'→','DEF 3'),
@@ -216,6 +216,7 @@ REGLES_SECTIONS.push(
  ()=>rgSection('adversaires','Les adversaires',RG.rouge,'Un adversaire a ses PV, sa DEF, ses Dégâts, ses attaques, sa Vitesse et son XP.',
   rgEl('div','rg-puces',...Object.values(typeof TYPE_NOMS!=='undefined'?TYPE_NOMS:{}).map(n=>rgEl('span','rg-puce',n))),
   rgListe(['<b>Niveau</b>, de 1 à '+NIVEAU_MAX+' : sa fiche du Bestiaire vaut au <b>niveau 1</b>. Chaque niveau de plus ajoute <b>10 % au niveau précédent</b> à ses <b>PV</b>, ses <b>Dégâts</b> et son <b>XP</b>, arrondis au plus proche : × 2,4 au niveau 10, × 6 au 20, × 16 au 30, × 41 au 40, × 107 au 50. Sa <b>DEF</b> monte de 10 % de sa fiche par niveau, plafonnée à '+DEF_MAX+'.',
+   '<b>La couleur de sa DEF</b> : s’il a de la DEF, elle devient rouge puis noire : un Boss ou un Solitaire aux niveaux 15 et 35, une Élite aux 20 et 40, les autres aux 25 et 45. Une couleur plus forte de sa fiche ou de ses pièces reste.',
    '<b>Ses dés</b> : <b>1 dé de plus tous les 5 niveaux</b> à chaque attaque (+ 4 au niveau 20, + 10 au 50) : blancs aux niveaux 5 et 10, bleus aux 15 et 20, rouges aux 25, 30 et 35, noirs aux 40, 45 et 50. La somme de ses dés qui passent la DEF monte aussi de 10 % par niveau : au niveau 6, 12 aux dés en font 18.',
    '<b>Son équipement</b> : chaque arme et chaque armure de sa fiche devient <b>Inhabituelle au niveau 10</b> (1 affixe), <b>Rare au 20</b> (2), <b>Épique au 40</b> (3), <b>Légendaire au 50</b> (4, dont un affixe de classe ; s’il n’en existe pas pour elle, elle reste Épique). Les affixes se tirent pour chaque exemplaire, et la pièce tombe telle quelle dans son butin. Une pièce déjà rare au catalogue ne change pas. Le MJ règle le niveau au clic droit sur l’adversaire, dans sa fiche du Bestiaire avant de le poser, ou dans l’éditeur de carte.',
    '<b>Type</b> : il règle l’ordre des cibles (Standard d’abord, Boss en dernier), la Garde rapprochée (Standards) et le butin forgé : 15, 25, 40, 50 % de chances.',
@@ -265,4 +266,4 @@ REGLES_SECTIONS.push(()=>{if(typeof v2Detail==='undefined')return null;
   rgListe(['<b>DEF lancée</b> : la DEF n’écarte plus de dé. Au moment de subir les dégâts, la cible lance autant de dés que sa DEF (1 à '+rgN(typeof DEF_MAX!=='undefined'&&DEF_MAX,6)+'), additionne leurs faces et les ôte aux dégâts du coup. Une DEF ignorée (Au sol, Brise…) ne lance rien.',
    '<b>DEF blanche</b> : elle réduit les dés Simples, Légers, Mystiques, de Phase et de Poison, et le bonus de Dégâts ; jamais les dés Lourds (rouges) ni Mortels (noirs). <b>DEF rouge</b> : elle réduit aussi les dés Lourds. <b>DEF noire</b> : elle réduit aussi les Lourds et les Mortels. La Saignée ne se réduit pas.',
    '<b>Blocage</b> : un nombre fixe qui s’ajoute à la somme des dés de DEF. « DEF 1 +2 » : un dé de DEF, plus 2.',
-   '<b>Ce qu’on porte</b> : les dés de DEF des pièces s’additionnent, la couleur la plus forte l’emporte (noire, puis rouge, puis blanche), les Blocages s’additionnent. Un adversaire sans armure garde ceux de sa fiche. Avec son niveau, la DEF d’un adversaire devient au moins rouge, puis noire : un Boss ou un Solitaire aux niveaux 15 et 35, une Élite aux 20 et 40, les autres aux 25 et 45. Sur l’écu, le chiffre est rouge pour une DEF rouge, noir pour une DEF noire, le Blocage en petit dessous.']))});
+   '<b>Ce qu’on porte</b> : les dés de DEF des pièces s’additionnent, la couleur la plus forte l’emporte (noire, puis rouge, puis blanche), les Blocages s’additionnent. Un adversaire sans armure garde ceux de sa fiche. Sur l’écu, le chiffre est rouge pour une DEF rouge, noir pour une DEF noire, le Blocage en petit dessous.']))});

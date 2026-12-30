@@ -218,13 +218,13 @@ Palette des couleurs nommées que le MJ peut donner à ses mots : rouge `#b8352f
 
 Le texte d'un bouton est un **verbe court**, à l'infinitif ou à l'impératif, sans point final.
 
-**Pointeurs (v1.604)** (`img/pointeurs/`, fin de `refonte.css`) : douze images au double de leur taille, 32 px à l'écran, 40 pour Tir et Zone. On écrit
+**Pointeurs (v1.604, v1.605)** (`img/pointeurs/`, fin de `refonte.css`) : onze images au double de leur taille, 32 px à l'écran, 40 pour Tir et Zone. On écrit
 `cursor:var(--p-main)`, jamais `cursor:pointer` ; `checks.cjs` le vérifie. Seuls restent ceux du navigateur pour saisir du texte, déplacer (`grab`,
 `move`) et redimensionner.
 
 | Pointeur | Quand |
 |---|---|
-| `normal`, `main`, `interdit` | partout ; ce qui se clique ; un bouton indisponible |
+| `normal`, `interdit` | partout, et sur ce qui se clique (`--p-main` y renvoie : pas de main) ; un bouton indisponible |
 | `attaque`, `tir` | une attaque au contact, à distance : son bouton, et un adversaire qu'un clic prend pour cible (chez un joueur), ou déjà ciblé (chez le MJ) |
 | `magie`, `soin`, `zone`, `mouvement`, `ruee` | le bouton d'un talent de ce genre (`POINTEURS`, `index.html`) |
 | `porte`, `fouille` | une porte qui s'ouvre, Crocheter ; un coffre, Fouiller, et les talents Diagnostic et Larcin |
@@ -443,7 +443,8 @@ Le nouvel habillage tient dans `refonte.css`, entièrement sous `body.ui-refonte
 - **DEF lancée sur l'écu (v2.001)** : sous Combat v2, le chiffre de l'écu reste blanc cerné de `#1d1a16` pour une DEF blanche, rouge `#e5483b` pour une DEF rouge ; le Blocage s'écrit « +2 » en petit (38 % de la hauteur de l'écu), blanc cerné de `#1d1a16`, en bas à droite de l'écu. Partout où l'écu paraît (fiche, liste des combattants, bulles de pièce, Bestiaire). Formulaire d'objet et tableaux de l'Armurerie et du Bestiaire : « DEF rouge » (case à cocher, `field-check`) et « Blocage » (champ du site), seulement sous Combat v2.
 - **DEF lancée au combat (v2.001)** : sur la piste des dés, une seconde ligne, celle de la cible : ses dés de DEF (dés Simples blancs ou Lourds rouges), son Blocage en bonus. Dans la bulle des dégâts du journal (`bulle-detail-degats`) : « − », les dés de DEF, puis « − 2 de Blocage », avant le total ; aucun dé n'est plus barré par la DEF.
 - **DEF noire (v2.002)** : une DEF noire s'écrit sur l'écu en chiffre noir `#2a2622` cerné de `#f6e9d8`. Formulaire d'objet et tableaux de l'Armurerie et du Bestiaire : « Couleur de DEF » (liste Blanche, Rouge, Noire) remplace la case « DEF rouge ».
-- **Écus de DEF par couleur (v2.003)** : sous Combat v2, l'écu de chaque couleur de DEF prend l'icône que le MJ lui donne dans « Icônes des caracs et compétences » (titre « Écus de DEF (Combat v2) » : DEF blanche, DEF rouge, DEF noire), tirée en grand de sa planche (`planches/DEF.webp`, six formes × trois couleurs, découpée d'office) ; le chiffre par-dessus, à sa couleur, comme avant. Sans icône choisie, ou Combat v2 éteint, l'écu bleu `BONUS_DEF.webp`.
+- **Écus de DEF par couleur (v2.003)** : sous Combat v2, l'écu de chaque couleur de DEF prend l'icône que le MJ lui donne dans « Icônes des caracs et compétences » (titre « Écus de DEF » : DEF blanche, DEF rouge, DEF noire), tirée en grand de sa planche (`planches/DEF.webp`, six formes × trois couleurs, découpée d'office) ; le chiffre par-dessus, à sa couleur, comme avant. Sans icône choisie, l'écu bleu `BONUS_DEF.webp`.
+- **Couleur de DEF sans Combat v2 (v1.605)** : Combat v2 éteint, une DEF rouge ou noire se voit et se règle pareil (écu, chiffre, « Couleur de DEF »), car elle compte aussi au seuil ; la DEF blanche garde l'écu bleu, et le Blocage reste à Combat v2.
 - **Écu net et franc (v2.004)** : l'écu se redessine à la taille du zoom à deux doigts (une fois le geste fini) ; une DEF tenue de l'équipement (`.ecu.verrou`) garde son écu à pleine opacité — seul le curseur dit qu'on ne la clique pas.
 - **DEF de Combat v2 dans la barre d'action (v2.005)** : l'écu vide de sa couleur (celui choisi, sinon le bleu) en icône de 40 px, le chiffre en texte par-dessus, rouge `#e5483b` pour une DEF rouge, noir `#2a2622` cerné de `#f6e9d8` pour une noire ; le Blocage « +2 » en petit (14 px, blanc cerné de `#1d1a16`) en bas à droite. L'icône de la DEF elle-même (bonus, textes) devient l'écu de la DEF blanche choisi. Tout cela quel que soit le mode de combat (tour par tour ou Combat actif), dès que l'interrupteur Combat v2 est allumé.
 - **Carré d'une armure ou d'un bouclier (v2.006, `.cat-pill.gear-carre.k-armor`)** : le logo de la pièce sur tout le carré (3 px du bord), centré, derrière ; l'écu de DEF par-dessus, dans le coin inférieur droit, 36 % de la largeur du carré, à 7 % de ses bords, son chiffre grand (v1.665) ; l'effet de la pièce, s'il y en a un, dans le coin inférieur gauche. Toute la colonne Armures (casques, bottes, anneaux, amulettes compris).

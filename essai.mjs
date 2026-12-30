@@ -592,7 +592,10 @@ try{
     const g={v2:combatV2,adm:admin,ar:JSON.stringify(e.armures||null),sh:e.shieldId,def:e.def,ro:e.defRouge,no:e.defNoire,bl:e.blocage},o={};const jour=document.getElementById('journal'),n0=jour.children.length;
     const coup=extra=>resolveAttack({dice:[[5,0],[3,2]],def:1,dmg:2,round:1,criticalColor:0,roll:()=>4,cible:e,...extra});
     try{e.armures=[];e.shieldId='';delete e.defRouge;delete e.defNoire;delete e.blocage;
-     combatV2=false;const v1=coup();o.seuil=v1.damage===10&&!v1.v2&&defPiece({def:2,defRouge:true,blocage:3})===2;
+     combatV2=false;const v1=coup();o.seuil=v1.damage===10&&!v1.v2&&defPiece({def:2,defRouge:true,blocage:3})==='2 rouge'&&defPiece({def:2,blocage:3})===2;
+     // Combat v2 éteint, la couleur compte au seuil : rouge, les Lourds ; noire, les Mortels aussi ; un Boss la gagne avec son niveau.
+     {const n0=[e.level,e.type],des=()=>resolveAttack({dice:[[3,2],[2,5]],def:4,dmg:0,roll:()=>1,solidite:soliditeDe(e)}).damage,l=[des()];e.def=2;e.defRouge=true;l.push(des());delete e.defRouge;e.defNoire=true;l.push(des());delete e.defNoire;
+      e.type='boss';e.level=15;l.push(des());e.level=35;l.push(des());o.classique=l.join()==='5,2,0,2,0';o.classiqueLu=l.join()+' '+defAffichee(e);[e.level,e.type]=n0;e.def=g.def}
      combatV2=true;const w=coup();o.blanche=w.damage===6&&w.v2.defV2.des.join()==='4'&&w.detail.bloque===4;
      e.defRouge=true;o.rouge=coup().damage===6;
      // v2.002 : la DEF noire réduit aussi les Mortels ; la rouge, les Lourds seulement.
@@ -612,7 +615,7 @@ try{
      catalog.logosBonus={...(g.lb||{}),defrouge:'planches/DEF.webp#2'};combatV2=true;fondEcu('2 rouge');
      for(let k=0;k<40&&!(fondEcu('2 rouge').dataset||{}).id;k++)await new Promise(f=>setTimeout(f,100));
      o.rouge=fondEcu('2 rouge').dataset.id==='planches/DEF.webp#2'&&fondEcu('2')===ecuVide&&ecuDef('2 rouge')!==ecuDef('2');
-     combatV2=false;o.eteint=fondEcu('2 rouge')===ecuVide}
+     combatV2=false;o.eteint=fondEcu('2')===ecuVide&&fondEcu('2 rouge')!==ecuVide}
     finally{combatV2=g.v2;catalog.logosBonus=g.lb;rafraichitEcus()}return o});
    dit(r.absent||(r.planche&&r.rouge&&r.eteint),'Écus de DEF : planche découpée, icône par couleur sous Combat v2, écu bleu éteint',JSON.stringify(r))}
   // v2.004 : un écu se redessine à la taille du zoom à deux doigts, et ne pâlit plus quand la DEF vient de l'équipement.
@@ -628,7 +631,7 @@ try{
     try{a.armures=[w.id];poseCouleurDef(w,'rouge');w.blocage=2;selected=i;combatV2=true;catalog.logosBonus={...(g.lb||{}),defblanche:'planches/DEF.webp#1'};render();
      const d=document.querySelector('.pa-def .stat-tile');o.barre=!!d&&!!d.querySelector('strong.def-rouge')&&d.querySelector('strong').textContent===String(defOf(a))&&d.querySelector('.def-blocage').textContent==='+2'&&d.querySelector('img[data-fond-ecu]').dataset.fondEcu===defAffichee(a);
      const ic=logoBonus({carac:'def'});o.icone=!!ic&&ic.tagName==='IMG'&&!String(ic.src).includes('BONUS_DEF');
-     combatV2=false;render();const d2=document.querySelector('.pa-def .stat-tile');o.eteint=!!d2&&!d2.querySelector('.def-blocage,img[data-fond-ecu]');}
+     combatV2=false;render();const d2=document.querySelector('.pa-def .stat-tile');o.eteint=!!d2&&!d2.querySelector('.def-blocage')&&!!d2.querySelector('strong.def-rouge');}
     finally{combatV2=g.v2;selected=g.sel;a.armures=JSON.parse(g.ar)||[];delete w.defRouge;delete w.defNoire;if(g.ro)w.defRouge=g.ro;if(g.no)w.defNoire=g.no;if(g.bl)w.blocage=g.bl;else delete w.blocage;catalog.logosBonus=g.lb;render()}return o});
    dit(r.absent||(r.barre&&r.icone&&r.eteint),'Barre d’action : DEF de Combat v2 à sa couleur, Blocage, icône de DEF ; éteint, comme avant',JSON.stringify(r))}
   // v2.007 : la bulle d'une armure porte son écu sur l'icône, plus de ligne de DEF en bas ; le prix reste dans la bulle.

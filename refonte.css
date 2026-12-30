@@ -1440,9 +1440,9 @@ body.ui-refonte #dom-journal-quetes-corps .dom-quete-actions button{min-height:4
 #fleche-cible::before{content:'';position:absolute;--l:calc(var(--token)*.46);left:calc(var(--token)*.68);top:0;width:var(--l);height:calc(var(--l)*.58);translate:-50% -50%;rotate:-90deg;background:url(img/ui/kit-vise-maitrise.webp) bottom/100% auto no-repeat}
 /* Les pointeurs (CHARTE.md, « Pointeurs ») : images au double, point actif après elles ; un navigateur qui ne les lit pas garde les siens. */
 :root{--p-normal:default;--p-main:pointer;--p-attaque:pointer;--p-tir:crosshair;--p-magie:pointer;--p-soin:pointer;--p-mouvement:pointer;--p-interdit:not-allowed;--p-ruee:pointer;--p-porte:pointer;--p-fouille:pointer;--p-zone:crosshair}
-@supports (cursor:image-set(url(img/pointeurs/main.webp) 2x) 2 1,pointer){:root{
+@supports (cursor:image-set(url(img/pointeurs/normal.webp) 2x) 1 1,default){:root{
  --p-normal:image-set(url(img/pointeurs/normal.webp) 2x) 1 1,default;
- --p-main:image-set(url(img/pointeurs/main.webp) 2x) 2 1,pointer;
+ --p-main:var(--p-normal);
  --p-attaque:image-set(url(img/pointeurs/attaque.webp) 2x) 1 1,pointer;
  --p-tir:image-set(url(img/pointeurs/tir.webp) 2x) 20 20,crosshair;
  --p-magie:image-set(url(img/pointeurs/magie.webp) 2x) 7 7,pointer;

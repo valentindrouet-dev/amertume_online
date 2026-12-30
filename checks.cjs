@@ -1111,7 +1111,7 @@ assert.equal(readStat('level','9',1),9);assert.equal(readStat('level','25',1),25
 // Les pointeurs : une image chacun, aucun écrit en dur, et chaque code de talent rangé existe.
 {const fs=require('fs'),C=require('./combat.js'),page=fs.readFileSync('index.html','utf8'),css=['editor.css','refonte.css','habillage.css'].map(f=>fs.readFileSync(f,'utf8')).join('')+page;
  assert.ok(!/cursor:(pointer|default|help|not-allowed|crosshair)/.test(css),'un pointeur du navigateur écrit en dur : prendre var(--p-…)');
- const noms=[...new Set([...css.matchAll(/var\(--p-([a-z]+)\)/g)].map(x=>x[1]))];assert.equal(noms.length,12);noms.forEach(n=>assert.ok(fs.existsSync('img/pointeurs/'+n+'.webp'),n));
+ const noms=[...new Set([...css.matchAll(/var\(--p-([a-z]+)\)/g)].map(x=>x[1]))];assert.equal(noms.length,12);noms.filter(n=>n!=='main').forEach(n=>assert.ok(fs.existsSync('img/pointeurs/'+n+'.webp'),n));
  const P=eval('('+/const POINTEURS=(\{[^;]*\});/.exec(page)[1]+')');Object.values(P).flat().forEach(k=>assert.ok(C.TALENTS_CODES[k],'pointeur d’un talent inconnu : '+k))}
 // v1.602 : 10 % sur le niveau précédent ; un dé de plus tous les 5 niveaux ; l'ancienne échelle se convertit une seule fois.
 {const C=require('./combat.js'),lit=a=>[a.level,a.hp,a.max,a.def,a.dmg,a.xp].join(),ancien=()=>({level:6,hp:35,max:35,def:3,dmg:9,xp:23});
@@ -2418,7 +2418,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
   &&!page.includes('board-def')&&!page.includes('reduction'),'la piste barre d’un écu vide les dés qui ne passent pas la DEF, plus de « − DEF »');
  assert.ok(page.includes("const arrete=!barre&&defJ!==null&&!passeDef([v,c],defJ,detail.solidite||false);")&&!page.includes('.j-plus.def{')
   &&page.includes("bonus:r.hit?bonus+(r.niveau||0):0,saignee:r.bleed,faille:r.failleFace,def,solidite:solide,double,total}")
-  &&vivant.includes('def:Number.isInteger(detail.def)?detail.def:null,solidite:!!detail.solidite')&&vivant.includes('def:Number.isInteger(r.def)?r.def:null,solidite:!!r.solidite')
+  &&vivant.includes('def:Number.isInteger(detail.def)?detail.def:null,solidite:detail.solidite===\'noir\'?\'noir\':!!detail.solidite')&&vivant.includes('def:Number.isInteger(r.def)?r.def:null,solidite:r.solidite===\'noir\'?\'noir\':!!r.solidite')
   &&!vivant.includes('reduction'),'le journal barre les dés écartés par la DEF, ici et en table');
  assert.ok(page.includes("return defPlafonnee(a&&a.defBrisee>0?d-a.defBrisee:d)}")&&src.includes("[...c.items,...c.monsters].forEach(o=>{if(o&&Number(o.def)>DEF_MAX)o.def=DEF_MAX});")
   &&src.includes("{cle:'def',nom:'DEF',type:'nombre',max:DEF_MAX,pour:armure,")&&src.includes("ecrit:(m,v)=>{m.def=entier(0,DEF_MAX)(v)}}")
@@ -2915,7 +2915,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  assert.ok(!ph(1).includes('retirent')&&ph(2).includes('<b>retirent 2 DEF</b>')&&!ph(2).includes('double')&&ph(3).includes('<b>le double de dégâts</b>'),'la phrase suit le palier');
  assert.ok(page.includes("const brisee=brise.perte&&!r.failed?brise.perte:0;if(brisee)b.defBrisee=(Math.trunc(Number(b.defBrisee))||0)+brisee;")
   &&page.includes("def,solidite:solide,double,total},suite,talentDuCoup?talentDuCoup.id:false);")&&page.includes("if(detail.double)plus('× 2 — Brise','double');")
-  &&vivant.includes("solidite:!!detail.solidite,double:!!detail.double,total:detail.total||0}"),'Brise à la table : doublée, la DEF retirée, dite au journal, en direct');
+  &&vivant.includes("solidite:detail.solidite==='noir'?'noir':!!detail.solidite,double:!!detail.double,total:detail.total||0}"),'Brise à la table : doublée, la DEF retirée, dite au journal, en direct');
  assert.ok(src.includes("g.className='paliers-bulle liste';")
   &&fs.readFileSync('editor.css','utf8').includes('.paliers-bulle.liste .palier-num{')&&!fs.readFileSync('editor.css','utf8').includes('.paliers-bulle.liste .palier-col'),'v0.324 : les paliers d’un talent appris en liste, I, II, III');}
 /* v0.290 — Le Mystique choisit un élément — Feu, Gel, Foudre —, au MJ de le fixer. Ses talents

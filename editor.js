@@ -2235,7 +2235,7 @@ function openIconesCompetences(){if(view!=='mj')return;const l=iconesCompetences
  const lb=catalog.logosBonus||{};
  $('competences-icones-corps').innerHTML='<h3 class="reglage-titre icones-titre">Caractéristiques</h3>'+CARACS_ICONES.map(([k,n])=>selGrille(selGroupes(esc(n),'carac-'+k,lb[k]||'',groupes))).join('')
   // v2.003 : l'écu de chaque couleur de DEF, sous Combat v2.
-  +'<h3 class="reglage-titre icones-titre">Écus de DEF (Combat v2)</h3>'+[['defblanche','DEF blanche'],['defrouge','DEF rouge'],['defnoire','DEF noire']].map(([k,n])=>selGrille(selGroupes(n,'carac-'+k,lb[k]||'',groupes))).join('')
+  +'<h3 class="reglage-titre icones-titre">Écus de DEF</h3>'+[['defblanche','DEF blanche'],['defrouge','DEF rouge'],['defnoire','DEF noire']].map(([k,n])=>selGrille(selGroupes(n,'carac-'+k,lb[k]||'',groupes))).join('')
   +'<h3 class="reglage-titre icones-titre">Compétences</h3>'+skillNames.map((n,k)=>selGrille(selGroupes(esc(n),'comp'+k,l[k]||'',groupes))).join('')
   +'<h3 class="reglage-titre icones-titre">États</h3>'+selGrille(selGroupes('Gardé','etat-garde',(catalog.logosEtats||{})['Gardé']||'',groupes))+selGrille(selGroupes('Furie','etat-furie',(catalog.logosEtats||{})['Furie']||'',groupes))+selGrille(selGroupes('Rage','etat-rage',(catalog.logosEtats||{})['Rage']||'',groupes))+selGrille(selGroupes('Éthéré','etat-ethere',(catalog.logosEtats||{})['Éthéré']||'',groupes))+selGrille(selGroupes('Armure','etat-armure',catalog.logoArmure||'',groupes))
   // v1.204 : les six boutons d'une vignette de la page Aventuriers.
@@ -3441,8 +3441,8 @@ function tableMasse(boite,liste){
    montre:o=>arme(o)?dicePips(o.dice,o.etat,!!o.ranged):dicePips(o.munDe?{[o.munDe]:1}:{},o.etat)},
   {cle:'def',nom:'DEF',type:'nombre',max:DEF_MAX,pour:armure,lit:o=>Number(o.def)||0,ecrit:(o,v)=>{o.def=defPlafonnee(Math.round(v))}},
   // v2.001 (Combat v2) : la couleur de la DEF et le Blocage.
-  ...(combatV2?[{cle:'defCouleur',nom:'Couleur de DEF',type:'choix',opts:COULEURS_DEF,pour:armure,lit:o=>couleurDef(o),ecrit:(o,v)=>poseCouleurDef(o,v)},
-   {cle:'blocage',nom:'Blocage',type:'nombre',max:20,pour:armure,lit:o=>blocageDe(o),ecrit:(o,v)=>{const b=blocageDe({blocage:Math.round(v)});if(b)o.blocage=b;else delete o.blocage}}]:[]),
+  {cle:'defCouleur',nom:'Couleur de DEF',type:'choix',opts:COULEURS_DEF,pour:armure,lit:o=>couleurDef(o),ecrit:(o,v)=>poseCouleurDef(o,v)},
+  ...(combatV2?[{cle:'blocage',nom:'Blocage',type:'nombre',max:20,pour:armure,lit:o=>blocageDe(o),ecrit:(o,v)=>{const b=blocageDe({blocage:Math.round(v)});if(b)o.blocage=b;else delete o.blocage}}]:[]),
   {cle:'effet',nom:'Effet',type:'vue',pour:o=>!!(objetCode(o)||(o.bonus&&o.bonus.length)||(!arme(o)&&o.etat)),tri:o=>(objetCode(o)||{}).nom||(o.bonus&&o.bonus.length?'Bonus':o.etat||''),montre:o=>{const s=document.createElement('span');s.className='masse-effet';
    const pe=pastilleEffet(o);if(pe)s.append(pe);
    const txt=[phraseDeObjet(o).replace(/<[^>]+>/g,''),...normaliseBonusEquip(o.bonus).map(b=>'+'+b.valeur+' '+(b.carac==='comp'?(COMPETENCES[Number(b.comp)]||''):(NOM_CARAC[b.carac]||b.carac)))].filter(Boolean).join(' · ');
@@ -3664,7 +3664,7 @@ function infosModele(m,niveau){const sait=k=>view==='mj'||!!(catalog.analyses&&(
  const propres=m.dice&&Object.values(m.dice).some(n=>n>0)?[{name:'Attaque',dice:m.dice,range:'contact',useOwnDamage:true}]:[],choix=attackChoices(eq,catalog.items||[]);
  // Le bonus de ses pièces et de ses talents compris, et les dés de son niveau : ce que la table lancera.
  const plus=bonusFiche(eq);
- return {sait,eq,dmg:(Number(eq.dmg)||0)+plus.dmg,attaques:(choix.length?choix:propres).map(at=>({...at,dice:avecDesNiveau(eq,at.dice)})),def:sait('def')?(x=>combatV2?ecuTexte(x,defV2De(eq).couleur,defV2De(eq).blocage):x)(defPlafonnee(defenseOf(eq,catalog.items)+plus.def)):'?'}}
+ return {sait,eq,dmg:(Number(eq.dmg)||0)+plus.dmg,attaques:(choix.length?choix:propres).map(at=>({...at,dice:avecDesNiveau(eq,at.dice)})),def:sait('def')?defAffichee(eq,defPlafonnee(defenseOf(eq,catalog.items)+plus.def)):'?'}}
 // v1.347 : au dessin des aventuriers — chaque chiffre posé sur son icône, la DEF sur son écu ; dans sa bulle comme sur sa fiche (v1.674).
 function tuilesModele({sait,eq,def,dmg}){const chiffres=document.createElement('div');chiffres.className='stat-row en-icones';
  const tuilesM=[['pv','PV',sait('pv')?eq.max:'?'],['def','DEF',def,true],['dmg','Dég.',sait('dmg')?'+ '+dmg:'?'],['xp','XP',sait('xp')?eq.xp:'?']].map(x=>statTile(...x));
@@ -3853,8 +3853,8 @@ function tableMasseBestiaire(boite,liste){
   // Sa DEF à lui : une armure qu'il possède décide à sa place, comme au formulaire.
   {cle:'def',nom:'DEF',type:'nombre',max:DEF_MAX,lit:m=>Number(m.def)||0,ecrit:(m,v)=>{m.def=entier(0,DEF_MAX)(v)}},
   // v2.001 (Combat v2) : la couleur de sa DEF et son Blocage, quand il ne porte pas d'armure.
-  ...(combatV2?[{cle:'defCouleur',nom:'Couleur de DEF',type:'choix',opts:COULEURS_DEF,lit:m=>couleurDef(m),ecrit:(m,v)=>poseCouleurDef(m,v)},
-   {cle:'blocage',nom:'Blocage',type:'nombre',max:20,lit:m=>blocageDe(m),ecrit:(m,v)=>{const b=blocageDe({blocage:Math.round(v)});if(b)m.blocage=b;else delete m.blocage}}]:[]),
+  {cle:'defCouleur',nom:'Couleur de DEF',type:'choix',opts:COULEURS_DEF,lit:m=>couleurDef(m),ecrit:(m,v)=>poseCouleurDef(m,v)},
+  ...(combatV2?[{cle:'blocage',nom:'Blocage',type:'nombre',max:20,lit:m=>blocageDe(m),ecrit:(m,v)=>{const b=blocageDe({blocage:Math.round(v)});if(b)m.blocage=b;else delete m.blocage}}]:[]),
   {cle:'damage',nom:'Dégâts',type:'nombre',max:999,lit:m=>Number(m.damage)||0,ecrit:(m,v)=>{m.damage=entier(0,999)(v)}},
   {cle:'xp',nom:'XP',type:'nombre',max:999999,lit:m=>Number(m.xp)||0,ecrit:(m,v)=>{m.xp=entier(0,999999)(v)}},
   // Attaques spéciales, talents et inventaire : un aperçu, et un clic ouvre leur panneau.
@@ -8647,7 +8647,7 @@ function dessineItem(){const a=itemDraft,arme=a.category==='weapon',armure=a.cat
   +sel('Extension','extension',extensionValide(a.extension),[['','— aucune —'],...EXTENSIONS])
   +(armure?field('DEF','def',a.def||0,'number','min="0" max="'+DEF_MAX+'"')
    // v2.001 (Combat v2) : la DEF rouge réduit aussi les dés Lourds, la noire (v2.002) les Lourds et les Mortels ; le Blocage s'ajoute aux dés de DEF.
-   +(combatV2?sel('Couleur de DEF','defCouleur',couleurDef(a),COULEURS_DEF)+field('Blocage','blocage',blocageDe(a),'number','min="0" max="20"'):'')
+   +sel('Couleur de DEF','defCouleur',couleurDef(a),COULEURS_DEF)+(combatV2?field('Blocage','blocage',blocageDe(a),'number','min="0" max="20"'):'')
    +sel('Emplacement','slot',emplacementDe(a),[...EMPLACEMENTS.map(([k,n,p])=>[k,n+(p>1?' ('+p+')':'')]),['shield','Bouclier — une main']]):'')
   +(arme||armure?'':field('Quantité','qty',a.qty||1,'number','min="1" max="9999"'))
   +field('Lumière (m)','lumiere',lumiereDe(a),'number','min="0" max="40"')
@@ -10376,12 +10376,12 @@ document.addEventListener('dragend',e=>{const t=arbreGlisse&&arbresActeur&&(arbr
 let equilibrageOuvert=false;
 const EQ_N_DUEL=4000,EQ_N_MATRICE=500,EQ_N_RENCONTRE=1000,EQ_TOURS_MAX=30,EQ_COULEURS=[0,1,2,3,5,6,7];
 const eqDe=()=>1+Math.floor(Math.random()*6);
-function eqProfil(a,cle){const pool=(typeof poolOf==='function'?poolOf(a):a.pool)||[];return {cle,nom:a.name||'?',hero:!!a.hero,pool,bonus:degatsDe(a),def:defOf(a),pv:Math.max(1,Number(a.max)||1)}}
+function eqProfil(a,cle){const pool=(typeof poolOf==='function'?poolOf(a):a.pool)||[];return {cle,nom:a.name||'?',hero:!!a.hero,pool,bonus:degatsDe(a),def:defOf(a),solidite:soliditeDe(a),pv:Math.max(1,Number(a.max)||1)}}
 function eqProfils(){const h=actors.filter(a=>a&&a.hero).map(a=>eqProfil(a,'h:'+a.id));
  const m=(catalog.monsters||[]).filter(x=>x&&!x.pnj).map(x=>{try{return eqProfil(fromMonster(x,true),'m:'+x.id)}catch(e){return null}}).filter(Boolean).sort((x,y)=>x.nom.localeCompare(y.nom,'fr'));return {h,m}}
 // Un coup : ses dégâts (0 sur un échec ou sans dé qui passe), et s'il a échoué ou fait un critique.
 function eqCoup(at,ci,round=1){const dice=[];EQ_COULEURS.forEach(c=>{for(let k=0;k<(at.pool[c]|0);k++)dice.push([eqDe(),c])});if(!dice.length)return {d:0,echec:false,crit:false};
- try{const r=resolveAttack({dice,def:ci.def,dmg:at.bonus,round,criticalColor:criticalColor(at.pool),roll:eqDe});return {d:r.failed?0:Math.max(0,r.damage|0),echec:!!r.failed,crit:!!r.critical}}catch(e){return {d:0,echec:false,crit:false}}}
+ try{const r=resolveAttack({dice,def:ci.def,solidite:ci.solidite,dmg:at.bonus,round,criticalColor:criticalColor(at.pool),roll:eqDe});return {d:r.failed?0:Math.max(0,r.damage|0),echec:!!r.failed,crit:!!r.critical}}catch(e){return {d:0,echec:false,crit:false}}}
 const eqQuantile=(l,q)=>{if(!l.length)return 0;const t=[...l].sort((a,b)=>a-b);return t[Math.min(t.length-1,Math.floor(q*t.length))]};
 const eqMoy=l=>l.length?l.reduce((s,x)=>s+x,0)/l.length:0;
 // Le duel, d'un côté : la répartition d'un coup, puis les coups qu'il faut pour abattre la cible (30 au plus).
