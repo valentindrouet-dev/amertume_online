@@ -1137,23 +1137,44 @@ try{
  // v1.601 : le niveau d'un adversaire — 10 % de la fiche par niveau, sans perte au retour ; le menu, le modèle corrigé, la carte et son XP.
  {const r=await p.evaluate(()=>{const v={},m={...structuredClone(catalog.monsters.find(x=>!x.pnj)),id:'essai-niv',pv:23,def:2,damage:6,xp:15,inventaire:[],armures:[],shieldId:'',weapons:[],defBonus:0,talents:[]},lit=a=>[a.level,a.hp,a.max,defenseOf(a,items()),a.dmg,a.xp].join();
    catalog.monsters.push(m);const a=fromMonster(m);a.x=a.y=50;a.vu=true;actors.push(a);const i=actors.indexOf(a);
-   v.un=lit(a)==='1,23,23,2,6,15';poseNiveauAdv(a,6);v.six=lit(a)==='6,35,35,3,9,23';
+   v.un=lit(a)==='1,23,23,2,6,15';poseNiveauAdv(a,6);v.six=lit(a)==='6,37,37,3,10,24';
    v.retour=Array.from({length:30},(_,n)=>lit(poseNiveauAdv(poseNiveauAdv(a,30-n),1))).every(t=>t==='1,23,23,2,6,15');
    openStateMenu(i,300,300);const b=()=>document.querySelectorAll('#state-menu .menu-niveau button');v.bas=b()[0].disabled;b()[1].click();b()[1].click();v.menu=lit(a)==='3,28,28,2,7,18'&&/3/.test(document.querySelector('.menu-niveau b').textContent);closeStateMenu();
-   a.hp=14;m.pv=50;syncFromTemplate(m);v.modele=a.level===3&&a.max===60&&a.hp===14&&a.dmg===7;v.copie=toMonster(a).pv===50&&toMonster(a).damage===6&&a.level===3;
-   const f=cleanMap({ratio:1,foes:[{x:9,y:9,tpl:m,niveau:6},{x:9,y:9,tpl:m,niveau:99}]});v.carte=f.foes[0].niveau===6&&f.foes[1].niveau===undefined&&xpDeCarte(f)===38;
+   a.hp=14;m.pv=50;syncFromTemplate(m);v.modele=a.level===3&&a.max===61&&a.hp===14&&a.dmg===7;v.copie=toMonster(a).pv===50&&toMonster(a).damage===6&&a.level===3;
+   const f=cleanMap({ratio:1,foes:[{x:9,y:9,tpl:m,niveau:6},{x:9,y:9,tpl:m,niveau:99}]});v.carte=f.foes[0].niveau===6&&f.foes[1].niveau===undefined&&xpDeCarte(f)===39;
    const h=actors.find(x=>x.hero),pv=h.max;poseNiveauAdv(h,9);v.heros=h.max===pv;
    actors.splice(i,1);catalog.monsters.pop();render();return v});
-  dit(Object.values(r).every(Boolean),'Niveau d’un adversaire : + 10 % par niveau sur PV, DEF, Dégâts et XP, au menu, au modèle et sur la carte',JSON.stringify(r))}
+  dit(Object.values(r).every(Boolean),'Niveau d’un adversaire : + 10 % par niveau, cumulés, sur PV, DEF, Dégâts et XP, au menu, au modèle et sur la carte',JSON.stringify(r))}
+ // v1.602 : au niveau 10, 20, 40, 50, son équipement devient Inhabituel, Rare, Épique, Légendaire ; ses dés ; son butin ; la fiche du Bestiaire ; l'ancienne échelle.
+ {const r=await p.evaluate(()=>{const v={},arme=catalog.items.find(o=>o.category==='weapon'&&!o.ranged&&forgeable(o)),av=structuredClone(catalog.affixes),cat=catalog.items.filter(o=>!o.forge).length;
+   catalog.affixes=normaliseAffixes([['de','red'],['carac','dmg'],['vampire'],['etat']].map(([effet,x],k)=>({id:'q-'+k,nom:'q'+k,effet,carac:x,de:x,etat:'Feu',valeur:2,poids:10,niveau:1})).concat({id:'q-c',nom:'qc',effet:'orbesEtat',etat:'Poison',valeur:1,classe:'Mystique',poids:10,niveau:1}));
+   const m={...structuredClone(catalog.monsters.find(x=>!x.pnj)),id:'essai-eq',name:'Essai',pv:20,def:0,damage:4,xp:10,inventaire:[arme.id,arme.id],butin:{[arme.id]:100},armures:[],shieldId:'',weapons:[],talents:[],attacks:[]};catalog.monsters.push(m);
+   const a=normalizeActor(fromMonster(m));a.x=a.y=50;a.vu=true;actors.push(a);const porte=()=>objetDe(a.inventaire[0]),a0=JSON.stringify(a.inventaire);
+   v.paliers=[1,9,10,20,39,40,50].map(n=>{poseNiveauAdv(a,n);syncForges();const o=porte();return o.forge?o.forge.affixes.length:0}).join()==='0,0,1,2,2,3,4';
+   v.rarete=porte().rarete==='epique'&&a.weapons.every(id=>a.inventaire.includes(id))&&a.butin[a.inventaire[0]]===100&&attackChoices(a,items())[0].gear===true;
+   const id=JSON.stringify(a.forges);syncForges();normalizeActor(a);syncForges();v.stable=JSON.stringify(a.forges)===id&&a.forges.length===1;
+   const nu=(poseNiveauAdv(a,1),syncForges(),poolOf(a).slice());v.retour=JSON.stringify(a.inventaire)===a0&&!a.forges.length&&!!a.butin[arme.id];poseNiveauAdv(a,5);v.des=poolOf(a)[0]===nu[0]+1&&poolOf(a)[5]===nu[5];
+   poseNiveauAdv(a,20);syncForges();v.modele=JSON.stringify(toMonster(a).inventaire)===a0&&toMonster(a).pv===20&&porte().forge;
+   // Reprise d'une carte : les pièces gardées reviennent chez l'exemplaire neuf, sous son identifiant.
+   const b=normalizeActor({...structuredClone(a),id:'autre'});actors.push(b);syncForges();v.double=b.inventaire[0]!==a.inventaire[0]&&!!objetDe(b.inventaire[0]).forge&&b.forges.length===1;actors.pop();
+   // Le butin : la pièce telle qu'elle se lit, sous un identifiant à elle.
+   const lu=porte(),av2=actors.filter(x=>x.hero).map(x=>[x,[...(x.inventaire||[])],structuredClone(x.forges||[])]),carte=currentMap(),sols=carte&&carte.butins?structuredClone(carte.butins):null;const dit0=log;log=()=>{};try{butinDesRetires([a],()=>.5)}finally{log=dit0}
+   const recs=[...av2.flatMap(([x,,f0])=>(x.forges||[]).filter(f=>!f0.some(y=>y.id===f.id))),...((carte&&carte.butins)||[]).map(x=>x.forge).filter(f=>f&&f.base===arme.id&&f.id.startsWith('forge-'))].slice(-2);syncForges();
+   v.butin=recs.length===2&&recs[0].id!==recs[1].id&&recs.every(f=>{const o=objetDe(f.id);return o&&o.name===lu.name&&JSON.stringify(o.dice)===JSON.stringify(lu.dice)&&JSON.stringify(o.bonus)===JSON.stringify(lu.bonus)});
+   av2.forEach(([x,s,f])=>{x.inventaire=s;x.forges=f});if(carte){if(sols)carte.butins=sols;else delete carte.butins}
+   const i10=infosModele(m,10);v.fiche=objetDe(i10.eq.inventaire[0]).rarete==='inhabituel'&&i10.eq.max===47&&i10.attaques[0].dice.white>=(arme.dice.white||0)*2+1&&JSON.stringify(m.inventaire)===a0;
+   const vieux=normalizeActor({...fromMonster(m),level:20,max:58,hp:29,dmg:12,xp:29,echelle:undefined});v.vieux=[vieux.max,vieux.hp,vieux.dmg,vieux.xp].join()==='122,61,24,61'&&normalizeActor(vieux).max===122;
+   actors.splice(actors.indexOf(a),1);catalog.monsters.pop();catalog.affixes=av;apercuNiveau=null;syncForges();v.catalogue=catalog.items.filter(o=>!o.forge).length===cat&&!catalog.items.some(o=>String(o.id).startsWith('niv-'));render();return v});
+  dit(Object.values(r).every(Boolean),'L’équipement et les dés d’un adversaire suivent son niveau, jusqu’à son butin',JSON.stringify(r))}
   // v1.674 : une créature du niveau 1 au 50, ses icônes, ses bulles ; « Inflige », l'icône, l'état ; un état des combats sans étoile.
   {const r=await p.evaluate(async()=>{const o={},att=n=>new Promise(f=>setTimeout(f,n)),n=catalog.talents.length,na=actors.length,a=actors.find(x=>x.hero&&!x.horsCarte),i=catalog.monsters.findIndex(x=>!x.pnj),m=catalog.monsters[i],av=structuredClone(m),lu=livreVu.bestiary;
     catalog.talents.push({id:'q-m',name:'q-m',type:'pass',effet:'mannequin',famille:'Zz',params:{},effects:'Ne bouge pas.'});const obj=catalog.items.find(x=>x.category==='weapon');
     Object.assign(m,{pv:20,damage:4,xp:10,talents:['q-m'],inventaire:[obj.id]});
     try{showPage('bestiary');livreVu.bestiary=m.id;niveauFiche=1;renderBestiary();const f=()=>document.getElementById('bestiary-fiche'),v=()=>[...f().querySelectorAll('.stat-row.en-icones strong')].map(x=>x.textContent.trim()),r=f().querySelector('input[type=range]'),un=v();
-     r.value=50;r.dispatchEvent(new Event('input',{bubbles:true}));const haut=v();o.icones=f().querySelectorAll('.stat-row.en-icones :is(.stat-ico,.ecu)').length===4;o.un=un.join()==='20,+ 4,10';o.haut=haut.join()==='118,+ 24,59'&&r.isConnected;
+     r.value=50;r.dispatchEvent(new Event('input',{bubbles:true}));const haut=v();o.icones=f().querySelectorAll('.stat-row.en-icones :is(.stat-ico,.ecu)').length===4;o.un=un.join()==='20,+ 4,10';o.haut=haut.join()==='2134,+ 427,1067'&&r.isConnected;
      o.bulles=true;for(const [k,t] of [[0,'q-m'],[1,obj.name]]){const l=f().querySelectorAll('.livre-groupe .livre-lignes>p')[k];l.scrollIntoView({block:'center'});await att(300);l.dispatchEvent(new PointerEvent('pointerenter'));const b=document.querySelector('.bulle');o.bulles=o.bulles&&!!b&&b.textContent.includes(t);fermerBulle()}
-     [...f().querySelectorAll('button')].find(x=>x.textContent==='Sur la table').click();const pose=actors.at(-1);o.pose=actors.length===na+1&&pose.level===50&&pose.max===118}
-    finally{actors.length=na;Object.keys(m).forEach(k=>delete m[k]);Object.assign(m,av);niveauFiche=1;livreVu.bestiary=lu;catalog.talents.length=n;fermerBulle();showPage('table')}
+     [...f().querySelectorAll('button')].find(x=>x.textContent==='Sur la table').click();const pose=actors.at(-1);o.pose=actors.length===na+1&&pose.level===50&&pose.max===2134}
+    finally{actors.length=na;Object.keys(m).forEach(k=>delete m[k]);Object.assign(m,av);niveauFiche=1;apercuNiveau=null;syncForges();livreVu.bestiary=lu;catalog.talents.length=n;fermerBulle();showPage('table')}
     const d=document.createElement('div'),aj=(etat,effects='')=>talTexte({id:'q',name:'q',type:'ame',effet:'ajuste',params:{etat},effects});d.append(aj('Poison'),aj('Au sol','Inflige **Au sol**'));o.inflige=d.querySelectorAll('.etat-texte').length===2&&!d.querySelector('.de-texte')&&/Inflige\s+Poison/.test(d.textContent)&&!/[{}[\]]/.test(d.textContent);
     render();floatNumber(a,'✦ Feu 2','perte');floatNumber(a,'✦ Inconnu','perte');await att(450);const t=[...document.querySelectorAll('.floater')];o.combat=t.some(x=>x.dataset.texte==='Feu 2'&&x.querySelector('img.icone-etat'))&&t.some(x=>x.dataset.texte==='✦ Inconnu');return o});
    dit(Object.values(r).every(Boolean),'v1.674 : la créature à chaque niveau, ses bulles ; les états par leur icône',JSON.stringify(r))}

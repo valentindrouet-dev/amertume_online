@@ -1677,7 +1677,7 @@ function modeleActuel(tpl){if(!tpl)return tpl;const liste=catalog.monsters||[];
 /* v1.109 — La progression d'une carte : en la quittant, la table retient les adversaires encore debout (place, PV, états) et ceux
    qu'on y avait déjà posés ; le reste — objets pris, portes, coffres, pièges, terrains détruits, brouillard — vit déjà sur la carte.
    À la réouverture : la reprendre, ou repartir à zéro. Une seule progression par carte. */
-const CHAMPS_PROGRESSION=['x','y','hp','max','states','cumuls','bleed','armure','hidden','vu','revealed','connu','alignementJeu','inventaire','bourse','plantesVolees','entendu','name','numero','level'];
+const CHAMPS_PROGRESSION=['x','y','hp','max','states','cumuls','bleed','armure','hidden','vu','revealed','connu','alignementJeu','inventaire','bourse','plantesVolees','entendu','name','numero','level','forges','echelle'];
 function noteProgression(){const m=maps.find(x=>x&&x.id===currentMapId);if(!m||view!=='mj'||(typeof spectateur==='function'&&spectateur()))return;
  const poses=new Set((m.foes||[]).map(f=>f&&f.id).filter(Boolean));
  const advs=actors.filter(a=>a&&!a.hero&&a.pose&&poses.has(a.pose)&&alive(a)&&!a.retire).map(a=>{const o={pose:a.pose};CHAMPS_PROGRESSION.forEach(k=>{if(a[k]!==undefined)o[k]=structuredClone(a[k])});return o});
@@ -1751,7 +1751,7 @@ function ouvreCarte(m,reprendre){const id=m.id;
   // Caché par le MJ dans l'éditeur : la troupe ne le voit pas tant qu'il ne le révèle pas d'un clic.
   if(f.cache)a.hidden=true;
   // Reprise : là où il était, avec ses PV, ses états, ce qu'on sait de lui.
-  if(garde){CHAMPS_PROGRESSION.forEach(k=>{if(garde[k]!==undefined)a[k]=structuredClone(garde[k])});normalizeActor(a)}
+  if(garde){migreNiveau(garde);CHAMPS_PROGRESSION.forEach(k=>{if(garde[k]!==undefined)a[k]=structuredClone(garde[k])});normalizeActor(a)}
   actors.push(a)});
  /* Une carte qui s'ouvre, c'est une rencontre à venir : tour 1, tout remis à zéro, et la
     troupe en exploration — le combat commencera de lui-même au premier adversaire révélé. */

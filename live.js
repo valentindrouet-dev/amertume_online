@@ -31,6 +31,7 @@ const CHAMPS_ACTEUR_MJ=['vu','revealed','hidden','numero','element','pnj','align
 CHAMPS_ACTEUR_MJ.push('enAttente');CHAMPS_VIVANTS.push('enAttente');
 // v0.915 : le Charme retient qui l'a charmé ; Sang Féerique, le combat où il a servi.
 CHAMPS_VIVANTS.push('charmePar','sangFeerique');
+CHAMPS_VIVANTS.push('echelle'); // v1.602 : la montée des niveaux qu'un adversaire a reçue (migreNiveau).
 CHAMPS_VIVANTS.push('phase2','enracinee','entravePar','entraveReussites'); // v1.577 : posés par l'appareil du MJ, lus par ceux des joueurs
 CHAMPS_VIVANTS.push('soliditeRecue'); // v2.010 : l'Armure de Solidité donnée au Gardé, une fois par combat
 // v1.009 : les opérations d'un aventurier sur le Coffre de Groupe, que l'appareil du MJ verse une fois.

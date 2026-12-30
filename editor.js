@@ -44,7 +44,7 @@ a.role=arcaniste(ombrelame(a.role));a.munitionId??='';a.depots=normaliseDepots(a
  a.immunites=immunites(a);a.usages=a.usages&&typeof a.usages==='object'?a.usages:{};
  a.points={action:pointsMax(a,'action',true),mouvement:pointsMax(a,'mouvement',true),objet:pointsMax(a,'objet',true)};
  a.checks=Array.isArray(a.checks)?POINTS_CLES.map((q,i)=>Math.max(0,Math.min(pointsMax(a,q),a.checks[i]===true?1:Math.trunc(Number(a.checks[i]))||0))):[0,0,0];a.bleed??=0;a.cumuls??={};a.revealed??=false;a.vu??=false;a.orbes??=0;a.garde??=null;a.numero??=null;
- baseHeros(a);return a}
+ baseHeros(a);return migreNiveau(a)}
 /* Un aventurier a Vie 3, Endu 2 et Dégâts +0, quel que soit son niveau : le reste vient de sa classe,
    de ses talents et de son équipement. Une fiche corrigée aux PV pleins le reste. */
 const BASE_HEROS={vieMax:3,endu:2,dmg:0};
@@ -3661,12 +3661,15 @@ function bestiaryRow(m,i){const carte=document.createElement('div');carte.classN
 function infosModele(m,niveau){const sait=k=>view==='mj'||!!(catalog.analyses&&(catalog.analyses[m.id]||[]).includes(k))||actors.some(a=>duModele(a,m)&&typeof connuDe==='function'&&connuDe(a).has(k));
  // Il porte tout ce qu'il possède, même un modèle enregistré avant ce choix.
  const eq=poseNiveauAdv(equipeAdversaire({...m,hero:false,inventaire:[...(m.inventaire||[])],max:m.pv,dmg:m.damage,level:1}),niveau);
+ equipeNiveau(eq,(catalog.items||[]).filter(o=>!o.forge));if(eq.forges){apercuNiveau=eq;syncForges()}
  // Sans arme ni attaque spéciale, il frappe de ses propres dés.
  const propres=m.dice&&Object.values(m.dice).some(n=>n>0)?[{name:'Attaque',dice:m.dice,range:'contact',useOwnDamage:true}]:[],choix=attackChoices(eq,catalog.items||[]);
- return {sait,eq,attaques:choix.length?choix:propres,def:sait('def')?(x=>combatV2?ecuTexte(x,defV2De(eq).couleur,defV2De(eq).blocage):x)(defPlafonnee(defenseOf(eq,catalog.items))):'?'}}
+ // Le bonus de ses pièces et de ses talents compris, et les dés de son niveau : ce que la table lancera.
+ const plus=bonusFiche(eq);
+ return {sait,eq,dmg:(Number(eq.dmg)||0)+plus.dmg,attaques:(choix.length?choix:propres).map(at=>({...at,dice:avecDesNiveau(eq,at.dice)})),def:sait('def')?(x=>combatV2?ecuTexte(x,defV2De(eq).couleur,defV2De(eq).blocage):x)(defPlafonnee(defenseOf(eq,catalog.items)+plus.def)):'?'}}
 // v1.347 : au dessin des aventuriers — chaque chiffre posé sur son icône, la DEF sur son écu ; dans sa bulle comme sur sa fiche (v1.674).
-function tuilesModele({sait,eq,def}){const chiffres=document.createElement('div');chiffres.className='stat-row en-icones';
- const tuilesM=[['pv','PV',sait('pv')?eq.max:'?'],['def','DEF',def,true],['dmg','Dég.',sait('dmg')?'+ '+eq.dmg:'?'],['xp','XP',sait('xp')?eq.xp:'?']].map(x=>statTile(...x));
+function tuilesModele({sait,eq,def,dmg}){const chiffres=document.createElement('div');chiffres.className='stat-row en-icones';
+ const tuilesM=[['pv','PV',sait('pv')?eq.max:'?'],['def','DEF',def,true],['dmg','Dég.',sait('dmg')?'+ '+dmg:'?'],['xp','XP',sait('xp')?eq.xp:'?']].map(x=>statTile(...x));
  [['pv',0],['dmg',2],['xp',3]].forEach(([c,k])=>iconeStat(tuilesM[k],c));chiffres.append(...tuilesM);return chiffres}
 function bulleModele(m){const d=document.createElement('div');d.className='cat-detail bulle-modele-corps k-'+(m.type||'standard');
  const {sait,eq,attaques,def}=infosModele(m),ligne=(texte,cls)=>{if(!texte)return;const p=document.createElement('p');if(cls)p.className=cls;p.textContent=texte;d.append(p)};
@@ -3773,12 +3776,12 @@ function renderBestiary(){const cols=$('bestiary-cols');if(!cols)return;cols.rep
    que ce qu'elle a analysé. v1.674 : un curseur la montre à chaque niveau, et la pose à celui-là ; il reste où on l'a mis d'une créature à l'autre. */
 let niveauFiche=1;
 function ficheModele(m){const el=(tag,cls,...x)=>{const e=document.createElement(tag);e.className=cls;e.append(...x);return e},corps=el('div','fiche-niveaux'),fam=normaliseFamillesMonstre(m.familles).map(nomFamilleMonstre).join(', ');
- const dessine=()=>{const infos=infosModele(m,niveauFiche),{sait,eq,attaques}=infos,bonus=sait('dmg')?eq.dmg:0;corps.replaceChildren(tuilesModele(infos));
+ const dessine=()=>{const infos=infosModele(m,niveauFiche),{sait,eq,attaques}=infos,bonus=sait('dmg')?infos.dmg:0;corps.replaceChildren(tuilesModele(infos));
   const groupe=(titre,k,rang)=>{const d=el('div','cat-detail livre-groupe',el('p','livre-rubrique',titre));if(sait(k))rang(d);else d.append(el('p','bulle-inconnu','?'));if(d.childNodes.length>1)corps.append(d)};
   const lignes=(d,l)=>{if(l.length)d.append(el('div','livre-lignes',...l.map(([ico,nom,val,bulle])=>{const p=el('p','',ico,nom);if(val)p.append(el('b','',val));p.tabIndex=0;return surveille(p,()=>bulle(p))})))};
   groupe('Attaques','attaques',d=>rangAttaques(d,attaques,bonus,eq));
   groupe('Talents','talents',d=>lignes(d,(m.talents||[]).map(talent).filter(Boolean).map(t=>{const r=talentRond(t);r.classList.add('mini');return [r,el('span','',nomEnClair(t.name)),talentType(t)[2],p=>bulleTalentSur(p,t,{a:eq})]})));
-  groupe('Butin','equip',d=>{const n=new Map();(m.inventaire||[]).map(objetDe).filter(Boolean).forEach(o=>n.set(o,(n.get(o)||0)+1));
+  groupe('Butin','equip',d=>{const n=new Map();(eq.inventaire||[]).map(objetDe).filter(Boolean).forEach(o=>n.set(o,(n.get(o)||0)+1));
    lignes(d,[...n].map(([o,x])=>[el('span','inv-mini r-'+rareteDe(o),logoEquipement(o)||glyphePiece(itemColumn(o))),el('span','r-'+rareteDe(o),o.name),x>1?'×'+x:'',p=>{const b=gearDetail(o,null,false);b.hidden=false;b.classList.add('large');ouvrirBulle(p,b,'bulle-gear')}]))});
   if(view!=='mj'&&INFOS_ANALYSE.some(([k])=>!sait(k))){const d=el('div','cat-detail');noteAnalyse(d);corps.append(d)}};
  const curseur=el('input',''),dit=el('b',''),regle=()=>{dit.textContent=niveauFiche;curseur.style.setProperty('--p',(niveauFiche-1)/(NIVEAU_MAX-1)*100+'%');dessine()};
@@ -5003,10 +5006,31 @@ function openAffixe(id){const x=id?catalog.affixes.find(a=>a.id===id):null,v=nor
    Chaque aventurier porte ses pièces forgées ; avant chaque rendu, elles se recomposent au catalogue, marquées « forge », pour
    que tout ce qui cherche une pièce par son identifiant les trouve : le sac, les mains, l'attaque. Elles n'y restent pas : ni
    à la publication, ni au chargement. L'Armurerie et ses choix ne les listent pas. */
+/* v1.602 : l'équipement d'un adversaire suit son niveau. Au niveau 10, chaque arme et chaque armure de sa fiche devient Inhabituelle ; au 20,
+   Rare ; au 40, Épique ; au 50, Légendaire : la même pièce, avec ses affixes, tirés une fois pour cet exemplaire. Une pièce déjà rare au
+   catalogue, ou forgée par le MJ, reste comme elle est. Redescendu, il retrouve les pièces de sa fiche. */
+const forgeable=o=>!!o&&(o.category==='weapon'||o.category==='armor')&&!o.forge&&!['inhabituel','rare','mystique','epique'].includes(o.rarete);
+const rangEquipement=n=>n>=50?4:n>=40?3:n>=20?2:n>=10?1:0,estPieceNiveau=f=>String(f&&f.id).startsWith('niv-');
+// Ce qui sert à un adversaire d'abord ; à défaut d'assez d'affixes de ce genre, tous.
+const AFFIXES_ADV=['de','etat','vampire','reaction','domination','epines','epinesEtat','necrose','necrotique','radiance','armure'];
+function affixesNiveau(o,rang,niveau,graine){const tous=catalog.affixes||[],utiles=tous.filter(x=>x.classe||AFFIXES_ADV.includes(x.effet)||(x.effet==='carac'&&['dmg','def'].includes(x.carac)));
+ const tire=l=>{let i=0;return tireAffixes(o,rang,l,niveau,()=>hachageForge(graine+'#'+i++)/4294967296)},choix=tire(utiles);return choix.length<Math.min(rang,3)?tire(tous):choix}
+function equipeNiveau(a,items){if(!a||a.hero||!Array.isArray(a.inventaire))return a;
+ const rang=rangEquipement(Number(a.level)||1),avant=new Map((a.forges||[]).filter(estPieceNiveau).map(f=>[f.id,f]));if(!rang&&!avant.size)return a;
+ const pieces=new Map(),voulu=id=>{const base=avant.has(id)?avant.get(id).base:id,o=rang&&items.find(x=>x&&x.id===base);if(!forgeable(o))return base;
+  const k='niv-'+rang+'-'+String(a.id).slice(0,36)+'-'+hachageForge(base).toString(36);
+  if(!pieces.has(k))pieces.set(k,avant.get(k)||{id:k,base,affixes:affixesNiveau(o,rang,a.level,k)});return pieces.get(k).affixes.length?k:base};
+ if(a.inventaire.every(id=>voulu(id)===id))return a;
+ ['inventaire','weapons','armures'].forEach(k=>{if(Array.isArray(a[k]))a[k]=a[k].map(voulu)});if(a.shieldId)a.shieldId=voulu(a.shieldId);
+ if(a.butin)a.butin=Object.fromEntries(Object.entries(a.butin).map(([id,v])=>[voulu(id),v]));
+ a.forges=[...(a.forges||[]).filter(f=>!estPieceNiveau(f)),...[...pieces.values()].filter(f=>f.affixes.length)];return a}
+// L'adversaire que la fiche du Bestiaire montre à un niveau : ses pièces se composent au catalogue comme celles de la table.
+let apercuNiveau=null;
 function syncForges(){if(typeof catalog==='undefined'||!catalog||!Array.isArray(catalog.items))return;const items=catalog.items;
  for(let i=items.length-1;i>=0;i--)if(items[i]&&items[i].forge)items.splice(i,1);
  const base=[...items],vus=new Set(),guide=normaliseGuidePrix(catalog.guidePrix);
- (typeof actors!=='undefined'?actors:[]).forEach(a=>(a&&a.forges||[]).forEach(f=>{if(vus.has(f.id)||!(a.inventaire||[]).includes(f.id))return;vus.add(f.id);const o=objetForge(f,base,catalog.affixes||[],guide);if(o)items.push(o)}));
+ if(view==='mj'&&typeof actors!=='undefined')actors.forEach(a=>equipeNiveau(a,base));
+ [...(typeof actors!=='undefined'?actors:[]),apercuNiveau].forEach(a=>(a&&a.forges||[]).forEach(f=>{if(vus.has(f.id)||!(a.inventaire||[]).includes(f.id))return;vus.add(f.id);const o=objetForge(f,base,catalog.affixes||[],guide);if(o)items.push(o)}));
  // Les pièces de la Chambre forte, où qu'elles soient : chez un adversaire du bestiaire aussi.
  (catalog.chambreForte||[]).forEach(f=>{if(vus.has(f.id))return;vus.add(f.id);const o=objetForge(f,base,catalog.affixes||[],guide);if(o)items.push(o)});
  // v0.852 : les Inventions du Mécaniste, le temps d'un combat, de même.
@@ -8157,7 +8181,7 @@ function pvDeFiche(a,f){const vivant=editing!==null&&templateIndex===null?actors
    compris, plus l'aura d'un Meneur. Vie × Endurance + classe seuls le minoraient : enregistrer la fiche rabotait les PV d'autant. */
 function pvMaxFiche(a,vie,role,race){return Math.max(1,pvMaximum(catalog.classes,{...a,vie,role,race},catalog.talents,catalog.items)+(Number(a.auraPv)||0))}
 // Un modèle s'écrit au niveau 1.
-function toMonster(a){a=poseNiveauAdv({...a},1);return {...pointsDuModele({pa:pointsMax(a,'action',true),pm:pointsMax(a,'mouvement',true)}),id:crypto.randomUUID(),name:a.name,family:a.role,sexe:a.sexe,race:a.race,pv:a.max,def:a.def,...(a.defRouge===true?{defRouge:true}:{}),...(a.defNoire===true?{defNoire:true}:{}),...(blocageDe(a)?{blocage:blocageDe(a)}:{}),...(a.defBonus>0?{defBonus:a.defBonus}:{}),damage:a.dmg,xp:a.xp,type:a.type,socle:a.socle,menace:a.menace,...(a.priorite?{priorite:a.priorite}:{}),rapide:a.rapide,esquive:a.esquive,...(a.nyctalope===false?{nyctalope:false}:{}),...(mouvementPropre({mouvement:a.mouvement})!==DISTANCE_MOUVEMENT?{mouvement:mouvementPropre({mouvement:a.mouvement})}:{}),notes:a.notes,talents:[...(a.talents||[])],attacks:structuredClone(a.attacks),image:a.image||null,...modeleEnPlus(a),weapons:[...(a.weapons||[])],armures:[...armuresDe(a)],shieldId:a.shieldId||'',...(quantitesRestes(a.quantites,a.inventaire)?{quantites:quantitesRestes(a.quantites,a.inventaire)}:{}),inventaire:[...(a.inventaire||[])],butin:normaliseButin(a.butin,a.inventaire),bourse:normaliseBourse(a.bourse),...(a.pnj?{pnj:true,alignement:alignementDe({pnj:true,alignement:a.alignement}),...(a.unique===true?{unique:true}:{})}:{})}}
+function toMonster(a){a=equipeNiveau(poseNiveauAdv({...a},1),catalog.items);return {...pointsDuModele({pa:pointsMax(a,'action',true),pm:pointsMax(a,'mouvement',true)}),id:crypto.randomUUID(),name:a.name,family:a.role,sexe:a.sexe,race:a.race,pv:a.max,def:a.def,...(a.defRouge===true?{defRouge:true}:{}),...(a.defNoire===true?{defNoire:true}:{}),...(blocageDe(a)?{blocage:blocageDe(a)}:{}),...(a.defBonus>0?{defBonus:a.defBonus}:{}),damage:a.dmg,xp:a.xp,type:a.type,socle:a.socle,menace:a.menace,...(a.priorite?{priorite:a.priorite}:{}),rapide:a.rapide,esquive:a.esquive,...(a.nyctalope===false?{nyctalope:false}:{}),...(mouvementPropre({mouvement:a.mouvement})!==DISTANCE_MOUVEMENT?{mouvement:mouvementPropre({mouvement:a.mouvement})}:{}),notes:a.notes,talents:[...(a.talents||[])],attacks:structuredClone(a.attacks),image:a.image||null,...modeleEnPlus(a),weapons:[...(a.weapons||[])],armures:[...armuresDe(a)],shieldId:a.shieldId||'',...(quantitesRestes(a.quantites,a.inventaire)?{quantites:quantitesRestes(a.quantites,a.inventaire)}:{}),inventaire:[...(a.inventaire||[])],butin:normaliseButin(a.butin,a.inventaire),bourse:normaliseBourse(a.bourse),...(a.pnj?{pnj:true,alignement:alignementDe({pnj:true,alignement:a.alignement}),...(a.unique===true?{unique:true}:{})}:{})}}
 /* Une créature posée sur la table garde le lien vers son modèle : corriger les PV maximum
    au bestiaire corrige ceux qui combattent déjà. Une créature blessée garde sa blessure,
    une créature intacte reste intacte. Les créatures d'avant ce lien sont rattrapées par
@@ -8321,8 +8345,9 @@ function butinDesRetires(partants,tirage=Math.random,pour=null){const heros=acto
   const h=pour||parmi.reduce((m,x)=>loin(x)<loin(m)?x:m);
   [...(f.inventaire||[])].forEach(id=>{const o=objetDe(id),ch=chanceButin(chances,id);if(!o||!ch||tirage()*100>=ch)return;if(pour)retirerInventaire(f,o);
    // Une arme ou une armure qui tombe peut sortir forgée : de tant à tant d'affixes, au niveau de qui la reçoit.
-   let donne=o;if((o.category==='weapon'||o.category==='armor')&&!o.forge&&!['inhabituel','rare','mystique','epique'].includes(o.rarete)){const n=tireNombreAffixes(catalog.forge,forgeF,tirage);
-    if(n>0){const aff=tireAffixes(o,n,catalog.affixes||[],Number(h.level)||1,tirage);if(aff.length){const rec={id:'forge-'+crypto.randomUUID(),base:o.id,affixes:aff};
+   // v1.602 : une pièce de son niveau tombe telle quelle, sous un identifiant à elle.
+   let donne=o;const sienne=(f.forges||[]).find(x=>x.id===id&&estPieceNiveau(x));if(sienne||forgeable(o)){const n=sienne?sienne.affixes.length:tireNombreAffixes(catalog.forge,forgeF,tirage);
+    if(n>0){const aff=sienne?sienne.affixes:tireAffixes(o,n,catalog.affixes||[],Number(h.level)||1,tirage);if(aff.length){const rec={id:'forge-'+crypto.randomUUID(),base:sienne?sienne.base:o.id,affixes:[...aff],...(sienne&&o.forge?{valeurs:{...o.forge.valeurs}}:{})};
      h.forges=[...(h.forges||[]),rec];h.inventaire=[...(h.inventaire||[]),rec.id];syncForges();donne=objetDe(rec.id)||o}}}
    // v1.077 : un reste donne sa quantité, tirée pour chaque exemplaire qui tombe.
    const qte=f.quantites&&f.quantites[o.id]&&donne===o&&o.category==='restes'?Math.max(1,Math.min(99,tireDegats(f.quantites[o.id],tirage).total)):1;
