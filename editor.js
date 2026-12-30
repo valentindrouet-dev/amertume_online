@@ -7791,7 +7791,7 @@ const JOURNAL_TRANSLUCIDE_CLE='amertume-journal-translucide';
 const journalTranslucide=()=>{try{return localStorage.getItem(JOURNAL_TRANSLUCIDE_CLE)==='1'}catch(e){return false}};
 function poseJournalTranslucide(){const on=journalTranslucide();document.body.classList.toggle('journal-translucide',on);const b=$('journal-translucide-switch');if(b)b.textContent=on?'Désactiver':'Activer'}
 poseJournalTranslucide();
-/* v1.444 — Les chiffres des raccourcis (1 à 9) dans l'angle des boutons de la barre d'actions : cachés sauf si le MJ les veut. Les touches répondent toujours. Réglage de l'appareil. */
+/* v1.444 — Les raccourcis (A, 1 à 9, 0) dans l'angle des boutons de la barre d'actions : cachés sauf si le MJ les veut. Les touches répondent toujours. Réglage de l'appareil. */
 const RACCOURCIS_CHIFFRES_CLE='amertume-raccourcis-chiffres';
 const raccourcisChiffres=()=>{try{return localStorage.getItem(RACCOURCIS_CHIFFRES_CLE)==='1'}catch(e){return false}};
 function poseRaccourcisChiffres(){const on=raccourcisChiffres();document.body.classList.toggle('raccourcis-visibles',on);const b=$('raccourcis-chiffres-switch');if(b)b.textContent=on?'Désactiver':'Activer'}
@@ -10069,22 +10069,24 @@ function totalParTranches(){if(view==='mj')arbresTotal.querySelectorAll('.arbres
  const sp=[...arbresTotal.querySelectorAll('.arbres-tranches>span')];if(sp.length&&sp.every(e=>Number.isFinite(e._compte)||!(e._racines&&e._racines.length))){const t=[...arbresTotal.children].find(x=>x.tagName==='SPAN'&&/^Total /.test(x.textContent));
   if(t)t.textContent='Total '+texteMarques(sp.reduce((n,e)=>n+(Number.isFinite(e._compte)?e._compte:0),0))}}
 
-/* v1.400, v1.401 — Les touches 1 à 9 jouent la ligne du haut de la barre d'actions (attaques et talents) : ses neuf premiers ronds
-   affichés, dans l'ordre où on les lit, portent leur chiffre (écrans à clavier) et répondent à la touche de même rang — celle du haut du clavier, sans Maj même en AZERTY, ou
-   celle du pavé. Un rond grisé garde son chiffre et ne répond pas. Rien en dehors de la Table, ni fenêtre ouverte, ni en écrivant. */
+/* v1.400, v1.603 — A joue l'Attaque, 1 à 9 puis 0 les places de la rosace, de bas en haut : la touche tient à la place, une place libre ne décale rien. Ce qui n'est
+   pas dans la rosace prend les touches qui restent. Les chiffres se lisent sur le haut du clavier, sans Maj même en AZERTY, ou sur le pavé. Un rond grisé garde son chiffre et ne répond pas. Rien en dehors de la Table, ni fenêtre ouverte, ni en écrivant. */
 // v1.437 : dans l'ordre des places de la barre, quand ses boutons en ont une (index.html, tailleRondsBarre).
 function rondsDeLaBarre(){return [...document.querySelectorAll('section.attack-card .choix-attaques button.btn-action')].filter(b=>!b.hidden&&b.offsetParent).sort((x,y)=>(+x.dataset.place||0)-(+y.dataset.place||0))}
+const TOUCHES_BARRE='A1234567890';
 function numeroteBarre(){const l=rondsDeLaBarre();
- document.querySelectorAll('section.attack-card button[data-touche]').forEach(b=>{const i=l.indexOf(b);if(i<0||i>8)delete b.dataset.touche});
- l.slice(0,9).forEach((b,i)=>{const n=String(i+1);if(b.dataset.touche!==n)b.dataset.touche=n})}
+ const touche=new Map(l.map(b=>[b,TOUCHES_BARRE[b.dataset.rang]])),reste=[...TOUCHES_BARRE].filter(k=>![...touche.values()].includes(k));
+ touche.forEach((k,b)=>{if(!k)touche.set(b,reste.shift())});
+ document.querySelectorAll('section.attack-card button[data-touche]').forEach(b=>{if(!touche.get(b))delete b.dataset.touche});
+ touche.forEach((k,b)=>{if(k&&b.dataset.touche!==k)b.dataset.touche=k})}
 /* v1.402 — La ligne du haut est rebâtie aussi hors du rendu (un autre combattant choisi, un document de la table reçu) : ses ronds
    neufs n'avaient pas de chiffre. Ils se numérotent à chaque fois qu'elle change. */
 {const l=$('attack-choices');if(l){let prevu=false;new MutationObserver(()=>{if(prevu)return;prevu=true;queueMicrotask(()=>{prevu=false;try{numeroteBarre()}catch(e){signaleErreur(e,'numeroteBarre')}})}).observe(l,{childList:true})}}
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.defaultPrevented)return;
- const m=/^(?:Digit|Numpad)([1-9])$/.exec(e.code||'');if(!m)return;
+ const m=/^(?:Digit|Numpad)(\d)$/.exec(e.code||''),k=m?m[1]:String(e.key).toLowerCase()==='a'?'A':'';if(!k)return;
  if((e.target&&e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))||document.querySelector('dialog[open]'))return;
  if([...document.body.classList].some(c=>c.startsWith('page-')))return;
- const b=rondsDeLaBarre()[Number(m[1])-1];if(!b)return;e.preventDefault();
+ const b=rondsDeLaBarre().find(x=>x.dataset.touche===k);if(!b)return;e.preventDefault();
  if(b.disabled||b.classList.contains('inerte'))return;if(typeof fermerBulle==='function')fermerBulle();b.click()});
 
 /* ---------- v1.404 — La recherche globale (Ctrl+K, ⌘K sur Mac), chez le MJ ----------

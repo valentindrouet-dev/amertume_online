@@ -3379,7 +3379,7 @@ const equipeTire=(a,t,talents)=>vaEnRosace(t,talentsTenus(a.talents,talents))&&e
 /* ---------- La rosace ----------
    Neuf places autour de l'Attaque. Un talent actif — Maîtrise, Action, Mouvement, Action bonus, Réaction — n'y est jouable que posé ; les
    passifs agissent toujours. Hors du compte : les talents de métier, et les sorts d'un Arcaniste, que son grimoire range. */
-const ROSACE_PLACES=9,TYPES_ROSACE=['mait','act','mvt','abon','reac'];
+const ROSACE_PLACES=10,TYPES_ROSACE=['mait','act','mvt','abon','reac'];
 const vaEnRosace=(t,tenus)=>!!t&&t.id!==TALENT_ATTAQUE&&TYPES_ROSACE.includes(t.type)&&!estAmelioration(t)&&!String(t.famille||'').startsWith('Métier · ')
  &&!(t.sousType==='sort'&&(tenus||[]).some(x=>x&&x.effet==='grimoirearcanique'));
 const horsRosace=(a,t,tenus)=>!!a&&a.hero===true&&Array.isArray(a.rosace)&&vaEnRosace(t,tenus)&&!a.rosace.includes(t.id);

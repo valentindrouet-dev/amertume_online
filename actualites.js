@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.603","d":"2026-12-30","t":"Rosace à dix places, Attaque en bleu, raccourcis A puis 1 à 4"},
 {"v":"1.602","d":"2026-12-30","t":"Adversaires : niveaux cumulés, dés et équipement qui montent"},
 {"v":"1.601","d":"2026-12-30","t":"Adversaires et aventuriers jusqu’au niveau 50, l’Attaque améliorable"},
 {"v":"1.600","d":"2026-12-30","t":"Nouvelle interface Ambre fumé, talents par tirages et rosace de combat"},

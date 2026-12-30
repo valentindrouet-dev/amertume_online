@@ -121,14 +121,14 @@ function ongletsAmeliorations(l,a,titre){const lots=[['generiques','Génériques
   liste.replaceChildren(...(lot.length?lot.map(x=>marqueAmelioration(talTexte(x,a,'tal-texte tal-amelioration'),x)):[talEl('p','tal-aide','Aucune.')]))};
  lots.forEach(([k,nom,lot])=>{const b=talEl('button','vit-onglet lien-fiche',nom,talEl('b','',lot.length?fois(lot):'0'));b.type='button';b.setAttribute('role','tab');b.onclick=()=>{amsOnglet=k;montre(k)};barre.append(b)});
  boite.append(titreFilet(titre),barre,liste);montre(amsOnglet||(lots[0][2].length?'generiques':'specifiques'));return boite}
-/* La rosace : les neuf places à la disposition de la Table (refonte.css, data-rang), l'Attaque au milieu, fixe. */
+/* La rosace : les dix places à la disposition de la Table (refonte.css, data-rang), l'Attaque au milieu, fixe. */
 function rosaceEl(a,{libre,choisi,equipe,choisit,tirable}){const R=Array.isArray(a.rosace)?a.rosace:Array(ROSACE_PLACES).fill(null),z=talEl('div','tal-rosace');
  R.forEach((id,k)=>{const t=id&&talent(id),b=t?talRond(t,a):talEl('span','tal-rond libre',libre?'+':'');b.dataset.rang=k+1;b.setAttribute('role','button');b.removeAttribute('aria-hidden');b.tabIndex=0;b.setAttribute('aria-label',t?nomEnClair(talVu(t,a).name):'Place libre');if(t&&t===choisi)b.classList.add('choisie');
   // Une place libre prend le talent choisi, s'il attend dehors.
   const clic=()=>t?choisit(t):choisi&&!R.includes(choisi.id)&&equipe(choisi,k);b.onclick=clic;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clic()}};if(t){tirable(b,t);surveille(b,()=>bulleTalentSur(b,t,{a,vu:x=>talVu(x,a)}))}
   b.addEventListener('dragover',e=>{if(!libre||!rosaceTenu)return;e.preventDefault();e.stopPropagation();b.classList.add('cible-place')});b.addEventListener('dragleave',()=>b.classList.remove('cible-place'));
   b.addEventListener('drop',e=>{const x=talent(rosaceTenu);rosaceTenu='';b.classList.remove('cible-place');if(!x)return;e.preventDefault();e.stopPropagation();equipe(x,k)});z.append(b)});
- const at=talEl('span','tal-rond tal-attaque',logoArmeEquipee(a)||'⚔');at.dataset.rang=0;at.dataset.genre='action';at.tabIndex=0;at.setAttribute('aria-label','Attaque');surveille(at,()=>bulleAttaqueSur(at,a,activeAttack(a)));
+ const at=talEl('span','tal-rond t-act tal-attaque',logoArmeEquipee(a)||'⚔');at.dataset.rang=0;at.dataset.genre='action';at.tabIndex=0;at.setAttribute('aria-label','Attaque');surveille(at,()=>bulleAttaqueSur(at,a,activeAttack(a)));
  {const t=talent(TALENT_ATTAQUE);at.setAttribute('role','button');at.onclick=()=>choisit(t);at.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choisit(t)}};at.classList.toggle('choisie',!!t&&t===choisi)}
  z.append(at,talEl('span','tal-fixe','🔒 Attaque fixe'));
  return talEl('section','ao-panneau tal-combat',talEl('div','tal-tete',talEl('h4','','Rosace de combat'),talEl('b','',R.filter(Boolean).length+' / '+ROSACE_PLACES)),z,libre&&talEl('p','tal-aide','Glissez un talent actif sur un emplacement.'))}

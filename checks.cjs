@@ -1045,7 +1045,7 @@ assert.equal(readStat('level','9',1),9);assert.equal(readStat('level','25',1),25
   // Un ancien aventurier : l'offert et le métier restent, le reste se regagne, un tirage par niveau monté.
   const a={hero:true,role:'Gardienne',xp:350,talents:['a1','p','met']};assert.equal(C.passeAuxTirages(a,T),true);
   assert.deepEqual(a.talents,['ini','a0','met']);assert.deepEqual(a.talentsAvantTirages,['a1','p','met']);assert.equal(C.tiragesDus(a),2);assert.equal(a.tirages.departDu,true);
-  assert.deepEqual(a.rosace,['ini','a0',null,null,null,null,null,null,null]);assert.equal(C.passeAuxTirages(a,T),false,'une seule fois');
+  assert.deepEqual(a.rosace,['ini','a0',...Array(8).fill(null)]);{const r={rosace:['x',...Array(7).fill(null),'y']};C.normaliseRosace(r);assert.deepEqual(r.rosace,['x',...Array(7).fill(null),'y',null],'une rosace de neuf garde ses talents à leur place')}assert.equal(C.passeAuxTirages(a,T),false,'une seule fois');
   assert.deepEqual(C.talentsDeDepart(a,T).map(t=>t.id),['a1','p']);C.prendDepart(a,de('a1'),T);assert.equal(a.rosace[2],'a1');assert.ok(!a.tirages.departDu);
   // Ce qui peut sortir : ni ce qu'il tient, ni une autre classe, ni un niveau trop haut, ni la banque, ni l'écarté.
   const o=C.talentsTirables(a,2,T);assert.deepEqual([o.classe,o.generique,o.ames].map(l=>l.map(t=>t.id)),[['p'],['gen'],['am','aM']]);

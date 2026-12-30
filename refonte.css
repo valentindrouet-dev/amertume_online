@@ -426,16 +426,16 @@ dialog#fiche-fenetre:not(#x){width:min(1640px,100vw - 116px);max-width:none;heig
 .tal-amelioration>.am-billes{position:absolute;left:0;top:.15em}
 /* La rosace de la fiche : la même figure qu'à la Table, à l'échelle de son cadre. */
 .tal-rosace{position:relative;flex:1;min-height:0;container-type:size}
-.tal-rosace>.tal-rond{--u:min(100cqw/390,100cqh/305);--x:0;--y:0;--t:calc(84*var(--u));position:absolute;left:calc(50% + (90 + var(--x))*var(--u) - var(--t)/2);top:calc(50% + (38 + var(--y))*var(--u) - var(--t)/2);cursor:pointer}
-.tal-rosace>[data-rang="0"]{--t:calc(128*var(--u));background:url(img/ui/kit-manette-gros.webp) center/100% 100% no-repeat;cursor:default}
+.tal-rosace>.tal-rond{--u:min(100cqw/390,100cqh/392);--x:0;--y:0;--t:calc(84*var(--u));position:absolute;left:calc(50% + (90 + var(--x))*var(--u) - var(--t)/2);top:calc(50% + (67 + var(--y))*var(--u) - var(--t)/2);cursor:pointer}
+.tal-rosace>[data-rang="0"]{--t:calc(128*var(--u));background:radial-gradient(circle closest-side at 50% 50%,var(--g1),var(--g2) 80%,transparent 81%),url(img/ui/kit-manette-gros.webp) center/100% 100% no-repeat;cursor:default}
 .tal-rosace>[data-rang="1"]{--x:-141;--y:58}.tal-rosace>[data-rang="2"]{--x:-131;--y:-37}.tal-rosace>[data-rang="3"]{--x:-70;--y:-112}
-.tal-rosace>[data-rang="4"]{--x:34;--y:-134;--t:calc(108*var(--u))}
+.tal-rosace>[data-rang="4"]{--x:34;--y:-134;--t:calc(108*var(--u));background:url(img/ui/kit-manette-or.webp) center/100% 100% no-repeat,radial-gradient(circle closest-side at 50% 50%,var(--g1),var(--g2) 74%,transparent 76%)}
 .tal-rosace>[data-rang="5"]{--x:-236;--y:72;--t:calc(66*var(--u))}.tal-rosace>[data-rang="6"]{--x:-228;--y:-14;--t:calc(66*var(--u))}.tal-rosace>[data-rang="7"]{--x:-198;--y:-96;--t:calc(66*var(--u))}
-.tal-rosace>[data-rang="8"]{--x:-138;--y:-166;--t:calc(66*var(--u))}.tal-rosace>[data-rang="9"]{--x:-60;--y:-204;--t:calc(66*var(--u))}
+.tal-rosace>[data-rang="8"]{--x:-138;--y:-166;--t:calc(66*var(--u))}.tal-rosace>[data-rang="9"]{--x:-60;--y:-204;--t:calc(66*var(--u))}.tal-rosace>[data-rang="10"]{--x:26;--y:-228;--t:calc(66*var(--u))}
 .tal-rosace>.libre{--g1:#412718a6;--g2:#412718a6;color:#F6CB73;opacity:.75}
 .tal-rosace>.choisie{filter:drop-shadow(0 0 7px #F6CB73)}
 .tal-rosace>.cible-place{opacity:1;outline:3px solid #F6CB73;outline-offset:2px}
-.tal-rosace>.tal-fixe{--u:min(100cqw/390,100cqh/305);position:absolute;left:calc(50% + 90*var(--u));top:calc(50% + 108*var(--u));translate:-50%;font-size:var(--ac-note);color:#FFEEC8;white-space:nowrap}
+.tal-rosace>.tal-fixe{--u:min(100cqw/390,100cqh/392);position:absolute;left:calc(50% + 90*var(--u));top:calc(50% + 137*var(--u));translate:-50%;font-size:var(--ac-note);color:#FFEEC8;white-space:nowrap}
 #arbres .tal-aide{margin:0;font-size:var(--ac-note);text-align:center;color:#F5DEC2}
 /* Le tirage. */
 .tirage-page{display:flex;flex-direction:column;align-items:center;box-sizing:border-box;min-height:100%;padding:clamp(4px,1vh,16px) 6px 8px;text-align:center}
@@ -887,7 +887,8 @@ body.ui-refonte main.layout .barre-onglets>:is(.o-pa,.o-pm){display:none!importa
  body.ui-refonte main.layout .barre-actions .cout-bas.a-cote{right:-2px}
  body.ui-refonte main.layout .barre-actions .cout-bas .pt{width:calc(var(--t)*.27);height:calc(var(--t)*.27)}
  body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond .compte-rond{bottom:-2px;min-width:0;padding:0 3px;font-size:9px;border-width:1px}
- body.ui-refonte main.layout section.attack-card.barre-actions .choix-attaques button.btn-action[data-touche]:not(.pris)::after{left:-2px;top:-2px;min-width:13px;height:13px;font-size:9px}
+ /* v1.603 : écrit comme le niveau d'un aventurier dans la colonne, à cheval en bas à droite. */
+ body.ui-refonte main.layout section.attack-card.barre-actions .choix-attaques button.btn-action[data-touche]:not(.pris)::after{left:auto;top:auto;right:2%;bottom:0;min-width:0;height:auto;border:0;border-radius:0;background:none;color:#fff;font:italic 900 max(13px,calc(var(--t)*.3))/1 'Frappe AAO',Georgia,serif;-webkit-text-stroke:.17em #392216;paint-order:stroke fill}
  /* Les cibles, au-dessus de la barre, gardent leur taille quand la barre est réduite. */
  /* Les lignes d'information se posent au-dessus du corps de la barre, à droite du médaillon : la hauteur de la barre ne change jamais. */
  body.ui-refonte main.layout .barre-actions>.attack-info{position:absolute;left:184px;right:40px;top:14px;margin:0;text-align:left;color:#FFF8E9;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1263,7 +1264,7 @@ body.ui-refonte .portrait-actif .pa-token.enemy{color:#FFC2AE}
 body.ui-refonte{--map-bg:#704524}
 /* ---------- La manette : plus de barre d'action. À droite, l'Attaque sur un gros disque et les talents sur des ronds autour ; en bas au milieu, les petites
    actions et la jauge d'XP ; à gauche, le combattant. Tout est posé dans le panneau de la carte, sans fond : la carte se voit et se prend dessous.
-   --e : l'échelle (maps.js) ; data-rang : 0 l'Attaque, 1 à 4 les talents, 5 à 9 l'arc du dehors, u les petits ronds (poseManette, index.html). ---------- */
+   --e : l'échelle (maps.js) ; data-rang : 0 l'Attaque, 1 à 4 les talents, 5 à 10 l'arc du dehors, u les petits ronds (poseManette, index.html). ---------- */
 @media(min-width:901px){
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette{--u:calc(var(--e,1)*1px);--ech:1;position:absolute;inset:0;left:0;width:auto;height:auto;margin:0;padding:0;translate:none;transform:none;filter:none;pointer-events:none}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.poignee-coin{display:none}
@@ -1279,21 +1280,23 @@ body.ui-refonte{--map-bg:#704524}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-genre=mouvement]{--g1:#e39a5f;--g2:#5c2f14}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-genre=reaction]{--g1:#bd8ff5;--g2:#452080}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-genre=passif]{--g1:#a9b4cc;--g2:#3a435c}
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="0"][data-rang]{--t:calc(128*var(--u))!important;background:url(img/ui/kit-manette-gros.webp) center/100% 100% no-repeat}
+ /* v1.603 : la couleur du genre, devant le disque brun peint dans l'image. */
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="0"][data-rang]{--t:calc(128*var(--u))!important;background:radial-gradient(circle closest-side at 50% 50%,var(--g1),var(--g2) 80%,transparent 81%),url(img/ui/kit-manette-gros.webp) center/100% 100% no-repeat}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="1"]{--x:-141;--y:58}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="2"]{--x:-131;--y:-37}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="3"]{--x:-70;--y:-112}
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="4"][data-rang]{--x:34;--y:-134;--t:calc(108*var(--u))!important}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="4"][data-rang]{--x:34;--y:-134;--t:calc(108*var(--u))!important;background:url(img/ui/kit-manette-or.webp) center/100% 100% no-repeat,radial-gradient(circle closest-side at 50% 50%,var(--g1),var(--g2) 74%,transparent 76%)}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="5"][data-rang]{--x:-236;--y:72;--t:calc(66*var(--u))!important}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="6"][data-rang]{--x:-228;--y:-14;--t:calc(66*var(--u))!important}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="7"][data-rang]{--x:-198;--y:-96;--t:calc(66*var(--u))!important}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="8"][data-rang]{--x:-138;--y:-166;--t:calc(66*var(--u))!important}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="9"][data-rang]{--x:-60;--y:-204;--t:calc(66*var(--u))!important}
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette button[data-rang]:is([data-rang="0"],[data-rang="1"],[data-rang="2"],[data-rang="3"],[data-rang="4"],[data-rang="5"],[data-rang="6"],[data-rang="7"],[data-rang="8"],[data-rang="9"]) :is(.logo-equip,img:not(.pt)){width:calc(var(--t)*.54);height:calc(var(--t)*.54);filter:drop-shadow(0 2px 3px #0009)}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="10"][data-rang]{--x:26;--y:-228;--t:calc(66*var(--u))!important}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette button[data-rang]:is([data-rang="0"],[data-rang="1"],[data-rang="2"],[data-rang="3"],[data-rang="4"],[data-rang="5"],[data-rang="6"],[data-rang="7"],[data-rang="8"],[data-rang="9"],[data-rang="10"]) :is(.logo-equip,img:not(.pt)){width:calc(var(--t)*.54);height:calc(var(--t)*.54);filter:drop-shadow(0 2px 3px #0009)}
  /* Une place libre : l'anneau seul, sombre ; celles de l'arc du dehors et du bas ne paraissent que pendant qu'on glisse un bouton. */
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.emplacement[data-rang]{--g1:#412718a6;--g2:#412718a6;opacity:.6}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.emplacement:not([data-rang]){display:none}
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette:not(:has(.deplace))>.emplacement:is([data-rang="5"],[data-rang="6"],[data-rang="7"],[data-rang="8"],[data-rang="9"],[data-rang=u]){opacity:0;pointer-events:none}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette:not(:has(.deplace))>.emplacement:is([data-rang="5"],[data-rang="6"],[data-rang="7"],[data-rang="8"],[data-rang="9"],[data-rang="10"],[data-rang=u]){opacity:0;pointer-events:none}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang].deplace{position:absolute;pointer-events:none}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang].cible-place{opacity:1;outline:3px solid #F6CB73;outline-offset:2px}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang].deplace.lache{opacity:.35}

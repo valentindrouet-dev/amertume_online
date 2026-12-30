@@ -165,18 +165,18 @@ try{
   // Le premier rond du haut qui n'est pas grisé : un rond grisé ne répond pas, c'est voulu.
   const rang=await p.evaluate(()=>rondsDeLaBarre().findIndex(b=>!b.disabled&&!b.classList.contains('inerte')));
   if(rang<0)console.log('    (touche : '+JSON.stringify(await p.evaluate(()=>{const h=actors[selected],a=actors.find(x=>!x.hero&&x.hp>0);return {h:[h.x,h.y,tokenOf(h)],a:[a.x,a.y,tokenOf(a),a.horsCarte,a.vu],mur:wallsBetween(h,a,walls()),contact:inContact(h,a,mapSize(),tokenOf(h),tokenOf(a)),voit:partySees(a),cache:cachePour(a,actors.indexOf(a)),portee:reachableTargets(selected).map(i=>actors[i].name),etatsH:h.states,etatsA:a.states,attaques:(h.attacks||[]).map(x=>x.name+':'+x.range)}}))+')');
-  if(rang>=0)await p.keyboard.press('Digit'+(rang+1));await p.waitForTimeout(150);await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());fermerBulle();render()});
-  await p.focus('#journal-texte');await p.keyboard.press('Digit1');await p.keyboard.press('Digit2');await p.evaluate(()=>{document.getElementById('journal-texte').value='';document.activeElement.blur()});
+  if(rang>=0){const k=await p.evaluate(r=>rondsDeLaBarre()[r].dataset.touche,rang);await p.keyboard.press(k==='A'?'a':'Digit'+k)}await p.waitForTimeout(150);await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());fermerBulle();render()});
+  await p.focus('#journal-texte');await p.keyboard.press('a');await p.keyboard.press('Digit1');await p.keyboard.press('Digit2');await p.evaluate(()=>{document.getElementById('journal-texte').value='';document.activeElement.blur()});
   const clics=await p.evaluate(()=>window.__clics.join(','));
   // La ligne du haut rebâtie hors du rendu (autre combattant choisi, document reçu) garde ses chiffres.
   const rebatie=await p.evaluate(()=>new Promise(ok=>{renderAttackChoices();setTimeout(()=>ok(rondsDeLaBarre().map(b=>b.dataset.touche||'-').join('')),30)}));
-  dit(/^1/.test(rebatie)&&!rebatie.includes('-'),'rebâtie hors du rendu, la ligne du haut garde ses chiffres',rebatie);
+  dit(/^A/.test(rebatie)&&!rebatie.includes('-'),'rebâtie hors du rendu, la ligne du haut garde ses chiffres',rebatie);
   // L'icône d'un filtre se choisit parmi celles du site ; sans choix, l'emoji.
   {const r=await p.evaluate(()=>{catalog.logosFiltres={tout:'weapon_cotte.png'};render();const b=document.querySelector('#journal-chat [data-filtre="tout"]');
     const avec=!!b.querySelector('img');catalog.logosFiltres={};render();return {avec,emoji:b.textContent,sans:!b.querySelector('img')&&b.textContent==='📜'}});
    dit(r.avec&&r.emoji==='📜'&&r.sans,'l’icône choisie remplace l’emoji d’un filtre, et l’emoji revient sans choix',JSON.stringify(r))}
-  dit(/^1\d*\|0$/.test(barre),'seuls les ronds de la ligne du haut portent leur chiffre',barre);
-  dit(rang>=0&&clics===String(rang+1),'la touche d’un rond du haut le joue, et rien ne part quand on écrit',(clics||'aucun clic')+' '+JSON.stringify({...avantTouche,rang}));
+  dit(/^A\d*\|0$/.test(barre),'seuls les ronds de la ligne du haut portent leur chiffre',barre);
+  dit(rang>=0&&clics===barre[rang],'la touche d’un rond du haut le joue, et rien ne part quand on écrit',(clics||'aucun clic')+' '+JSON.stringify({...avantTouche,rang}));
   await p.evaluate(()=>{const adv=actors.find(a=>!a.hero&&a.hp>0);[adv.x,adv.y,adv.vu]=window.__place;[actors[selected].x,actors[selected].y]=window.__placeH;actors.forEach(a=>{if(Array.isArray(a.checks))a.checks=a.checks.map(()=>0);a.hp=a.max});basculerMode('exploration');actors.forEach(a=>{if(!a.hero)a.vu=false});render()})}
  {const r=await p.evaluate(async()=>{const h=actors[selected],porte=objetDe((h.weapons||[])[0]),autre=catalog.items.find(o=>o.category==='weapon'&&o!==porte&&!(h.weapons||[]).includes(o.id));
    if(!porte||!autre)return {saute:true};
@@ -1461,7 +1461,7 @@ try{
  {const r=await p.evaluate(()=>{showPage('table');const h=actors.find(x=>x.hero),e=actors.findIndex(x=>!x.hero&&alive(x)),B=document.querySelector('.map-panel>.barre-actions'),v={};pick(actors.indexOf(h));render();tailleRondsBarre(B);
    const haut=()=>[...B.querySelectorAll('[data-place]')].filter(x=>x.offsetParent&&+x.dataset.place<8).length,b=B.querySelector('#attack-choices button.btn-action[data-place]'),cle=cleBouton(b),b0=h.barre;
    v.huit=haut()===8&&B.querySelectorAll('.gros-boutons>button').length===2&&getComputedStyle(document.getElementById('inventaire-table')).display==='none';
-   h.barre={[cle]:5};tailleRondsBarre(B);v.place=b.dataset.place==='5'&&b.style.order==='105'&&b.dataset.touche==='1'&&haut()===8;h.barre={[cle]:12};tailleRondsBarre(B);v.bas=b.dataset.place==='12'&&b.style.getPropertyValue('--t')==='var(--b2)';
+   h.barre={[cle]:5};tailleRondsBarre(B);v.place=b.dataset.place==='5'&&b.style.order==='105'&&b.dataset.touche==='A'&&haut()===8;h.barre={[cle]:12};tailleRondsBarre(B);v.bas=b.dataset.place==='12'&&b.style.getPropertyValue('--t')==='var(--b2)';
    if(b0===undefined)delete h.barre;else h.barre=b0;tailleRondsBarre(B);v.rendu=b.dataset.place==='0';
    const c0=ciblesDe(h).slice();poseCibles(h,[e]);render();const f=B.querySelector('.pa-focus');v.focus=!!f&&!f.classList.contains('auto')&&f.title===nomNum(actors[e])&&getComputedStyle(f).backgroundImage.includes('kit-focus');poseCibles(h,c0);render();
    const ip=document.getElementById('indice-perf');if(ip){const q=ip.getBoundingClientRect(),n=document.querySelector('header>nav.tabs').getBoundingClientRect(),d=document.getElementById('view').getBoundingClientRect();v.indice=q.top>=n.top&&q.bottom<=n.bottom&&q.left>=n.right&&q.right<=d.left}else v.indice=true;return v});
