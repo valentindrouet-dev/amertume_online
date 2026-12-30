@@ -4602,6 +4602,20 @@ body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.u-
 .equilibrage :is(.eq-facile,.eq-cote.eq-facile){background:light-dark(#dff0da,#2c4126)}.equilibrage :is(.eq-juste,.eq-cote.eq-moyenne){background:light-dark(#f6ebc8,#473a07)}
 .equilibrage .eq-cote.eq-difficile{background:light-dark(#f3d9b8,#4e3100)}.equilibrage :is(.eq-dur,.eq-cote.eq-mortelle){background:light-dark(#f8d9d4,#512d28)}.equilibrage .eq-cote{font-weight:700}
 .equilibrage .eq-ligne select{width:auto;max-width:44%;flex:0 1 auto}
+/* Le Creuset (creuset.js) : la forge d'adversaires, au dessin du banc d'équilibrage ; la fiche à droite suit la saisie. */
+#creuset-form{display:grid;gap:14px;min-width:0}
+#creuset .edit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 14px;align-items:end;margin:0 0 10px}
+#creuset .edit-grid>label{display:grid;gap:4px;min-width:0;font-size:14px;color:var(--muted)}
+#creuset :is(input:not([type=checkbox],[name^=ad],.etat-crans),select):not(#creuset-stuff *){box-sizing:border-box;height:36px;min-width:0;padding:4px 9px;border:1px solid var(--line);border-radius:5px;background-color:var(--field);color:var(--ink);font-size:15px}
+#creuset .edit-grid>label>:is(input,select){width:100%;margin:0}#creuset label:has(>[name=nom]){grid-column:span 2}
+#creuset input:disabled,#creuset select:disabled{opacity:.6}
+#creuset #creuset-filtre{width:min(100%,320px);margin:8px 0}
+#creuset-choisis input{width:64px;margin-right:6px;text-align:right}
+#creuset-choisis>p>span:nth-child(2){margin-right:auto}
+.creuset-xp{margin:4px 0 0;font-size:1.1em}.creuset-xp b{font:italic 900 2.6em/1 'Frappe AAO','Killam',Georgia,serif}
+.creuset-duels .eq-table{width:100%}
+#creuset-attaques label:not(.edit-grid *)>input:not([type=checkbox],[name^=ad],.etat-crans){margin-left:8px}
+.livre-fiche>div:has(>.creuset-xp)>.livre-boutons,.livre-fiche:has(>.creuset-xp)>.livre-boutons{position:sticky;bottom:0;margin-top:12px;padding-top:10px;background:linear-gradient(transparent,var(--field) 40%)}
 /* v1.545 — Le ping (Maj + clic sur la carte) : trois anneaux à la couleur de la classe, qui s'élargissent et scintillent, 2,5 s. */
 #floaters .ping-carte{position:absolute;width:0;height:0;pointer-events:none;z-index:8}
 #floaters .ping-carte>i{position:absolute;left:0;top:0;width:calc(var(--token,48px) * 1.6);height:calc(var(--token,48px) * 1.6);margin:calc(var(--token,48px) * -.8) 0 0 calc(var(--token,48px) * -.8);border-radius:50%;

@@ -874,6 +874,16 @@ try{
     const d=eqDuel(A,B,3000),x=eqRencontre([A],[B],300),{h,m}=eqProfils();return {moy:d.moy,zero:d.zero,cote:x.cote,victoire:x.victoire,h:h.length,m:m.length}});
    // Un dé Simple contre 2 dés de DEF : 0,162 en moyenne (35/216), 0 neuf coups sur dix (196/216).
    dit(r.absent||(Math.abs(r.moy-35/216)<.05&&Math.abs(r.zero-196/216)<.05&&['Facile','Moyenne','Difficile','Mortelle'].includes(r.cote)&&r.h>0),'Équilibrage : duel et rencontre joués par le moteur',JSON.stringify(r))}
+  // Le Creuset : le prix suit la saisie, un talent, une armure portée ; « Ajouter » pose la créature au Bestiaire avec son XP. Tout est retiré ensuite.
+  {const r=await p.evaluate(async()=>{const n=catalog.monsters.length,g=structuredClone(catalog.creuset),o={},xp=()=>creusetModele().prix.xp;
+    try{creusetOuvert=true;renderBestiary();const f=$('creuset-form'),e=f.elements,met=(k,v)=>{e[k].value=v;e[k].dispatchEvent(new Event('change',{bubbles:true}))};
+     const a=xp();met('pv',40);const b=xp();met('type','alpha');const c=xp();o.monte=b>a&&c>b&&Number(e.xpv.value)===2;
+     document.querySelector('#creuset-talents [role=checkbox]').click();const d=xp();o.talent=d>c&&creuset.m.talents.length===1&&!!document.querySelector('#creuset-choisis input');
+     met('prix-xp',2);o.reglage=xp()===2*creusetModele().prix.total&&catalog.creuset.xp===2;met('nom','Forgé');renderBestiary();o.garde=$('creuset-form').elements.nom.value==='Forgé';
+     const x=xp();document.querySelector('#bestiary-fiche .livre-boutons button').click();const m=catalog.monsters.at(-1);
+     o.ajoute=catalog.monsters.length===n+1&&m.name==='Forgé'&&m.xp===x&&m.pv===80&&livreVu.bestiary===m.id&&!$('creuset');}
+    finally{catalog.monsters.length=n;if(g)catalog.creuset=g;else delete catalog.creuset;creuset=null;creusetOuvert=false;$('creuset')?.remove();livreVu.bestiary=null;sauveBestiaire([]);renderBestiary()}return o});
+   dit(Object.values(r).length===5&&Object.values(r).every(Boolean),'Le Creuset : le prix suit la saisie, l’adversaire forgé entre au Bestiaire',JSON.stringify(r))}
   // v1.535 : Éthéré — refuse les états physiques, prend les autres ; ne perd rien d'un dégât physique, perd ceux du Feu ; Hors d'atteinte le donne.
   {const r=await p.evaluate(()=>{const e=actors.find(x=>!x.hero&&alive(x)),h=actors.find(x=>x.hero&&alive(x));if(!e||!h||typeof estEthere!=='function')return {absent:true};
     const g=JSON.stringify({hp:e.hp,max:e.max,states:e.states,cumuls:e.cumuls,talents:e.talents,bleed:e.bleed}),o={};

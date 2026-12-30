@@ -6645,6 +6645,17 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
  assert.ok(r1.damage===7&&r1.hit&&r2.damage===0&&r2.hit&&r2.poison===0&&r3.damage===14,'Éthéré : dés non physiques seuls, bonus avec eux, ni saignée ni Poison');
  const mp=fs.readFileSync('maps.js','utf8'),rg=fs.readFileSync('regles.js','utf8');assert.ok(mp.includes("STATES.push('Éthéré')")&&mp.includes("const ETATS_PHYSIQUES=['Au sol','Saignée','Poison','Entravé','Immobilisé'];")&&rg.includes("'Éthéré':"),'Éthéré : l’état, ses états physiques, la page Règles');}
 
+/* Le Creuset (creuset.js) : le prix d'un adversaire. Un standard de 14 PV, DEF 2, sans rien d'autre, vaut la base ; la DEF se paie
+   d'après les dés qu'elle lance, plus cher en rouge et en noir ; une attaque d'après ses dés, ses cibles, ses états et son rythme. */
+{const c={};vm.createContext(c);vm.runInContext(fs.readFileSync('creuset.js','utf8')+';this.o={creusetReglages,creusetPasse,creusetAttaque,creusetTalent,creusetPrix}',c);
+ const {creusetReglages,creusetPasse,creusetAttaque,creusetTalent,creusetPrix}=c.o,R=creusetReglages(),nu={pv:14,def:2,dmg:0,attaques:[],talents:[]},prix=x=>creusetPrix({...nu,...x},R).total;
+ assert.equal(prix({}),16);assert.equal(prix({pv:40}),29);assert.equal(prix({dmg:3}),22);
+ assert.ok(Math.abs(creusetPasse(0,'',0)-1)<1e-9);assert.ok(prix({def:0})<16&&prix({def:4})>16);
+ assert.ok(prix({pv:100,def:4,couleur:'noire'})>prix({pv:100,def:4,couleur:'rouge'})&&prix({pv:100,def:4,couleur:'rouge'})>prix({pv:100,def:4})&&prix({pv:100,def:4,blocage:2})>prix({pv:100,def:4}));
+ assert.equal(creusetAttaque({dice:{white:2,red:1}},R),7);assert.equal(creusetAttaque({dice:{white:2,red:1},targets:'all'},R),16);assert.equal(creusetAttaque({dice:{white:2,red:1}},R,1,.5),3);
+ assert.equal(creusetAttaque({dice:{white:1},etats:['Feu','Au sol'],crans:{Feu:{degats:2}}},R),10);
+ assert.equal(creusetTalent({id:'a',type:'pass',effects:'2 dés rouges'},R),9);assert.equal(creusetTalent({id:'a',type:'pass',effet:'hantisesel',effects:'2 dés rouges'},R),0);assert.equal(creusetTalent({id:'a',type:'act'},{...R,talents:{a:3}}),3);
+ assert.equal(creusetPrix(nu,{...R,xp:.5}).xp,8)}
 /* Frappe : chaque coup garde son chiffre, sans compte ni total ; les plus anciens s'effacent. */
 {const c={window:{devicePixelRatio:1}};vm.createContext(c);vm.runInContext(fs.readFileSync('frappe.js','utf8'),c);const F=c.window.FrappeAAO;let d;
  [145,98,228,109,131].forEach((value,i)=>{d=F.push(d,{value,t:i*185})});assert.deepStrictEqual([Object.keys(d).join(),d.hits.length],['hits',4],'quatre coups, sans total');

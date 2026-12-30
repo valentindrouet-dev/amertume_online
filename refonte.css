@@ -536,7 +536,7 @@ dialog#fiche-fenetre:not(#x){width:min(1640px,100vw - 116px);max-width:none;heig
 .livre-cote>.livre-liste{flex:1;min-height:0}
 .livre-cote>.cat-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 12px 14px 0}
 :is(#talents-page,#armory-page,#bestiary-page) .livre-cote .ao-btn{min-height:38px;padding:0;font-size:clamp(12px,.8vw,15px)}
-.livre-cote :is(#bestiary-analyses,#bestiary-vaincus){grid-column:1/-1}
+.livre-cote :is(#bestiary-creuset,#bestiary-analyses,#bestiary-vaincus){grid-column:1/-1}
 .livre-cote .ao-btn[aria-pressed=true]{--ao-peau:var(--ao-img-bouton-or);color:#462D15;text-shadow:0 1px #FFF2C4}
 .livre-liste .accueil-titre{margin:0 0 .7em}
 .livre-cols.sans-fiche{grid-template-columns:clamp(205px,17vw,310px) minmax(0,1fr)}

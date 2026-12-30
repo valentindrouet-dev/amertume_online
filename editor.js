@@ -1511,6 +1511,7 @@ bestiaryPage.innerHTML=pageLivre('bestiary','Bestiaire','<input id="bestiary-sea
  +'<option value="danger-">Tri : danger ↑</option><option value="nom">Tri : nom</option></select>',
  '<button id="bestiary-masse" type="button" class="ao-btn" aria-pressed="false" title="Modifier PV, DEF, dégâts, XP… de tous les adversaires affichés">En masse</button>'
  +'<button id="bestiary-equilibrage" type="button" class="ao-btn" aria-pressed="false" title="Simuler les combats : dégâts, tours pour tuer, difficulté d’une rencontre">Équilibrage</button>'
+ +'<button id="bestiary-creuset" type="button" class="ao-btn" aria-pressed="false" title="Façonner un adversaire : son coût en XP se calcule tout seul">Le Creuset</button>'
  +'<button id="bestiary-pnj" type="button" class="ao-btn">+ PNJ</button><button id="bestiary-add" type="button" class="ao-btn" data-ao-ton="or">+ Monstre</button>'
  +'<button id="bestiary-analyses" type="button" class="ao-btn" title="Effacer tout ce que la troupe a appris des adversaires par l’Analyse">Réinitialiser les analyses</button>');
 // Le bouton « Noms », au bout des réglages des livres.
@@ -3737,7 +3738,8 @@ function oublierAnalyses(){delete catalog.analyses;actors.forEach(a=>{if(!a)retu
 function renderBestiary(){const cols=$('bestiary-cols');if(!cols)return;cols.replaceChildren();
  // v1.536 : le banc d'équilibrage, au MJ seul, à la place des colonnes.
  {const be=$('bestiary-equilibrage'),on=equilibrageOuvert&&view==='mj';if(be){be.hidden=view!=='mj';be.setAttribute('aria-pressed',String(on))}
-  bestiaryPage.querySelector('.livre-cols').classList.toggle('sans-fiche',on);cols.hidden=on;let e=$('equilibrage');if(on&&!e){e=document.createElement('section');e.id='equilibrage';e.className='equilibrage';cols.after(e);dessineEquilibrage(e)}if(e)e.hidden=!on;if(on)return}
+  bestiaryPage.querySelector('.livre-cols').classList.toggle('sans-fiche',on);cols.hidden=on;let e=$('equilibrage');if(on&&!e){e=document.createElement('section');e.id='equilibrage';e.className='equilibrage';cols.after(e);dessineEquilibrage(e)}if(e)e.hidden=!on;
+  const bc=$('bestiary-creuset'),cr=creusetOuvert&&view==='mj',c=$('creuset');if(bc){bc.hidden=view!=='mj';bc.setAttribute('aria-pressed',String(cr))}if(c)c.hidden=!cr;if(on)return;if(cr)return montreCreuset(cols)}
  if($('bestiary-analyses'))$('bestiary-analyses').hidden=view!=='mj';
  const masse=bestiaryMasse&&view==='mj',bm=$('bestiary-masse');if(bm){bm.hidden=view!=='mj';bm.setAttribute('aria-pressed',String(masse))}
  cols.classList.toggle('en-masse',masse);const tous=[];
@@ -7829,7 +7831,8 @@ $('armory-add').onclick=()=>openItem(null);$('armory-forge').onclick=()=>openFor
 $('bestiary-search').oninput=renderBestiary;$('bestiary-family').onchange=renderBestiary;$('bestiary-lieu').onchange=renderBestiary;
 $('bestiary-sort').onchange=renderBestiary;
 $('bestiary-masse').onclick=()=>{bestiaryMasse=!bestiaryMasse;renderBestiary()};
-$('bestiary-equilibrage').onclick=()=>{equilibrageOuvert=!equilibrageOuvert;renderBestiary()};
+$('bestiary-equilibrage').onclick=()=>{equilibrageOuvert=!equilibrageOuvert;creusetOuvert=false;renderBestiary()};
+$('bestiary-creuset').onclick=()=>{creusetOuvert=!creusetOuvert;equilibrageOuvert=false;renderBestiary()};
 $('bestiary-analyses').onclick=()=>{if(view!=='mj'||!confirm('Réinitialiser toutes les analyses ?'))return;oublierAnalyses();renderCatalogPages();render();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))};
 /* Les tris choisis restent d'une session à l'autre, sur l'appareil — le rechargement qui suit une
    mise à jour les remettait à zéro : Armurerie, Bestiaire, Talents, et le tri par colonne du
