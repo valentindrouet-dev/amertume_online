@@ -8,6 +8,8 @@
 
 Avant toute modification d'interface (bulle, bouton, cartouche, couleur, texte affiché), lire **CHARTE.md** et s'y conformer. Les contrôles de `checks.cjs` (§ 13 de la charte) font échouer la publication en cas d'écart.
 
+**La DEF est un nombre de dés** que la cible lance pour réduire les dégâts (`defLancee`), jamais un seuil à dépasser. Blanche : ni Lourds ni Mortels ; rouge : aussi les Lourds ; noire : aussi les Mortels.
+
 Toute modification d'une règle du jeu (dés, attaque, dégâts, états, espèces, classes, talents, adversaires, objets, exploration) met à jour, dans la même version, la page **Règles** : `regles.js`. Ce qui se lit dans le moteur (états, espèces, classes, dés…) s'y affiche tout seul ; le texte écrit à la main (`REGLES_DES`, `REGLES_ETATS`, `REGLES_SECTIONS`) se corrige à chaque changement.
 
 <!-- Ponytail (MIT, github.com/DietrichGebert/ponytail) -->

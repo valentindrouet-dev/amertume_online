@@ -590,7 +590,7 @@ log=function(text,meta){logLocal(text,meta);if(meta&&meta.local)return;
 logAttaque=function(a,b,logo,corps,detail,suite,talent){logAttaqueLocal(a,b,logo,corps,detail,suite,talent);
  const d=detail?{des:codeDes(detail.dice),origine:Number.isInteger(detail.origine)?detail.origine:null,
   faille:Number.isInteger(detail.faille)?detail.faille:null,...(Array.isArray(detail.plasma)?{plasma:detail.plasma.slice(0,6).map(v=>Math.trunc(Number(v))||0)}:{}),bonus:detail.bonus||0,saignee:detail.saignee||0,def:Number.isInteger(detail.def)?detail.def:null,solidite:detail.solidite==='noir'?'noir':!!detail.solidite,double:!!detail.double,total:detail.total||0}:null;
- // v2.001 : la DEF lancée de Combat v2 (ses dés, sa couleur, son Blocage).
+ // v2.001 : la DEF lancée (ses dés, sa couleur, son Blocage).
  if(d&&detail.defV2&&Array.isArray(detail.defV2.des))d.defV2={des:detail.defV2.des.slice(0,6).map(v=>Math.trunc(Number(v))||0),rouge:!!detail.defV2.rouge,noire:!!detail.defV2.noire,blocage:Math.trunc(Number(detail.defV2.blocage))||0};
  diffuser({genre:'attaque',a:fiche(a),b:fiche(b),logo:logo?String(logo).slice(0,40):null,corps:String(corps).slice(0,60),detail:d,suite:suite?String(suite).slice(0,200):null})};
 /* Les mots qui montent au-dessus des socles — dégâts, Gardé, Échec, Révélé — se voient sur toutes les tables : l'appareil

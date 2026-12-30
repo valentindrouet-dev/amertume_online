@@ -2411,15 +2411,14 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  assert.equal(C.effetParNom('Solidité'),'solidite');
  assert.ok(C.porteEffet([{code:s,params:{}}],'solidite'));
  assert.ok(page.includes("const solide=soliditeDe(b);")
-  &&page.includes("const defCible=hasState(b,'Au sol')||briseO.ignore?0:defOf(b),solide=soliditeDe(b);")
-  &&page.includes("const passe=d=>l.def===undefined||l.def===null||d[1]==='plasma'||d[1]>6||passeDef(d,l.def,l.solidite||false);"),'attaque et orbe demandent Solidité à la cible, et la piste le sait');
+  &&page.includes("const defCible=hasState(b,'Au sol')||briseO.ignore?0:defOf(b),solide=soliditeDe(b);"),'attaque et orbe demandent Solidité à la cible');
  assert.ok(page.includes("poseJet({dice:r.dice,origine:dice.length,faille:r.failleFace,def,bonus:r.failed||blocked||!r.hit?0:bonus+(r.niveau||0),solidite:solide,...(pj?{plasma:pj.des}:{})},a,b)")
-  &&page.includes("im.className='rate';im.src=imgUrl('BONUS_DEF.webp');")&&page.includes(".board-die .rate{")&&page.includes("if(calme){marque();return}")
-  &&!page.includes('board-def')&&!page.includes('reduction'),'la piste barre d’un écu vide les dés qui ne passent pas la DEF, plus de « − DEF »');
+  &&!page.includes("im.className='rate'")
+  &&!page.includes('board-def')&&!page.includes('reduction'),'la piste ne barre plus de dé par la DEF : elle se lance');
  assert.ok(page.includes("const arrete=!barre&&defJ!==null&&!passeDef([v,c],defJ,detail.solidite||false);")&&!page.includes('.j-plus.def{')
   &&page.includes("bonus:r.hit?bonus+(r.niveau||0):0,saignee:r.bleed,faille:r.failleFace,def,solidite:solide,double,total}")
   &&vivant.includes('def:Number.isInteger(detail.def)?detail.def:null,solidite:detail.solidite===\'noir\'?\'noir\':!!detail.solidite')&&vivant.includes('def:Number.isInteger(r.def)?r.def:null,solidite:r.solidite===\'noir\'?\'noir\':!!r.solidite')
-  &&!vivant.includes('reduction'),'le journal barre les dés écartés par la DEF, ici et en table');
+  &&!vivant.includes('reduction'),'le journal relit les anciennes lignes, dés écartés par la DEF barrés');
  assert.ok(page.includes("return defPlafonnee(a&&a.defBrisee>0?d-a.defBrisee:d)}")&&src.includes("[...c.items,...c.monsters].forEach(o=>{if(o&&Number(o.def)>DEF_MAX)o.def=DEF_MAX});")
   &&src.includes("{cle:'def',nom:'DEF',type:'nombre',max:DEF_MAX,pour:armure,")&&src.includes("ecrit:(m,v)=>{m.def=entier(0,DEF_MAX)(v)}}")
   &&src.includes("field('DEF','def',a.def||0,'number','min=\"0\" max=\"'+DEF_MAX+'\"')")&&src.includes("num(f[k].value,0,k==='def'?DEF_MAX:k==='lumiere'?40:999999)"),'la DEF plafonne à 6 partout');
@@ -6498,7 +6497,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("const [x,y]=poserHorsDe
 /* v1.338 — Le sous-type d'un talent de Mécaniste (Gadget, Invention), éditable et lu sous son nom. */
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("const SOUS_TYPES_TALENT=[['gadget','Gadget'],['invention','Invention'],['sort','Sort']];")&&ed.includes("const parts=[talentType(t)[2]];if(sousTypeTalent(t))parts.push(sousTypeTalent(t));")&&ed.includes('<label id="soustype-champ"'),'v1.338 (v1.562 : « Sort » pour l’Arcaniste)');}
 /* v1.339 — Un 6 passe toujours la DEF, même 6. */
-assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').passeDef([5,0],5)&&fs.readFileSync('regles.js','utf8').includes("Un <b>6</b> passe <b>toujours</b>"),'v1.339');
+assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').passeDef([5,0],5)&&!fs.readFileSync('regles.js','utf8').includes('dépasse la DEF')&&fs.readFileSync('regles.js','utf8').includes('La DEF est un <b>nombre de dés</b>'),'la DEF se lance : plus de seuil dans les Règles');
 /* v1.340 — Cellule — Régénération ; Clé à Molette en Action bonus ; planche MECANISTE 2 ; recharge du Pistolet sur dégâts infligés. */
 {const C9=require('./combat.js'),ix=fs.readFileSync('index.html','utf8');assert.ok(C9.TALENTS_CODES.celluleregen.pour==='cellule'&&C9.TALENTS_CODES.clemolettebonus.pour==='clemolette'&&fs.existsSync('img/planches/MECANISTE 2.webp')
  &&ix.includes("(code.cle==='clemolette'&&porteEffet(tenus,'clemolettebonus'))")&&ix.includes("vises.some(j=>actors[j]&&actors[j].hp<pv.get(j))&&rendPlasma(a,1)")&&fs.readFileSync('editor.js','utf8').includes("c.semisForge.includes('planche-mecaniste2')"),'v1.340');}

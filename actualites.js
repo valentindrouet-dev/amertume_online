@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.606","d":"2026-12-30","t":"La DEF se lance, plus de seuil"},
 {"v":"1.605","d":"2026-12-30","t":"DEF rouge et noire sans Combat v2, pointeur des boutons"},
 {"v":"1.604","d":"2026-12-30","t":"Pointeurs, dés et DEF par niveau, Bestiaire"},
 {"v":"1.603","d":"2026-12-30","t":"Rosace à dix places, Attaque en bleu, raccourcis A puis 1 à 4"},

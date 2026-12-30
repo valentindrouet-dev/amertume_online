@@ -3,10 +3,10 @@
 <style>
 /* Aspre, partout, sous les deux noms que citent les règles : 'Killam' pour les titres et les chiffres (en gras), AaoTexte pour le texte.
    Un rien réduite, pour tenir dans les mesures de l'interface ; sans italique dessiné, le navigateur la penche. */
-@font-face{font-family:'Killam';src:url('./fonts/aspre-700.woff2?v=1.605') format('woff2');font-weight:700;size-adjust:92%;font-display:swap}
-@font-face{font-family:AaoTexte;src:url('./fonts/aspre-400.woff2?v=1.605') format('woff2');font-weight:400;size-adjust:95%;font-display:swap}
-@font-face{font-family:AaoTexte;src:url('./fonts/aspre-500.woff2?v=1.605') format('woff2');font-weight:500 600;size-adjust:95%;font-display:swap}
-@font-face{font-family:AaoTexte;src:url('./fonts/aspre-700.woff2?v=1.605') format('woff2');font-weight:700 900;size-adjust:95%;font-display:swap}
+@font-face{font-family:'Killam';src:url('./fonts/aspre-700.woff2?v=1.606') format('woff2');font-weight:700;size-adjust:92%;font-display:swap}
+@font-face{font-family:AaoTexte;src:url('./fonts/aspre-400.woff2?v=1.606') format('woff2');font-weight:400;size-adjust:95%;font-display:swap}
+@font-face{font-family:AaoTexte;src:url('./fonts/aspre-500.woff2?v=1.606') format('woff2');font-weight:500 600;size-adjust:95%;font-display:swap}
+@font-face{font-family:AaoTexte;src:url('./fonts/aspre-700.woff2?v=1.606') format('woff2');font-weight:700 900;size-adjust:95%;font-display:swap}
 
 /* Deux palettes, un seul jeu de règles : tout le décor passe par ces jetons, si bien
    que basculer d'un thème à l'autre ne touche pas une seule déclaration de mise en page.
@@ -124,7 +124,7 @@ body.sombre{color-scheme:dark;--bg:#10171a;--panel:#182226;--panel-2:#131d21;--f
 .porte-fond{pointer-events:none}.door.pleine.can-open:hover+.porte-fond{filter:sepia(.55)}
 :is(#map-doors,#map-fenetres) .door.can-open.open:hover{stroke:#dfe8ea;stroke-width:min(2px,calc(var(--token)*.07))}/* v0.974 : la fenêtre garde un contour fin, verrouillée ou survolée. */:is(#map-doors,#map-fenetres) .door.fenetre.keyed{stroke:#3f7bc0;stroke-width:min(1.2px,calc(var(--token)*.04))}:is(#map-doors,#map-fenetres) .door.fenetre.keyed.open{stroke:#8fd3f7;stroke-width:min(1.2px,calc(var(--token)*.04))}:is(#map-doors,#map-fenetres) .door.fenetre.can-open:hover{stroke:#8fd3f7;stroke-width:min(2px,calc(var(--token)*.07))}#map-shapes .startzone{fill:#8bbd9c;opacity:.12;stroke:#8bbd9c;stroke-width:2;stroke-dasharray:8 6}/* Le plateau à dés est hors du calque zoomé : les dés se posent au bas de la table
    visible, quel que soit le zoom ou le recadrage de la carte. */
-/* La piste de dés : un panneau à droite des Actions, la moitié de la largeur, où les dés animés tombent — plus jamais sur la carte. */.actions-rangee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}/* Le plateau des Dés a la hauteur du bloc Actions, quel que soit le nombre de dés : la rangée ne grandit jamais. */.piste-des{display:flex;flex-direction:column;gap:8px;height:220px;overflow:hidden auto}#dice-tray{position:relative;flex:1;min-height:110px;border-radius:12px;background:#0e1518;border:1px solid #ffffff12;box-shadow:inset 0 2px 6px #00000066;pointer-events:none;overflow:hidden}@media(max-width:700px){.actions-rangee{grid-template-columns:1fr}.piste-des{min-height:110px}}/* Un dé qui ne compte pas — double d'os, face de Faille — s'efface : gris, à demi transparent, sans ombre, un peu plus petit. */.board-die.barre{opacity:.35!important;filter:grayscale(1);transform:scale(.88)!important}/* Le « + » du critique et le bonus de dégâts, en Killam. *//* Les visages sur la piste : ronds, liserés à la couleur du camp. */.board-token{position:absolute;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#2a2622;color:#e7d9b8;font:800 16px 'Killam',Georgia,serif;border:2px solid #9fc8b1;box-shadow:0 2px 6px #000a;box-sizing:border-box}.board-token.adverse{border-color:#d29180}.board-token img{width:100%;height:100%;object-fit:cover;display:block}.board-plus{position:absolute;transform:translate(-50%,-50%);font:800 18px 'Killam',Georgia,serif;color:#e7d9b8;text-shadow:0 1px 2px #000c}.board-bonus{position:absolute;transform:translate(-50%,-50%);font:800 24px 'Killam',Georgia,serif;color:light-dark(#e0604a,#fea290);text-shadow:0 1px 2px #000c;white-space:nowrap}/* Un dé qui ne passe pas la DEF de la cible porte l'écu vide à son coin. */.board-die .rate{position:absolute;right:-7px;top:-7px;width:18px;height:18px;object-fit:contain;filter:drop-shadow(0 1px 2px #000c)}
+/* La piste de dés : un panneau à droite des Actions, la moitié de la largeur, où les dés animés tombent — plus jamais sur la carte. */.actions-rangee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}/* Le plateau des Dés a la hauteur du bloc Actions, quel que soit le nombre de dés : la rangée ne grandit jamais. */.piste-des{display:flex;flex-direction:column;gap:8px;height:220px;overflow:hidden auto}#dice-tray{position:relative;flex:1;min-height:110px;border-radius:12px;background:#0e1518;border:1px solid #ffffff12;box-shadow:inset 0 2px 6px #00000066;pointer-events:none;overflow:hidden}@media(max-width:700px){.actions-rangee{grid-template-columns:1fr}.piste-des{min-height:110px}}/* Un dé qui ne compte pas — double d'os, face de Faille — s'efface : gris, à demi transparent, sans ombre, un peu plus petit. */.board-die.barre{opacity:.35!important;filter:grayscale(1);transform:scale(.88)!important}/* Le « + » du critique et le bonus de dégâts, en Killam. *//* Les visages sur la piste : ronds, liserés à la couleur du camp. */.board-token{position:absolute;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#2a2622;color:#e7d9b8;font:800 16px 'Killam',Georgia,serif;border:2px solid #9fc8b1;box-shadow:0 2px 6px #000a;box-sizing:border-box}.board-token.adverse{border-color:#d29180}.board-token img{width:100%;height:100%;object-fit:cover;display:block}.board-plus{position:absolute;transform:translate(-50%,-50%);font:800 18px 'Killam',Georgia,serif;color:#e7d9b8;text-shadow:0 1px 2px #000c}.board-bonus{position:absolute;transform:translate(-50%,-50%);font:800 24px 'Killam',Georgia,serif;color:light-dark(#e0604a,#fea290);text-shadow:0 1px 2px #000c;white-space:nowrap}/* Un dé qui ne passe pas la DEF de la cible porte l'écu vide à son coin. */
 /* Les chiffres qui montent au-dessus d'un socle : ils vivent dans leur propre couche,
    sinon le redessin des tokens les emporterait au premier changement de PV. */
 #floaters{position:absolute;inset:0;z-index:7;pointer-events:none}#barre-mouvement{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:30;display:flex;align-items:center;gap:3px;padding:5px 9px;border-radius:999px;background:light-dark(#fbf4ea,#774926);border:1.5px solid #cf9152;box-shadow:0 2px 8px #0000004d;pointer-events:none}#barre-mouvement[hidden]{display:none}#zone-ajustement{position:absolute;z-index:2;transform:translate(-50%,-50%);border-radius:50%;box-sizing:border-box;pointer-events:none;border:1.5px dashed #f2c14e;background:radial-gradient(circle,#f2c14e14 0 55%,#f2c14e3d 100%);box-shadow:0 0 0 .5px #0005,0 0 14px #f2c14e80}#zone-ajustement[hidden]{display:none}#zone-ajustement.au-bord{border-width:3px;border-style:solid;border-color:#ff9a3c;box-shadow:0 0 0 1.5px #0008,0 0 22px #ff9a3ccc,inset 0 0 18px #ff9a3c66;animation:zone-bord .7s ease-in-out infinite alternate}@keyframes zone-bord{from{opacity:.75}to{opacity:1}}
@@ -147,9 +147,9 @@ body.sombre{color-scheme:dark;--bg:#10171a;--panel:#182226;--panel-2:#131d21;--f
 .sheet.a-logo .sheet-head h1{flex:0 1 auto;min-width:0;line-height:39px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}/* La fiche prend la hauteur de ce qu'elle montre — talents et équipement dépliés compris — et le journal, calé dessous, prend tout le reste. */#sheet{min-height:0}.j-entry{font-size:14px;line-height:1.45;color:var(--ink);white-space:pre-line}/* La flèche en vol : un trait sombre à pointe claire, tourné vers sa cible. *//* Le souffle d'un tir : une rafale claire et étirée, deux filets d'air par-dessus. *//* Les coups, lisibles et toujours les mêmes : au contact, un trait de balayage fend l'air sur la cible, puis un choc — un anneau qui s'élargit ; à distance, un projectile file en ligne droite du tireur à la cible, puis le même choc. Blanc cerné de sombre : visible sur toute carte. Chaque geste dure le même temps, au même rythme. */.vfx{position:absolute;pointer-events:none;z-index:5;will-change:transform,opacity;transform:translate(-50%,-50%)}.vfx svg{display:block;width:100%;height:100%;overflow:visible}.vfx-planche{background:0 0/1600% 100% no-repeat}.vfx-piege svg{filter:drop-shadow(0 0 min(6px,calc(var(--token)*.21)) #ff8a2acc)}.vfx-piege .souffle{fill:#ff7a1f;fill-opacity:.6;stroke:#ffc35a;stroke-width:4}.vfx-piege .coeur{fill:#fff4cf}
 .vfx-choc .onde{fill:none;stroke:#fff6dc;stroke-width:7}.vfx-choc svg{filter:drop-shadow(0 0 min(1px,calc(var(--token)*.036)) #000d) drop-shadow(0 0 min(5px,calc(var(--token)*.18)) #ffc85acc)}.vfx-etincelles .gerbe{stroke:#fff6dc;stroke-width:4.5;stroke-linecap:round}.vfx-etincelles svg{filter:drop-shadow(0 0 min(1px,calc(var(--token)*.036)) #000d) drop-shadow(0 0 min(4px,calc(var(--token)*.14)) #ffc85acc)}.vfx-fleche{transform:none}.vfx-foudre{transform:none;background:center/100% 100% no-repeat}.vfx-foudre-impact{background:center/contain no-repeat}.vfx-fleche .hampe-ombre{stroke:#000a;stroke-width:5;fill:none}.vfx-fleche .hampe{stroke:#f1e4c8;stroke-width:2.6;fill:none}.vfx-fleche .plume{fill:#b8452e;stroke:#0009;stroke-width:1}.vfx-fleche .pointe{fill:#e9eef2;stroke:#000b;stroke-width:1.2}.vfx-fleche svg{filter:drop-shadow(0 0 3px #fff8)}/* Le balayage d'un coup au contact : un arc d'air, clair au bord, qui tourne autour de l'attaquant. *//* La parole : le socle de qui parle, puis ses mots. */.j-chat{display:flex;align-items:flex-start;gap:8px;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:7px;padding:4px 8px;margin:2px 0}.j-avatar{flex:none;width:24px;height:24px;border-radius:50%;overflow:hidden;background:light-dark(#d9cfbd,#674023);color:light-dark(#2a2118,#f4ecdc);display:grid;place-items:center;font:700 12px 'Killam',Georgia,serif}.j-avatar img{width:100%;height:100%;object-fit:cover;display:block}.j-avatar.mj{background:var(--accent);color:#fff}.j-corps{min-width:0}.j-texte{white-space:pre-wrap;overflow-wrap:anywhere}.journal-vider{margin-left:auto;font:600 11px AaoTexte,system-ui;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:var(--p-main)}.journal-vider:hover{color:var(--ink);border-color:var(--ink)}.journal-session+.journal-vider{margin-left:6px}.journal-title:has(.journal-session:not([hidden])){flex-wrap:wrap;white-space:nowrap;row-gap:6px}.journal-title .journal-vider{white-space:nowrap;flex:none}.journal-title .journal-session{letter-spacing:.5px}.journal-chat{display:flex;gap:6px;margin-top:8px;flex:none}.journal-chat input{flex:1;min-width:0;font:14px AaoTexte,system-ui;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}.journal-chat button{flex:none;padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--accent);cursor:var(--p-main);font-size:14px}/* Un cartouche léger, de la couleur de l'action : bleu pour un coup, violet pour un talent, une analyse ou un orbe, vert pour un soin, rouge pour une perte, ambre pour un état, or pour une révélation, brun pour la carte. */.j-entry.ton{--ton:#3f7bc0;border:1px solid color-mix(in srgb,var(--ton) 30%,transparent);background:color-mix(in srgb,var(--ton) 7%,transparent);border-radius:7px;padding:3px 8px;margin:2px 0}.j-entry.ton-attaque{--ton:#3f7bc0}.j-entry.ton-talent{--ton:#8a63c9}.j-entry.ton-competence{--ton:#2f7d45}.j-entry.ton-soin{--ton:#2f8a63}.j-entry.ton-degats{--ton:#b8483a}.j-entry.ton-etat{--ton:#a2691f}.j-entry.ton-reveal{--ton:#9d7b1e}.j-entry.ton-carte{--ton:#8a6d3b}.ton-butin{--ton:#a8832c}.j-turn{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin:5px 0 1px}.j-turn::before,.j-turn::after{content:"";flex:1;height:1px;background:var(--line)}.j-name{font-weight:700}.j-key{font-weight:700}.j-num{font-weight:800;color:var(--ink)}.j-num.j-perte{color:light-dark(#b4553a,#fda389)}.j-num.j-tresor{color:light-dark(#9d7b1e,#ddb961)}.j-num.j-pv{color:light-dark(#3d7f4b,#8cd197)}.j-num.j-ok{color:light-dark(#2e8b3e,#89d38f)}.j-num.j-ko{color:light-dark(#b8402d,#fea290)}.j-dice{opacity:.7}/* La ligne d'attaque : le logo de l'arme entre les deux noms, les dégâts cliquables, le détail des dés dessous. */.j-attaque .logo-equip{width:20px;height:20px;vertical-align:-5px;margin:0 1px;filter:drop-shadow(0 1px 1px #0006)}.j-degats{font-weight:800;color:light-dark(#b4553a,#fda389)}.j-degats.cliquable{cursor:var(--p-main);border-bottom:1px dashed currentColor}.j-degats.cliquable:hover,.j-degats.ouvert{color:light-dark(#d0644a,#fea38c)}.j-detail{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px}.j-de{display:grid;place-items:center;width:24px;height:24px;font:800 12px/1 AaoTexte,system-ui;color:#1b2124;background:var(--face) center/100% 100% no-repeat}.j-de.dark{color:#f4f6f2}.j-de.barre{opacity:.35;filter:grayscale(1)}.j-de.relance{margin-left:8px}.j-plus{font:600 12px AaoTexte,system-ui;color:var(--muted)}.j-plus.total{font-weight:800;color:var(--ink)}.j-badge{display:inline-block;background:#8d3b32;color:#ffe6df;border-radius:5px;padding:1px 7px;font-weight:700;font-size:12px}
 /* Le socle qui arrive du réseau glisse jusqu'à sa place. */.token.glisse{transition:left .18s linear,top .18s linear}/* v0.951 : le pointeur du Bond Féroce, vert où il retombe, rouge barré où il ne peut pas. */.bond-visee{position:absolute;z-index:7;transform:translate(-50%,-50%);border-radius:50%;border:3px dashed #2e9b5f;background:rgba(46,155,95,.25);pointer-events:none;display:grid;place-items:center;font:bold 28px AaoTexte,system-ui;color:#c0392b}.bond-visee.non{border-color:#c0392b;background:rgba(192,57,43,.22)}.bond-visee[hidden]{display:none}/* L'orbe en vol : une bille lumineuse de la couleur de ses dés. */.orbe-vol{position:absolute;will-change:transform,opacity;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:5;background:radial-gradient(circle at 35% 35%,#fff9,var(--orbe) 55%,transparent 72%);box-shadow:0 0 min(14px,calc(var(--token)*.5)) min(5px,calc(var(--token)*.18)) var(--orbe),0 0 min(44px,calc(var(--token)*1.57)) min(16px,calc(var(--token)*.57)) color-mix(in srgb,var(--orbe) 55%,transparent)}/* L'orbe de feu : un cœur blanc, une écorce d'ambre et une flamme qui bat autour. Seuls
-   transform et opacity s'animent — le compositeur mène le vol sans le fil principal. */.orbe-vol.feu{background:radial-gradient(circle at 38% 34%,#fff6e0 0 16%,#ffce5e 36%,var(--orbe) 62%,transparent 74%);box-shadow:0 0 min(16px,calc(var(--token)*.57)) min(6px,calc(var(--token)*.21)) var(--orbe),0 0 min(46px,calc(var(--token)*1.64)) min(18px,calc(var(--token)*.64)) #ff5a1e5c}.orbe-vol.feu::after{content:'';position:absolute;inset:-22%;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 50% 66%,#ffb14ab3,#ff5a1e4d 45%,transparent 72%);animation:flamme .26s ease-in-out infinite alternate}@keyframes flamme{from{transform:scale(.86) rotate(-9deg);opacity:.7}to{transform:scale(1.2) rotate(10deg);opacity:1}}@media(prefers-reduced-motion:reduce){.orbe-vol.feu::after{animation:none}}/* Un envoi refusé se voit sur le bouton de la table. */#open-live[data-souci]{color:light-dark(#b8483a,#ffa192);border-color:#b8483a}</style><link rel="stylesheet" href="./editor.css?v=1.605">
-<link rel="stylesheet" href="./habillage.css?v=1.605"><link rel="stylesheet" href="./refonte.css?v=1.605"><link rel="stylesheet" href="./frappe.css?v=1.605"></head><body class="sans-journal sans-combattants"><div id="busy-cover">Chargement de la partie enregistrée…</div><script>/* v1.488 : chez tous, MJ compris, la carte reste voilée jusqu'à ce que la partie enregistrée soit posée (finish, editor.js) : plus d'image fantôme de la scène par défaut au rechargement. */document.body.classList.add('partie-attendue');setTimeout(()=>document.body.classList.remove('partie-attendue'),15000);/* v1.365 : chez un joueur qui revient à sa table, la carte est voilée dès la première ligne de la page, avant tout rendu : la scène par défaut ne se montre plus un instant. live.js reprend le voile et le lève au premier état de la table. */try{if(localStorage.getItem('amertume-mj-appareil')!=='1'&&(new URL(location.href).searchParams.get('table')||localStorage.getItem('amertume-table'))){document.body.classList.add('table-attendue');document.body.classList.add('joueur-en-ligne')}}catch(e){}</script>
-<div class="decor-ao ao ao-scene" aria-hidden="true"></div><header><div class="brand"><span class="brand-ligne"><span class="brand-nom">Amertüme</span><span class="ver">v1.605</span></span><span class="brand-online">Online</span></div><div class="view-controls"><label for="view">Vue</label><select id="view" autocomplete="off"><option value="mj">Maître du jeu</option><option value="player">Joueur</option></select><label id="owner-label" for="owner" hidden>Mon aventurier</label><select id="owner" hidden><option value="0">Éla</option><option value="1">Kaël</option></select><button id="plus" type="button" popovertarget="autres-rubriques" aria-label="Autres rubriques">•••</button></div><div id="autres-rubriques" popover aria-label="Autres rubriques"></div></header>
+   transform et opacity s'animent — le compositeur mène le vol sans le fil principal. */.orbe-vol.feu{background:radial-gradient(circle at 38% 34%,#fff6e0 0 16%,#ffce5e 36%,var(--orbe) 62%,transparent 74%);box-shadow:0 0 min(16px,calc(var(--token)*.57)) min(6px,calc(var(--token)*.21)) var(--orbe),0 0 min(46px,calc(var(--token)*1.64)) min(18px,calc(var(--token)*.64)) #ff5a1e5c}.orbe-vol.feu::after{content:'';position:absolute;inset:-22%;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 50% 66%,#ffb14ab3,#ff5a1e4d 45%,transparent 72%);animation:flamme .26s ease-in-out infinite alternate}@keyframes flamme{from{transform:scale(.86) rotate(-9deg);opacity:.7}to{transform:scale(1.2) rotate(10deg);opacity:1}}@media(prefers-reduced-motion:reduce){.orbe-vol.feu::after{animation:none}}/* Un envoi refusé se voit sur le bouton de la table. */#open-live[data-souci]{color:light-dark(#b8483a,#ffa192);border-color:#b8483a}</style><link rel="stylesheet" href="./editor.css?v=1.606">
+<link rel="stylesheet" href="./habillage.css?v=1.606"><link rel="stylesheet" href="./refonte.css?v=1.606"><link rel="stylesheet" href="./frappe.css?v=1.606"></head><body class="sans-journal sans-combattants"><div id="busy-cover">Chargement de la partie enregistrée…</div><script>/* v1.488 : chez tous, MJ compris, la carte reste voilée jusqu'à ce que la partie enregistrée soit posée (finish, editor.js) : plus d'image fantôme de la scène par défaut au rechargement. */document.body.classList.add('partie-attendue');setTimeout(()=>document.body.classList.remove('partie-attendue'),15000);/* v1.365 : chez un joueur qui revient à sa table, la carte est voilée dès la première ligne de la page, avant tout rendu : la scène par défaut ne se montre plus un instant. live.js reprend le voile et le lève au premier état de la table. */try{if(localStorage.getItem('amertume-mj-appareil')!=='1'&&(new URL(location.href).searchParams.get('table')||localStorage.getItem('amertume-table'))){document.body.classList.add('table-attendue');document.body.classList.add('joueur-en-ligne')}}catch(e){}</script>
+<div class="decor-ao ao ao-scene" aria-hidden="true"></div><header><div class="brand"><span class="brand-ligne"><span class="brand-nom">Amertüme</span><span class="ver">v1.606</span></span><span class="brand-online">Online</span></div><div class="view-controls"><label for="view">Vue</label><select id="view" autocomplete="off"><option value="mj">Maître du jeu</option><option value="player">Joueur</option></select><label id="owner-label" for="owner" hidden>Mon aventurier</label><select id="owner" hidden><option value="0">Éla</option><option value="1">Kaël</option></select><button id="plus" type="button" popovertarget="autres-rubriques" aria-label="Autres rubriques">•••</button></div><div id="autres-rubriques" popover aria-label="Autres rubriques"></div></header>
 <div class="intro" hidden><h1>Les ruines du passage</h1></div>
 <main class="layout"><aside class="stack left"><div id="groupe-adverses"></div><section class="panel"><div class="turn-head"><div class="eyebrow" id="titre-tour">Tour de combat</div><div class="turn" id="round">01</div></div><div id="bloc-activation" hidden><h2>Activation</h2><div class="checks"><label><input type="checkbox" id="action"> Action</label><label><input type="checkbox" id="move"> Mvt / Analyse</label><label><input type="checkbox" id="item"> Objet</label></div><div class="divider"></div></div><div class="turn-actions"><button class="full" id="next">Tour suivant →</button><button id="reset-round" title="Revenir au tour 1 : activations, cibles, états et analyses remis à zéro, adversaires à nouveau inconnus" aria-label="Réinitialiser le tour de combat">↺</button></div><div class="side-actions"><button id="start-combat" class="primary" hidden>⚔ Début du combat</button><button id="tour-ennemi" hidden>Tour ennemi</button><button id="end-combat" hidden>Fin du combat</button></div></section><section class="panel"><h2>COMBATTANTS</h2><div id="actors"></div><button type="button" class="ajout-camp" id="new-hero" title="Ajouter un aventurier à la scène" aria-label="Ajouter un aventurier à la scène" hidden>+</button><button type="button" class="ajout-camp" id="new-monster" title="Ajouter un adversaire à la scène" aria-label="Ajouter un adversaire à la scène" hidden>+</button></section><section class="panel pv-panel" id="pv-panel" hidden><div class="eyebrow">Points de vie</div><div class="hp-buttons" id="hp-buttons"></div><button type="button" id="sortir-combat" class="sortir-combat" hidden></button></section></aside>
 <div class="stack"><section class="panel map-panel"><button type="button" id="bouton-stats-combat" hidden>Statistiques du combat</button><div class="mapbar"><div class="mapbar-h1"><strong id="carte-titre">CARTE TACTIQUE</strong><button class="icon-btn toggle-portees" id="portees">◎</button><button class="icon-btn toggle-portees" id="fouilles-vue">🔍</button><button class="icon-btn toggle-portees" id="distances-vue">📏</button><button class="icon-btn toggle-portees" id="coffres-bulles" hidden>🧰</button><button class="icon-btn toggle-portees" id="redim-panneaux" type="button" title="Redimensionner les panneaux" aria-label="Redimensionner les panneaux" aria-pressed="false">⇔</button><div class="zoom-bar"><button id="zoom-out" aria-label="Dézoomer">−</button><span id="zoom-label">100 %</span><button id="zoom-in" aria-label="Zoomer">+</button><button id="zoom-reset" title="Ajuster la carte au cadre">Ajuster</button><button id="zoom-centre" title="Centrer sur le token sélectionné" aria-label="Centrer sur le token sélectionné">Centrer</button><button id="zoom-zone" title="Cadrer la zone du token sélectionné" aria-label="Cadrer la zone du token sélectionné">Zone</button></div></div><div class="mapbar-h2" hidden><label class="file"><button id="upload">Importer une carte</button><input class="sr" type="file" id="mapfile" accept="image/png,image/jpeg,image/webp"></label><button class="icon-btn" id="reset-map" title="Retirer la carte de fond" aria-label="Retirer la carte de fond">🗑</button></div></div><div class="map" id="map" aria-label="Carte tactique. Déplacez les tokens par glissement ou avec les flèches du clavier."><div id="map-view"><svg class="plan" viewBox="0 0 800 480" preserveAspectRatio="none" aria-hidden="true"><g class="walls" fill="#172326" stroke="#57635c" stroke-width="3"></g><g fill="#9da797" font-family="AaoTexte,system-ui" font-size="12" letter-spacing="4"><text x="305" y="130">COUR INTÉRIEURE</text><text x="318" y="462">ENTRÉE SUD</text></g></svg><svg id="map-shapes" aria-hidden="true"></svg><svg id="map-coffres" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><canvas id="fog" aria-hidden="true"></canvas><svg id="map-doors" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><svg id="murs-elem" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="contact-ring" hidden></div><svg id="aim" aria-hidden="true"><defs><marker id="shot-ok" markerUnits="userSpaceOnUse" viewBox="0 0 19 17" markerWidth="19" markerHeight="17" refX="16" refY="8.5" orient="auto"><path d="M0 .9 19 8.5 0 16.1 5.6 8.5Z" fill="#3f7bc0"/></marker><marker id="shot-no" markerUnits="userSpaceOnUse" viewBox="0 0 19 17" markerWidth="19" markerHeight="17" refX="16" refY="8.5" orient="auto"><path d="M0 .9 19 8.5 0 16.1 5.6 8.5Z" fill="#e0483c"/></marker><marker id="shot-done" markerUnits="userSpaceOnUse" viewBox="0 0 19 17" markerWidth="19" markerHeight="17" refX="16" refY="8.5" orient="auto"><path d="M0 .9 19 8.5 0 16.1 5.6 8.5Z" fill="#8b969b"/></marker><marker id="shot-mvt" markerUnits="userSpaceOnUse" viewBox="0 0 19 17" markerWidth="19" markerHeight="17" refX="16" refY="8.5" orient="auto"><path d="M0 .9 19 8.5 0 16.1 5.6 8.5Z" fill="#cf9152"/></marker></defs><path id="aim-mouvement" class="aim-fleche mvt" marker-end="url(#shot-mvt)"/><path id="aim-arrow" class="aim-fleche"/></svg><div id="marquee" hidden aria-hidden="true"></div><div id="floaters" aria-hidden="true"></div></div><div id="barre-mouvement" hidden aria-hidden="true"></div></div><div id="calque-frappes"></div></section>
@@ -157,8 +157,8 @@ body.sombre{color-scheme:dark;--bg:#10171a;--panel:#182226;--panel-2:#131d21;--f
 <aside class="stack right"><div id="groupe-actif"></div><section class="panel sheet" id="sheet"><div class="sheet-head"><span class="avatar sheet-logo" id="sheet-logo" hidden></span><h1 id="name"></h1><span class="sheet-class" id="kind"></span><button type="button" class="sheet-class" id="pnj-camp" hidden></button></div><p class="muted" id="class"></p><div class="chips" id="sheet-chips"></div><div class="stat-row" id="stats"></div><div class="lifebar big" id="hpbar"><span class="lifebar-fill" id="hpfill"></span><span class="lifebar-text" id="hp"></span></div><div class="comp-ronds" id="skills" hidden></div><details class="bloc-replie" id="bloc-talents" open><summary><span class="bloc-titre">Talents</span><span class="compte" id="talents-compte"></span></summary><div id="sheet-talents"></div></details><div class="bloc-fixe" id="bloc-gear"><div class="bloc-tete"><span class="bloc-titre">Objets</span><span class="compte" id="gear-compte"></span></div><div id="gear"></div></div><div class="divider" hidden></div></section><section class="panel"><h2 class="journal-title"><span aria-hidden="true">📜</span> Journal de combat<button type="button" id="journal-session" class="journal-vider journal-session" hidden title="Nouvelle session : le journal repart de zéro, ici et chez les joueurs, et rien d’avant ne revient au chargement">Nouvelle session</button><button type="button" id="journal-vider" class="journal-vider" hidden title="Vider le journal, ici et chez les joueurs de la table">Vider</button></h2><ol class="journal" id="journal" aria-live="polite"></ol><form id="journal-chat" class="journal-chat" autocomplete="off"><input id="journal-texte" maxlength="300" placeholder="Dire quelque chose…" aria-label="Écrire au journal"><button type="submit" title="Envoyer">➤</button></form></section></aside></main>
 <div id="state-menu" role="menu" aria-label="États" hidden></div>
 
-<script src="./polygon-clipping.umd.min.js?v=1.605"></script>
-<script src="./combat.js?v=1.605"></script><script src="./frappe.js?v=1.605"></script>
+<script src="./polygon-clipping.umd.min.js?v=1.606"></script>
+<script src="./combat.js?v=1.606"></script><script src="./frappe.js?v=1.606"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -617,9 +617,6 @@ function rangeOf(a){return porteeForcee&&a&&porteeForcee.id===a.id?porteeForcee.
 /* La DEF qu'une Brise a retirée pour de bon se retranche de tout le reste, sans passer sous zéro.
    Elle ne dépasse jamais 6 : à 6, plus aucune face ne la passe. */
 function defOf(a){if(a&&a.orbeStatique)return 0;const d=defenseOf(a,items())+bonusFiche(a).def+auraMeneur(a,'def');return defPlafonnee(a&&a.defBrisee>0?d-a.defBrisee:d)}
-/* v2.001 — Combat v2 (bêta) : un interrupteur du MJ (Paramètres) pour la DEF lancée.
-   Éteint, rien ne change. Les joueurs le reçoivent de la table (combat-v2.js). */
-let combatV2=(()=>{try{return localStorage.getItem('amertume:combat-v2')==='1'}catch(e){return false}})();
 const blocageDe=o=>Math.max(0,Math.min(20,Math.trunc(Number(o&&o.blocage))||0));
 // La couleur de la DEF d'une pièce ou d'une fiche : « » (blanche), « rouge », « noire » (v2.002).
 const couleurDef=o=>o&&o.defNoire===true?'noire':o&&o.defRouge===true?'rouge':'';
@@ -629,11 +626,10 @@ function defV2De(a){const l=items(),p=[...armuresDe(a),a&&a.shieldId].filter(Boo
  // Un adversaire qui a de la DEF la voit rougir puis noircir avec son niveau ; une couleur plus forte de sa fiche ou de ses pièces reste.
  const cn=a&&!a.hero&&defenseOf(a,l)>0?couleurDefNiveau(a):'',noire=cn==='noire'||src.some(o=>couleurDef(o)==='noire'),rouge=!noire&&(cn==='rouge'||src.some(o=>couleurDef(o)==='rouge'));
  return {couleur:noire?'noire':rouge?'rouge':'',rouge,noire,blocage:src.reduce((t,o)=>t+blocageDe(o),0)}}
-// Ce que dit l'écu : « 2 », et en Combat v2 « 2 rouge +3 », « 2 noire » — chiffre de la couleur, Blocage en petit.
+// Ce que dit l'écu : « 2 », « 2 rouge +3 », « 2 noire » — chiffre de la couleur, Blocage en petit.
 const ecuTexte=(n,couleur,b)=>String(n)+(couleur?' '+couleur:'')+(b>0?' +'+b:'');
-// Sa couleur se lit partout ; le Blocage, sous Combat v2 seulement.
-function defAffichee(a,n=defOf(a)){const v=defV2De(a);return combatV2||v.couleur?ecuTexte(n,v.couleur,combatV2?v.blocage:0):n}
-function defPiece(o){const c=couleurDef(o);return combatV2||c?ecuTexte(Number(o.def)||0,c,combatV2?blocageDe(o):0):(o.def||0)}
+function defAffichee(a,n=defOf(a)){const v=defV2De(a);return ecuTexte(n,v.couleur,v.blocage)}
+function defPiece(o){return ecuTexte(Number(o.def)||0,couleurDef(o),blocageDe(o))}
 /* ---------- Les caractéristiques telles qu'elles jouent ----------
    La fiche, plus les nœuds de bonus appris dans l'arbre, plus ce qu'un Meneur allié
    confère à portée. La fiche garde ses valeurs propres : c'est à la lecture que tout s'ajoute. */
@@ -1437,7 +1433,7 @@ function logAttaque(a,b,logo,corps,detail,suite,talent){if(!rejeuJournal)reveleA
   if(pl.length){plus('+');pl.forEach(v=>{const s=document.createElement('span');s.className='j-de plasma';s.style.setProperty('--face',dieFace('plasma',false));s.textContent=v;s.title='Plasma';d.append(s)})}
   if(detail.bonus)plus('+ '+detail.bonus+' de bonus');
   if(detail.saignee)plus('+ '+detail.saignee+' de saignée');
-  // v2.001 : la DEF lancée (Combat v2) — ses dés, blancs ou rouges, et le Blocage, ôtés.
+  // v2.001 : la DEF lancée — ses dés, blancs, rouges ou noirs, et le Blocage, ôtés.
   if(detail.defV2&&Array.isArray(detail.defV2.des)){const x=detail.defV2;plus('−');x.des.forEach(v=>{const s=document.createElement('span');const c=x.noire?5:x.rouge?2:0;s.className='j-de'+(DARK_DIE.includes(c)?' dark':'');
     s.style.setProperty('--face',dieFace(c,false));s.textContent=v;s.title='DEF '+(x.noire?'noire':x.rouge?'rouge':'blanche');d.append(s)});if(x.blocage)plus((x.des.length?'− ':'')+x.blocage+' de Blocage');}
   if(detail.double)plus('× 2 — Brise','double');
@@ -2734,7 +2730,7 @@ function orbe(a,p,talent,opts={}){const allie=opts.cible!==undefined?null:allieP
  // Un ricochet part de la cible qu'il quitte, pas du lanceur.
  const duree=volOrbe(opts.depuis||a,b,des.couleur,teinte);
  if(typeof diffuserEffet==='function')diffuserEffet('orbe',opts.depuis||a,b,des.couleur+(teinte?'|'+teinte:''));
- /* Un orbe lance des dés, comme une arme : la DEF de la cible écarte les faces, les doubles 6 font
+ /* Un orbe lance des dés, comme une arme : la cible lance sa DEF, les doubles 6 font
     critique et le double 1 échec. Sans bonus de dégâts — ce n'est pas un coup porté —
     et sans Destructeur, qui veut une arme au contact. */
  // Un orbe est un talent, pas une attaque : Mauvais Sort, qui vise l'attaquant, ne le touche pas.
@@ -2765,12 +2761,12 @@ function orbe(a,p,talent,opts={}){const allie=opts.cible!==undefined?null:allieP
  const affine=talentsCodes(a).find(x=>x.code.cle==='orbesfeu');
  const logo=opts.logo||(typeof logoRemplace==='function'&&logoRemplace(a,talent))||(affine&&affine.talent.logo)||talent&&talent.logo||'';
  /* Un Déluge lance plusieurs orbes d'un seul jet : chacun garde ses dés, et son état. Un orbe touche
-    quand l'un de ses dés passe la DEF ; il a son 6 quand l'un de ses dés le montre. Chaque orbe qui
+    quand l'un de ses dés compte et que la DEF laisse des dégâts ; il a son 6 quand l'un de ses dés le montre. Chaque orbe qui
     compte pose un cran de l'état — ou tous les orbes lancés, quand l'état prend toujours. */
  const orbeDe=i=>Math.min(n-1,Math.floor(tous.indexOf(dice[i])/Math.max(1,parOrbe))),faces0={};dice.forEach(([v])=>faces0[v]=(faces0[v]||0)+1);
  const vif=(i,[v,c])=>!(c===1&&faces0[v]>1)&&v!==r.failleFace;
  const compte=ok=>new Set(dice.map((d,i)=>ok(i,r.dice[i])?orbeDe(i):-1).filter(x=>x>=0)).size;
- const orbesTouchant=()=>Math.max(1,compte((i,e)=>e&&vif(i,e)&&passeDef(e,defCible,solide)));
+ const orbesTouchant=()=>Math.max(1,compte((i,e)=>e&&vif(i,e)));
  const orbesAvecSix=()=>compte((i,e)=>e&&e[0]>=6);
  const crans=m=>m>0?m*pouvoir.crans:0;
  // Les dégâts se posent quand l'orbe touche, pas avant : tout ce qui suit attend son vol.
@@ -3361,12 +3357,12 @@ function vengeanceOuverte(a){if(!a||!alive(a)||!a.vengeance)return false;const b
 function vengeance(a,p,talent){const nom=talent&&talent.name||'Vengeance',b=cibleReaction(a,'vengeance');if(!b)return nom+' : aucun adversaire au contact ne vous a blessé ce tour.';
  if(!contactsDe(a).includes(b))return nom+' : '+nomNum(b)+' n’est plus au contact.';
  const refus=refusAttaque(a);if(refus)return refus;delete a.vengeance;selected=actors.indexOf(a);attack({vises:[actors.indexOf(b)],sansAction:true});return null}
-/* v1.332 — Repli : 1 PM Bonus ; avec ses améliorations, 1 dé violet à l'adversaire (Poison de sa face s'il passe la DEF) et l'attaque
+/* v1.332 — Repli : 1 PM Bonus ; avec ses améliorations, 1 dé violet à l'adversaire (Poison de sa face s'il reste des dégâts après la DEF) et l'attaque
    gratuite d'un allié au contact de l'adversaire, le plus proche du porteur. */
 function repli(a,p,talent){const b=cibleReaction(a,'repli');if(!b)return 'Repli : aucune attaque subie ce tour.';delete a.repli;const nom=talent&&talent.name||'Repli',c=talentsCodes(a),size=mapSize();
  a.mvtBonus=Math.min(9,(Math.trunc(Number(a.mvtBonus))||0)+1);floatNumber(a,'PM','gain');log(nomNum(a)+' · '+nom+' : '+phraseJournal(talent,'repli','gagne',{}),{ton:'talent'});
- if(porteEffet(c,'repliviolet')&&alive(b)){const v=d6(),passe=passeDef([v,7],defPlafonnee(defOf(b)),false);rollOnBoard([{dice:[[v,7]]}],a,b);auteurCoup=a;
-  let dit='0 Dégât.';if(passe){const {blinde}=encaisse(b,v,a);let k=0;if(alive(b))for(let i=0;i<v;i++){if(infligeEtat(b,'Poison')===true)k++;else break}if(k)floatNumber(b,'✦ Poison'+(k>1?' '+k:''),'perte');
+ if(porteEffet(c,'repliviolet')&&alive(b)){const dice=[[d6(),7]],face=dice[0][0],v=contreDef(b,dice);rollOnBoard([{dice}],a,b);auteurCoup=a;
+  let dit='0 Dégât.';if(v>0){const {blinde}=encaisse(b,v,a);let k=0;if(alive(b))for(let i=0;i<face;i++){if(infligeEtat(b,'Poison')===true)k++;else break}if(k)floatNumber(b,'✦ Poison'+(k>1?' '+k:''),'perte');
    dit=blinde?'Blindage consommé.':v+' Dégâts'+(k?' et Poison'+(k>1?' '+k:''):'')+'.'}else floatNumber(b,'0','nul');
   auteurCoup=null;logAttaque(a,b,talent&&talent.logo||'',dit,null,b.hp===0?' 💀':'')}
  if(porteEffet(c,'repliallie')&&alive(b)&&size.width){const murs=walls(),j=actors.indexOf(b);
@@ -3780,9 +3776,8 @@ function mainSecourable(a,p,talent){const nom=talent&&talent.name||'Main Secoura
  return nomNum(a)+' · '+nom+' : '+dits.join(', ')+'.'}
 // v1.108 : sur une carte PvP, le combat ne finit pas de lui-même tant que deux aventuriers tiennent debout sur la carte.
 {const fca=finDeCombatAuto;finDeCombatAuto=function(...x){if(typeof carteJcJ==='function'&&carteJcJ()&&actors.filter(a=>a&&a.hero&&alive(a)&&!a.horsCarte).length>1)return;return fca.apply(this,x)}}
-/* v2.010 : Solidité ne fait plus rien écarter à la DEF ; elle donne de l'Armure (armureSolidite). L'option « solidite » du moteur porte la couleur
-   de la DEF : rouge, elle écarte aussi les Lourds ; noire, les Lourds et les Mortels. Sous Combat v2, la DEF lancée s'en charge (combat-v2.js). */
-function soliditeDe(b){if(combatV2)return false;const v=defV2De(b);return v.noire?'noir':v.rouge}
+/* v2.010 : Solidité ne fait plus rien écarter à la DEF ; elle donne de l'Armure (armureSolidite). Le moteur garde l'option « solidite ». */
+function soliditeDe(b){return false}
 function provocGarde(a,b,talent){if(!a||!b||!alive(b)||!porteEffet(talentsCodes(a),'provocgarde'))return;
  const o=[a.garde,a.garde2].filter(Boolean).map(id=>actors.find(x=>x&&x.id===id)).find(x=>x&&alive(x)&&hasState(x,'Gardé')&&!hasState(x,'Au sol')&&allieAuContact(x,b));if(!o)return;
  // Son arme de contact s'il en a une, sinon l'attaque qu'il tient : le coup vérifie lui-même sa portée.
@@ -4792,7 +4787,7 @@ function saveChecks(){const a=actors[selected];if(!a)return;
 const SKILL_TINTS=['47,138,99','168,105,31','122,92,184','157,123,30','176,88,54','101,120,111','53,119,184','44,140,133'];
 const STAT_TINTS={vie:'122,92,184',endu:'44,140,133',pv:'214,86,118',def:'96,110,118',dmg:'180,72,58',xp:'157,123,30',pa:'63,143,224',pm:'207,145,82'};
 const TYPE_NOMS={standard:'Standard',solitaire:'Solitaire',alpha:'Élite',boss:'Boss'};
-const IMG_V='1.605';
+const IMG_V='1.606';
 function imgUrl(nom){return './img/'+String(nom).split('/').map(encodeURIComponent).join('/')+'?v='+IMG_V}
 /* Les états et leur jeton, tels qu'ils sont peints sur la table. « Aucun » n'en a pas —
    c'est l'absence d'état — ni « Coma », que la barre de vie dit déjà, ni « Affaibli »,
@@ -5059,9 +5054,9 @@ function portraitActif(a){const barre=document.querySelector('.map-panel>.barre-
   if(typeof iconeStat==='function'){if(ve[0])iconeStat(ve[0],'vie');if(ve[1])iconeStat(ve[1],'endu')}if(ve[0]&&typeof vieEntamee==='function')ve[0].classList.toggle('sous-max',vieEntamee(a));
   // v1.466 : la DEF écrite comme les Dégâts — l'écu vide derrière, le chiffre en texte : même police, même taille, même contour, par construction.
   {const im=document.createElement('img');im.className='stat-ico';im.src=imgUrl('BONUS_DEF.webp');im.alt='';im.draggable=false;t[1].prepend(im);t[1].classList.add('avec-icone')}
-  // v2.005 : sous Combat v2, l'écu de sa couleur, le chiffre à sa couleur, le Blocage en petit au pied — comme l'écu dessiné.
-  const v=defV2De(a);if(combatV2||v.couleur){const im=t[1].querySelector('.stat-ico'),s=t[1].querySelector('strong'),tx=defAffichee(a);im.dataset.fondEcu=tx;im.src=urlFondEcu(tx);
-   if(s){s.textContent=String(defOf(a));if(v.couleur)s.classList.add('def-'+v.couleur)}if(combatV2&&v.blocage>0){const b=document.createElement('small');b.className='def-blocage';b.textContent='+'+v.blocage;t[1].append(b)}}
+  // v2.005 : l'écu de sa couleur, le chiffre à sa couleur, le Blocage en petit au pied — comme l'écu dessiné.
+  {const v=defV2De(a),im=t[1].querySelector('.stat-ico'),s=t[1].querySelector('strong'),tx=defAffichee(a);im.dataset.fondEcu=tx;im.src=urlFondEcu(tx);
+   if(s){s.textContent=String(defOf(a));if(v.couleur)s.classList.add('def-'+v.couleur)}if(v.blocage>0){const b=document.createElement('small');b.className='def-blocage';b.textContent='+'+v.blocage;t[1].append(b)}}
   ch.append(...ve,t[0]);chDef=document.createElement('span');chDef.className='stat-row en-icones pa-chiffres pa-def';chDef.append(t[1]);
   // v1.454 : au survol, ce qu'ils sont et d'où ils viennent — les mêmes bulles que sur la fiche.
   if(typeof bullesChiffres==='function')bullesChiffres(a,[...ve,...t])}catch(e){ch=null;chDef=null}}
@@ -5156,7 +5151,7 @@ function ecuDef(valeur){const n=Number(valeur),nu=String(Number.isFinite(n)?Math
  const url=c.toDataURL('image/png');ecusDessines.set(texte,url);return url}
 // Le chiffre sur un écu de L × H : mesuré à cent pixels, puis mis à l'échelle de la hauteur voulue — ou de la largeur, s'il est trop large.
 function chiffreEcu(ctx,texte,L,H,k=1,boite=null){
- // v2.001 : « 2 rouge +3 » (Combat v2) — le chiffre en rouge, le Blocage en petit au pied de l'écu.
+ // v2.001 : « 2 rouge +3 » — le chiffre en rouge, le Blocage en petit au pied de l'écu.
  const v2=/^(\d+)( rouge| noire)?(?: \+(\d+))?$/.exec(String(texte));if(v2&&(v2[2]||v2[3])){texte=v2[1];if(v2[3]){const f=H*.38*k;ctx.font='700 '+f.toFixed(2)+'px Killam';ctx.textAlign='right';ctx.textBaseline='alphabetic';
   ctx.lineJoin='round';ctx.lineWidth=f*.2;ctx.strokeStyle='#1d1a16';ctx.strokeText('+'+v2[3],L*.99,H*.97);ctx.fillStyle='#fff';ctx.fillText('+'+v2[3],L*.99,H*.97)}}
  ctx.font='700 100px Killam';const m=ctx.measureText(texte);
@@ -5214,11 +5209,11 @@ function preparerEcus(){if(ecuAttend||ecuPret)return;ecuAttend=true;
  Promise.all([police,image]).then(([,im])=>{if(!im)return;ecuVide=im;ecuPret=true;ecusDessines.clear();
   // Tout ce qui portait un écu peint le reprend dessiné.
   render();if(typeof renderCatalogPages==='function')renderCatalogPages()})}
-/* v2.003 : l'écu de chaque couleur de DEF (la blanche, sous Combat v2 seulement) prend l'icône que le MJ lui donne (Icônes des caracs : DEF blanche,
+/* v2.003 : l'écu de chaque couleur de DEF prend l'icône que le MJ lui donne (Icônes des caracs : DEF blanche,
    rouge, noire), tirée en grand de sa planche ; sans icône choisie, ou le temps qu'elle se charge, l'écu bleu. */
 const fondsEcu=new Map(),cleFond=f=>f&&f.dataset&&f.dataset.id?'|'+f.dataset.id:'';
 function fondEcu(texte){if(!ecuVide||typeof catalog==='undefined'||!catalog||typeof iconeDe!=='function')return ecuVide;
- const m=/^\d+( rouge| noire)?(?: \+\d+)?$/.exec(String(texte));if(!m||!combatV2&&!m[1])return ecuVide;
+ const m=/^\d+( rouge| noire)?(?: \+\d+)?$/.exec(String(texte));if(!m)return ecuVide;
  const id=(catalog.logosBonus||{})['def'+(m[1]?m[1].trim():'blanche')],i=id&&iconeDe(id);if(!i)return ecuVide;
  if(fondsEcu.has(id))return fondsEcu.get(id)||ecuVide;fondsEcu.set(id,null);
  chargePlanche(i.planche.fichier).then(im=>{const W=im.naturalWidth,H=im.naturalHeight,[x,y,w,h]=i.cas,sw=w*W,sh=h*H,c=document.createElement('canvas');
@@ -5231,7 +5226,7 @@ function fondEcu(texte){if(!ecuVide||typeof catalog==='undefined'||!catalog||typ
   fondsEcu.set(id,c);rafraichitEcus()}).catch(()=>{});return ecuVide}
 // L'écu vide d'une DEF, sans chiffre : la barre d'action écrit le sien en texte par-dessus.
 function urlFondEcu(texte){const f=ecuVide?fondEcu(texte):null;if(!f||!cleFond(f))return imgUrl('BONUS_DEF.webp');return f._url||(f._url=f.toDataURL('image/png'))}
-// Tout écu affiché reprend son dessin : un fond qui arrive, une icône changée, Combat v2 allumé ou éteint.
+// Tout écu affiché reprend son dessin : un fond qui arrive, une icône changée.
 function rafraichitEcus(){document.querySelectorAll('img[data-fond-ecu]').forEach(im=>{im.src=urlFondEcu(im.dataset.fondEcu)});centreDefBarre(document.querySelector('.map-panel>.barre-actions'));if(!ecuPret)return;ecusListe.clear();document.querySelectorAll('.ecu img').forEach(im=>{const t=String(im.parentElement.getAttribute('aria-label')||'').replace(/^DEF\s*/,'');if(!t)return;delete im.dataset.px;im.src=ecuDef(t)});affineEcusBientot()}
 /* v1.080 : l'écu de la liste des combattants, gardé d'un rendu à l'autre tant que la DEF ne change pas : il ne se redécode plus,
    et garde sa version ajustée à sa taille. */
@@ -5675,9 +5670,7 @@ let diceTimer;
    lancés ; puis, un peu à l'écart et derrière un « + », ceux qu'un critique a ajoutés ;
    la face de Faille s'il y en a une ; et au bout, en rouge, le bonus de dégâts. Un dé
    d'os qui double avec un autre est barré — il ne compte pas — comme un dé de la face
-   de Faille. Quand la DEF de la cible est donnée, un dé qui ne la passe pas — ni Lourd
-   ni Mortel, qui passent toujours, sauf le Lourd sous Solidité — porte l'écu vide à son
-   coin, une fois posé.
+   de Faille. La DEF de la cible, ce sont ses dés à elle, sur une ligne à part (combat-v2.js).
    Une ligne : {dice, origine, faille, def, bonus, solidite} ; une simple liste
    de dés vaut une ligne sans rien d'autre. */
 /* v1.582 — Dés en relief (Paramètres › Apparence, réglage de l'appareil, éteint par défaut) : chaque jet roule sur la Table, et ce qui en dit
@@ -5784,7 +5777,6 @@ function rollOnBoard(lignes,from,to,def,figer){const tray=$('dice-tray');clearTi
   // L'os double d'après les dés lancés : une relance de critique ne le retire pas.
   const compte={};dice.slice(0,origine).forEach(([v])=>compte[v]=(compte[v]||0)+1);
   const barre=([v,c])=>c<=7&&((c===1&&compte[v]>1)||(faille!==null&&v===faille));
-  const passe=d=>l.def===undefined||l.def===null||d[1]==='plasma'||d[1]>6||passeDef(d,l.def,l.solidite||false);
   const g0=g;
   rangs.forEach(rg=>{const cy=cy0+(g-(R-1)/2)*rang;g++;
    // Les dés partent tous du même bord, d'une ligne à l'autre ; les bonus se rangent en colonne, avant les visages.
@@ -5800,17 +5792,15 @@ function rollOnBoard(lignes,from,to,def,figer){const tray=$('dice-tray');clearTi
     el.style.setProperty('--face',dieFace(c,false));if(c==='plasma')el.classList.add('plasma');
     // Petit ou grand, un dé reste un dé : ses coins s'arrondissent à sa taille.
     if(taille!==42){el.style.width=el.style.height=taille+'px';el.style.margin=(-taille/2)+'px 0 0 '+(-taille/2)+'px';el.style.fontSize=Math.round(taille*.48)+'px'}
-    el.textContent=v;el.title=(c==='plasma'?'Plasma':types[c])+' : '+v+(barre(e.d)?(c===1?' — double d’os, ne compte pas':' — face de Faille, ne compte pas'):passe(e.d)?'':' — ne passe pas la DEF '+defPlafonnee(l.def));
+    el.textContent=v;el.title=(c==='plasma'?'Plasma':types[c])+' : '+v+(barre(e.d)?(c===1?' — double d’os, ne compte pas':' — face de Faille, ne compte pas'):'');
     poser(el,fx);
-    const marque=()=>{if(!el.isConnected||barre(e.d)||passe(e.d))return;const im=document.createElement('img');im.className='rate';im.src=imgUrl('BONUS_DEF.webp');im.alt='';
-     if(taille!==42){const t=Math.round(taille*.43),o=-Math.round(taille*.17)+'px';im.style.width=im.style.height=t+'px';im.style.right=im.style.top=o}el.append(im)};
-    if(calme){marque();return}
+    if(calme)return;
     // Les dés tombent sur la piste et s'y posent, comme jetés sur le coin de la vraie table.
     const spin=(i%2?-1:1)*(400+Math.random()*320),tilt=Math.random()*16-8,cote=(i%2?-1:1)*(14+Math.random()*18);
     el.animate([{transform:'translate('+cote+'px,-64px) rotate(0deg) scale(.5)',opacity:0},
      {transform:'translate('+cote*.4+'px,-18px) rotate('+spin*.7+'deg) scale(1.16)',opacity:1,offset:.55},
      {transform:'translate(0,0) rotate('+tilt+'deg) scale(1)',opacity:1}],{duration:560+j*45,easing:'cubic-bezier(.18,.85,.28,1)',fill:'both'});
-    const fin=performance.now()+420+j*45,tourner=()=>{if(!el.isConnected)return;if(performance.now()>=fin){el.textContent=v;marque();return}el.textContent=d6();setTimeout(tourner,70)};setTimeout(tourner,60)})});
+    const fin=performance.now()+420+j*45,tourner=()=>{if(!el.isConnected)return;if(performance.now()>=fin){el.textContent=v;return}el.textContent=d6();setTimeout(tourner,70)};setTimeout(tourner,60)})});
   // Qui reçoit cette ligne, au bout, au milieu de ses rangées, aligné d'une ligne à l'autre.
   const cible=recoit(l);if(cible)visage(cible,faceD,bordD+10+faceD/2,cy0+((g0+g-1)/2-(R-1)/2)*rang)});
   // Le dernier lancer reste sur la piste : le suivant le remplace.
@@ -6757,7 +6747,7 @@ function souffleDrakeide(a,p,talent){const refus=refusSouffle(a);if(refus)return
  viserCible('✦ '+nom+' : clique la direction du souffle',(qui,q)=>{ote();const size=mapSize(),px=tokenPx(),murs=walls(),etat=etatAscendance(a);
   if(ctx)payeTalent(ctx);auteurCoup=a;floatNumber(a,nom,'nul');
   const touches=actors.filter(o=>o!==a&&alive(o)&&!o.horsCarte&&!estOrbeStatique(o)&&dansLeSouffle(a,q,o,size,px)&&!wallsBetween(a,o,murs));
-  const dits=touches.map(o=>{const v=d6(),passe=passeDef([v,3],defPlafonnee(defOf(o)),false);rollOnBoard([{dice:[[v,3]]}],a,o);
+  const dits=touches.map(o=>{const dice=[[d6(),3]],v=contreDef(o,dice),passe=v>0;rollOnBoard([{dice}],a,o);
    if(passe)encaisse(o,v,a,'',null,talent);else floatNumber(o,'0','nul');
    const pose=etat&&alive(o)?infligeEtat(o,etat):false;if(pose===true)floatNumber(o,etat,'perte');
    return nomNum(o)+(passe?' −'+v:' 0')+(pose===true?' + '+etat:'')+(o.hp===0?' 💀':'')});
@@ -6810,9 +6800,9 @@ const ETATS_HERITAGE={infernal:'Feu',abyssal:'Poison',chtonien:'Nécrose',charog
 function heritageEtat(a){return a&&ETATS_HERITAGE[a.heritage]&&porteEffet(talentsCodes(a),'heritagefielon')?ETATS_HERITAGE[a.heritage]:''}
 function etatsDuCoup(a){const charge=(rangeOf(a)==='distance'?'':a.ignition)||'';
  return [...(activeAttack(a).etats||[]),...(charge?[charge]:[]),...(etatsCoup?etatsCoup.etats:[]),...(activeAttack(a).gear&&effetsForge(a).necrose>0?['Nécrose']:[])]}
-// Des dés bleus contre la DEF d'une cible : la somme de ceux qui passent, et les dés pour la piste.
-function desBleusContre(o,n){const des=Array.from({length:n},()=>d6()),seuil=defPlafonnee(defOf(o));return {des,somme:des.filter(v=>passeDef([v,3],seuil,false)).reduce((s,v)=>s+v,0)}}
-function frappeEtatBleue(a,o,n,etat,talent){const {des,somme}=desBleusContre(o,n);rollOnBoard([{dice:des.map(v=>[v,3])}],a,o);
+// Des dés bleus contre la DEF d'une cible : ce que sa DEF en laisse, et les dés pour la piste.
+function desBleusContre(o,n){const des=Array.from({length:n},()=>[d6(),3]);return {des,somme:contreDef(o,des)}}
+function frappeEtatBleue(a,o,n,etat,talent){const {des,somme}=desBleusContre(o,n);rollOnBoard([{dice:des}],a,o);
  if(somme>0)encaisse(o,somme,a,'',null,talent);else floatNumber(o,'0','nul');const pose=etat&&alive(o)?infligeEtat(o,etat):false;if(pose===true)floatNumber(o,etat,'perte');
  return nomNum(o)+' '+(somme>0?'−'+somme:'0')+(pose===true?' + '+etat:'')+(o.hp===0?' 💀':'')}
 function surLeTrait(a,c,o,size){const ax=a.x/100*size.width,ay=a.y/100*size.height,cx=c.x/100*size.width-ax,cy=c.y/100*size.height-ay,L=cx*cx+cy*cy;if(!L)return false;
@@ -7146,7 +7136,7 @@ function finDuTourAdversaires(){if(!enCombat())return;
   log(phraseJournal(talentDe(o,'racinedevie'),'racinedevie','soigne',{lanceur:nomNum(o),cibles:l.map(x=>nomNum(x)).join(', ')}),{ton:'soin'})});
  actors.filter(o=>surCarteAdv(o)&&o.enracinee===numeroCombat).forEach(o=>contactsDe(o).filter(h=>h.hero&&alive(h)).forEach(h=>{
   if(typeof porteGantsRonceur==='function'?porteGantsRonceur(h):(h.armures||[]).concat(h.weapons||[],[h.shieldId]).some(id=>{const it=(catalog.items||[]).find(x=>x.id===id);return it&&/gants de ronceur/i.test(it.name)}))return;
-  const v=d6(),passe=passeDef([v,0],defPlafonnee(defOf(h)));rollOnBoard([{dice:[[v,0]]}],o,h);if(passe){encaisse(h,v,o);log('Les ronces de '+nomNum(o)+' griffent '+nomNum(h)+' : '+v+'.',{ton:'degats'})}}));
+  const dice=[[d6(),0]],v=contreDef(h,dice);rollOnBoard([{dice}],o,h);if(v>0){encaisse(h,v,o);log('Les ronces de '+nomNum(o)+' griffent '+nomNum(h)+' : '+v+'.',{ton:'degats'})}}));
  actors.filter(o=>surCarteAdv(o)&&porteTalent(o,'grenier')&&enPhase2(o)).forEach(o=>{const l=actors.filter(h=>h.hero&&surCarteAdv(h));if(!l.length)return;
   const h=l[Math.floor(Math.random()*l.length)],v=d6();rollOnBoard([{dice:[[v,2]]}],o,h);encaisse(h,v,o);log('Le roncier se tord : une ronce fouette '+nomNum(h)+' : '+v+'.',{ton:'degats'})})}
 function debutDuTourAdversaires(){if(!enCombat())return;
@@ -7164,8 +7154,8 @@ function chargesDuTour(){if(!enCombat())return;const size=mapSize();
 // appliquerObjet vient d'editor.js, chargé après : on l'enveloppe une fois tout chargé.
 document.addEventListener('DOMContentLoaded',()=>{if(typeof appliquerObjet!=='function')return;const ao=appliquerObjet;appliquerObjet=function(a,o,vise,...x){if(o&&/fongicide/i.test(o.name||'')&&vise){
   if(vise===a){if(hasState(a,'Corruption')){ajouteEtat(a,'Corruption',-99);log(nomNum(a)+' boit le fongicide : la Corruption tombe.',{ton:'soin'})}}
-  else if(porteTalent(vise,'sensiblefongicide')){const d=[d6(),d6()],def=defPlafonnee(defOf(vise)),n=d.filter(v=>passeDef([v,0],def)).reduce((s,v)=>s+v,0);
-   rollOnBoard([{dice:d.map(v=>[v,0])}],a,vise);if(n>0)encaisse(vise,n,a);log('Le fongicide ronge '+nomNum(vise)+' : '+n+'.',{ton:'degats'})}}
+  else if(porteTalent(vise,'sensiblefongicide')){const dice=[[d6(),0],[d6(),0]],n=contreDef(vise,dice);
+   rollOnBoard([{dice}],a,vise);if(n>0)encaisse(vise,n,a);log('Le fongicide ronge '+nomNum(vise)+' : '+n+'.',{ton:'degats'})}}
  return ao(a,o,vise,...x)}})
 STATES.push('Entravé');GLYPHES_ETATS['Entravé']='⛓';COULEURS_ETATS['Entravé']='#7a5a2b';
 STATES.push('Immobilisé');GLYPHES_ETATS['Immobilisé']='⚓';COULEURS_ETATS['Immobilisé']='#6e5a3c';
@@ -7805,6 +7795,6 @@ function evanouitPoints(){const cle=typeof cleTour==='function'?cleTour():'';act
 function reprendSonAventurier(){if(view!=='mj'&&!(typeof spectateur==='function'&&spectateur())&&!(selected!==null&&actors[selected]&&controlled(selected))){
   let k=actors[owner]&&controlled(owner)?owner:actors.findIndex((a,j)=>a&&a.hero&&controlled(j));if(k>=0){selected=k;markOnly(k)}}}
 render();
-</script><script src="./catalog.js?v=1.605"></script><script src="./planches-calcul.js?v=1.605"></script><script src="./planches.js?v=1.605"></script><script src="./actualites.js?v=1.605"></script><script src="./editor.js?v=1.605"></script><script src="./maps.js?v=1.605"></script><script src="./domaine.js?v=1.605"></script><script src="./regles.js?v=1.605"></script><script src="./tirages.js?v=1.605"></script><script src="./import-adversaires.js?v=1.605"></script><script src="./campagnes.js?v=1.605"></script><script src="./firebase-config.js?v=1.605"></script><script src="./shared-data.js?v=1.605"></script><script src="./shared.js?v=1.605"></script>
-<script src="./live.js?v=1.605"></script>
-<script src="./ia-tour.js?v=1.605"></script><script src="./combat-v2.js?v=1.605"></script></body></html>
+</script><script src="./catalog.js?v=1.606"></script><script src="./planches-calcul.js?v=1.606"></script><script src="./planches.js?v=1.606"></script><script src="./actualites.js?v=1.606"></script><script src="./editor.js?v=1.606"></script><script src="./maps.js?v=1.606"></script><script src="./domaine.js?v=1.606"></script><script src="./regles.js?v=1.606"></script><script src="./tirages.js?v=1.606"></script><script src="./import-adversaires.js?v=1.606"></script><script src="./campagnes.js?v=1.606"></script><script src="./firebase-config.js?v=1.606"></script><script src="./shared-data.js?v=1.606"></script><script src="./shared.js?v=1.606"></script>
+<script src="./live.js?v=1.606"></script>
+<script src="./ia-tour.js?v=1.606"></script><script src="./combat-v2.js?v=1.606"></script></body></html>

@@ -49,21 +49,21 @@ function resolveAttack({dice,def,dmg,round=1,criticalColor=0,roll,faille=false,b
  // Hors des champs comptés : le résultat se compare toujours tel quel.
  return Object.defineProperties({dice:all,failleFace,bleed:saignee,damage:damage+niveau+((ethere?blesse:hit)?dmg:0)+saignee,failed:false,critical,hit,poison,...(niveau?{niveau}:{})},{detail:{value:detail,enumerable:false},doublesBleus:{value:doublesBleus,enumerable:false}});
 }
-/* La DEF va de 0 à 6. v1.339 : un 6 passe toujours, même contre DEF 6 ; sous 6, la face doit dépasser la DEF (le Lourd et le
-   Mortel passent toujours, hors Solidité). */
+/* La DEF va de 0 à 6 : ce sont des dés que la cible lance (defLancee). Le seuil de passeDef est l'ancienne règle (v1.606) : le jeu résout
+   toujours avec def 0 ; il ne sert plus qu'à relire les vieilles lignes du journal. */
 const DEF_MAX=6;
 function defPlafonnee(def){return Math.max(0,Math.min(DEF_MAX,Math.trunc(Number(def))||0))}
 // v1.105 : « solidite » vaut true (le Lourd est écarté) ou 'noir' (le Lourd et le Mortel le sont).
 function passeDef([v,c],def,solidite=false){return (c===5&&solidite!=='noir')||(c===2&&!solidite)||v>=6||v>defPlafonnee(def)}
-/* v2.001 — Combat v2 : la DEF se lance. « r » est le coup joué sans DEF (def 0) : la cible lance autant de dés que sa DEF (0 à 6) et
+/* v2.001 — La DEF se lance. « r » est le coup joué sans DEF (def 0) : la cible lance autant de dés que sa DEF (0 à 6) et
    ôte leur somme, plus son Blocage, aux dégâts. Blanche, elle n'ôte rien aux dés Lourds (rouges) ni Mortels (noirs) ; rouge, elle ôte
    aussi les Lourds ; noire (v2.002), les Lourds et les Mortels. Le bonus de Dégâts se réduit comme les dés blancs ; la Saignée, jamais. Solidité rend les Lourds réductibles, et les
-   Mortels, améliorée. « r.v2 » (hors des champs comptés) dit ce qui a été lancé, pour la piste et le journal. */
-function defLancee(r,{des=0,rouge=false,noire=false,blocage=0,solidite=false,ethere=false,roll}){const n=defPlafonnee(des),b=Math.max(0,Math.trunc(Number(blocage))||0);
+   Mortels, améliorée. Un coup dont la DEF ôte tout n'a pas touché (« hit »). « dixiemes » : la part de niveau des dés, irréductible avec eux. « r.v2 » (hors des champs comptés) dit ce qui a été lancé, pour la piste et le journal. */
+function defLancee(r,{des=0,rouge=false,noire=false,blocage=0,solidite=false,ethere=false,dixiemes=10,roll}){const n=defPlafonnee(des),b=Math.max(0,Math.trunc(Number(blocage))||0);
  if(!r||r.failed||(!n&&!b))return r;const jets=Array.from({length:n},()=>roll());
- const fixe=(r.dice||[]).reduce((t,[v,c])=>t+(v!==r.failleFace&&((c===5&&!noire&&solidite!=='noir')||(c===2&&!rouge&&!noire&&!solidite&&!ethere))?v:0),0);
+ const fixe=Math.round((r.dice||[]).reduce((t,[v,c])=>t+(v!==r.failleFace&&((c===5&&!noire&&solidite!=='noir')||(c===2&&!rouge&&!noire&&!solidite&&!ethere))?v:0),0)*dixiemes/10);
  const reduit=Math.min(Math.max(0,r.damage-(r.bleed||0)-fixe),jets.reduce((t,v)=>t+v,0)+b);
- return Object.defineProperties({...r,damage:r.damage-reduit},{detail:{value:{...(r.detail||{}),bloque:reduit},enumerable:false},doublesBleus:{value:r.doublesBleus,enumerable:false},
+ return Object.defineProperties({...r,damage:r.damage-reduit,...(reduit&&reduit===r.damage?{hit:false,poison:0}:{})},{detail:{value:{...(r.detail||{}),bloque:reduit},enumerable:false},doublesBleus:{value:r.doublesBleus,enumerable:false},
   v2:{value:{def:0,defV2:{des:jets,rouge:!!rouge&&!noire,noire:!!noire,blocage:b,reduit}},enumerable:false}})}
 /* Portée : le rayon de contact vaut 3 tailles de token en diamètre. Les positions
    sont en pourcentage de la carte, converties en pixels avec sa taille affichée. */

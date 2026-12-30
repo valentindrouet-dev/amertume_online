@@ -587,37 +587,37 @@ try{
      if(b)b.click();o.rez=h.vie===(Number(h.vieMax)||3)&&!estMort(h)&&h.hp===h.max&&h.hp>0&&!hasState(h,'Coma')}
     finally{h.vie=g.vie;h.hp=g.hp;view=g.v;h.states=JSON.parse(g.st);h.horsCarte=g.hc;renderHeroes();render()}return o});
    dit(r.absent||(r.joueur&&r.mj&&r.rez),'Vignette d’un aventurier mort : cœur pour ressusciter (VIE au maximum, sans Coma), chez le MJ seul',JSON.stringify(r))}
-  // v2.001 : Combat v2 — la DEF lancée. Éteint, la DEF reste un seuil ; allumé, ses dés (blancs ou rouges) et le Blocage ôtent aux dégâts, la piste et le journal le montrent, la table le porte aux joueurs.
+  // v2.001 : la DEF lancée, sans interrupteur — ses dés (blancs, rouges ou noirs) et le Blocage ôtent aux dégâts, la piste et le journal le montrent ; aussi pour les dés isolés d'un talent.
   {const r=await p.evaluate(()=>{if(typeof defLancee!=='function')return {absent:true};const e=actors.find(x=>x&&!x.hero);if(!e)return {absent:true};
-    const g={v2:combatV2,adm:admin,ar:JSON.stringify(e.armures||null),sh:e.shieldId,def:e.def,ro:e.defRouge,no:e.defNoire,bl:e.blocage},o={};const jour=document.getElementById('journal'),n0=jour.children.length;
+    const g={ar:JSON.stringify(e.armures||null),sh:e.shieldId,def:e.def,ro:e.defRouge,no:e.defNoire,bl:e.blocage},o={};const jour=document.getElementById('journal'),n0=jour.children.length;
     const coup=extra=>resolveAttack({dice:[[5,0],[3,2]],def:1,dmg:2,round:1,criticalColor:0,roll:()=>4,cible:e,...extra});
     try{e.armures=[];e.shieldId='';delete e.defRouge;delete e.defNoire;delete e.blocage;
-     combatV2=false;const v1=coup();o.seuil=v1.damage===10&&!v1.v2&&defPiece({def:2,defRouge:true,blocage:3})==='2 rouge'&&defPiece({def:2,blocage:3})===2;
-     // Combat v2 éteint, la couleur compte au seuil : rouge, les Lourds ; noire, les Mortels aussi ; un Boss la gagne avec son niveau.
-     {const n0=[e.level,e.type],des=()=>resolveAttack({dice:[[3,2],[2,5]],def:4,dmg:0,roll:()=>1,solidite:soliditeDe(e)}).damage,l=[des()];e.def=2;e.defRouge=true;l.push(des());delete e.defRouge;e.defNoire=true;l.push(des());delete e.defNoire;
-      e.type='boss';e.level=15;l.push(des());e.level=35;l.push(des());o.classique=l.join()==='5,2,0,2,0';o.classiqueLu=l.join()+' '+defAffichee(e);[e.level,e.type]=n0;e.def=g.def}
-     combatV2=true;const w=coup();o.blanche=w.damage===6&&w.v2.defV2.des.join()==='4'&&w.detail.bloque===4;
+     const w=coup();o.blanche=w.damage===6&&w.v2.defV2.des.join()==='4'&&w.detail.bloque===4;
      e.defRouge=true;o.rouge=coup().damage===6;
      // v2.002 : la DEF noire réduit aussi les Mortels ; la rouge, les Lourds seulement.
      const lm={dice:[[3,2],[2,5]],dmg:0};o.noire=coup(lm).damage===2;delete e.defRouge;o.noire=o.noire&&coup(lm).damage===5;e.defNoire=true;o.noire=o.noire&&coup(lm).damage===1&&defPiece({def:2,defNoire:true})==='2 noire';delete e.defNoire;e.blocage=2;o.blocage=coup().damage===4;
      o.ecu=defPiece({def:2,defRouge:true,blocage:3})==='2 rouge +3'&&defAffichee(e)===ecuTexte(defOf(e),false,2);
      // Une DEF ignorée (Au sol, Brise) ne lance rien, Blocage compris.
+     {const n0=[e.level,e.type];e.def=2;e.type='boss';const l=[14,15,35].map(n=>{e.level=n;return defV2De(e).couleur});o.niveau=l.join()===',rouge,noire';[e.level,e.type]=n0;e.def=g.def}
+     // Tout ôter, c'est ne pas toucher ; les dés isolés d'un talent rencontrent la même DEF ; la part de niveau d'un Lourd reste irréductible.
+     {const x={dice:[[2,7]],dmg:0};delete e.defRouge;delete e.defNoire;e.blocage=0;const z=coup({...x,def:1});o.absorbe=z.damage===0&&z.hit===false&&z.poison===0;e.blocage=20;o.isoles=contreDef(e,[[6,3]])===0&&contreDef(e,[[6,5]])===6;delete e.blocage;
+      o.partNiveau=coup({dice:[[3,2]],dmg:0,def:1,dixiemes:20}).damage===6}
+     o.sansInterrupteur=!$('combat-v2-switch')&&typeof combatV2==='undefined';
      o.ignoree=resolveAttack({dice:[[5,0]],def:0,dmg:0,round:1,criticalColor:0,roll:()=>4,cible:e}).damage===5||defOf(e)===0;
      const h=actors.find(x=>x&&x.hero);logAttaque(h,e,'','4 Dégâts.',{dice:w.dice,origine:2,bonus:2,saignee:0,faille:null,def:1,solidite:false,double:false,total:4},'',false);
      const li=[...jour.querySelectorAll('.j-attaque')].pop(),d=li&&li._rec&&li._rec.detail;o.journal=!!d&&d.def===0&&d.defV2&&d.defV2.blocage===0&&d.defV2.des[0]===4;
-     admin=true;o.table=etatVivant().fogReset.v2===1;combatV2=false;o.tableOff=etatVivant().fogReset.v2===undefined;
      while(jour.children.length>n0)jour.lastElementChild.remove()}
-    finally{combatV2=g.v2;admin=g.adm;e.armures=JSON.parse(g.ar)||[];e.shieldId=g.sh;e.def=g.def;if(g.ro)e.defRouge=g.ro;else delete e.defRouge;if(g.no)e.defNoire=g.no;else delete e.defNoire;if(g.bl)e.blocage=g.bl;else delete e.blocage;render()}return o});
-   dit(r.absent||(r.seuil&&r.blanche&&r.rouge&&r.noire&&r.blocage&&r.ecu&&r.ignoree&&r.journal&&r.table&&r.tableOff),'Combat v2 : DEF lancée (blanche, rouge, noire, Blocage), écu, journal, table ; éteint, la DEF reste un seuil',JSON.stringify(r))}
-  // v2.003 : la planche des écus de DEF, découpée d'office ; sous Combat v2, l'écu d'une couleur prend l'icône que le MJ lui donne, éteint l'écu bleu.
-  {const r=await p.evaluate(async()=>{if(typeof fondEcu!=='function')return {absent:true};const g={v2:combatV2,lb:catalog.logosBonus},o={};
+    finally{e.armures=JSON.parse(g.ar)||[];e.shieldId=g.sh;e.def=g.def;if(g.ro)e.defRouge=g.ro;else delete e.defRouge;if(g.no)e.defNoire=g.no;else delete e.defNoire;if(g.bl)e.blocage=g.bl;else delete e.blocage;render()}return o});
+   dit(r.absent||(r.niveau&&r.absorbe&&r.isoles&&r.partNiveau&&r.sansInterrupteur&&r.blanche&&r.rouge&&r.noire&&r.blocage&&r.ecu&&r.ignoree&&r.journal),'DEF lancée (blanche, rouge, noire, Blocage, niveau, talents), écu, journal, sans interrupteur',JSON.stringify(r))}
+  // v2.003 : la planche des écus de DEF, découpée d'office ; l'écu d'une couleur prend l'icône que le MJ lui donne, sinon l'écu bleu.
+  {const r=await p.evaluate(async()=>{if(typeof fondEcu!=='function')return {absent:true};const g={lb:catalog.logosBonus},o={};
     try{const pl=plancheDe('planches/DEF.webp');o.planche=!!pl&&pl.cases.length===18&&pl.icones[17].nom==='DEF noire 6';
-     catalog.logosBonus={...(g.lb||{}),defrouge:'planches/DEF.webp#2'};combatV2=true;fondEcu('2 rouge');
+     catalog.logosBonus={...(g.lb||{}),defrouge:'planches/DEF.webp#2'};delete catalog.logosBonus.defblanche;fondEcu('2 rouge');
      for(let k=0;k<40&&!(fondEcu('2 rouge').dataset||{}).id;k++)await new Promise(f=>setTimeout(f,100));
      o.rouge=fondEcu('2 rouge').dataset.id==='planches/DEF.webp#2'&&fondEcu('2')===ecuVide&&ecuDef('2 rouge')!==ecuDef('2');
-     combatV2=false;o.eteint=fondEcu('2')===ecuVide&&fondEcu('2 rouge')!==ecuVide}
-    finally{combatV2=g.v2;catalog.logosBonus=g.lb;rafraichitEcus()}return o});
-   dit(r.absent||(r.planche&&r.rouge&&r.eteint),'Écus de DEF : planche découpée, icône par couleur sous Combat v2, écu bleu éteint',JSON.stringify(r))}
+     }
+    finally{catalog.logosBonus=g.lb;rafraichitEcus()}return o});
+   dit(r.absent||(r.planche&&r.rouge),'Écus de DEF : planche découpée, icône par couleur, écu bleu sans icône',JSON.stringify(r))}
   // v2.004 : un écu se redessine à la taille du zoom à deux doigts, et ne pâlit plus quand la DEF vient de l'équipement.
   {const r=await p.evaluate(async()=>{if(typeof redessineEcus!=='function'||!window.visualViewport)return {absent:true};const a=actors.find(x=>x&&x.hero),c=ficheOnglet(a),o={};document.body.append(c);
     try{await new Promise(f=>setTimeout(f,500));const e=c.querySelector('.ecu'),im=e&&e.querySelector('img');if(!im||!im.dataset.px)return {absent:true};const [l]=im.dataset.px.split('x').map(Number);
@@ -625,25 +625,24 @@ try{
      Object.defineProperty(visualViewport,'scale',{get:()=>2,configurable:true});redessineEcus();await new Promise(f=>setTimeout(f,300));o.zoom=Number(im.dataset.px.split('x')[0])===l*2}
     finally{delete visualViewport.scale;c.remove();redessineEcus()}return o});
    dit(r.absent||(r.opaque&&r.zoom),'Écu de DEF : net sous le zoom à deux doigts, jamais pâli',JSON.stringify(r))}
-  // v2.005 : sous Combat v2, la DEF de la barre d'action prend l'écu de sa couleur, son chiffre à sa couleur, le Blocage en petit ; l'icône de la DEF, l'écu blanc.
+  // v2.005 : la DEF de la barre d'action prend l'écu de sa couleur, son chiffre à sa couleur, le Blocage en petit ; l'icône de la DEF, l'écu blanc.
   {const r=await p.evaluate(()=>{const i=actors.findIndex(x=>x&&x.hero&&!x.horsCarte),a=actors[i],w=items().find(o=>o&&o.category==='armor'&&o.def>0);if(!a||!w||typeof urlFondEcu!=='function')return {absent:true};
-    const g={v2:combatV2,sel:selected,ar:JSON.stringify(a.armures||null),ro:w.defRouge,no:w.defNoire,bl:w.blocage,lb:catalog.logosBonus},o={};
-    try{a.armures=[w.id];poseCouleurDef(w,'rouge');w.blocage=2;selected=i;combatV2=true;catalog.logosBonus={...(g.lb||{}),defblanche:'planches/DEF.webp#1'};render();
+    const g={sel:selected,ar:JSON.stringify(a.armures||null),ro:w.defRouge,no:w.defNoire,bl:w.blocage,lb:catalog.logosBonus},o={};
+    try{a.armures=[w.id];poseCouleurDef(w,'rouge');w.blocage=2;selected=i;catalog.logosBonus={...(g.lb||{}),defblanche:'planches/DEF.webp#1'};render();
      const d=document.querySelector('.pa-def .stat-tile');o.barre=!!d&&!!d.querySelector('strong.def-rouge')&&d.querySelector('strong').textContent===String(defOf(a))&&d.querySelector('.def-blocage').textContent==='+2'&&d.querySelector('img[data-fond-ecu]').dataset.fondEcu===defAffichee(a);
-     const ic=logoBonus({carac:'def'});o.icone=!!ic&&ic.tagName==='IMG'&&!String(ic.src).includes('BONUS_DEF');
-     combatV2=false;render();const d2=document.querySelector('.pa-def .stat-tile');o.eteint=!!d2&&!d2.querySelector('.def-blocage')&&!!d2.querySelector('strong.def-rouge');}
-    finally{combatV2=g.v2;selected=g.sel;a.armures=JSON.parse(g.ar)||[];delete w.defRouge;delete w.defNoire;if(g.ro)w.defRouge=g.ro;if(g.no)w.defNoire=g.no;if(g.bl)w.blocage=g.bl;else delete w.blocage;catalog.logosBonus=g.lb;render()}return o});
-   dit(r.absent||(r.barre&&r.icone&&r.eteint),'Barre d’action : DEF de Combat v2 à sa couleur, Blocage, icône de DEF ; éteint, comme avant',JSON.stringify(r))}
+     const ic=logoBonus({carac:'def'});o.icone=!!ic&&ic.tagName==='IMG'&&!String(ic.src).includes('BONUS_DEF');}
+    finally{selected=g.sel;a.armures=JSON.parse(g.ar)||[];delete w.defRouge;delete w.defNoire;if(g.ro)w.defRouge=g.ro;if(g.no)w.defNoire=g.no;if(g.bl)w.blocage=g.bl;else delete w.blocage;catalog.logosBonus=g.lb;render()}return o});
+   dit(r.absent||(r.barre&&r.icone),'Barre d’action : DEF à sa couleur, Blocage, icône de DEF',JSON.stringify(r))}
   // v2.007 : la bulle d'une armure porte son écu sur l'icône, plus de ligne de DEF en bas ; le prix reste dans la bulle.
   {const r=await p.evaluate(()=>{const w=items().find(o=>o&&o.category==='armor'&&o.def>0);if(!w||typeof gearDetail!=='function')return {absent:true};
     const d=gearDetail(w,null,false);return {ecu:!!d.querySelector('.gear-tete .gear-ico>.ecu'),ligne:!d.querySelector(':scope > .gear-def')}});
    dit(r.absent||(r.ecu&&r.ligne),'Bulle d’armure : écu de DEF sur l’icône, plus de ligne de DEF à part',JSON.stringify(r))}
   // v2.008 : le chiffre de l'écu de planche est centré. v2.012 : sans Combat actif, Début du combat au MJ hors combat, aucun bouton « Combat actif ».
-  {const r=await p.evaluate(()=>{if(typeof chiffreEcu!=='function')return {absent:true};const g={v2:combatV2,m:mode,v:view},o={};
-    try{combatV2=true;mode='exploration';view='mj';majMode();o.boutons=!$('combat-actif')&&!$('start-combat').hidden&&$('end-combat').hidden&&typeof caBoucle==='undefined';
+  {const r=await p.evaluate(()=>{if(typeof chiffreEcu!=='function')return {absent:true};const g={m:mode,v:view},o={};
+    try{mode='exploration';view='mj';majMode();o.boutons=!$('combat-actif')&&!$('start-combat').hidden&&$('end-combat').hidden&&typeof caBoucle==='undefined';
      const c=document.createElement('canvas');c.width=116;c.height=140;const x=c.getContext('2d');chiffreEcu(x,'7',116,140,1,[.1,.1,.9,.9]);const d=x.getImageData(0,0,116,140).data;let x0=116,x1=0;
      for(let i=0;i<116*140;i++)if(d[i*4+3]>100){const xx=i%116;if(xx<x0)x0=xx;if(xx>x1)x1=xx}o.centre=Math.abs((x0+x1)/2/116-.5)<.04}
-    finally{combatV2=g.v2;mode=g.m;view=g.v;majMode()}return o});
+    finally{mode=g.m;view=g.v;majMode()}return o});
    dit(r.absent||(r.boutons&&r.centre),'Combat actif retiré : « Début du combat » au MJ, plus de bouton « Combat actif » ; chiffre d’écu centré',JSON.stringify(r))}
   // v2.010 : Solidité — ENDU en Armure au début du combat, × 2 avec l'amélioration Double ; elle ne fait plus rien écarter à la DEF.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero);if(!h||typeof armureSolidite!=='function')return {absent:true};const tc=talentsCodes,o={};
@@ -730,8 +729,8 @@ try{
     const a=structuredClone(actors.find(x=>x.hero));a.id=crypto.randomUUID();a.role='Arcaniste';a.talents=T.filter(t=>t.effet!=='traitarcaniquerouge').map(t=>t.id);a.grimoire=['talent-magicien-trame','x','talent-magicien-trame'];a.arcanes=5000;a.arcanesPrets=9999;
     normalizeActor(a);const o={g:grimoireDe(a).join(),arc:a.arcanes,prets:a.arcanesPrets};o.barre=boutonsTalents(a).some(b=>b.code.cle==='forcertrame');a.grimoire=[];o.sans=boutonsTalents(a).some(b=>b.code.cle==='forcertrame');
     const res=resolveAttack({dice:[[4,3],[4,0],[2,3]],def:0,dmg:0,roll:()=>1});o.doubles=res.doublesBleus;a.arcanes=0;const ff=floatNumber;try{floatNumber=()=>{};gagneArcanes(a,res)}finally{floatNumber=ff}o.gain=a.arcanes;
-    // v1.581 : la DEF lancée (Combat v2) garde le compte des doubles bleus.
-    {const v2=combatV2,b=actors.find(x=>!x.hero);try{combatV2=true;o.v2=resolveAttack({dice:[[5,3],[5,3],[1,3]],def:2,dmg:0,roll:()=>1,cible:b}).doublesBleus}finally{combatV2=v2}}
+    // v1.581 : la DEF lancée garde le compte des doubles bleus.
+    {const b=actors.find(x=>!x.hero);o.v2=resolveAttack({dice:[[5,3],[5,3],[1,3]],def:2,dmg:0,roll:()=>1,cible:b}).doublesBleus}
     o.faille=etatsTalentsCoup(a,actors.find(x=>!x.hero),res).includes('Faille');o.arbre=nbArbres('Arcaniste')===1&&(talentsFlottants('Arcaniste')[0]||{}).effet==='grimoirearcanique'&&T.every(t=>t.effects);{const c=structuredClone(catalog);c.classes.forEach(k=>{if(k.name==='Arcaniste')k.name='Magicien'});c.talents.forEach(t=>{if(t.famille==='Arcaniste')t.famille='Magicien'});c.nbArbres={...c.nbArbres,Magicien:1};delete c.nbArbres.Arcaniste;normalizeCatalog(c);const h=normalizeActor({...structuredClone(a),role:'Magicien'});o.renomme=c.classes.some(k=>k.name==='Arcaniste')&&!c.classes.some(k=>k.name==='Magicien')&&c.talents.filter(t=>t.famille==='Arcaniste').length>=6&&c.nbArbres.Arcaniste===1&&h.role==='Arcaniste'}o.blanc=JSON.stringify(desTrait(a));a.talents.push('talent-magicien-trait-rouge');o.rouge=JSON.stringify(desTrait(a));return o});
    dit(r.absent||(r.g==='talent-magicien-trame'&&r.arc===999&&r.prets===999&&r.barre&&!r.sans&&r.doubles===1&&r.gain===1&&r.v2===2&&r.faille&&r.blanc==='{"blue":1,"white":1}'&&r.rouge==='{"blue":1,"red":1}'&&r.arbre&&r.renomme),
     'Arcaniste (ex-Magicien, converti) : un arbre, le Grimoire en maîtrise ; Arcanes des dés Bleus doublés, Faille Permanente, Trait Arcanique',JSON.stringify(r))}
@@ -873,8 +872,8 @@ try{
   // v1.536 : le banc d'équilibrage — un duel, une rencontre, joués par le moteur : des chiffres cohérents.
   {const r=await p.evaluate(()=>{if(typeof eqDuel!=='function')return {absent:true};const A={nom:'A',pool:[1,0,0,0,0,0,0,0],bonus:0,def:0,pv:10},B={nom:'B',pool:[1,0,0,0,0,0,0,0],bonus:0,def:2,pv:6};
     const d=eqDuel(A,B,3000),x=eqRencontre([A],[B],300),{h,m}=eqProfils();return {moy:d.moy,zero:d.zero,cote:x.cote,victoire:x.victoire,h:h.length,m:m.length}});
-   // Un dé Simple contre DEF 2 : 0 un coup sur trois, 3 en moyenne (4,5 × 2/3).
-   dit(r.absent||(Math.abs(r.moy-3)<.35&&Math.abs(r.zero-1/3)<.05&&['Facile','Moyenne','Difficile','Mortelle'].includes(r.cote)&&r.h>0),'Équilibrage : duel et rencontre joués par le moteur',JSON.stringify(r))}
+   // Un dé Simple contre 2 dés de DEF : 0,162 en moyenne (35/216), 0 neuf coups sur dix (196/216).
+   dit(r.absent||(Math.abs(r.moy-35/216)<.05&&Math.abs(r.zero-196/216)<.05&&['Facile','Moyenne','Difficile','Mortelle'].includes(r.cote)&&r.h>0),'Équilibrage : duel et rencontre joués par le moteur',JSON.stringify(r))}
   // v1.535 : Éthéré — refuse les états physiques, prend les autres ; ne perd rien d'un dégât physique, perd ceux du Feu ; Hors d'atteinte le donne.
   {const r=await p.evaluate(()=>{const e=actors.find(x=>!x.hero&&alive(x)),h=actors.find(x=>x.hero&&alive(x));if(!e||!h||typeof estEthere!=='function')return {absent:true};
     const g=JSON.stringify({hp:e.hp,max:e.max,states:e.states,cumuls:e.cumuls,talents:e.talents,bleed:e.bleed}),o={};

@@ -48,7 +48,7 @@ a.role=arcaniste(ombrelame(a.role));a.munitionId??='';a.depots=normaliseDepots(a
 /* Un aventurier a Vie 3, Endu 2 et Dégâts +0, quel que soit son niveau : le reste vient de sa classe,
    de ses talents et de son équipement. Une fiche corrigée aux PV pleins le reste. */
 const BASE_HEROS={vieMax:3,endu:2,dmg:0};
-// v2.002 : les couleurs de DEF de Combat v2.
+// v2.002 : les couleurs de DEF.
 const COULEURS_DEF=[['','Blanche'],['rouge','Rouge'],['noire','Noire']];
 function baseHeros(a){if(!a||!a.hero||Object.entries(BASE_HEROS).every(([k,v])=>a[k]===v))return;
  const plein=Number(a.hp)>=Number(a.max);Object.assign(a,BASE_HEROS);a.vie=Math.min(Math.max(0,Number(a.vie)||0),a.vieMax);
@@ -2234,7 +2234,7 @@ function openIconesCompetences(){if(view!=='mj')return;const l=iconesCompetences
  const selGroupes=(label,key,value)=>'<label>'+label+'<select name="'+key+'" data-paresseux="1"><option value="">— aucun —</option>'+(value?'<option value="'+esc(value)+'" selected>'+esc(nomLogo(value))+'</option>':'')+'</select></label>';
  const lb=catalog.logosBonus||{};
  $('competences-icones-corps').innerHTML='<h3 class="reglage-titre icones-titre">Caractéristiques</h3>'+CARACS_ICONES.map(([k,n])=>selGrille(selGroupes(esc(n),'carac-'+k,lb[k]||'',groupes))).join('')
-  // v2.003 : l'écu de chaque couleur de DEF, sous Combat v2.
+  // v2.003 : l'écu de chaque couleur de DEF.
   +'<h3 class="reglage-titre icones-titre">Écus de DEF</h3>'+[['defblanche','DEF blanche'],['defrouge','DEF rouge'],['defnoire','DEF noire']].map(([k,n])=>selGrille(selGroupes(n,'carac-'+k,lb[k]||'',groupes))).join('')
   +'<h3 class="reglage-titre icones-titre">Compétences</h3>'+skillNames.map((n,k)=>selGrille(selGroupes(esc(n),'comp'+k,l[k]||'',groupes))).join('')
   +'<h3 class="reglage-titre icones-titre">États</h3>'+selGrille(selGroupes('Gardé','etat-garde',(catalog.logosEtats||{})['Gardé']||'',groupes))+selGrille(selGroupes('Furie','etat-furie',(catalog.logosEtats||{})['Furie']||'',groupes))+selGrille(selGroupes('Rage','etat-rage',(catalog.logosEtats||{})['Rage']||'',groupes))+selGrille(selGroupes('Éthéré','etat-ethere',(catalog.logosEtats||{})['Éthéré']||'',groupes))+selGrille(selGroupes('Armure','etat-armure',catalog.logoArmure||'',groupes))
@@ -3440,9 +3440,9 @@ function tableMasse(boite,liste){
   {cle:'des',nom:'Dés',type:'vue',pour:o=>arme(o)||(o.category==='ammo'&&!!(o.munDe||o.etat)),tri:o=>arme(o)?totalDes(o):o.munDe?1:0,
    montre:o=>arme(o)?dicePips(o.dice,o.etat,!!o.ranged):dicePips(o.munDe?{[o.munDe]:1}:{},o.etat)},
   {cle:'def',nom:'DEF',type:'nombre',max:DEF_MAX,pour:armure,lit:o=>Number(o.def)||0,ecrit:(o,v)=>{o.def=defPlafonnee(Math.round(v))}},
-  // v2.001 (Combat v2) : la couleur de la DEF et le Blocage.
+  // v2.001 : la couleur de la DEF et le Blocage.
   {cle:'defCouleur',nom:'Couleur de DEF',type:'choix',opts:COULEURS_DEF,pour:armure,lit:o=>couleurDef(o),ecrit:(o,v)=>poseCouleurDef(o,v)},
-  ...(combatV2?[{cle:'blocage',nom:'Blocage',type:'nombre',max:20,pour:armure,lit:o=>blocageDe(o),ecrit:(o,v)=>{const b=blocageDe({blocage:Math.round(v)});if(b)o.blocage=b;else delete o.blocage}}]:[]),
+  {cle:'blocage',nom:'Blocage',type:'nombre',max:20,pour:armure,lit:o=>blocageDe(o),ecrit:(o,v)=>{const b=blocageDe({blocage:Math.round(v)});if(b)o.blocage=b;else delete o.blocage}},
   {cle:'effet',nom:'Effet',type:'vue',pour:o=>!!(objetCode(o)||(o.bonus&&o.bonus.length)||(!arme(o)&&o.etat)),tri:o=>(objetCode(o)||{}).nom||(o.bonus&&o.bonus.length?'Bonus':o.etat||''),montre:o=>{const s=document.createElement('span');s.className='masse-effet';
    const pe=pastilleEffet(o);if(pe)s.append(pe);
    const txt=[phraseDeObjet(o).replace(/<[^>]+>/g,''),...normaliseBonusEquip(o.bonus).map(b=>'+'+b.valeur+' '+(b.carac==='comp'?(COMPETENCES[Number(b.comp)]||''):(NOM_CARAC[b.carac]||b.carac)))].filter(Boolean).join(' · ');
@@ -3852,9 +3852,9 @@ function tableMasseBestiaire(boite,liste){
   {cle:'pv',nom:'PV',type:'nombre',max:99999,lit:m=>Number(m.pv)||0,ecrit:(m,v)=>{m.pv=entier(1,99999)(v)}},
   // Sa DEF à lui : une armure qu'il possède décide à sa place, comme au formulaire.
   {cle:'def',nom:'DEF',type:'nombre',max:DEF_MAX,lit:m=>Number(m.def)||0,ecrit:(m,v)=>{m.def=entier(0,DEF_MAX)(v)}},
-  // v2.001 (Combat v2) : la couleur de sa DEF et son Blocage, quand il ne porte pas d'armure.
+  // v2.001 : la couleur de sa DEF et son Blocage, quand il ne porte pas d'armure.
   {cle:'defCouleur',nom:'Couleur de DEF',type:'choix',opts:COULEURS_DEF,lit:m=>couleurDef(m),ecrit:(m,v)=>poseCouleurDef(m,v)},
-  ...(combatV2?[{cle:'blocage',nom:'Blocage',type:'nombre',max:20,lit:m=>blocageDe(m),ecrit:(m,v)=>{const b=blocageDe({blocage:Math.round(v)});if(b)m.blocage=b;else delete m.blocage}}]:[]),
+  {cle:'blocage',nom:'Blocage',type:'nombre',max:20,lit:m=>blocageDe(m),ecrit:(m,v)=>{const b=blocageDe({blocage:Math.round(v)});if(b)m.blocage=b;else delete m.blocage}},
   {cle:'damage',nom:'Dégâts',type:'nombre',max:999,lit:m=>Number(m.damage)||0,ecrit:(m,v)=>{m.damage=entier(0,999)(v)}},
   {cle:'xp',nom:'XP',type:'nombre',max:999999,lit:m=>Number(m.xp)||0,ecrit:(m,v)=>{m.xp=entier(0,999999)(v)}},
   // Attaques spéciales, talents et inventaire : un aperçu, et un clic ouvre leur panneau.
@@ -5908,8 +5908,8 @@ function logoBonus(p){const carac=(p&&p.carac)||'pv';let el=null;
  {const fixe=logoBonusFixe(carac),im=fixe&&logoImage(fixe,LOGOS_TOUS);if(im){im.classList.add('logo-bonus');return im}}
  // v1.140 : un point d'Action, un point de Mouvement — la bulle bleue, la bulle brune, celles du jeu.
  if(carac==='pa'||carac==='pm'){el=document.createElement('img');el.src=imgUrl('points/'+carac+'.webp');el.alt='';el.draggable=false;el.classList.add('logo-bonus');return el}
- // v2.005 : sous Combat v2, l'icône de la DEF est l'écu de la DEF blanche, s'il est choisi.
- if(carac==='def'&&combatV2){const l=(typeof catalog!=='undefined'&&catalog.logosBonus||{}).defblanche,im=l&&logoImage(l,LOGOS_TOUS);if(im){im.classList.add('logo-bonus');return im}}
+ // v2.005 : l'icône de la DEF est l'écu de la DEF blanche, s'il est choisi.
+ if(carac==='def'){const l=(typeof catalog!=='undefined'&&catalog.logosBonus||{}).defblanche,im=l&&logoImage(l,LOGOS_TOUS);if(im){im.classList.add('logo-bonus');return im}}
  if(carac==='def'||carac==='armure'){el=document.createElement('img');el.src=imgUrl(carac==='def'?'BONUS_DEF.webp':'weapon_armure.png');el.alt='';el.draggable=false;el.classList.add('logo-bonus');return el}
 // v1.306 : un état infligé à un adversaire prend l'image de cet état, comme l'état gagné.
  if(carac==='etatadv')return logoBonus({...p,carac:'etat',etat:etatAdvBonus(p)});
@@ -8646,8 +8646,8 @@ function dessineItem(){const a=itemDraft,arme=a.category==='weapon',armure=a.cat
   +(arme||armure?sel('Genre','accord',accordDe(a),ACCORDS):'')
   +sel('Extension','extension',extensionValide(a.extension),[['','— aucune —'],...EXTENSIONS])
   +(armure?field('DEF','def',a.def||0,'number','min="0" max="'+DEF_MAX+'"')
-   // v2.001 (Combat v2) : la DEF rouge réduit aussi les dés Lourds, la noire (v2.002) les Lourds et les Mortels ; le Blocage s'ajoute aux dés de DEF.
-   +sel('Couleur de DEF','defCouleur',couleurDef(a),COULEURS_DEF)+(combatV2?field('Blocage','blocage',blocageDe(a),'number','min="0" max="20"'):'')
+   // v2.001 : la DEF rouge réduit aussi les dés Lourds, la noire (v2.002) les Lourds et les Mortels ; le Blocage s'ajoute aux dés de DEF.
+   +sel('Couleur de DEF','defCouleur',couleurDef(a),COULEURS_DEF)+field('Blocage','blocage',blocageDe(a),'number','min="0" max="20"')
    +sel('Emplacement','slot',emplacementDe(a),[...EMPLACEMENTS.map(([k,n,p])=>[k,n+(p>1?' ('+p+')':'')]),['shield','Bouclier — une main']]):'')
   +(arme||armure?'':field('Quantité','qty',a.qty||1,'number','min="1" max="9999"'))
   +field('Lumière (m)','lumiere',lumiereDe(a),'number','min="0" max="40"')
@@ -10376,12 +10376,12 @@ document.addEventListener('dragend',e=>{const t=arbreGlisse&&arbresActeur&&(arbr
 let equilibrageOuvert=false;
 const EQ_N_DUEL=4000,EQ_N_MATRICE=500,EQ_N_RENCONTRE=1000,EQ_TOURS_MAX=30,EQ_COULEURS=[0,1,2,3,5,6,7];
 const eqDe=()=>1+Math.floor(Math.random()*6);
-function eqProfil(a,cle){const pool=(typeof poolOf==='function'?poolOf(a):a.pool)||[];return {cle,nom:a.name||'?',hero:!!a.hero,pool,bonus:degatsDe(a),def:defOf(a),solidite:soliditeDe(a),pv:Math.max(1,Number(a.max)||1)}}
+function eqProfil(a,cle){const pool=(typeof poolOf==='function'?poolOf(a):a.pool)||[];return {cle,nom:a.name||'?',hero:!!a.hero,pool,bonus:degatsDe(a),def:defOf(a),couleurs:defV2De(a),pv:Math.max(1,Number(a.max)||1)}}
 function eqProfils(){const h=actors.filter(a=>a&&a.hero).map(a=>eqProfil(a,'h:'+a.id));
  const m=(catalog.monsters||[]).filter(x=>x&&!x.pnj).map(x=>{try{return eqProfil(fromMonster(x,true),'m:'+x.id)}catch(e){return null}}).filter(Boolean).sort((x,y)=>x.nom.localeCompare(y.nom,'fr'));return {h,m}}
 // Un coup : ses dégâts (0 sur un échec ou sans dé qui passe), et s'il a échoué ou fait un critique.
 function eqCoup(at,ci,round=1){const dice=[];EQ_COULEURS.forEach(c=>{for(let k=0;k<(at.pool[c]|0);k++)dice.push([eqDe(),c])});if(!dice.length)return {d:0,echec:false,crit:false};
- try{const r=resolveAttack({dice,def:ci.def,solidite:ci.solidite,dmg:at.bonus,round,criticalColor:criticalColor(at.pool),roll:eqDe});return {d:r.failed?0:Math.max(0,r.damage|0),echec:!!r.failed,crit:!!r.critical}}catch(e){return {d:0,echec:false,crit:false}}}
+ try{const r=defLancee(resolveAttack({dice,def:0,dmg:at.bonus,round,criticalColor:criticalColor(at.pool),roll:eqDe}),{des:ci.def,...ci.couleurs,roll:eqDe});return {d:r.failed?0:Math.max(0,r.damage|0),echec:!!r.failed,crit:!!r.critical}}catch(e){return {d:0,echec:false,crit:false}}}
 const eqQuantile=(l,q)=>{if(!l.length)return 0;const t=[...l].sort((a,b)=>a-b);return t[Math.min(t.length-1,Math.floor(q*t.length))]};
 const eqMoy=l=>l.length?l.reduce((s,x)=>s+x,0)/l.length:0;
 // Le duel, d'un côté : la répartition d'un coup, puis les coups qu'il faut pour abattre la cible (30 au plus).

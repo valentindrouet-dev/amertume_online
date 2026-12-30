@@ -67,14 +67,14 @@ function renderRegles(){const p=reglesPage;p.className='livre';p.replaceChildren
 const REGLES_SECTIONS=[];
 /* ———— Le texte des règles. À chaque règle qui change dans le moteur, la phrase qui la dit change ici, dans la même version. ———— */
 Object.assign(REGLES_DES,{
- 0:'Aucun effet particulier. Il passe la DEF si sa face la dépasse.',
+ 0:'Aucun effet particulier.',
  1:'Retiré avant tout calcul si sa face est celle d’un autre dé lancé : il ne compte alors ni pour l’échec, ni pour le critique, ni pour les dégâts.',
- 2:'Passe <b>toujours</b> la DEF, sauf une DEF rouge ou noire.',
+ 2:'Une DEF <b>blanche</b> ne réduit pas ses dégâts ; une DEF rouge ou noire, si.',
  3:'Sa valeur <b>double</b> si un autre dé gardé montre la même face (les dés de Plasma comptent).',
  4:'Ne frappe jamais : il sert aux <b>soins</b> (Vie, potions, repos…).',
- 5:'Passe <b>toujours</b> la DEF, sauf une DEF noire. Ses 1 ne comptent pas pour l’échec.',
+ 5:'Seule une DEF <b>noire</b> réduit ses dégâts. Ses 1 ne comptent pas pour l’échec.',
  6:'Sa valeur est multipliée par le numéro du tour, <b>×3 au plus</b>.',
- 7:'Passe la DEF si sa face la dépasse, et inflige alors <b>Poison</b> de la valeur de sa face à la cible, en plus de ses dégâts. Ses 1 ne comptent pas pour l’échec.',
+ 7:'Si le coup laisse des dégâts après la DEF, inflige aussi <b>Poison</b> de la valeur de sa face à la cible. Ses 1 ne comptent pas pour l’échec.',
  8:'Lancé à chaque attaque d’un porteur de Faille : <b>tous les dés tombés sur sa face</b> sortent du compte. Il ne blesse jamais.'});
 // Les états qui se cumulent se disent avec « n », le nombre de crans ; ceux que le survol ne décrit pas ont leur phrase.
 Object.assign(REGLES_ETATS,{
@@ -113,14 +113,13 @@ REGLES_SECTIONS.push(
    rgCarte(RG.rouge,'2. Échec',rgEl('p','',rgHtml('<b>Deux 1</b> ou plus (hors dés Mortels et violets) : <b>échec</b>, rien ne porte.')),rgCalcul(rgDe(0,1),rgDe(2,1),'→','Échec')),
    rgCarte(RG.mait,'3. Critique',rgEl('p','',rgHtml('<b>Deux 6</b> ou plus : <b>critique</b>. On ajoute un dé de la première couleur de la réserve, et encore un tant qu’il fait 6.')),rgCalcul(rgDe(2,6),rgDe(0,6),'+',rgDe(2),'→','Critique')),
    rgCarte(RG.crit,'4. Faille',rgEl('p','','Si l’attaquant porte Faille, le dé rose écarte tous les dés de sa face.')),
-   // v2.001 : sous Combat v2, la DEF se lance (voir la section Combat v2).
-   typeof combatV2!=='undefined'&&combatV2?rgCarte(RG.pass,'5. DEF (Combat v2)',rgEl('p','',rgHtml('La DEF n’écarte plus de dé : tous comptent. La cible lance ensuite ses <b>dés de DEF</b> et en ôte la somme, plus son <b>Blocage</b>, aux dégâts.'))):
-   rgCarte(RG.pass,'5. DEF',rgEl('p','',rgHtml('Un dé ne compte que si sa face <b>dépasse la DEF</b> (0 à '+rgN(typeof DEF_MAX!=='undefined'&&DEF_MAX,6)+'). Un <b>6</b> passe <b>toujours</b> et inflige ses 6 dégâts, même contre DEF 6. Le Lourd et le Mortel passent toujours, mais une <b>DEF rouge</b> écarte aussi les Lourds, et une <b>DEF noire</b> les Lourds et les Mortels. La couleur la plus forte de ce qu’on porte l’emporte.'))),
-   rgCarte(RG.vert,'6. Total',rgEl('p','',rgHtml('Somme des dés qui passent (Mystique doublé, Phase multiplié). Si <b>au moins un dé passe</b>, on ajoute le <b>bonus de Dégâts</b> et la <b>Saignée</b> de la cible.')))),
+   rgCarte(RG.vert,'5. Total',rgEl('p','',rgHtml('Somme des dés qui restent (Mystique doublé, Phase multiplié), plus le <b>bonus de Dégâts</b> et la <b>Saignée</b> de la cible.'))),
+   rgCarte(RG.pass,'6. DEF',rgEl('p','',rgHtml('La cible lance ses <b>dés de DEF</b> et en ôte la somme, plus son <b>Blocage</b>, aux dégâts. Une DEF blanche ne réduit ni les Lourds ni les Mortels.')))),
   rgEl('h3','','Exemple'),
-  rgCalcul(rgDe(0,5),rgDe(2,2),rgDe(3,4),rgDe(3,4),'→','DEF 3'),
-  rgCalcul('5','+','2 (Lourd)','+','8 (Mystiques doublés)','+','Dégâts +2','=','17'),
-  rgEl('p','rg-note','Le Lourd passe malgré sa face de 2 ; les deux Mystiques montrent la même face et doublent.'),
+  rgCalcul(rgDe(0,5),rgDe(2,2),rgDe(3,4),rgDe(3,4),'→','Mystiques doublés'),
+  rgCalcul('5','+','2 (Lourd)','+','16 (Mystiques doublés)','+','Dégâts +2','=','25'),
+  rgCalcul('DEF 2',rgDe(0,4),rgDe(0,3),'→','25','−','7','=','18'),
+  rgEl('p','rg-note','Les deux Mystiques montrent la même face et doublent. La cible lance ses 2 dés de DEF : 4 et 3, soit 7 dégâts de moins.'),
   rgEl('h3','','Après les dés'),
   rgListe(['<b>Portée</b> : au contact, la cible est dans la zone de contact, sans mur. À distance, il faut une ligne de vue ; les murs et les combattants de l’autre camp la coupent ; aucune portée maximale. Un talent à rayon, comme Hurlement, ne touche que ceux qu’aucun mur, porte fermée ni blocage ne sépare du porteur.',
    '<b>Ajouts</b> si le coup porte : Corruption (crans des deux), Maléfice +1d6, Dominateur, Assaut Sauvage, Plasma.',
@@ -129,6 +128,12 @@ REGLES_SECTIONS.push(
    '<b>États de l’arme</b> : ils ne se posent que si des PV sont partis et que la cible est encore debout.',
    '<b>Débordement</b> : l’excédent sur une cible tombée frappe le prochain adversaire à portée.',
    '<b>Coût</b> : 1 PA ; une munition par tir.'])),
+ // La DEF.
+ ()=>rgSection('def','La DEF',RG.pass,'La DEF est un <b>nombre de dés</b> : la cible les lance pour réduire les dégâts du coup. Ce n’est pas un seuil à dépasser.',
+  rgListe(['<b>Les dés de DEF</b> : la cible lance autant de dés que sa DEF (0 à '+rgN(typeof DEF_MAX!=='undefined'&&DEF_MAX,6)+'), additionne leurs faces et les ôte aux dégâts du coup. S’il ne reste rien, le coup n’a pas passé la DEF. Une DEF ignorée (Au sol, Brise…) ne lance rien.',
+   '<b>DEF blanche</b> : elle réduit les dés Simples, Légers, Mystiques, de Phase et de Poison, et le bonus de Dégâts ; jamais les dés Lourds (rouges) ni Mortels (noirs). <b>DEF rouge</b> : elle réduit aussi les dés Lourds. <b>DEF noire</b> : elle réduit aussi les Lourds et les Mortels. La Saignée ne se réduit pas.',
+   '<b>Blocage</b> : un nombre fixe qui s’ajoute à la somme des dés de DEF. « DEF 1 +2 » : un dé de DEF, plus 2.',
+   '<b>Ce qu’on porte</b> : les dés de DEF des pièces s’additionnent, la couleur la plus forte l’emporte (noire, puis rouge, puis blanche), les Blocages s’additionnent. Un adversaire sans armure garde ceux de sa fiche. Sur l’écu, le chiffre est rouge pour une DEF rouge, noir pour une DEF noire, le Blocage en petit dessous.'])),
  // 4. Les dégâts.
  ()=>rgSection('degats','Dégâts et défense',RG.crit,'Le bonus de Dégâts s’ajoute à chaque coup qui porte.',
   rgCalcul('Dégâts de la fiche','+','talents et équipement','+','Furie','+','Rage (contact)','=','bonus'),
@@ -217,14 +222,14 @@ REGLES_SECTIONS.push(
   rgEl('div','rg-puces',...Object.values(typeof TYPE_NOMS!=='undefined'?TYPE_NOMS:{}).map(n=>rgEl('span','rg-puce',n))),
   rgListe(['<b>Niveau</b>, de 1 à '+NIVEAU_MAX+' : sa fiche du Bestiaire vaut au <b>niveau 1</b>. Chaque niveau de plus ajoute <b>10 % au niveau précédent</b> à ses <b>PV</b>, ses <b>Dégâts</b> et son <b>XP</b>, arrondis au plus proche : × 2,4 au niveau 10, × 6 au 20, × 16 au 30, × 41 au 40, × 107 au 50. Sa <b>DEF</b> monte de 10 % de sa fiche par niveau, plafonnée à '+DEF_MAX+'.',
    '<b>La couleur de sa DEF</b> : s’il a de la DEF, elle devient rouge puis noire : un Boss ou un Solitaire aux niveaux 15 et 35, une Élite aux 20 et 40, les autres aux 25 et 45. Une couleur plus forte de sa fiche ou de ses pièces reste.',
-   '<b>Ses dés</b> : <b>1 dé de plus tous les 5 niveaux</b> à chaque attaque (+ 4 au niveau 20, + 10 au 50) : blancs aux niveaux 5 et 10, bleus aux 15 et 20, rouges aux 25, 30 et 35, noirs aux 40, 45 et 50. La somme de ses dés qui passent la DEF monte aussi de 10 % par niveau : au niveau 6, 12 aux dés en font 18.',
+   '<b>Ses dés</b> : <b>1 dé de plus tous les 5 niveaux</b> à chaque attaque (+ 4 au niveau 20, + 10 au 50) : blancs aux niveaux 5 et 10, bleus aux 15 et 20, rouges aux 25, 30 et 35, noirs aux 40, 45 et 50. La somme de ses dés monte aussi de 10 % par niveau : au niveau 6, 12 aux dés en font 18.',
    '<b>Son équipement</b> : chaque arme et chaque armure de sa fiche devient <b>Inhabituelle au niveau 10</b> (1 affixe), <b>Rare au 20</b> (2), <b>Épique au 40</b> (3), <b>Légendaire au 50</b> (4, dont un affixe de classe ; s’il n’en existe pas pour elle, elle reste Épique). Les affixes se tirent pour chaque exemplaire, et la pièce tombe telle quelle dans son butin. Une pièce déjà rare au catalogue ne change pas. Le MJ règle le niveau au clic droit sur l’adversaire, dans sa fiche du Bestiaire avant de le poser, ou dans l’éditeur de carte.',
    '<b>Type</b> : il règle l’ordre des cibles (Standard d’abord, Boss en dernier), la Garde rapprochée (Standards) et le butin forgé : 15, 25, 40, 50 % de chances.',
    '<b>Nature</b> : vivant, mort-vivant ou mécanique ; certains talents en dépendent.',
    '<b>Pièce de la Chambre forte</b> : chaque adversaire posé d’un même modèle la porte et s’en sert, mais seul le premier peut la lâcher en butin : elle reste unique pour la troupe.',
    '<b>Intangible</b> (talent) : spectres, ectoplasmes, arcaniques. Les coups et les sorts ne lui font <b>aucun dégât</b>, à moins qu’il ne soit <b>Tangible</b>, ou que l’Onguent de lest (coups d’arme) ou l’Élixir de seuil (coups et sorts) ne le percent, jusqu’à la fin du combat. Il ne franchit pas un seuil de Sel bleu.',
    '<b>Toucher Glacial</b> (talent d’adversaire) : ses <b>critiques</b> qui touchent infligent <b>x d6 crans de Gel</b>, au contact comme à distance, même sans PV perdus.',
-   '<b>Hors d’atteinte</b> et <b>Éthéré</b> (talents) : le porteur est <b>Éthéré</b> tant qu’il porte le talent. <b>Éthéré</b> (état) : il ignore les <b>dégâts physiques</b> — dés Simples, Légers, Lourds, de Phase et de Poison, dégâts d’opportunité, épines, terrains — et les <b>états physiques</b> (Au sol, Saignée, Poison, Entravé, Immobilisé), et il traverse murs, portes et socles sans s’y arrêter ; les dés <b>Mystiques</b> et <b>Mortels</b>, le <b>Plasma</b>, le <b>Feu</b>, la <b>Foudre</b> et le <b>Gel</b> le blessent normalement. Un coup qui ne passe la DEF qu’avec des dés physiques ne blesse pas, mais pose ses états non physiques ; avec un dé non physique qui passe, le bonus de Dégâts s’ajoute. Les <b>Sels bleus</b>, l’<b>Onguent de lest</b>, l’<b>Élixir de seuil</b> et l’état <b>Tangible</b> font ignorer Éthéré : le coup frappe comme contre n’importe qui. <b>Hantise du sel</b> : un Sel bleu lui fait 2 dés rouges et le rend Tangible jusqu’à la fin du tour suivant. Tangible posé par une attaque (Ancrer) tient jusqu’à la fin du tour ; une attaque qui rend Tangible le blesse elle-même.',
+   '<b>Hors d’atteinte</b> et <b>Éthéré</b> (talents) : le porteur est <b>Éthéré</b> tant qu’il porte le talent. <b>Éthéré</b> (état) : il ignore les <b>dégâts physiques</b> — dés Simples, Légers, Lourds, de Phase et de Poison, dégâts d’opportunité, épines, terrains — et les <b>états physiques</b> (Au sol, Saignée, Poison, Entravé, Immobilisé), et il traverse murs, portes et socles sans s’y arrêter ; les dés <b>Mystiques</b> et <b>Mortels</b>, le <b>Plasma</b>, le <b>Feu</b>, la <b>Foudre</b> et le <b>Gel</b> le blessent normalement. Un coup fait seulement de dés physiques ne blesse pas, mais pose ses états non physiques ; avec un dé non physique, le bonus de Dégâts s’ajoute. Les <b>Sels bleus</b>, l’<b>Onguent de lest</b>, l’<b>Élixir de seuil</b> et l’état <b>Tangible</b> font ignorer Éthéré : le coup frappe comme contre n’importe qui. <b>Hantise du sel</b> : un Sel bleu lui fait 2 dés rouges et le rend Tangible jusqu’à la fin du tour suivant. Tangible posé par une attaque (Ancrer) tient jusqu’à la fin du tour ; une attaque qui rend Tangible le blesse elle-même.',
    '<b>Attaques d’adversaire</b> : « (P1) » ou « (P2) » au nom, elle ne sert qu’en phase 1 ou 2 ; « 1 tour sur 2 » ou « 1 fois par combat » au texte, elle attend son tour ; « critique = Au sol », « critique = Gel 1 », un critique pose cet état.',
    '<b>Liens</b> : +1 DEF par chaîne qui n’a pas encore été vaincue dans la campagne ; le Bestiaire garde la mémoire des vaincus, que le MJ efface (↺ Vaincus).',
    '<b>Restes</b> : chaque reste a sa chance de tomber et sa quantité (un nombre, ou des dés), 1 par défaut.','<b>États d’une attaque</b> : un état cumulable (Poison, Feu…) peut se poser en plusieurs crans, un nombre fixe ou tiré aux dés à chaque coup qui porte.','<b>PA et PM</b> : 1 et 1 par tour d’ordinaire ; sa fiche en règle davantage, jusqu’à 4 PA et 3 PM, sans talent.','<b>Esquive x+</b> (aventuriers et adversaires) : à chaque attaque qui le vise, un d6 ; sur <b>x ou plus</b>, il en ignore tout, dégâts et états. Dans la lumière d’une Lanterne de veille, un Intangible n’esquive plus.','<b>Réplique</b> (talent d’adversaire) : après une Esquive réussie, le porteur effectue aussitôt, sans rien dépenser, la <b>première attaque</b> de sa liste (Attaque ou Attaque spéciale) contre celui qui l’attaquait, s’il est à portée. Une Réplique n’en déclenche pas d’autre.','<b>Mannequin</b> (talent d’adversaire) : un mannequin d’entraînement, <b>neutre</b> ; l’attaquer ne déclenche pas de combat et ne fait gagner aucune sphère ; ses attaques ne coûtent pas de PA.',
@@ -259,11 +264,3 @@ REGLES_SECTIONS.push(
    '<b>Coffres et portes</b> : la clé, ou un test de Ruse ou de Technique. Un coffre peut aussi s’ouvrir d’un code (une case par chiffre) ou d’un mot de passe (ni casse, ni pluriel).',
    '<b>Bruit</b> : un pas s’entend à 5 m (10 m à travers une porte), une attaque au contact à 15 m, un cri à 20 m.',
    '<b>Discrétion</b> : un test de Ruse donne 50 m de pas silencieux pour 1 réussite, 100 m par réussite au-delà de la première.'])));
-// v2.001 — Tout ce qui suit ne joue que sous l'interrupteur « Combat v2 » du MJ (Paramètres) : la DEF lancée (combat-v2.js).
-// v2.012 — Le Combat actif (temps réel) est retiré : la section ne parle plus que de la DEF lancée.
-REGLES_SECTIONS.push(()=>{if(typeof v2Detail==='undefined')return null;
- return rgSection('combat-v2','Combat v2 (bêta)',RG.rouge,'Ce que change l’interrupteur « Combat v2 » du MJ, dans les Paramètres'+(typeof combatV2!=='undefined'&&combatV2?' (allumé)':' (éteint : rien de ceci ne joue)')+'.',
-  rgListe(['<b>DEF lancée</b> : la DEF n’écarte plus de dé. Au moment de subir les dégâts, la cible lance autant de dés que sa DEF (1 à '+rgN(typeof DEF_MAX!=='undefined'&&DEF_MAX,6)+'), additionne leurs faces et les ôte aux dégâts du coup. Une DEF ignorée (Au sol, Brise…) ne lance rien.',
-   '<b>DEF blanche</b> : elle réduit les dés Simples, Légers, Mystiques, de Phase et de Poison, et le bonus de Dégâts ; jamais les dés Lourds (rouges) ni Mortels (noirs). <b>DEF rouge</b> : elle réduit aussi les dés Lourds. <b>DEF noire</b> : elle réduit aussi les Lourds et les Mortels. La Saignée ne se réduit pas.',
-   '<b>Blocage</b> : un nombre fixe qui s’ajoute à la somme des dés de DEF. « DEF 1 +2 » : un dé de DEF, plus 2.',
-   '<b>Ce qu’on porte</b> : les dés de DEF des pièces s’additionnent, la couleur la plus forte l’emporte (noire, puis rouge, puis blanche), les Blocages s’additionnent. Un adversaire sans armure garde ceux de sa fiche. Sur l’écu, le chiffre est rouge pour une DEF rouge, noir pour une DEF noire, le Blocage en petit dessous.']))});
