@@ -34,18 +34,17 @@ function resolveAttack({dice,def,dmg,round=1,criticalColor=0,roll,faille=false,b
     pas. Le Lourd (rouge) et le Mortel (noir) passent toujours ; sous Solidité, le Lourd la
     subit comme les autres. Sans un dé qui passe, pas de coup : ni bonus, ni saignée. */
  const seuil=defPlafonnee(def);let damage=0,hit=false,poison=0;
- // v1.170 : « mystique » — un dé Mystique a doublé (sa face répétée par un autre dé, et il passe la DEF) ; les sphères le lisent.
- let mystique=false,blesse=false;
+ let blesse=false;
  // v1.562 : « doublesBleus » — les dés Bleus dont la face sort aussi sur un autre dé (Arcaniste, index.html).
  const doublesBleus=kept.filter(([v,c])=>c===3&&remaining[v]>1).length;
- kept.forEach(d=>{if(!passeDef(d,seuil,solidite))return;const [v,c]=d;hit=true;if(ethere&&c!==3&&c!==5)return;blesse=true;if(c===3&&remaining[v]>1)mystique=true;damage+=v*(c===3&&remaining[v]>1?2:c===6?Math.min(3,Math.max(1,round)):1);if(c===7)poison+=v});
+ kept.forEach(d=>{if(!passeDef(d,seuil,solidite))return;const [v,c]=d;hit=true;if(ethere&&c!==3&&c!==5)return;blesse=true;damage+=v*(c===3&&remaining[v]>1?2:c===6?Math.min(3,Math.max(1,round)):1);if(c===7)poison+=v});
  if(ethere)poison=0;const saignee=hit&&!ethere?Math.max(0,Math.trunc(bleed)||0):0;
  /* v1.183 : « detail », hors des champs comptés — les dés qui passent la DEF, ceux qu'elle arrête, les couleurs qui blessent, et les
-    dégâts qu'elle a bloqués (les faces arrêtées, et les Dégâts si rien ne passe) ; les sphères et les titres le lisent. */
+    dégâts qu'elle a bloqués (les faces arrêtées, et les Dégâts si rien ne passe) ; les titres le lisent. */
  const passes=kept.filter(d=>passeDef(d,seuil,solidite)),arretes=kept.filter(d=>!passeDef(d,seuil,solidite));
  const detail={passes:passes.length,arretes:arretes.length,couleurs:[...new Set(passes.map(([,c])=>c))],bloque:arretes.reduce((n,[v])=>n+v,0)+(hit?0:Math.max(0,Math.trunc(dmg)||0))};
  // Hors des champs comptés : le résultat se compare toujours tel quel.
- return Object.defineProperties({dice:all,failleFace,bleed:saignee,damage:damage+((ethere?blesse:hit)?dmg:0)+saignee,failed:false,critical,hit,poison},{mystique:{value:mystique,enumerable:false},detail:{value:detail,enumerable:false},doublesBleus:{value:doublesBleus,enumerable:false}});
+ return Object.defineProperties({dice:all,failleFace,bleed:saignee,damage:damage+((ethere?blesse:hit)?dmg:0)+saignee,failed:false,critical,hit,poison},{detail:{value:detail,enumerable:false},doublesBleus:{value:doublesBleus,enumerable:false}});
 }
 /* La DEF va de 0 à 6. v1.339 : un 6 passe toujours, même contre DEF 6 ; sous 6, la face doit dépasser la DEF (le Lourd et le
    Mortel passent toujours, hors Solidité). */
@@ -61,7 +60,7 @@ function defLancee(r,{des=0,rouge=false,noire=false,blocage=0,solidite=false,eth
  if(!r||r.failed||(!n&&!b))return r;const jets=Array.from({length:n},()=>roll());
  const fixe=(r.dice||[]).reduce((t,[v,c])=>t+(v!==r.failleFace&&((c===5&&!noire&&solidite!=='noir')||(c===2&&!rouge&&!noire&&!solidite&&!ethere))?v:0),0);
  const reduit=Math.min(Math.max(0,r.damage-(r.bleed||0)-fixe),jets.reduce((t,v)=>t+v,0)+b);
- return Object.defineProperties({...r,damage:r.damage-reduit},{mystique:{value:r.mystique,enumerable:false},detail:{value:{...(r.detail||{}),bloque:reduit},enumerable:false},doublesBleus:{value:r.doublesBleus,enumerable:false},
+ return Object.defineProperties({...r,damage:r.damage-reduit},{detail:{value:{...(r.detail||{}),bloque:reduit},enumerable:false},doublesBleus:{value:r.doublesBleus,enumerable:false},
   v2:{value:{def:0,defV2:{des:jets,rouge:!!rouge&&!noire,noire:!!noire,blocage:b,reduit}},enumerable:false}})}
 /* Portée : le rayon de contact vaut 3 tailles de token en diamètre. Les positions
    sont en pourcentage de la carte, converties en pixels avec sa taille affichée. */
@@ -504,11 +503,11 @@ function lumierePortee(a,items){return objetsLumineux(a,items).reduce((m,o)=>Mat
 /* Un coffre : un rectangle, comme une porte. Son nom et sa description ; caché (« cache »), un test de
    Perception de tant de réussites le révèle ; verrouillé (« verrou » : réussites de Ruse ou de Technique,
    0 s'il ne l'est pas) ; piégé (« piege » : de même), le piège infligeant des dégâts et des états à qui est
-   au contact ; dedans, des pièces de l'armurerie, de l'or et des gemmes. Ce qui lui arrive en partie —
+   au contact ; dedans, des pièces de l'armurerie et de l'or. Ce qui lui arrive en partie —
    révélé, déverrouillé, désamorcé, ouvert — ne voyage pas avec la carte. */
 function cleanCoffre(c){const r=cleanRect(c);if(!r)return null;const n=(v,max)=>Math.max(0,Math.min(max,Math.trunc(Number(v))||0));
  const a=Number(c.a);if(Number.isFinite(a)&&((a%180)+180)%180!==0)r.a=((a%180)+180)%180;if(c.rond===true)r.rond=true;if(c.cleId)r.cleId=texte(c.cleId,60);
- const rich={},cr=eclatsSeuls(c.richesses);if(cr&&typeof cr==='object')CLES_RICHESSES.forEach(k=>{const v=n(cr[k],99999);if(v)rich[k]=v});const bourse=normaliseBourse(c.bourse,false);
+ const or=n((c.richesses||{}).or,99999),rich=or?{or}:{},bourse=normaliseBourse(c.bourse,false);
  return {...r,id:texte(c.id,40),nom:texte(c.nom,60)||'Coffre',desc:texte(c.desc,600),...(c.cache===true?{cache:true}:{}),...(c.pierre===true?{pierre:true}:{}),...(c.groupe===true?{groupe:true}:{}),
   perception:Math.max(1,n(c.perception,9)),verrou:n(c.verrou,9),piege:n(c.piege,9),degats:n(c.degats,99),...(cleanDesDegats(c.degatsDes)?{degatsDes:cleanDesDegats(c.degatsDes)}:{}),
   etats:(Array.isArray(c.etats)?c.etats:[]).filter(e=>ETATS_JEU.includes(e)).slice(0,8),
@@ -575,7 +574,7 @@ function cleanMap(m){const img=typeof (m&&m.image)==='string'&&IMAGE_RE.test(m.i
  const matiere=Array.isArray(m&&m.matiere)?cleanMatiere(m.matiere)
   :migreMatiere({ratio,walls:cleanRects(m&&m.walls),visions:cleanRects(m&&m.visions),traits:cleanTraits(m&&m.traits)}).matiere;
  // Le lieu qui la rassemble avec d'autres cartes — étages, grands lieux —, s'il en a un.
- return {name:texte(m&&m.name,80)||'Carte',...(m&&typeof m.code==='string'&&m.code.trim()?{code:texte(m.code.trim(),24)}:{}),...(m&&m.jcj===true?{jcj:true}:{}),...(m&&m.sansBrisures===true?{sansBrisures:true}:{}),...(m&&typeof m.lieu==='string'&&m.lieu.trim()?{lieu:texte(m.lieu.trim(),60)}:{}),...(m&&typeof m.batiment==='string'&&m.batiment?{batiment:texte(m.batiment,60)}:{}),ratio,
+ return {name:texte(m&&m.name,80)||'Carte',...(m&&typeof m.code==='string'&&m.code.trim()?{code:texte(m.code.trim(),24)}:{}),...(m&&m.jcj===true?{jcj:true}:{}),...(m&&typeof m.lieu==='string'&&m.lieu.trim()?{lieu:texte(m.lieu.trim(),60)}:{}),...(m&&typeof m.batiment==='string'&&m.batiment?{batiment:texte(m.batiment,60)}:{}),ratio,
   fitted:!(m&&m.fitted===false),image:img,
   matiere,obscurite:cleanMatiere(m&&m.obscurite).map(p=>({anneaux:p.anneaux})),...(m&&Array.isArray(m.impraticable)&&m.impraticable.length?{impraticable:cleanMatiere(m.impraticable).map(p=>({anneaux:p.anneaux}))}:{}),...(m&&Array.isArray(m.dangers)&&m.dangers.length?{dangers:m.dangers.slice(0,24).map(cleanDanger).filter(Boolean)}:{}),...(m&&Array.isArray(m.difficile)&&m.difficile.length?{difficile:cleanMatiere(m.difficile).map(p=>({anneaux:p.anneaux}))}:{}),lumieres:(Array.isArray(m&&m.lumieres)?m.lumieres:[]).slice(0,100).map(cleanLumiere),doors:cleanRects(m&&m.doors,true),
   start:cleanRect(m&&m.start),
@@ -1400,6 +1399,8 @@ const ETATS_JEU=['Au sol','Aveugle','Blindage','Ciblage','Faille','Feu','Foudre'
 // v1.018 : Esquive x+ — sur un d6 de x ou plus, le combattant ignore tout d'une attaque ; 0, il n'esquive pas. L'ancienne case cochée vaut 6+.
 function esquiveDe(o){const v=o&&o.esquive;if(v===true)return 6;const n=Math.trunc(Number(v));return n>=2&&n<=6?n:0}
 const CHOIX_ETAT=[['','— aucun —'],...ETATS_JEU.map(e=>[e,e])];
+// Les dés qu'une amélioration « Ajustement » peut ajouter, sous le nom que les accolades d'un texte lisent ({blanc}).
+const DES_AJUSTE=[['white','blanc'],['bone','beige'],['red','rouge'],['blue','bleu'],['black','noir'],['yellow','jaune'],['purple','violet']];
 // Les réglages de Dominateur, bornés : l'état visé, x, et les dés de xdx.
 function dominateurDe(p){const n=(v,a,b,d)=>Math.max(a,Math.min(b,Math.trunc(Number(v))||d));
  return {mode:(p&&p.mode)||'sansechec',etat:(p&&p.etat)||'Au sol',x:n(p&&p.x,1,20,1),nb:n(p&&p.nb,1,9,1),faces:[4,6,8,10,12,20].includes(Math.trunc(Number(p&&p.faces)))?Math.trunc(Number(p.faces)):6}}
@@ -1896,6 +1897,11 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
     La maîtrise Rage le dit ; c'est l'état qui compte. Il tombe, comme les autres, à la fin du combat. */
  /* v0.831 — Améliorations du Destructeur : Tourbillon, pour Double attaque, frappe tous les adversaires au contact ; Mortelle,
     pour Frappe Furieuse, ajoute un dé Mortel aux dégâts. */
+ // v1.643 — L'amélioration générique, qui va à tout talent : des dégâts, un dé, un état en plus, un coût en moins. « cout » retire d'abord des PA, puis des PM.
+ ajuste:{cle:'ajuste',nom:'Ajustement',type:'ame',aide:'Amélioration d’un talent, quel qu’il soit : son coût en PA ou en PM et, s’il frappe, ses dégâts, un dé en plus, un état infligé à chaque cible blessée.',
+  params:[{cle:'degats',nom:'Dégâts en plus',type:'nombre',defaut:0,min:0,max:20},{cle:'de',nom:'Dé en plus',type:'choix',defaut:'',options:[['','— aucun —'],...DES_AJUSTE.map(([k,n])=>[k,n[0].toUpperCase()+n.slice(1)])]},
+   {cle:'etat',nom:'État infligé',type:'choix',defaut:'',options:CHOIX_ETAT},{cle:'cout',nom:'PA ou PM en moins',type:'nombre',defaut:0,min:0,max:9}],
+  phrase(p){const de=(DES_AJUSTE.find(([k])=>k===p.de)||[])[1],n=p.fois||1;return [p.degats&&'<b>+'+p.degats+' Dégâts</b>',de&&'<b>+'+('{'+de+'}').repeat(n)+' Dégâts</b>',p.etat&&'Inflige <b>'+p.etat+(n>1&&cumulable(p.etat)?' '+n:'')+'</b>',p.cout&&'Coûte <b>'+p.cout+' PA ou PM</b> de moins'].filter(Boolean).join('. ')}},
  doubleattaquetourbillon:{cle:'doubleattaquetourbillon',nom:'Double attaque — Tourbillon',court:'Tourbillon',type:'ame',
   aide:'Amélioration de Double attaque : l’Attaque au contact du porteur inflige ses dégâts à tous les adversaires de sa zone de contact.',
   params:[],phrase(){return 'Vous infligez les dégâts de votre <b>Attaque</b> à <b>tous les adversaires au contact</b>.'}},
@@ -2067,8 +2073,8 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   params:[],phrase(p){return 'Une fois par tour, prend un coup à la place d’un <b>spectre</b> allié.'}},
  replique:{cle:'replique',nom:'Réplique',type:'reac',monstre:true,aide:'Réaction : après avoir réussi une Esquive, effectue son Attaque ou Attaque spéciale (la première de la liste) contre l’adversaire qui vient de l’attaquer.',
   params:[],phrase(p){return 'Après une <b>Esquive</b> réussie, frappe celui qui l’attaquait de sa <b>première attaque</b>.'}},
- mannequin:{cle:'mannequin',nom:'Mannequin',type:'pass',monstre:true,aide:'Passif : mannequin d’entraînement — neutre ; l’attaquer ne déclenche pas de combat et ne fait gagner aucune sphère ; ses attaques ne coûtent pas de PA.',
-  params:[],phrase(p){return 'Vous êtes un mannequin d’entraînement : <b>neutre</b>, vous attaquer ne déclenche pas de combat ni ne fait gagner d’<b>Éclats</b> ; vous attaquez sans dépenser de <b>PA</b>.'}},
+ mannequin:{cle:'mannequin',nom:'Mannequin',type:'pass',monstre:true,aide:'Passif : mannequin d’entraînement — neutre ; l’attaquer ne déclenche pas de combat ; ses attaques ne coûtent pas de PA.',
+  params:[],phrase(p){return 'Vous êtes un mannequin d’entraînement : <b>neutre</b>, vous attaquer ne déclenche pas de combat ; vous attaquez sans dépenser de <b>PA</b>.'}},
  seuilgardien:{cle:'seuilgardien',nom:'Seuil',type:'reac',monstre:true,aide:'Réaction, une fois par tour : un aventurier qui entre dans sa zone de contact subit ses Dégâts d’opportunité.',
   params:[],phrase(p){return 'Qui entre à son contact subit une <b>attaque d’opportunité</b>.'}},
  statue:{cle:'statue',nom:'Statue',type:'pass',monstre:true,aide:'Passif : caché, il ne s’éveille que si un aventurier passe en vue d’elle avec une lumière, ou en courant (plus de 9 m d’un seul déplacement).',
@@ -3178,11 +3184,9 @@ const PALIERS={actifs:false};
 const paliersDe=t=>{if(!t)return 1;const bonus=t.effet==='bonus';if(PALIERS.actifs&&!bonus)return PALIERS_MAX;if(!(bonus||t.type==='ame')||t.paliersActifs!==true)return 1;
  return 2};
 const coutEcrit=(t,n)=>Math.max(0,Math.trunc(Number((t&&Array.isArray(t.couts)?t.couts:[])[n-1]))||0);
-/* v1.479 — Le barème des Marques. On gagne 1 Marque par niveau. Dans l'arbre d'une classe : un talent coûte 1 Marque ; une amélioration,
-   1 si elle est mineure, 2 si elle est majeure (« majeure », au choix du MJ) ; la maîtrise initiale (le talent flottant) et le premier
-   talent d'Action du premier palier sont gratuits. Hors des arbres de classe — espèce, métier, sphères du Bonus (payées en gemmes) —,
-   le prix écrit sur le talent reste. Le catalogue se lit s'il est là (la page) ; sans lui (les contrôles hors page), le prix écrit vaut. */
-function talentDeClasse(t){if(!t||t.spherier===true||typeof catalog==='undefined'||!catalog||!Array.isArray(catalog.classes))return false;
+/* v1.479 — On gagne 1 Marque par niveau. v1.643 : les talents d'une classe et les Génériques ne se paient plus, ils se tirent (tireCartes). Ailleurs — espèce,
+   métier —, le prix écrit sur le talent reste. Le catalogue se lit s'il est là (la page). */
+function talentDeClasse(t){if(!t||typeof catalog==='undefined'||!catalog||!Array.isArray(catalog.classes))return false;
  const f=cleClasse(t.famille||'');return !!f&&catalog.classes.some(c=>c&&cleClasse(c.name)===f)}
 const estAmelioration=t=>!!t&&(t.type==='ame'||!!(t.chemin&&typeof t.chemin==='object'&&t.chemin.de));
 /* v1.485 : le talent de départ, gratuit au niveau 1, est celui que le MJ coche « Talent de départ » dans l'éditeur. premierActeDeClasse
@@ -3191,8 +3195,8 @@ const estTalentDepart=t=>!!t&&t.depart===true&&t.type!=='ame'&&!estAmelioration(
 function premierActeDeClasse(t){if(!t||t.type!=='act'||t.flottant===true||t.horsArbre||t.vide===true||estAmelioration(t)||Number(t.groupe)>=10||!talentDeClasse(t))return false;
  const f=cleClasse(t.famille),rang=x=>Number.isInteger(x.ordreArbre)?x.ordreArbre:1e6,l=catalog.talents||[],i=l.indexOf(t);
  return !l.some((x,k)=>x&&x!==t&&x.type==='act'&&x.flottant!==true&&!x.horsArbre&&x.vide!==true&&!estAmelioration(x)&&!(Number(x.groupe)>=10)&&cleClasse(x.famille||'')===f&&(rang(x)<rang(t)||(rang(x)===rang(t)&&k<i)))}
-function coutPalier(t,n){if(!talentDeClasse(t))return coutEcrit(t,n);if(t.flottant===true||!(n>=1&&n<=paliersDe(t)))return 0;
- if(estAmelioration(t))return t.majeure===true?2:1;return estTalentDepart(t)?0:1}
+const talentTire=t=>!!t&&t.effet!=='bonus'&&(talentDeClasse(t)||familleTalent(t)==='generiques');
+function coutPalier(t,n){return talentTire(t)?0:coutEcrit(t,n)}
 // v0.949 : la limite d'une Action bonus, réglée dans l'éditeur ; le moteur la tient et la bulle l'écrit sous le nom.
 /* v1.323 — La limite d'un talent joué : les Actions bonus et les Réactions, une fois par tour à défaut ; les Actions et les Mouvements,
    aucune à défaut. « aucune » se règle aussi ; les autres types n'en ont pas. */
@@ -3274,7 +3278,140 @@ function talentPourElement(t,e){if(!t||!e||!estElementaire(t))return t;
 function sansAmeliorationsRemplacees(liste){const L=(liste||[]).filter(Boolean);
  const am=t=>t.effet!=='bonus'&&t.chemin&&typeof t.chemin==='object'&&t.chemin.de;
  return L.filter(t=>!am(t)||!L.some(u=>u!==t&&am(u)&&u.remplacePrecedente===true&&u.chemin.de===t.chemin.de&&u.chemin.dir===t.chemin.dir&&(Number(u.chemin.rang)||0)>(Number(t.chemin.rang)||0)))}
-function talentsAuPalier(a,talents){const e=elementDe(a);return talentsTenus(a&&a.talents,talents).map(t=>talentAuPalier(talentPourElement(t,e),palierDe(a,t)))}
+// v1.643 : un talent actif hors de la rosace ne joue pas, ni ses améliorations.
+function talentsAuPalier(a,talents){const e=elementDe(a),l=talentsTenus(a&&a.talents,talents),dehors=new Set(l.filter(t=>horsRosace(a,t,l)).map(t=>t.id));
+ return l.filter(t=>!dehors.has(t.id)&&!(t.chemin&&dehors.has(t.chemin.de))).map(t=>talentAuPalier(talentPourElement(t,e),palierDe(a,t)))}
+/* ---------- v1.643 — Les talents par tirages ----------
+   À chaque niveau gagné au-dessus du premier, quatre cartes, dont on prend deux. Une carte est, une fois sur deux, un talent que le
+   personnage n'a pas (60 % de sa classe, 40 % Générique) ; sinon une amélioration d'un talent qu'il a, à sa rareté. Quand une sorte ou une
+   rareté n'a plus rien à donner, les autres prennent sa part. Chaque carte porte aussi un bonus de caractéristique. */
+const RARETES_TALENT=[['normal','Normal',40,'Amélioration normale'],['peu','Peu commun',30,'Amélioration peu commune'],['rare','Rare',20,'Amélioration rare'],['epique','Épique',10,'Amélioration épique']];
+const CARTES_TIRAGE=4,CHOIX_TIRAGE=2,CHANCE_NOUVEAU=.5,CHANCE_CLASSE=.6,FAMILLES_COMMUNES=['generiques','especes'];
+// Une amélioration d'avant la v1.643 : majeure, Épique ; mineure, Rare. Un talent est toujours Normal.
+const rareteTalent=t=>!estAmelioration(t)?'normal':RARETES_TALENT.some(([k])=>k===t.rarete)?t.rarete:t.majeure===true?'epique':'rare';
+// À partir de quel niveau il sort : le sien, sinon celui de son talent, sinon le groupe qu'il avait dans l'arbre.
+function niveauTirage(t,talents){const n=Math.trunc(Number(t&&t.niveauTirage))||0;if(n>0)return n;
+ const p=t&&t.chemin&&talentDuCatalogue(talents,t.chemin.de);return p&&p!==t&&!(p.chemin&&p.chemin.de)?niveauTirage(p,talents):Math.max(1,Math.trunc(Number(t&&t.groupe))||1)}
+const familleTalent=t=>cleClasse(t&&t.famille||'')||'generiques';
+/* v1.658 — Une amélioration générique (« ajuste ») qui ajoute des dégâts, un dé ou un état qui s'empile se tire et se prend autant de fois qu'on veut ;
+   pas un coût réduit, ni un état qui ne s'empile pas (Aveugle, Au sol, Nécrose). Le compte se lit dans les tirages validés. */
+const estGenerique=t=>!!t&&t.effet==='ajuste';
+function seCumule(t){if(!estGenerique(t))return false;const p=paramsTalent(t);return !p.cout&&(!p.etat||cumulable(p.etat))}
+const foisPris=(a,t)=>seCumule(t)?Math.max(1,faitsTirages(a).reduce((s,f)=>s+cartesPrises(f).filter(c=>c.id===t.id).length,0)):1;
+const rangRarete=t=>RARETES_TALENT.findIndex(([k])=>k===rareteTalent(t));
+const comptePris=(a,l)=>l.reduce((s,t)=>s+foisPris(a,t),0);
+// Combien de chaque rareté, de la plus commune à la plus rare : { normal: 1, peu: 2 }.
+const raretesPrises=(a,l)=>Object.fromEntries(RARETES_TALENT.map(([k])=>[k,comptePris(a,l.filter(t=>rareteTalent(t)===k))]).filter(([,n])=>n));
+/* v1.668 — Celles d'un aventurier, de la plus commune à la plus rare. Les génériques qui donnent le même bonus tiennent en une seule, additionnée,
+   quelle que soit leur rareté : « effects » dit le total, « fois » leur nombre, « billes » celui de chaque rareté. Un texte écrit par le MJ ne se regroupe qu'avec le même. */
+function ameliorationsCumulees(a,l){const m=new Map(),dit=t=>String(t.effects||'').trim();
+ [...l].sort((x,y)=>rangRarete(x)-rangRarete(y)).forEach(t=>{const p=estGenerique(t)&&paramsTalent(t),libre=dit(t)&&p&&dit(t).replace(/\*/g,'')!==texteAjuste([[t.params]]);
+  const cle=!p?t.id:libre?dit(t):JSON.stringify([p.de,p.etat,p.degats>0,p.cout>0]),g=m.get(cle)||m.set(cle,{l:[],libre:!p||libre}).get(cle);g.l.push(t)});
+ return [...m.values()].map(({l,libre})=>{const fois=comptePris(a,l);
+  return {...l[0],fois,billes:raretesPrises(a,l),effects:libre?dit(l[0])+(fois>1?' (×'+fois+')':''):texteAjuste(l.map(t=>[t.params,foisPris(a,t)]))}})}
+// « Gardienne » est de la classe « Gardien ».
+const deLaClasse=(t,moi)=>{const f=familleTalent(t);return f===moi||moi.startsWith(f)};
+function talentsTirables(a,niveau,talents){const L=(talents||[]).filter(Boolean),tenus=new Set(a&&a.talents||[]),moi=cleClasse(a&&a.role||'');
+ const ouvert=t=>(!tenus.has(t.id)||seCumule(t))&&!t.horsArbre&&t.vide!==true&&t.effet!=='bonus'&&t.flottant!==true&&t.banque!==true&&niveauTirage(t,L)<=niveau&&!manqueTalent([...tenus],t,L);
+ const neufs=L.filter(t=>!estAmelioration(t)&&ouvert(t)),ames=L.filter(t=>estAmelioration(t)&&t.chemin&&tenus.has(t.chemin.de)&&ouvert(t)
+  &&(p=>FAMILLES_COMMUNES.includes(familleTalent(p))||deLaClasse(p,moi))(talentDuCatalogue(L,t.chemin.de))
+  // Celle qui remplace la précédente attend que la précédente soit prise.
+  &&!(t.remplacePrecedente===true&&L.some(x=>x!==t&&x.chemin&&x.chemin.de===t.chemin.de&&x.chemin.dir===t.chemin.dir&&(Number(x.chemin.rang)||0)<(Number(t.chemin.rang)||0)&&!x.horsArbre&&!tenus.has(x.id))));
+ return {classe:neufs.filter(t=>deLaClasse(t,moi)),generique:neufs.filter(t=>familleTalent(t)==='generiques'),ames}}
+// Le bonus d'une carte : ceux que le MJ a cochés sur le talent, tous ; sinon un au hasard. La compétence se tire toujours.
+const BONUS_TIRAGE=[['endu','Endurance',2],['vie','Vie',1],['comp','Compétence',1],['dmg','Dégâts',1],['pv','PV',0]];
+function bonusTirage(t,niveau,alea=Math.random){const coches=BONUS_TIRAGE.filter(([k])=>Array.isArray(t&&t.bonusTirage)&&t.bonusTirage.includes(k)),l=coches.length?coches:[BONUS_TIRAGE[Math.floor(alea()*BONUS_TIRAGE.length)]];
+ return l.map(([carac,,n])=>({carac,valeur:n||niveau*2,...(carac==='comp'?{comp:Math.floor(alea()*COMPETENCES.length)}:{})}))}
+function tireCartes(a,niveau,talents,{alea=Math.random,pris=[],n=CARTES_TIRAGE}={}){const T=talentsTirables(a,niveau,talents),vus=new Set(pris),cartes=[];
+ const reste=l=>l.filter(t=>!vus.has(t.id)),un=l=>l[Math.floor(alea()*l.length)];
+ while(cartes.length<n){const cl=reste(T.classe),ge=reste(T.generique),am=RARETES_TALENT.map(([k,,p])=>[p,reste(T.ames).filter(t=>rareteTalent(t)===k)]).filter(([,l])=>l.length),neufs=cl.length+ge.length;
+  if(!neufs&&!am.length)break;let t;
+  if(neufs&&(!am.length||alea()<CHANCE_NOUVEAU))t=un(!ge.length||(cl.length&&alea()<CHANCE_CLASSE)?cl:ge);
+  else{let r=alea()*am.reduce((s,[p])=>s+p,0);t=un((am.find(([p])=>(r-=p)<0)||am[am.length-1])[1])}
+  vus.add(t.id);cartes.push({id:t.id,bonus:bonusTirage(t,niveau,alea)})}
+ return cartes}
+/* Ce que l'aventurier en garde : « faits », un tirage validé par niveau, du niveau 2 au dernier (ses cartes, et celles qu'il a prises) ;
+   « cours », les cartes révélées qui attendent son choix — elles ne se retirent pas en rechargeant la page ; « depart », son 3e talent. */
+const faitsTirages=a=>a&&a.tirages&&Array.isArray(a.tirages.faits)?a.tirages.faits:[];
+const cartesPrises=f=>(f&&f.pris||[]).map(i=>f.cartes[i]).filter(Boolean);
+// Ce que les autres tirages que le k-ième lui ont donné : le défaire ne l'emporte pas.
+const donnesAilleurs=(a,k)=>new Set(faitsTirages(a).flatMap((f,i)=>i===k?[]:cartesPrises(f).map(c=>c.id)));
+const tiragesDus=a=>a&&a.hero&&a.tirages?Math.max(0,niveauDeXp(a.xp)-1-faitsTirages(a).length):0;
+function normaliseTirages(a){const T=a&&a.tirages;if(!T||typeof T!=='object'||Array.isArray(T)){if(a)delete a.tirages;return}
+ const texte=v=>typeof v==='string'&&v?v.slice(0,100):'',cartes=l=>(Array.isArray(l)?l:[]).filter(c=>c&&texte(c.id)).slice(0,CARTES_TIRAGE).map(c=>({id:texte(c.id),
+  bonus:(Array.isArray(c.bonus)?c.bonus:[]).filter(b=>b&&BONUS_TIRAGE.some(([k])=>k===b.carac)).slice(0,BONUS_TIRAGE.length).map(b=>({carac:b.carac,valeur:Math.max(0,Math.min(99,Math.trunc(Number(b.valeur))||0)),...(b.carac==='comp'?{comp:Math.max(0,Math.min(COMPETENCES.length-1,Math.trunc(Number(b.comp))||0))}:{})}))}));
+ const faits=(Array.isArray(T.faits)?T.faits:[]).slice(0,NIVEAU_MAX).map(f=>{const c=cartes(f&&f.cartes);return {cartes:c,pris:[...new Set((Array.isArray(f&&f.pris)?f.pris:[]).map(Number))].filter(i=>Number.isInteger(i)&&i>=0&&i<c.length).slice(0,CHOIX_TIRAGE)}}),cours=cartes(T.cours);
+ a.tirages={faits,...(texte(T.depart)?{depart:texte(T.depart)}:{}),...(T.departDu===true?{departDu:true}:{}),...(cours.length?{cours}:{})}}
+// Valider un tirage — ou le refaire : ce qu'il avait donné s'en va, ce qu'on prend arrive, dans la rosace si une place est libre.
+function poseTirage(a,k,cartes,pris,talents){const ailleurs=donnesAilleurs(a,k),sortants=new Set(cartesPrises(a.tirages.faits[k]).map(c=>c.id).filter(id=>!ailleurs.has(id))),f={cartes,pris},ids=cartesPrises(f).map(c=>c.id);
+ a.tirages.faits[k]=f;a.talents=[...new Set([...(a.talents||[]).filter(id=>!sortants.has(id)),...ids])];
+ if(Array.isArray(a.rosace))a.rosace=a.rosace.map(id=>a.talents.includes(id)?id:null);
+ ids.forEach(id=>equipeTire(a,talentDuCatalogue(talents,id),talents))}
+// Un talent tiré prend la première place libre ; pas un sort que le grimoire range.
+const equipeTire=(a,t,talents)=>vaEnRosace(t,talentsTenus(a.talents,talents))&&equipeRosace(a,t);
+/* ---------- La rosace ----------
+   Neuf places autour de l'Attaque. Un talent actif — Maîtrise, Action, Mouvement, Action bonus, Réaction — n'y est jouable que posé ; les
+   passifs agissent toujours. Hors du compte : les talents de métier, et les sorts d'un Arcaniste, que son grimoire range. */
+const ROSACE_PLACES=9,TYPES_ROSACE=['mait','act','mvt','abon','reac'];
+const vaEnRosace=(t,tenus)=>!!t&&TYPES_ROSACE.includes(t.type)&&!estAmelioration(t)&&!String(t.famille||'').startsWith('Métier · ')
+ &&!(t.sousType==='sort'&&(tenus||[]).some(x=>x&&x.effet==='grimoirearcanique'));
+const horsRosace=(a,t,tenus)=>!!a&&a.hero===true&&Array.isArray(a.rosace)&&vaEnRosace(t,tenus)&&!a.rosace.includes(t.id);
+function normaliseRosace(a){if(!a||!Array.isArray(a.rosace)){if(a)delete a.rosace;return}const vus=new Set();
+ a.rosace=Array.from({length:ROSACE_PLACES},(_,i)=>{const id=a.rosace[i];if(typeof id!=='string'||!id||vus.has(id))return null;vus.add(id);return id.slice(0,100)})}
+// Le poser à une place — il quitte la sienne, dont celui qu'il chasse hérite — ; sans place dite, à la première libre.
+function equipeRosace(a,t,place){if(!Array.isArray(a.rosace)||!vaEnRosace(t))return false;const de=a.rosace.indexOf(t.id);
+ if(place===undefined){if(de>=0)return true;place=a.rosace.indexOf(null);if(place<0)return false}
+ if(!(place>=0&&place<ROSACE_PLACES))return false;if(de>=0)a.rosace[de]=a.rosace[place];a.rosace[place]=t.id;return true}
+/* Un aventurier d'avant les tirages : il garde ce que sa classe donne d'office, son espèce et son métier ; le reste se
+   regagne, un tirage par niveau. Ses anciens talents sont gardés de côté (talentsAvantTirages). */
+function passeAuxTirages(a,talents){if(!a||!a.hero||a.tirages)return false;const moi=cleClasse(a.role||''),L=talents||[];
+ const offerts=L.filter(t=>t&&!t.horsArbre&&deLaClasse(t,moi)&&(t.flottant===true||estTalentDepart(t))).map(t=>t.id);
+ const avant=(a.talents||[]).slice();if(avant.some(id=>talentTire(talentDuCatalogue(L,id))&&!offerts.includes(id)))a.talentsAvantTirages=avant;
+ a.talents=[...new Set([...offerts,...avant.filter(id=>!talentTire(talentDuCatalogue(L,id)))])];
+ a.tirages={faits:[]};if(talentsDeDepart(a,L).length)a.tirages.departDu=true;poseRosace(a,L);return true}
+// Le 3e talent, choisi à la création : parmi ceux de sa classe ouverts au niveau 1.
+const talentsDeDepart=(a,talents)=>talentsTirables(a,1,talents).classe;
+function prendDepart(a,t,talents){if(!a.tirages||!t)return;a.tirages.depart=t.id;delete a.tirages.departDu;a.talents=[...new Set([...(a.talents||[]),t.id])];equipeTire(a,t,talents)}
+function poseRosace(a,talents){a.rosace=Array(ROSACE_PLACES).fill(null);const l=talentsTenus(a.talents,talents);
+ TYPES_ROSACE.forEach(k=>l.filter(t=>t.type===k&&vaEnRosace(t,l)).forEach(t=>equipeRosace(a,t)))}
+// Ce que les améliorations « Ajustement » d'un talent lui ajoutent ou lui retirent, additionnées, chacune autant de fois que « a » l'a prise ;
+// un état y est une fois par cran.
+function ajustements(portes,talent,a){const r={degats:0,cout:0,des:{},etats:[]};
+ if(talent)(portes||[]).forEach(x=>{if(!(x&&x.code&&x.code.cle==='ajuste'&&x.talent&&x.talent.chemin&&x.talent.chemin.de===talent.id))return;const p=x.params,n=a?foisPris(a,x.talent):1;
+  r.degats+=(Number(p.degats)||0)*n;r.cout+=Number(p.cout)||0;if(p.de)r.des[p.de]=(r.des[p.de]||0)+n;
+  if(p.etat)if(cumulable(p.etat))r.etats.push(...Array(n).fill(p.etat));else if(!r.etats.includes(p.etat))r.etats.push(p.etat)});return r}
+/* Les améliorations génériques de départ, dans la banque de l'onglet Talents : [rareté, réglages]. Le MJ les change, en ajoute, en supprime. */
+const AMELIORATIONS_GENERIQUES=[['normal',{degats:1}],['peu',{degats:2}],['peu',{de:'white'}],...['Feu','Gel','Foudre','Poison','Saignée'].map(etat=>['peu',{etat}]),
+ ['rare',{degats:5}],['rare',{de:'red'}],['rare',{de:'blue'}],...['Aveugle','Au sol','Nécrose','Corruption'].map(etat=>['rare',{etat}]),['epique',{degats:10}],['epique',{cout:1}],['epique',{de:'black'}]];
+// Le nom qu'une amélioration tire de ses réglages : sa phrase, sans balise et en plus court ; un dé s'y écrit par sa couleur.
+const nomAjuste=params=>texteBrut(phraseTalent('ajuste',params)).replace(/\{(.)(.*?)\}/g,(m,a,b)=>a.toUpperCase()+b)||'Amélioration';
+/* v1.600 — Reprendre d'Amertume Active Online ses améliorations, sa banque de génériques, et de chaque talent commun aux deux le niveau, les bonus et la
+   présence aux tirages ; les talents d'Amertume Online gardent leurs textes et leurs coûts. Une recharge écourtée n'a pas de sens au tour par tour : pour
+   chaque talent qui coûte des PA ou des PM (« coute »), une seule épique « 1 PA ou 1 PM de moins » les remplace ; le bonus de Rapidité devient Dégâts. Une amélioration qu'AAO n'a pas sort des
+   tirages, sans quitter le catalogue. Rend les comptes, et les améliorations dont le texte parle encore de secondes. */
+const PARLE_SECONDES=/\d\s*(?:s|secs?|secondes?)(?![\p{L}\d])|recharge|rapidité|triple 1/iu;
+function reprendAAO(mien,sien,coute=()=>true){const S=(sien||[]).filter(t=>t&&t.id&&t.effet!=='bonus'),parId=new Map(mien.map(t=>[t.id,t])),reduits=new Set(),venus=[],r={talents:0,ameliorations:0,generiques:0,ecartees:0,sansTalent:0,relire:[]};
+ const bonus=t=>Array.isArray(t.bonusTirage)?[...new Set(t.bonusTirage.map(k=>k==='rapidite'?'dmg':k))]:null;
+ S.forEach(t=>{const t0=parId.get(t.id);if(estAmelioration(t)||!t0||estAmelioration(t0))return;r.talents++;
+  if(talentTire(t0))t0.niveauTirage=niveauTirage(t,S);const b=bonus(t);if(b)t0.bonusTirage=b;else delete t0.bonusTirage;
+  if(t.horsArbre===true&&t0.flottant!==true)t0.horsArbre=true;else delete t0.horsArbre});
+ S.filter(estAmelioration).forEach(t=>{const de=t.banque===true?'banque':t.chemin&&t.chemin.de;if(!de)return;
+  if(t.banque!==true&&!parId.has(de)){r.sansTalent++;return}
+  const k=structuredClone(t),b=bonus(t),p=t.params||{};delete k.recharge;if(b)k.bonusTirage=b;k.rarete=rareteTalent(t);delete k.majeure;
+  // Le moteur d'Amertume Online laisse son Gardien se renouveler à chaque tour : AAO l'avait écarté.
+  if(t.effet==='gardienrelance')delete k.horsArbre;
+  if(estGenerique(t)&&(p.recharge||p.pourcent)){k.params=paramsTalent(t);
+   if(!k.params.degats&&!k.params.de&&!k.params.etat){if(reduits.has(de)||de!=='banque'&&!coute(parId.get(de)))return;reduits.add(de);Object.assign(k,{params:paramsTalent({effet:'ajuste',params:{cout:1}}),rarete:'epique',effects:''});k.name=nomAjuste(k.params)}
+   else{if(PARLE_SECONDES.test(k.name))k.name=nomAjuste(k.params);if(PARLE_SECONDES.test(k.effects||''))k.effects=''}}
+  venus.push(k);r[t.banque===true?'generiques':'ameliorations']++;if(PARLE_SECONDES.test((k.name||'')+' '+(k.effects||'')))r.relire.push(k.id)});
+ if(!venus.length)return r;
+ const pris=new Set(venus.map(t=>t.id)),banque=r.generiques>0;
+ const reste=mien.filter(t=>!pris.has(t.id)&&!(banque&&t.banque===true));
+ reste.forEach(t=>{if(estAmelioration(t)&&t.banque!==true&&t.chemin&&talentTire(parId.get(t.chemin.de))&&!t.horsArbre){t.horsArbre=true;r.ecartees++}});
+ mien.splice(0,mien.length,...reste,...venus);return r}
+// Ce que disent des génériques du même genre, [réglages, fois], additionnées comme le moteur les compte (ajustements).
+const texteAjuste=l=>{const q=l.map(([params,n=1])=>[paramsTalent({effet:'ajuste',params}),n]),somme=k=>q.reduce((s,[p,n])=>s+p[k]*n,0);
+ return texteBrut(TALENTS_CODES.ajuste.phrase({...q[0][0],degats:somme('degats'),cout:somme('cout'),fois:q.reduce((s,[,n])=>s+n,0)}))};
 // Ce qu'a coûté l'arbre d'un aventurier : chaque palier acquis, au prix que le talent en demande.
 // Le talent du gros rond flottant se tient d'office : il ne coûte rien.
 function ptDepenses(a,talents){return talentsTenus(a&&a.talents,talents).filter(t=>t.flottant!==true).reduce((s,t)=>{let n=0;for(let i=1;i<=palierDe(a,t);i++)n+=coutPalier(t,i);return s+n},0)}
@@ -3484,7 +3621,8 @@ function applyHeal(a,montant){if(a&&a.hero===true&&a.vie!==undefined&&a.vie!==nu
    comme on écrit. */
 const STAT_LIMITS={hp:[0,99999],max:[1,99999],def:[0,6],dmg:[0,999],xp:[0,9999999],
  level:[1,30],endu:[1,999],pvBonus:[-9999,9999],skill:[0,30],
- vie:[0,999,true],vieMax:[1,999,true],
+ vie:[0,999,true],
+ vieMax:[1,999,true],
  pv:[1,99999],damage:[0,999]};   // pv et damage : les noms du bestiaire.
 function readStat(cle,texte,avant){const bornes=STAT_LIMITS[cle];
  if(!bornes)return avant;
@@ -3955,6 +4093,8 @@ function bonusCreation(a){const p=a&&a.hero&&a.pointsCreation,n=k=>p?Math.trunc(
 function bonusDe(a,talents,items){const out=bonusTalents(talentsAuPalier(a,talents)
  .map(t=>{const code=talentCode(t);return code?{code,params:paramsTalent(t)}:null}).filter(Boolean));
  if(a&&a.hero)competencesDeClasse(a.role).forEach((n,k)=>out.skills[k]+=n);
+ // v1.643 : les bonus des cartes prises à ses tirages.
+ if(a&&a.hero)faitsTirages(a).forEach(f=>cartesPrises(f).forEach(c=>c.bonus.forEach(b=>ajouteBonus(out,b.carac,b.valeur,b.comp))));
  // Les points de la création, puis l'espèce.
  if(a&&a.hero){const p=bonusCreation(a),e=bonusEspece(a);['vie','endu','dmg','pv'].forEach(k=>out[k]+=p[k]+e[k]);e.skills.forEach((n,k)=>out.skills[k]+=n)}
  if(items){const e=bonusEquipement(a,items);['pv','endu','vie','def','dmg'].forEach(k=>out[k]+=e[k]);e.skills.forEach((n,k)=>out.skills[k]+=n)}
@@ -4047,7 +4187,7 @@ function zoneValide(z){if(!Array.isArray(z)||z.length<3)return null;
 /* Ce qu'un bâtiment fait pour la troupe. Il ne le fait que construit et intact : toute autre
    étape, tout autre état, et sa fonction s'arrête. Un bâtiment d'avant les fonctions qui
    s'appelle Magasin devient le magasin, une fois ; ensuite c'est le MJ qui choisit. */
-const FONCTIONS_BATIMENT=[['','Aucune fonction'],['magasin','Magasin'],['tannerie','Tannerie'],['herboristerie','Herboristerie'],['forge','Forge'],['tour','Tour Mystique'],['bibliotheque','Bibliothèque']];
+const FONCTIONS_BATIMENT=[['','Aucune fonction'],['magasin','Magasin'],['tannerie','Tannerie'],['herboristerie','Herboristerie'],['forge','Forge'],['bibliotheque','Bibliothèque']];
 const NOM_FONCTION=f=>(FONCTIONS_BATIMENT.find(([k])=>k===f)||FONCTIONS_BATIMENT[0])[1];
 const fonctionActive=b=>!!b&&!!b.fonction&&b.etape>=ETAPES_DOMAINE.length-1&&!b.etat;
 function nouveauBatiment(nom,id){nom=String(nom||'Bâtiment').slice(0,60);
@@ -4055,8 +4195,6 @@ function nouveauBatiment(nom,id){nom=String(nom||'Bâtiment').slice(0,60);
 function fonctionParNom(nom){const n=String(nom||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
  // v1.016 : le Laboratoire est l'herboristerie du domaine.
  if(n==='laboratoire')return 'herboristerie';
- // v1.183 : la Tour de Mystique est la Tour Mystique du domaine, où vit l'Arcaniste.
- if(n==='tour de mystique'||n==='tour mystique')return 'tour';
  return FONCTIONS_BATIMENT.some(([k])=>k&&k===n)?n:''}
 function normaliseBatiment(b){const n=nouveauBatiment(b&&b.nom,b&&b.id);
  n.etape=Math.max(0,Math.min(3,Math.trunc(Number(b&&b.etape))||0));
@@ -4071,15 +4209,13 @@ function normaliseBatiment(b){const n=nouveauBatiment(b&&b.nom,b&&b.id);
  // v1.013 : le niveau du laboratoire d'une Herboristerie, de 1 à 3.
  if(n.fonction==='herboristerie')n.labo=Math.max(1,Math.min(3,Math.trunc(Number(b&&b.labo))||1));return n}
 /* v1.013 — Les recettes d'herboristerie, sur la pièce qu'elles donnent : les objets qu'il faut (« ingredients »), les ressources
-   de la réserve (« recette »), les gemmes de la bourse (« gemmes ») ; puis le rang d'herboriste et le niveau de laboratoire
+   de la réserve (« recette ») ; puis le rang d'herboriste et le niveau de laboratoire
    qu'elles demandent, et leur prix d'apprentissage — un grimoire, s'il ne s'achète pas. */
 const RANGS_HERBORISTE=[['1','Novice'],['2','Compagnon'],['3','Maître']];
 const SOUS_TYPES_POTION=['Potion','Élixir','Onguent','Enduit d’arme','Poison','Gaz','Explosif','Lancer','Utilitaire','Équipement','Plante préparée'];
 function normaliseIngredients(l){const vus=new Map();(Array.isArray(l)?l:[]).forEach(x=>{if(!x||typeof x.id!=='string'||!x.id)return;
  const n=Math.max(1,Math.min(99,Math.trunc(Number(x.n))||1));vus.set(x.id.slice(0,100),(vus.get(x.id.slice(0,100))||0)+n)});
  return [...vus].slice(0,12).map(([id,n])=>({id,n}))}
-function normaliseGemmesRecette(g){const out={};if(!g||typeof g!=='object'||Array.isArray(g))return out;
- Object.entries(eclatsSeuls(g)).forEach(([k,v])=>{const n=Math.max(0,Math.min(99,Math.trunc(Number(v))||0));if(n&&/^(brisure|eclat|brome)-(citrine|emeraude|saphir|rubis|diamant)$/.test(k))out[k]=n});return out}
 function normaliseHerbo(h){if(!h||typeof h!=='object')return null;
  return {rang:Math.max(1,Math.min(3,Math.trunc(Number(h.rang))||1)),labo:Math.max(1,Math.min(3,Math.trunc(Number(h.labo))||1)),
   apprentissage:Math.max(0,Math.min(999999,Math.trunc(Number(h.apprentissage))||0)),...(h.grimoire===true?{grimoire:true}:{}),
@@ -4093,7 +4229,7 @@ function normaliseHerbo(h){if(!h||typeof h!=='object')return null;
    n'est qu'au MJ. */
 const STATUTS_QUETE=[['proposee','Proposée'],['cachee','Cachée'],['reussie','Réussie'],['echouee','Échouée']];
 /* Où : au domaine — tout le domaine, ou un bâtiment (« lieu ») — ou dans une région, une carte de l'éditeur (« carte »). La
-   récompense est faite de ce que le jeu connaît : or et gemmes aux dés, comme un coffre, et pièces de l'armurerie (« gains ») ;
+   récompense est faite de ce que le jeu connaît : or aux dés, comme un coffre, et pièces de l'armurerie (« gains ») ;
    donnée une fois (« donnee »). */
 function normaliseQuete(q){const g=q&&q.gains&&typeof q.gains==='object'?q.gains:{},region=q&&q.ou==='region';
  return {id:q&&typeof q.id==='string'&&q.id?q.id.slice(0,60):idDomaine(),titre:String(q&&q.titre||'Quête').slice(0,80),
@@ -4104,66 +4240,26 @@ function normaliseQuete(q){const g=q&&q.gains&&typeof q.gains==='object'?q.gains
 function normalisePnj(p){return {id:p&&p.id||idDomaine(),nom:String(p&&p.nom||'Inconnu').slice(0,60),role:String(p&&p.role||'').slice(0,80),
  statut:p&&p.statut==='visiteur'?'visiteur':'habitant',batiment:String(p&&p.batiment||'').slice(0,60),notes:String(p&&p.notes||'').slice(0,2000)}}
 /* ---------- Les ressources ---------- */
-/* L'or, les gemmes et les matériaux. Les matériaux sont aussi ceux dont une pièce d'équipement
-   est faite ; l'or du domaine est son trésor. Une gemme a une taille — Brisure, Éclat,
-   Brôme —, une variété — Rubis, Diamant, Émeraude, Saphir — et peut être éteinte : sa
-   flamme vidée, elle se recharge. Un compte ne garde que ce qui n'est pas nul. */
+/* L'or et les matériaux. Les matériaux sont aussi ceux dont une pièce d'équipement est faite ; l'or du domaine est son trésor.
+   Un compte ne garde que ce qui n'est pas nul. */
 // Les matériaux de départ ; le MJ en crée d'autres et les renomme dans l'Armurerie (catalog.ressources).
 const MATERIAUX=['Acier','Argent','Bois','Bronze','Corde','Cuir','Diamant','Fer','Or','Pierre','Verre'];
 const cleRessource=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
-// v1.561 : il ne reste que les Éclats ; les Brisures et les Brômes d'avant s'y fondent (eclatsSeuls).
-const TAILLES_GEMMES=[['eclat','Éclats','Éclat']];
-// Les variétés, de la moins chère à la plus chère.
-const VARIETES_GEMMES=[['citrine','Citrine'],['emeraude','Émeraude'],['saphir','Saphir'],['rubis','Rubis'],['diamant','Diamant']];
-/* Ce que vaut une gemme allumée, en or, par taille et par variété. Une gemme éteinte n'a pas
-   encore de prix : elle ne compte pas dans la valeur d'une bourse. */
-const VALEURS_GEMMES={brisure:{citrine:5,emeraude:10,saphir:15,rubis:20,diamant:50},
- eclat:{citrine:25,emeraude:50,saphir:75,rubis:100,diamant:250},
- brome:{citrine:50,emeraude:100,saphir:150,rubis:200,diamant:500}};
-const valeurGemme=(taille,variete,eteinte)=>eteinte?0:((VALEURS_GEMMES[taille]||{})[variete]||0);
-function valeurGemmes(compte){let n=0;if(compte)TAILLES_GEMMES.forEach(([t])=>VARIETES_GEMMES.forEach(([v])=>{n+=(Number(compte[cleGemme(t,v,false)])||0)*valeurGemme(t,v,false)}));return n}
-const cleGemme=(taille,variete,eteinte)=>taille+'-'+variete+(eteinte?'-eteinte':'');
-// L'icône d'une gemme : img/ressource_<taille>_<variété>.png — la plus grande taille s'y écrit « gemme ».
-const FICHIERS_TAILLES={brisure:'brisure',eclat:'eclat',brome:'gemme'};
-const iconeGemme=(taille,variete)=>'ressource_'+(FICHIERS_TAILLES[taille]||taille)+'_'+variete;
-// v1.195 : l'icône qu'a choisie le MJ pour une sphère (catalog.iconesGemmes, onglet Sphères) ; sinon son image du dossier.
-const logoGemmeChoisi=(taille,variete)=>{const m=typeof catalog!=='undefined'&&catalog&&catalog.iconesGemmes,l=m&&m[taille+'-'+variete];return typeof l==='string'&&l?l:''};
-function poseGemme(im,taille,variete){const l=logoGemmeChoisi(taille,variete);if(l&&typeof poseLogo==='function')poseLogo(im,l);else im.src=imgUrl(iconeGemme(taille,variete)+'.png')}
-function nomGemme(taille,variete,eteinte){const t=(TAILLES_GEMMES.find(([k])=>k===taille)||[])[1]||'',v=((VARIETES_GEMMES.find(([k])=>k===variete)||[])[1]||'').toLowerCase();
- return t+(/^[aeiouéèêh]/i.test(v)?' d’':' de ')+v+(eteinte?', éteintes':'')}
-/* Les gemmes éteintes — la flamme vidée, à recharger — sont en sommeil : pour l'instant, une
-   gemme se dépense tout entière. Hors des comptes, elles quittent les bourses et les réserves
-   au premier chargement. Remettre ce drapeau à vrai les fait revenir partout. */
-const GEMMES_ETEINTES=false;
-const CLES_GEMMES=TAILLES_GEMMES.flatMap(([t])=>VARIETES_GEMMES.flatMap(([v])=>[cleGemme(t,v,false),...(GEMMES_ETEINTES?[cleGemme(t,v,true)]:[])]));
-// Ce que porte un aventurier : son or et ses gemmes. Ce que stocke le domaine : ses matériaux et ses gemmes.
-const CLES_RICHESSES=['or',...CLES_GEMMES];
-const CLES_RESSOURCES_DOMAINE=[...MATERIAUX.filter(m=>m!=='Or').map(cleRessource),...CLES_GEMMES];
+// Ce que porte un aventurier : son or. v1.645 : plus de gemmes ni d'Éclats, nulle part — celles d'avant tombent au chargement.
+const CLES_RICHESSES=['or'],CLE_GEMME=/^(brisure|eclat|brome)-/;
 const lisCompte=v=>Math.max(0,Math.min(999999,Math.trunc(Number(String(v??'').replace(/[\s\u202f\u00a0]/g,'')))||0));
-/* v1.561 : une Brisure d'avant vaut 1 Éclat, un Brôme 5 (l'ancien taux de fusion) ; rendu tel quel s'il n'y en a pas. */
-const EN_ECLATS={brisure:1,brome:5};
-function eclatsSeuls(c){if(!c||typeof c!=='object'||Array.isArray(c))return c;let o=null;
- Object.keys(c).forEach(k=>{const m=/^(brisure|brome)-([a-z]+)(-eteinte)?$/.exec(k);if(!m)return;o=o||{...c};const e='eclat-'+m[2]+(m[3]||'');
-  o[e]=Math.min(999999,lisCompte(o[e])+lisCompte(c[k])*EN_ECLATS[m[1]]);delete o[k]});return o||c}
-function normaliseCompte(c,cles){c=eclatsSeuls(c);const o={};if(c&&typeof c==='object'&&!Array.isArray(c))cles.forEach(k=>{const n=lisCompte(c[k]);if(n)o[k]=n});return o}
-/* La bourse d'un adversaire ou d'un coffre : de l'or et des gemmes tirés aux dés. Chaque ligne dit quoi
-   (« or » ou une gemme), combien de dés et de combien de faces — 2d6, 1d4, 30d1 pour trente tout rond —
+function normaliseCompte(c,cles){const o={};if(c&&typeof c==='object'&&!Array.isArray(c))cles.forEach(k=>{const n=lisCompte(c[k]);if(n)o[k]=n});return o}
+/* La bourse d'un adversaire ou d'un coffre : de l'or tiré aux dés. Chaque ligne dit combien de dés et de combien de faces — 2d6, 1d4, 30d1 pour trente tout rond —
    et, pour un adversaire, la chance en pour cent qu'elle tombe. On tire quand l'adversaire quitte la carte,
    ou quand le coffre s'ouvre. Sans chance écrite, la ligne tombe toujours. */
 function normaliseBourse(b,avecChance=true){const ent=(v,min,max)=>Math.max(min,Math.min(max,Math.trunc(Number(v))||0));
- return (Array.isArray(b)?b:[]).slice(0,20).map(l=>{const k0=l&&typeof l.k==='string'?l.k:'',m=/^(brisure|brome)-(.+)$/.exec(k0),k=m?'eclat-'+m[2]:k0;if(!CLES_RICHESSES.includes(k))return null;
-  // v1.561 : une ligne de Brômes tire cinq fois plus de dés, en Éclats.
-  const n=Math.min(9999,ent(l.n,0,9999)*(m?EN_ECLATS[m[1]]:1));if(!n)return null;const o={k,n,f:ent(l.f,1,1000)};
+ return (Array.isArray(b)?b:[]).slice(0,20).map(l=>{if(!l||l.k!=='or')return null;const n=ent(l.n,0,9999);if(!n)return null;const o={k:'or',n,f:ent(l.f,1,1000)};
   if(avecChance&&l.p!==undefined&&l.p!==null&&l.p!=='')o.p=ent(l.p,0,100);return o}).filter(Boolean)}
 function tireBourse(b,tirage=Math.random){const out={};
  normaliseBourse(b).forEach(l=>{if(l.p!==undefined&&tirage()*100>=l.p)return;
   let s=0;for(let i=0;i<l.n;i++)s+=1+Math.min(l.f-1,Math.floor(tirage()*l.f));out[l.k]=(out[l.k]||0)+s});return out}
-// Des richesses en mots, pour le journal : « 12 or », « 1 éclat de rubis », « 3 éclats de citrine ».
-function phraseRichesses(r){const out=[],or=Math.trunc(Number(r&&r.or))||0;if(or>0)out.push(or+' or');
- CLES_GEMMES.forEach(k=>{const v=Math.trunc(Number(r&&r[k]))||0;if(v<=0)return;const [t,va]=k.split('-'),tl=TAILLES_GEMMES.find(([x])=>x===t)||[];
-  const vn=((VARIETES_GEMMES.find(([x])=>x===va)||[])[1]||'').toLowerCase();
-  out.push(v+' '+String((v>1?tl[1]:tl[2])||'').toLowerCase()+(/^[aeiouéèêh]/i.test(vn)?' d’':' de ')+vn)});
- return out}
+// Des richesses en mots, pour le journal : « 12 or ».
+function phraseRichesses(r){const or=Math.trunc(Number(r&&r.or))||0;return or>0?[or+' or']:[]}
 /* ---------- Le magasin ---------- */
 /* On y achète au prix de l'armurerie ce qu'elle met en vente ; on y revend à la moitié de ce
    prix, arrondie en dessous — d'autres taux viendront. L'or est celui de l'aventurier. */
@@ -4210,9 +4306,7 @@ function normaliseDomaine(d){d=d&&typeof d==='object'&&!Array.isArray(d)?d:{};
   // Les dépôts des joueurs déjà versés à la réserve : chacun ne compte qu'une fois.
   depotsVus:(Array.isArray(d.depotsVus)?d.depotsVus:[]).filter(x=>typeof x==='string'&&ID_DEPOT.test(x)).slice(-500),
   // v1.009 : le Coffre de Groupe, et les opérations des joueurs déjà versées.
-  coffre:normaliseCoffreGroupe(d.coffre),coffreVus:(Array.isArray(d.coffreVus)?d.coffreVus:[]).filter(x=>typeof x==='string'&&ID_DEPOT.test(x)).slice(-800),
-  // v1.183 : le savoir des sphères que la troupe a acheté à l'Arcaniste, déclencheur par déclencheur.
-  savoirSpheres:[...new Set((Array.isArray(d.savoirSpheres)?d.savoirSpheres:[]).filter(x=>typeof x==='string'&&x.length<=40))].slice(0,200)}}
+  coffre:normaliseCoffreGroupe(d.coffre),coffreVus:(Array.isArray(d.coffreVus)?d.coffreVus:[]).filter(x=>typeof x==='string'&&ID_DEPOT.test(x)).slice(-800)}}
 /* ---------- v1.009 — Le Coffre de Groupe ----------
    Commun à toute la troupe : de l'or, et des pièces rangées en onglets — 2 d'office, jusqu'à 10, les suivants achetés. Un
    onglet tient 50 emplacements : une pièce par emplacement, ses exemplaires empilés. Les pièces forgées y gardent leur fiche.
@@ -4289,12 +4383,10 @@ function normaliseDepots(l){return (Array.isArray(l)?l:[]).filter(e=>e&&typeof e
  if(e.delta&&typeof e.delta==='object')Object.keys(e.delta).slice(0,12).forEach(k=>{const v=Math.max(-999999,Math.min(999999,Math.trunc(Number(e.delta[k]))||0));if(v&&CLE_MATERIAU.test(k)&&k!=='or')delta[k]=v});
  return {id:e.id,t:Number(e.t)||0,delta}}).filter(e=>Object.keys(e.delta).length)}
 /* La réserve du domaine : ses matériaux — ceux du catalogue, que le MJ crée et renomme ; leur clé,
-   elle, ne change jamais — et ses gemmes. Une clé bien formée passe, sauf l'or (le trésor) et une
-   gemme hors des comptes. */
+   elle, ne change jamais. Une clé bien formée passe, sauf l'or (le trésor) et les gemmes d'avant. */
 const CLE_MATERIAU=/^[a-z0-9][a-z0-9-]{0,39}$/;
-function normaliseReserve(c){const o={};if(!c||typeof c!=='object'||Array.isArray(c))return o;c=eclatsSeuls(c);
- Object.keys(c).slice(0,300).forEach(k=>{if(k==='or'||!CLE_MATERIAU.test(k))return;
-  if(TAILLES_GEMMES.some(([t])=>k.startsWith(t+'-'))&&!CLES_GEMMES.includes(k))return;const n=lisCompte(c[k]);if(n)o[k]=n});return o}
+function normaliseReserve(c){const o={};if(!c||typeof c!=='object'||Array.isArray(c))return o;
+ Object.keys(c).slice(0,300).forEach(k=>{if(k==='or'||CLE_GEMME.test(k)||!CLE_MATERIAU.test(k))return;const n=lisCompte(c[k]);if(n)o[k]=n});return o}
 // Le coût pour atteindre une étape : les fondations, la construction, le bâti.
 function coutEtape(b,etape){return etape>=1&&etape<=3?Math.max(0,Math.trunc(Number((b&&b.couts||[])[etape-1]))||0):0}
 function prochaineEtape(b){return b&&b.etape<3?b.etape+1:null}
@@ -4349,8 +4441,8 @@ const api={defLancee,dureePerce,metres,normaliseBourse,tireBourse,phraseRichesse
  rectPolygon,traitPolygon,TRAIT_EPAISSEUR,obstaclesFrom,indexMurs,rayonContre,formesAutour,uncontain,spreadInZone,
  CALQUES_DOMAINE,ETATS_BATIMENT,NOM_ETAT_BATIMENT,calqueDuBatiment,cleanSegments,cleanEtiquettes,traceCoupure,
  etatAdvBonus,segmentsMur,distSegments,dansPolygone,toucheMur,franchitMur,coutParDefaut,coutTalent,XP_PAR_MARQUE,marquesGagnees,marquesDisponibles,NIVEAUX_XP,niveauDeXp,xpDuNiveau,niveauxXpValides,seuilsXp,XP_PALIER_MAX,COMPETENCES,NOM_CARAC,libelleBonus,CARACS_AFFIXE,CARACS_POINTS,bonusTalents,bonusDebutCombat,metresBonus,bonusDe,vieDe,enduDe,elusMeneur,bonusDuMeneur,RARETES,rareteDe,NOM_RARETE,CARACS_EQUIP,ETATS_POSITIFS,FORGE_TYPE_ADV,FORGE_MAX_TYPE_ADV,plafondForgeAdv,forgeAdvEffectif,clesAffixes,repetable,ECHELLE_DEFAUT,RANG_RARETE,valeurTexte,valeurTiree,USAGES_AFFIXE,TYPES_ARME,typeArmeDe,ACCORDS,accordDe,formeAffixe,valeurAffixe,normaliseBonusEquip,bonusEquipement,bonusVide,rempliAnneaux,calculeZones,zoneAu,
- ETAPES_DOMAINE,NOM_ETAPE,BATIMENTS_DEFAUT,STATUTS_PNJ,STATUTS_QUETE,normaliseQuete,FAMILLES_AFFIXE,CASCADE_AFFIXE,MODES_ANTI,familleAffixe,EFFETS_AFFIXE,NOMS_DES,rareteForge,normaliseAffixe,normaliseAffixes,normaliseReglageForge,normaliseForgeAdv,normaliseForges,phraseAffixe,groupeAffixe,affixeVaSur,tireAffixes,tireNombreAffixes,nomForge,objetForge,affixesDe,idDomaine,zoneValide,nouveauBatiment,normaliseDomaine,coutEtape,prochaineEtape,peutConstruire,mouvementFinance,construire,reculerEtape,avancerEtape,ligneDesJoueurs,CARTOUCHES_DOMAINE,cartouchesValides,FONCTIONS_BATIMENT,NOM_FONCTION,SENSIBLES_DANGER,cleanDanger,dangersDe,ajouteDanger,retireDanger,cleFormeDanger,formesActives,RANGS_HERBORISTE,SOUS_TYPES_POTION,normaliseIngredients,normaliseGemmesRecette,normaliseHerbo,fonctionActive,fonctionParNom,TAUX_VENTE,prixAchat,prixVente,orDe,ajouteOr,peutAcheter,MATERIAUX,cleRessource,TAILLES_GEMMES,VARIETES_GEMMES,VALEURS_GEMMES,valeurGemme,valeurGemmes,cleGemme,GEMMES_ETEINTES,FICHIERS_TAILLES,iconeGemme,logoGemmeChoisi,poseGemme,nomGemme,CLES_GEMMES,CLES_RICHESSES,CLES_RESSOURCES_DOMAINE,lisCompte,normaliseCompte,calqueDisponible,centroide,batimentSous,pnjDuBatiment,deplaceZone,
+ ETAPES_DOMAINE,NOM_ETAPE,BATIMENTS_DEFAUT,STATUTS_PNJ,STATUTS_QUETE,normaliseQuete,FAMILLES_AFFIXE,CASCADE_AFFIXE,MODES_ANTI,familleAffixe,EFFETS_AFFIXE,NOMS_DES,rareteForge,normaliseAffixe,normaliseAffixes,normaliseReglageForge,normaliseForgeAdv,normaliseForges,phraseAffixe,groupeAffixe,affixeVaSur,tireAffixes,tireNombreAffixes,nomForge,objetForge,affixesDe,idDomaine,zoneValide,nouveauBatiment,normaliseDomaine,coutEtape,prochaineEtape,peutConstruire,mouvementFinance,construire,reculerEtape,avancerEtape,ligneDesJoueurs,CARTOUCHES_DOMAINE,cartouchesValides,FONCTIONS_BATIMENT,NOM_FONCTION,SENSIBLES_DANGER,cleanDanger,dangersDe,ajouteDanger,retireDanger,cleFormeDanger,formesActives,RANGS_HERBORISTE,SOUS_TYPES_POTION,normaliseIngredients,normaliseHerbo,fonctionActive,fonctionParNom,TAUX_VENTE,prixAchat,prixVente,orDe,ajouteOr,peutAcheter,MATERIAUX,cleRessource,CLES_RICHESSES,lisCompte,normaliseCompte,calqueDisponible,centroide,batimentSous,pnjDuBatiment,deplaceZone,
  talentDeClasse,estAmelioration,premierActeDeClasse,estTalentDepart,NIVEAU_MAX,
- DICE_KEYS,COFFRE_ONGLETS_MAX,COFFRE_ONGLETS_BASE,COFFRE_PLACES,PRIX_ONGLETS,normaliseCoffreGroupe,normaliseOpsCoffre,placesOnglet,appliqueOpCoffre,jugeOpCoffre,doorBlocksVue,LIMITES_TALENT,limiteTalent,texteLimite,TYPES_LIMITES,limiteParDefaut,modeObjet,phraseDeObjet,passifsPortes,EQUIPEMENTS,equippedPool,equippedRanged,equippedDef,MAINS_MAX,EMPLACEMENTS,NOM_EMPLACEMENT,placesEmplacement,emplacementDe,armuresDe,portesA,placesLibres,defenseOf,doorHiddenFrom,doorLockedFor,doorPierces,doorBlocks,rectsOverlap,fillPolygonGridSi,noirDeLaPierre,attaqueMainsNues,objetsQuiComptent,DISTANCE_MOUVEMENT,bonusMouvementDe,mouvementPropre,distanceMouvement,cleanLumiere,lumiereDe,lumierePortee,objetsLumineux,obscuriteDe,ajouteObscurite,retireObscurite,dansObscurite,impraticableDe,ajouteImpraticable,retireImpraticable,difficileDe,ajouteDifficile,retireDifficile,remplitObscurite,predateurDe,phrasePredateur,CARACS_PREDATEUR,weaponHands,gearAttacks,attackChoices,chosenAttack,closestOnSegment,pointInPolygon,slideOutOfWalls,ecarteDesSocles,dansUnSocle,segmentCoupeSocles,poserHorsDesSocles,placeLibreDeCeCote,skillRoll,statesOf,hasState,setState,ONDE_EXCLUS,frozenSolid,blinded,bleedOf,addBleed,RANG_TYPE,rangType,ordreCibles,cleTalent,effetParNom,cleClasse,OBJETS_CODES,USAGES_OBJET,usageConsomme,usageHorsCombat,USAGES_LIMITES,usageLimite,NOM_USAGE,objetCode,paramsObjet,phraseObjet,usageObjet,immunites,immuniseEtat,immuniseDe,poseImmunite,classeDe,bonusPV,pvMaximum,pvEspece,ESPECES_PV,talentCode,voletsDe,reglageCommun,reglageTalent,paramsTalent,phraseTalent,libelleTalent,nomEffet,ciblesPermises,orbesPermis,desOrbe,poolOrbe,texteDesOrbe,DES_ORBE,etatDesOrbes,partDuRempart,porteEffet,mauvaisSort,regenerationDe,montantRegeneration,etatRefuse,desRefuses,briseLaGarde,briseContre,etatOrbeAuPalier,ditEtatOrbe,POINTS_MAX,POINTS_CLES,pointsMax,pointsUses,pointsRestants,depensePoint,rendPoint,epuisePoints,talentDuCatalogue,manqueTalent,nomPrerequis,talentsDependants,talentsSans,talentsTenus,PALIERS_MAX,PALIERS,paliersDe,coutPalier,talentAuPalier,ELEMENTS,CLASSES_ELEMENTAIRES,classeElementaire,elementDe,remplaceElement,aDesAccolades,ACCOLADES,sorteAccolade,estElementaire,talentPourElement,palierDe,talentsAuPalier,sansAmeliorationsRemplacees,COMPETENCES_CLASSE,competencesDeClasse,ESPECES,especeDe,bonusEspece,bonusCreation,ptDepenses,xpDisponible,normalisePaliersActeur,ordonneTalents,esquiveDe,ETATS_JEU,CHOIX_ETAT,TALENTS_CODES,ETATS_CUMULES,cumulable,compteEtat,ajouteEtat,infligeEtat,ondeCures,etatsDArmes,applyDamage,applyHeal,STAT_LIMITS,readStat,writeStat};
+ talentTire,DICE_KEYS,COFFRE_ONGLETS_MAX,COFFRE_ONGLETS_BASE,COFFRE_PLACES,PRIX_ONGLETS,normaliseCoffreGroupe,normaliseOpsCoffre,placesOnglet,appliqueOpCoffre,jugeOpCoffre,doorBlocksVue,RARETES_TALENT,AMELIORATIONS_GENERIQUES,nomAjuste,reprendAAO,CARTES_TIRAGE,CHOIX_TIRAGE,rareteTalent,niveauTirage,familleTalent,talentsTirables,BONUS_TIRAGE,bonusTirage,tireCartes,faitsTirages,cartesPrises,tiragesDus,normaliseTirages,poseTirage,donnesAilleurs,estGenerique,seCumule,foisPris,rangRarete,ameliorationsCumulees,raretesPrises,texteAjuste,ROSACE_PLACES,TYPES_ROSACE,vaEnRosace,horsRosace,normaliseRosace,equipeRosace,poseRosace,passeAuxTirages,talentsDeDepart,prendDepart,ajustements,LIMITES_TALENT,limiteTalent,texteLimite,TYPES_LIMITES,limiteParDefaut,modeObjet,phraseDeObjet,passifsPortes,EQUIPEMENTS,equippedPool,equippedRanged,equippedDef,MAINS_MAX,EMPLACEMENTS,NOM_EMPLACEMENT,placesEmplacement,emplacementDe,armuresDe,portesA,placesLibres,defenseOf,doorHiddenFrom,doorLockedFor,doorPierces,doorBlocks,rectsOverlap,fillPolygonGridSi,noirDeLaPierre,attaqueMainsNues,objetsQuiComptent,DISTANCE_MOUVEMENT,bonusMouvementDe,mouvementPropre,distanceMouvement,cleanLumiere,lumiereDe,lumierePortee,objetsLumineux,obscuriteDe,ajouteObscurite,retireObscurite,dansObscurite,impraticableDe,ajouteImpraticable,retireImpraticable,difficileDe,ajouteDifficile,retireDifficile,remplitObscurite,predateurDe,phrasePredateur,CARACS_PREDATEUR,weaponHands,gearAttacks,attackChoices,chosenAttack,closestOnSegment,pointInPolygon,slideOutOfWalls,ecarteDesSocles,dansUnSocle,segmentCoupeSocles,poserHorsDesSocles,placeLibreDeCeCote,skillRoll,statesOf,hasState,setState,ONDE_EXCLUS,frozenSolid,blinded,bleedOf,addBleed,RANG_TYPE,rangType,ordreCibles,cleTalent,effetParNom,cleClasse,OBJETS_CODES,USAGES_OBJET,usageConsomme,usageHorsCombat,USAGES_LIMITES,usageLimite,NOM_USAGE,objetCode,paramsObjet,phraseObjet,usageObjet,immunites,immuniseEtat,immuniseDe,poseImmunite,classeDe,bonusPV,pvMaximum,pvEspece,ESPECES_PV,talentCode,voletsDe,reglageCommun,reglageTalent,paramsTalent,phraseTalent,libelleTalent,nomEffet,ciblesPermises,orbesPermis,desOrbe,poolOrbe,texteDesOrbe,DES_ORBE,etatDesOrbes,partDuRempart,porteEffet,mauvaisSort,regenerationDe,montantRegeneration,etatRefuse,desRefuses,briseLaGarde,briseContre,etatOrbeAuPalier,ditEtatOrbe,POINTS_MAX,POINTS_CLES,pointsMax,pointsUses,pointsRestants,depensePoint,rendPoint,epuisePoints,talentDuCatalogue,manqueTalent,nomPrerequis,talentsDependants,talentsSans,talentsTenus,PALIERS_MAX,PALIERS,paliersDe,coutPalier,talentAuPalier,ELEMENTS,CLASSES_ELEMENTAIRES,classeElementaire,elementDe,remplaceElement,aDesAccolades,ACCOLADES,sorteAccolade,estElementaire,talentPourElement,palierDe,talentsAuPalier,sansAmeliorationsRemplacees,COMPETENCES_CLASSE,competencesDeClasse,ESPECES,especeDe,bonusEspece,bonusCreation,ptDepenses,xpDisponible,normalisePaliersActeur,ordonneTalents,esquiveDe,ETATS_JEU,CHOIX_ETAT,TALENTS_CODES,ETATS_CUMULES,cumulable,compteEtat,ajouteEtat,infligeEtat,ondeCures,etatsDArmes,applyDamage,applyHeal,STAT_LIMITS,readStat,writeStat};
 if(typeof module!=='undefined')module.exports=api;else Object.assign(root,api);
 })(globalThis);

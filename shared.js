@@ -3,7 +3,7 @@
 // Le partage vit dans une fenêtre, ouverte par un bouton de l'en-tête.
 const shareDialog=dialog('share-panel','Contenu partagé','<p id="shared-status" class="muted" role="status">Connexion au contenu publié…</p><div class="toolbar"><button id="public-catalog">Consulter les catalogues</button><button id="shared-scene" hidden>Charger la scène publiée</button><button id="shared-avant" hidden>Reprendre ma partie d’avant</button><button id="shared-login">Connexion MJ</button><button id="shared-publish" hidden>Publier mon contenu</button><button id="shared-logout" hidden>Déconnexion</button></div><label id="shared-auto-label" hidden><input id="shared-auto" type="checkbox" checked> Publier automatiquement mes modifications enregistrées</label><p id="shared-identity" class="muted"></p>');
 const shareButton=document.createElement('button');shareButton.id='open-share';shareButton.textContent='Partager';shareButton.onclick=()=>shareDialog.showModal();
-document.querySelector('.view-controls').append(shareButton);
+$('autres-rubriques').append(shareButton);
 let cloud=null,auth=null,admin=false,adminConnu=false,publishing=false,remote=null,remoteId=null,baseRevision=null,autoReady=false,cloudTimer,unsubscribe,lastPublishedText='',cloudReadGeneration=0;
 const status=t=>$('shared-status').textContent=t;
 const flagShare=on=>shareButton.classList.toggle('has-news',!!on);

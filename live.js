@@ -21,7 +21,7 @@
 const CHAMPS_VIVANTS=['name','hero','template','role','type','socle','x','y','hp','max','def','dmg',
  'pool','attacks','weapons','armures','shieldId','munitionId','inventaire','talents','states','bleed','cumuls','checks','points','ignition','immunites','usages','cibles','activeAttack','auraPv','mursElem','talentsJoues','orbeStatique','nyctalope','mouvement','mvtReste','mvtTour','opportunitesSubies',
  'revealed','hidden','vu','numero','orbes','orbesGardes','garde','garde2','plasma','plasmaPose','plasmaTour','inventions','armesAvantInventions','notes','reposPris','vie','comaVie','etatsPassifs','richesses','lieuDomaine','paliersTalents','defBrisee','element','depots','reposCourts','horsCarte','retire','butin','quantites','lameventPret','fouilles','revanche','traction','bondissement','decoupe','vengeance','insaisisQuittes','paBonus','impulsion','coupureFatale','adieu','quetesPrises','quetesDebloquees','forges','accelM','pointsCreation','espece','enAventure','imageJeton','joueur','joueurNom','poussiere','savoirAnterieur','nature','gages','deguise','deguisements','malefice','rancunes','necrose','radiance','armure','pvBase','formeGeant','mvtBonus','pnj','alignement','bourse','alignementJeu','enrage','bilan',
- 'xp','level','skills','endu','vieMax','pvBonus','sexe','race','malusPieges','enjambe','franchis','etatsPieges','tenuPar','entendu','discret','crie','ecoutes','connu','analysesFaites','debutTour','avantPiege','muraille','murailleImmo','carapaceRecue','inspiration','metier','gemmesSuivi'];
+ 'xp','level','skills','endu','vieMax','pvBonus','sexe','race','malusPieges','enjambe','franchis','etatsPieges','tenuPar','entendu','discret','crie','ecoutes','connu','analysesFaites','debutTour','avantPiege','muraille','murailleImmo','carapaceRecue','inspiration','metier'];
 let verrouConnu=false;
 const CHAMPS_MJ=['round','mapId','locked','title','mode','fogOff','fogReset'];
 // Ce qu'un joueur n'écrit jamais sur un combattant : révéler et voiler sont l'affaire du MJ.
@@ -52,7 +52,9 @@ CHAMPS_VIVANTS.push('maitriseT','maitriseTPrete','eclat');
 CHAMPS_VIVANTS.push('ingenieuxPret','limitesCombat','surBanc');
 // v1.562 : le Grimoire et les Arcanes de l'Arcaniste.
 CHAMPS_VIVANTS.push('grimoire','arcanes','arcanesPrets');
-// v1.594 : le cadrage de l'image d'un adversaire sur son rond, réglé par le MJ.
+// v1.643 : les tirages de talents, et la rosace.
+CHAMPS_VIVANTS.push('tirages','rosace');
+// v1.594 : le cadrage de l'image d'un combattant sur son rond, réglé par le MJ.
 CHAMPS_ACTEUR_MJ.push('cadrage');CHAMPS_VIVANTS.push('cadrage');
 // v0.934 : l'Ascension et le Touche-à-Tout de l'Hephosien.
 CHAMPS_VIVANTS.push('ascension','toucheATout');
@@ -600,6 +602,7 @@ floatNumber=function(cible,texte,genre,seul){floatNumberLocal(cible,texte,genre)
  if(cible.id&&actors.includes(cible))rec.a=fiche(cible);
  else if(Number.isFinite(cible.x)&&Number.isFinite(cible.y)){rec.a=null;rec.detail={x:+cible.x.toFixed(2),y:+cible.y.toFixed(2),...(typeof cible.socle==='string'?{socle:cible.socle.slice(0,12)}:{})}}
  else return;
+ if(estAdverse(auteurCoup))rec.b=fiche(auteurCoup); // le rouge de ses dégâts
  diffuser(rec)};
 // À l'arrivée : un socle que la troupe ne voit pas ne parle pas chez un joueur.
 function flottantRecu(rec){const texte=String(rec.texte||'').slice(0,60);if(!texte)return;
@@ -607,7 +610,7 @@ function flottantRecu(rec){const texte=String(rec.texte||'').slice(0,60);if(!tex
  if(rec.a&&rec.a.id){const a=actors.find(x=>x.id===rec.a.id);if(!a)return;
   if(!estMJ()){const el=document.querySelector('#map-view .token:not(.lumiere)[data-id="'+CSS.escape(a.id)+'"]');
    if(!el||el.hidden||['unseen','veiled','hors-carte','cachemj'].some(c=>el.classList.contains(c)))return}
-  floatNumberLocal(a,texte,genre);return}
+  const c=auteurCoup;auteurCoup=rec.b&&actors.find(x=>x.id===rec.b.id)||null;try{floatNumberLocal(a,texte,genre)}finally{auteurCoup=c}return}
  const d=rec.detail;if(d&&typeof d==='object'&&Number.isFinite(d.x)&&Number.isFinite(d.y))floatNumberLocal({x:d.x,y:d.y,socle:typeof d.socle==='string'?d.socle:'medium'},texte,genre)}
 // Un ping part à toute la table, en direct, comme un effet : son point en pour cent, et s'il vient du MJ.
 function diffuserPing(x,y,mj){diffuser({genre:'effet',effet:'ping',a:null,b:null,logo:mj?'mj':'joueur',detail:{x:+x.toFixed(2),y:+y.toFixed(2)}})}
@@ -703,7 +706,7 @@ function remplitJoueurs(boite,l){if(!boite)return;boite.replaceChildren();
   if(!l.length){const p=document.createElement('p');p.className='muted';p.textContent='Aucun joueur connecté.';boite.append(p);return}
   l.forEach(j=>{const c=document.createElement('div');c.className='joueur-connecte';const h=j.heros&&voitAventurier(j.heros)?j.heros:null;
    const av=document.createElement('span');av.className='joueur-avatar';
-   if(h&&h.image){const im=document.createElement('img');im.src=h.image;im.alt='';av.append(im)}else av.textContent=j.nom.charAt(0).toUpperCase();
+   if(h&&h.image){const im=document.createElement('img');im.src=h.image;im.alt='';poseCadrage(im,h.cadrage);av.append(im)}else av.textContent=j.nom.charAt(0).toUpperCase();
    const t=document.createElement('div');t.className='joueur-texte';const n=document.createElement('b');n.textContent=j.nom;t.append(n);
    if(h){const s=document.createElement('small');s.textContent=h.name;t.append(s)}
    const point=document.createElement('i');point.className='point-connecte';point.setAttribute('aria-hidden','true');c.append(point,av,t);
@@ -732,7 +735,7 @@ function renderSieges(){const boite=$('live-sieges');if(!boite)return;boite.repl
   b.className='actor pick-ligne'+(monSiege===a.id?' selected':'');
   const vignette=document.createElement('span');vignette.className='vignette';
   const socle=document.createElement('span');socle.className='avatar';
-  if(a.image){const im=document.createElement('img');im.src=a.image;im.alt='';im.draggable=false;socle.append(im)}
+  if(a.image){const im=document.createElement('img');im.src=a.image;im.alt='';im.draggable=false;poseCadrage(im,a.cadrage);socle.append(im)}
   else socle.textContent=(a.name||'?')[0].toUpperCase();
   vignette.append(socle);
   const corps=document.createElement('span');corps.className='actor-body';
@@ -913,7 +916,7 @@ const liveDialog=dialog('live-panel','Table en ligne',
 const ouvreTable=()=>{if(!liveDialog.open)liveDialog.showModal()};
 const liveButton=document.createElement('button');liveButton.id='open-live';
 liveButton.textContent='Table en ligne';liveButton.onclick=()=>{renderSieges();majTable();liveDialog.showModal()};
-document.querySelector('.view-controls').append(liveButton);
+$('autres-rubriques').append(liveButton);
 // À côté, les joueurs connectés : leur nombre sur le bouton, leur liste dans la fenêtre.
 const joueursDialog=dialog('joueurs-connectes','Joueurs connectés','<div id="joueurs-liste" class="joueurs-connectes"></div>');
 const joueursButton=document.createElement('button');joueursButton.id='open-joueurs';joueursButton.type='button';
@@ -1049,7 +1052,7 @@ function verifieVersion(){if(typeof IMG_V!=='string'||typeof fetch!=='function')
  fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(o=>{const v=o&&typeof o.v==='string'?o.v:'';
   if(!v||!(parseFloat(v)>parseFloat(IMG_V)))return;let b=$('bandeau-version');
   if(!b){b=document.createElement('div');b.id='bandeau-version';b.className='bandeau-version';b.setAttribute('role','status');
-   const t=document.createElement('span'),r=document.createElement('button');r.type='button';r.textContent='Recharger';b.append(t,r);document.body.append(b);
+   const t=document.createElement('span'),r=document.createElement('button');r.type='button';r.className='primary';r.textContent='Recharger';b.append(t,r);document.body.append(b);
    // v1.113 : dans la couche du dessus, comme les fenêtres : au-dessus de l'arbre, des éditeurs, de tout ce qui s'ouvre.
    if(typeof b.showPopover==='function'){b.setAttribute('popover','manual');try{b.showPopover()}catch(e){}
     new MutationObserver(()=>{if(!b.isConnected||!b.matches(':popover-open'))return;const ouvertes=document.querySelectorAll('dialog[open]').length;
@@ -1140,7 +1143,7 @@ VEILLE.push(()=>{if(enCombat())return;let n=0;actors.forEach(a=>{if(a&&a.hero&&a
  if(f&&enCombat()&&typeof annonceVerrouBuild==='function')annonceVerrouBuild();return f}}
 let verrouAnnonce=0;
 function annonceVerrouBuild(){if(performance.now()-verrouAnnonce<1500)return;verrouAnnonce=performance.now();
- const hote=document.querySelector('dialog[open]')||document.body,el=document.createElement('div');el.className='annonce-flottante annonce-info';el.setAttribute('role','status');
+ const hote=document.querySelector('dialog:modal')||document.body,el=document.createElement('div');el.className='annonce-flottante annonce-info';el.setAttribute('role','status');
  el.textContent='Votre aventurier est au cœur de l’action : ses talents se modifient une fois le combat fini.';
  el.style.left='50%';el.style.top='32%';el.addEventListener('animationend',()=>el.remove());hote.append(el)}
 // v1.368 : « Talents libres », ouvert par le MJ : ni combat, ni Actif, ni repos n'empêchent le joueur de rendre ou racheter ses talents.

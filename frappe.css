@@ -1,0 +1,10 @@
+@font-face {
+ font-family:"Frappe AAO";
+ src:url("fonts/frappe-aao.woff2") format("woff2"),url("fonts/frappe-aao.ttf") format("truetype");
+ font-style:italic;
+ font-weight:900;
+ font-display:swap;
+}
+/* Toute la vue de la carte, sous sa barre d’outils ; au-dessus des socles, sous les commandes. */
+#calque-frappes{position:absolute;inset:66px 0 0;z-index:5;pointer-events:none}
+.aao-frappe-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}

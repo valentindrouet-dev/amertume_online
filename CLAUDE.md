@@ -1,5 +1,9 @@
 # Consignes de travail
 
+> Amertume Online se joue **uniquement sur ordinateur, dans un navigateur web** : ne rien concevoir, adapter ni vérifier pour téléphone ou tablette.
+>
+> Amertume Active Online (AAO, dépôt `amertume_active_online`) partage la même adresse, donc le même stockage de navigateur : ne jamais écrire dans ses clés, qui commencent par `aao`.
+
 Avant toute modification d'interface (bulle, bouton, cartouche, couleur, texte affiché), lire **CHARTE.md** et s'y conformer. Les contrôles de `checks.cjs` (§ 13 de la charte) font échouer la publication en cas d'écart.
 
 Toute modification d'une règle du jeu (dés, attaque, dégâts, états, espèces, classes, talents, adversaires, objets, exploration) met à jour, dans la même version, la page **Règles** : `regles.js`. Ce qui se lit dans le moteur (états, espèces, classes, dés…) s'y affiche tout seul ; le texte écrit à la main (`REGLES_DES`, `REGLES_ETATS`, `REGLES_SECTIONS`) se corrige à chaque changement.

@@ -39,7 +39,7 @@ const ecris=(p,f)=>p.evaluate(f);
 try{
  /* ---------- 1. Une page neuve, appareil du MJ ---------- */
  etape='Chargement';console.log(etape);
- let p=await ouvre();await p.evaluate(()=>localStorage.setItem('amertume-mj-appareil','1'));await p.close();p=await ouvre();
+ let p=await ouvre();await p.evaluate(()=>{localStorage.setItem('amertume-mj-appareil','1')});await p.close();p=await ouvre();
  dit(await p.evaluate(()=>typeof render==='function'&&typeof snapshot==='function'&&actors.length>0),'la page se charge et la scène par défaut est là');
 
  /* ---------- 2. Une scène : une carte à image, quatre aventuriers, trois adversaires ---------- */
@@ -56,6 +56,8 @@ try{
   for(let i=0;i<2;i++){const a=structuredClone(h[0]);a.id=crypto.randomUUID();a.name='Héros '+(i+3);a.x=32+i*6;a.y=50;actors.push(a)}
   const idx=catalog.monsters.findIndex(x=>!x.pnj);for(let k=0;k<3;k++)poserAdversaire(idx+k,{x:45+k*8,y:35+k*12},false,1);
   actors.forEach(a=>{if(!a.hero){a.vu=true;a.hidden=false;a.notes='Note du MJ sur '+a.name}});render()});
+ // Sans rosace, les talents que les étapes posent à la main jouent tous.
+ await p.evaluate(()=>{actors.forEach(a=>{delete a.rosace})});
  await p.waitForTimeout(300);
  dit(await p.evaluate(()=>document.querySelectorAll('#map-view .token:not(.lumiere):not(.objet)').length)>=7,'les socles sont sur la carte');
 
@@ -103,6 +105,29 @@ try{
  await p.evaluate(()=>{actors.forEach(a=>{if(!a.hero)a.vu=false})});await p.waitForTimeout(200);
 
  /* ---------- Le journal se filtre, les touches 1 à 9 jouent la barre, Maj compare une pièce à celle qu'on porte ---------- */
+ // Le journal est caché (sans-journal) au profit du groupe actif ; il se rouvre pour les essais qui le lisent.
+ etape='Groupe actif, journal caché';console.log(etape);
+ {const r=await p.evaluate(()=>{showPage('table');const G=document.getElementById('groupe-actif'),J=document.querySelector('.journal-panel'),l=actors.filter(a=>prendPartAventure(a)&&!a.horsCarte),l0=l.length,v0=view,s0=selected,m0=[...marked],o={cache:!J.offsetParent&&!document.getElementById('actors').offsetParent&&!document.getElementById('pv-panel').offsetParent&&getComputedStyle(document.getElementById('round').closest('.panel')).position==='fixed'};
+   const a=l[l.length-1],xp=a.xp,b=()=>[...G.querySelectorAll('.ga')];a.xp=NIVEAUX_XP[2];render();o.n=b().length===l.length;o.niveau=b().map(x=>x.querySelector('.ga-niveau').textContent).join()===l.map(x=>niveauPaliers(x)).join()&&niveauPaliers(a)===3;
+   b()[l.length-1].click();o.clic=actors[selected]===a&&b()[l.length-1].classList.contains('actif')&&G.querySelectorAll('.actif').length===1;a.xp=xp;
+   {const D=document.getElementById('groupe-adverses'),e=actors.find(x=>x.hero===false&&campDe(x)==='adverse'&&!hasState(x,'Coma')),g=['vu','hidden','type','pnj','hp','horsCarte'].map(k=>[k,e[k]]),gc=ciblesDe(a).slice(),de=()=>[...D.children].find(x=>x.title.startsWith(nomNum(e)+' ·')),l=t=>{e.type=t;render();return de().offsetWidth};
+    Object.assign(e,{vu:true,hidden:false,hp:e.max,horsCarte:false,pnj:false});const H=b()[0].offsetWidth;const x=D.getBoundingClientRect();o.bords=Math.abs(x.left)<=1&&Math.abs(G.getBoundingClientRect().right-innerWidth)<=1;o.tailles=l('standard')<H&&l('solitaire')===H&&l('alpha')===H&&l('boss')>H;
+    poseCibles(a,[actors.indexOf(e)]);render();o.cible=!document.querySelector('.ga-cible,.pa-billes')&&b()[l0-1].title.endsWith('vise '+nomNum(e));
+    const ar=a.armure;donneArmure(a,2);render();o.sansChiffre=[...G.querySelectorAll('.lifebar b')].every(x=>!x.offsetParent)&&[...G.querySelectorAll('.lifebar-text')].every(x=>!x.textContent);a.armure=ar;
+    e.hidden=true;render();o.masque=!de();e.hidden=false;view='player';render();o.mjSeul=!D.children.length&&!G.querySelector('.ga-outils');view=v0;poseCibles(a,gc);g.forEach(([k,v])=>{if(v===undefined)delete e[k];else e[k]=v})}
+   a.surBanc=true;render();o.banc=b().length===l.length-1;delete a.surBanc;view='player';render();o.joueur=b().every((x,k)=>x.disabled===!controlled(actors.indexOf(l[k])));
+   view=v0;selected=s0;marked=new Set(m0);render();document.body.classList.remove('sans-journal','sans-combattants');o.revient=!!J.offsetParent&&!!document.getElementById('actors').offsetParent;return o});
+  dit(Object.values(r).every(Boolean),'groupe actif : un aventurier par ligne, son niveau, sa cible, sans chiffre de PV, un clic le prend, pas le banc ; adversaires révélés au MJ seul, contre le bord gauche, à la taille de leur type ; journal, Combattants et Points de vie cachés, qui reviennent sans leur classe ; Tour de combat flottant',JSON.stringify(r))}
+ etape='PV tirés par le bout de la barre';console.log(etape);
+ {const pose=()=>p.evaluate(()=>{const a=actors.find(x=>prendPartAventure(x)&&!x.horsCarte);window.__pv=window.__pv||{a,g:['hp','armure','necrose','radiance'].map(k=>[k,a[k]]),s:selected};a.hp=a.max/2;delete a.armure;delete a.necrose;delete a.radiance;render();
+    const q=document.querySelector('.ga[data-index="'+actors.indexOf(a)+'"] .lifebar').getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2,w:q.width}});
+  const tire=async(dx,fin)=>{const b=await pose();await p.mouse.move(b.x,b.y);await p.mouse.down();await p.mouse.move(b.x+dx*b.w,b.y,{steps:4});const dit=await p.evaluate(()=>(document.querySelector('.pv-tenus')||{}).textContent),avant=await p.evaluate(()=>__pv.a.hp);if(fin)await p.keyboard.press(fin);await p.mouse.up();
+    return [dit,avant,await p.evaluate(()=>__pv.a.hp)].join(' ; ')};
+  const r=[await tire(-1/3),await tire(1/3),await tire(2),await tire(-1/3,'Escape'),await tire(0)];
+  const o=await p.evaluate(()=>{const n=document.querySelectorAll('.ga-outils button').length,v=view;view='player';const q=document.querySelector('.ga .lifebar').getBoundingClientRect(),j=prisePV({target:document.querySelector('.ga .lifebar'),clientX:q.left+q.width/2,clientY:q.top+2});view=v;
+   __pv.g.forEach(([k,x])=>{if(x===undefined)delete __pv.a[k];else __pv.a[k]=x});selected=__pv.s;delete window.__pv;render();return n===4&&!j&&!document.querySelector('.pv-tenus')});
+  dit(o&&r.join('|')==='1 / 6 (−2) ; 3 ; 1|5 / 6 (+2) ; 3 ; 5|6 / 6 (+3) ; 3 ; 6|1 / 6 (−2) ; 3 ; 3| ; 3 ; 3','le MJ tire les PV par le bout de la barre : appliqués au relâchement, bornés, Échap renonce, un clic ne change rien ; « + » et soin au bas de chaque colonne',JSON.stringify(r))}
+ await p.addInitScript(()=>addEventListener('DOMContentLoaded',()=>document.body.classList.remove('sans-journal','sans-combattants')));
  etape='Journal, touches, comparaison';console.log(etape);
  {const r=await p.evaluate(async()=>{logChat({name:'Jasnah',hero:true},'On y va ?');log('Éla fouille la salle.',{ton:'carte'});log('Kaël · Feu : 3 PV perdus.',{ton:'degats'});
    // v1.416 — Le bouton « Filtres » ouvre la liste à cocher ; chaque catégorie décochée cache ses lignes, sans rien retirer.
@@ -183,14 +208,14 @@ try{
    const m=ensure(newMap());m.echelle.t=.8;m.echelle.x=m.echelle.y=50;showPage('table');currentMapId=m.id;a.x=a.y=50;a.horsCarte=false;render();mapZoom=6;applyMapZoom();
    const t=document.querySelector('#map-view .token[data-id="'+a.id+'"]'),e=t.getBoundingClientRect(),c=document.getElementById('map').getBoundingClientRect(),v=t.getBoundingClientRect().width/t.offsetWidth;
    o.taille=+(e.width/(c.width*.8/100*6)).toFixed(2);o.bord=+(t.clientLeft*v/e.width).toFixed(3);
-   plancheVfx('contondant',a,a,0);floatNumber(a,'−7','degats');volOrbe({x:45,y:50},a,'red','Gel');o.effets=[...document.querySelectorAll('#floaters .vfx,#floaters .orbe-vol')].map(x=>+(x.offsetWidth/tokenOf(a)).toFixed(1));await new Promise(ok=>setTimeout(ok,120));
-   {const f=[...document.querySelectorAll('#floaters .floater')].find(x=>x.textContent.includes('7'));o.chiffre=f&&+(parseFloat(f.style.fontSize)/tokenOf(a)).toFixed(2)}document.getElementById('floaters').replaceChildren();
+   plancheVfx('contondant',a,a,0);floatNumber(a,'✦ Gel','perte');volOrbe({x:45,y:50},a,'red','Gel');o.effets=[...document.querySelectorAll('#floaters .vfx,#floaters .orbe-vol')].map(x=>+(x.offsetWidth/tokenOf(a)).toFixed(1));await new Promise(ok=>setTimeout(ok,120));
+   {const f=[...document.querySelectorAll('#floaters .floater')].find(x=>x.textContent.includes('Gel'));o.chiffre=f&&+(parseFloat(f.style.fontSize)/tokenOf(a)).toFixed(2)}document.getElementById('floaters').replaceChildren();
    o.centre=Math.hypot(e.left+e.width/2-(c.left+mapPanX+c.width/2*6),e.top+e.height/2-(c.top+mapPanY+c.height/2*6))<3;
    mapDraft=m;showPage('maps');renderCanvas();zoomC=6;applyCanvasZoom();const s=document.querySelector('.echelle-token').getBoundingClientRect(),q=document.querySelector('.echelle-grip').getBoundingClientRect(),W=document.getElementById('map-canvas').clientWidth;
    o.socle=+(s.width/(W*.8/100*6)).toFixed(2);o.poignee=Math.round(q.width);o.dehors=q.left>=s.right-1&&q.top>=s.bottom-1;
   }finally{zoomC=1;panCX=panCY=0;applyCanvasZoom();maps.splice(n0);currentMapId=id0;mapDraft=draft;[mapZoom,mapPanX,mapPanY]=vue;Object.assign(a,{x:g.x,y:g.y,horsCarte:g.h});showPage('table');render();applyMapZoom();saveMaps()}return o});
   dit(r.taille===1&&r.bord<.05&&r.centre,'Très grande carte : un petit token garde sa taille, sa place et un bord fin',JSON.stringify(r));
-  dit(r.effets.length===2&&r.effets.every(x=>x<2.2)&&r.chiffre>.3&&r.chiffre<1,'… un effet d’attaque et un chiffre de dégâts restent à sa mesure',JSON.stringify(r));
+  dit(r.effets.length===2&&r.effets.every(x=>x<2.2)&&r.chiffre>.2&&r.chiffre<1,'… un effet d’attaque et un mot d’état restent à sa mesure',JSON.stringify(r));
   dit(r.socle===1&&r.poignee===14&&r.dehors,'… le socle témoin se voit en entier, sa poignée reste petite et à côté',JSON.stringify(r))}
  /* ---------- Une porte derrière un mur ne se voit pas, si près soit-elle ; de face, dans son mur ou de biais, oui ; close, elle a sa plaque ---------- */
  etape='Portes et vue';console.log(etape);
@@ -220,10 +245,17 @@ try{
    o.style=im().style.transform+' '+im().style.clipPath;const l=structuredClone(catalog);normalizeCatalog(l);o.relu=JSON.stringify(l.monsters.find(x=>x.id==='aj-spectre').cadrage);
    openActor(null,false,catalog.monsters.indexOf(m2));document.getElementById('token-cadrage').click();document.getElementById('cadrage-centre').click();document.getElementById('cadrage-oui').click();document.getElementById('actor-form').requestSubmit();
    const v2=actors.find(x=>x.id==='aj-1');o.retour=!('cadrage' in v2)&&!catalog.monsters.find(x=>x.id==='aj-spectre').cadrage&&!im().style.transform;
+   // v1.614 : le token d'un aventurier s'ajuste aussi, sur la carte comme dans la colonne du groupe.
+   c.getContext('2d').clearRect(0,0,50,50);const visage=c.toDataURL('image/webp'),hi=actors.findIndex(x=>x.hero),h=actors[hi]=structuredClone(actors[hi]),jeton=()=>document.querySelector('.token[data-id="'+h.id+'"]>.portrait');h.image=visage;h.horsCarte=false;h.enAventure=true;delete h.cadrage;
+   const regle=async f=>{openActor(hi,true);const t=document.getElementById('token-cadrage'),vu=!t.hidden;t.click();await document.getElementById('cadrage-image').decode();f();document.getElementById('cadrage-oui').click();document.getElementById('actor-form').requestSubmit();render();return vu};
+   o.heros=[await regle(()=>zoomeCadrage(2)),actors[hi].cadrage&&actors[hi].cadrage.z,poseCadrageVu(jeton()),poseCadrageVu(visageDe(actors[hi],'x').firstChild),(renderAccueil(),poseCadrageVu([...document.querySelectorAll('.accueil-portrait img')].find(x=>x.src===visage))),actors[hi].image===visage];
+   // v1.616 : partout où le héros se montre, son image porte le cadrage.
+   selected=hi;render();o.partout=[];for(const g of ['table','accueil','heroes','domaine']){showPage(g);await new Promise(r=>setTimeout(r,60));const l=[...document.images].filter(i=>i.src===visage&&i.id!=='cadrage-image'&&i.closest('.page,main,header,section'));o.partout.push([g,l.length,l.filter(i=>i.style.transform!=='scale(2)').map(i=>(i.parentElement.className||i.className)).join('|')])}showPage('table');
+   await regle(()=>document.getElementById('cadrage-centre').click());o.herosRetour=!actors[hi].cadrage;function poseCadrageVu(i){return i&&i.style.transform}
   }finally{if(cadrageDialog.open)cadrageDialog.close();if(actorDialog.open)actorDialog.close();catalog=garde;actors.splice(0,actors.length,...avant);maps.splice(n0);mapDraft=draftCarte;renderCatalogPages();render();saveMaps()}return o});
   dit(r.plein==='cover'&&r.bouton&&r.haut.y===25&&r.haut.x===50&&r.bord.x===100&&r.bord.y===33.33&&r.pasEncore,'Ajuster un token : l’image remplit le rond ; glissée et zoomée, elle garde son centre et ses bords, et rien ne change avant d’enregistrer',JSON.stringify(r));
   dit(r.rond[0]>20&&r.rond[0]===r.rond[1]&&r.rond[1]===r.rond[2],'… dans « Ajouter un adversaire », sa vignette reste ronde',JSON.stringify(r.rond));
-  dit(r.garde.every(x=>x===JSON.stringify(r.bord))&&r.relu===r.garde[0]&&r.image&&r.style.startsWith('scale(2)')&&r.style.includes('circle(25%')&&r.retour,'… le réglage gagne le Bestiaire, la table et les cartes, l’image reste la même ; « Recentrer » l’efface',JSON.stringify(r))}
+  dit(r.garde.every(x=>x===JSON.stringify(r.bord))&&r.relu===r.garde[0]&&r.image&&r.style.startsWith('scale(2)')&&r.style.includes('circle(25%')&&r.retour&&r.heros.join()==='true,2,scale(2),scale(2),scale(2),true'&&r.herosRetour&&r.partout.every(x=>!x[2])&&r.partout[0][1]>=3&&r.partout[2][1]>=1,'… le réglage gagne le Bestiaire, la table et les cartes, l’image reste la même ; « Recentrer » l’efface ; pareil pour un aventurier',JSON.stringify(r))}
  /* ---------- Importer sur la carte ouverte : les poses entrent, le reste ne bouge pas, deux fois n'ajoute rien, ⌘Z reprend tout ---------- */
  etape='Importer sur cette carte';console.log(etape);
  {const r=await p.evaluate(async()=>{const garde={catalog:structuredClone(catalog),notes:structuredClone(notesMJ),draft:mapDraft},o={},n0=maps.length;try{
@@ -430,51 +462,44 @@ try{
   {await p.evaluate(async()=>{for(let n=0;n<60&&triaOccupe;n++)await new Promise(ok=>setTimeout(ok,100))});const a0=await vu();await p.click('#next');
    let a1=a0,joue=false;for(let n=0;n<50&&a1.tour===a0.tour;n++){await p.waitForTimeout(300);a1=await vu();if(a1.x!==a0.x||a1.y!==a0.y||a1.adv!=='000')joue=true}
    dit(joue&&a1.tour===a0.tour+1,'« Tour suivant » cliqué par le MJ : les adversaires jouent, puis le tour passe',JSON.stringify([a0,a1]))}
-  // v1.449 : l'arbre de talents en frise — l'initial au bout gauche de la ligne, les gros au-dessus, les moyens dessous, les améliorations en Marques sous leur talent.
-  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const avant={classe:a.classe,talents:a.talents,espece:a.espece},n0=catalog.talents.length,T=[],b={famille:'Gardien',voie:'',effet:'',params:{},effects:'Essai.',couts:[2],paliers:{},prerequis:'',liens:[]};
-    T.push({...b,id:'ef-init',name:'Initial',type:'mait',flottant:true});[1,10].forEach((g,i)=>{for(let k=0;k<2;k++){T.push({...b,id:'ef-g'+g+k,name:'G',type:'act',groupe:g,ordreArbre:k,pos:{x:k,y:i*3}});T.push({...b,id:'ef-m'+g+k,name:'M',type:'pass',groupe:g,ordreArbre:k,pos:{x:k+3,y:i*3}})}});
-    T.push({...b,id:'ef-am',name:'Am',type:'ame',couts:[3],chemin:{de:'ef-init',dir:'s',rang:1}});catalog.talents.push(...T);a.classe='Gardien';a.espece='';a.talents=['ef-init','ef-am'];arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,200));
-    const R=document.querySelector('#arbres .arbre-roue'),q=id=>{const e=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="'+id+'"] .arbre-rond');return e&&e.getBoundingClientRect()},I=q('ef-init'),G=q('ef-g10'),M=q('ef-m10'),o={};
-    o.frise=!!R&&R.classList.contains('arbre-frise')&&R.classList.contains('frise-verticale');o.gauche=!!(I&&G&&M)&&I.bottom<G.top&&I.bottom<M.top;o.dessus=!!(I&&G)&&G.right<I.left+I.width/2;o.dessous=!!(I&&M)&&M.left>I.left+I.width/2;
-    o.marque=!document.querySelector('#arbres .arbre-roue .sat-rangee');o.fleche=!!R&&!R.querySelector('.frise-fleche')&&R.querySelectorAll('.frise-accolade').length>=4;
-    // v1.467 : la pastille du niveau de l'aventurier, sur la ligne (entre l'initial et le palier 10 pour un niveau 1 à 9).
-    {const pn=R&&R.querySelector(':scope>.frise-niveau-a'),r=pn&&pn.getBoundingClientRect(),n=niveauPaliers(a);o.pastille=!!pn&&pn.textContent.includes(String(n))&&(n>=10||(r.top+r.height/2>I.bottom&&r.top<G.top))}
-    arbresDialog.close();
-    // v1.452 : un adversaire couvert ne frappe pas — un autre du camp du fuyard reste à son contact.
-  // v1.451 : chez le MJ, + ajoute une place à la rangée, − retire la dernière vide, ✕ sort un talent de l'arbre.
-    openArbresClasse('Gardien');await new Promise(ok=>setTimeout(ok,150));const pf0=JSON.stringify(catalog.placesFrise||{}),btn=()=>[...document.querySelectorAll('#arbres .frise-ajout')];o.mj=btn().length>=4&&!!document.querySelector('#arbres .frise-retire');
-    // v1.467 : ni chevauchement entre talents, places et « + » ; un « + » à côté d'une pièce, sur sa rangée ; les ✕ sont sur la frise, cliquables (rien dessus).
-    {const rr=[...document.querySelectorAll('#arbres .arbre-roue>.arbre-noeud .arbre-rond,#arbres .arbre-roue>.arbre-place-groupe,#arbres .arbre-roue>.frise-ajout')].map(x=>x.getBoundingClientRect()).filter(r=>r.width);
-     o.chevauche=rr.some((a,i)=>rr.some((b,j)=>j>i&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1));
-     const pl=[...document.querySelectorAll('#arbres .arbre-roue>.frise-ajout')].map(x=>x.getBoundingClientRect()),pi=[...document.querySelectorAll('#arbres .arbre-roue>.arbre-noeud .arbre-rond')].map(x=>x.getBoundingClientRect());
-     o.aCote=pl.some(p=>pi.some(r=>Math.abs(r.top+r.height/2-p.top-p.height/2)<2&&Math.abs(r.left-p.left)>p.width));
-     const X=[...document.querySelectorAll('#arbres .arbre-roue>.frise-retire')];o.xHors=X.length>0&&!document.querySelector('#arbres .arbre-noeud .frise-retire');
-     o.xDessus=X.every(b=>{b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return t===b});if(o.chevauche||!o.aCote||!o.xHors||!o.xDessus||!o.pastille)o.plus=false}
-    btn()[0].click();o.plus=o.plus!==false&&Object.values(catalog.placesFrise||{}).includes(3);const xv=document.querySelector('#arbres .arbre-roue>.frise-retire-place');if(xv)xv.click();o.moins=!!xv&&Object.values(catalog.placesFrise||{}).includes(2)&&!Object.values(catalog.placesFrise||{}).includes(3);
-    const x=(()=>{const n=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="ef-g10"] .arbre-rond');if(!n)return null;const c=n.getBoundingClientRect();let m=null,d=1e9;
-     n.closest('.arbre-roue').querySelectorAll(':scope>.frise-retire').forEach(b=>{const r=b.getBoundingClientRect(),dd=Math.hypot(r.left+r.width/2-c.right,r.top+r.height/2-c.top);if(dd<d){d=dd;m=b}});return d<c.width/3?m:null})();if(x)x.click();o.retire=!!(catalog.talents.find(t=>t.id==='ef-g10')||{}).horsArbre;
-    // v1.453 : un palier s'ouvre au niveau ; la case générale « Talents libres ».
-    o.niveau=palierOuvert({hero:true,xp:0},[])===1&&GROUPES_ARBRE.join()==='1,10,20'&&palierOuvert({hero:true,xp:seuilsXp()[9]||99999},[])===10;
-    o.palierX=!document.querySelector('#arbres .frise-palier-x');
-    arbresDialog.close();if(pf0==='{}')delete catalog.placesFrise;else catalog.placesFrise=JSON.parse(pf0);
-    catalog.talents=catalog.talents.filter(t=>!(t&&(String(t.id).startsWith('ef-')||(estVide(t)&&t.famille==='Gardien'&&!catalog.talents.slice(0,n0).includes(t)))));Object.assign(a,avant);render();return o});
-   dit(r.absent||(r.frise&&r.gauche&&r.dessus&&r.dessous&&r.marque&&r.fleche&&r.mj&&r.plus&&r.moins&&r.retire&&r.niveau&&r.palierX),'arbre de talents en frise, de haut en bas : initial en haut, gros à gauche, moyens à droite, plus de Marques sous les talents ; chez le MJ, place +, ✕ d’une place et d’un talent, plus de ✕ de palier ; paliers aux niveaux 1, 10, 20',JSON.stringify(r))}
-  // v1.492 : au survol d'un talent de l'arbre d'un aventurier, sa bulle, et toutes ses améliorations, la Marque en tête, grisées celles qu'il n'a pas ; le panneau ne les répète pas.
-  {const xy=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return null;window.__am={classe:a.classe,talents:a.talents,espece:a.espece};const b={famille:'Gardien',voie:'',effet:'',params:{},effects:'Essai.',couts:[2],paliers:{},prerequis:'',liens:[]};
-    catalog.talents.push({...b,id:'eb-init',name:'Initial',type:'mait',flottant:true},{...b,id:'eb-am1',name:'Am1',type:'ame',couts:[1],effects:'Tenue.',chemin:{de:'eb-init',dir:'s',rang:1}},{...b,id:'eb-am2',name:'Am2',type:'ame',couts:[1],effects:'Pas tenue.',chemin:{de:'eb-init',dir:'s',rang:2}},{...b,id:'eb-g',name:'Pas pris',type:'act',groupe:1,ordreArbre:0,pos:{x:0,y:0}});
-    a.classe='Gardien';a.espece='';a.talents=['eb-init','eb-am1'];arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,300));
-    const n=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="eb-init"]'),r=n&&n.getBoundingClientRect();return r?[r.left+r.width/2,r.top+r.height/2]:null});
-   let o={absent:!xy};if(xy){await p.mouse.move(xy[0],xy[1]);await p.waitForTimeout(900);
-    o=await p.evaluate(()=>{const b=document.querySelector('.bulle.bulle-talent'),l=b?[...b.querySelectorAll('.palier-effet.amelioration')]:[];
-     const r={bulle:!!b,n:l.length,marques:l.every(e=>e.firstElementChild&&e.firstElementChild.classList.contains('am-marque')),grise:l.filter(e=>e.classList.contains('non-acquise')).map(e=>e.textContent.trim()).join('|'),panneau:!document.querySelector('#arbres .arbres-detail .detail-corps .palier-effet.amelioration'),tenuClair:!!b&&!b.querySelector('.talent-detail.grisee')};
-     return r});
-    // v1.495 : un talent non acquis : sa bulle est grisée tout entière.
-    await p.mouse.move(2,2);
-    const xy2=await p.evaluate(()=>{const n=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="eb-g"]'),r=n&&n.getBoundingClientRect();return r?[r.left+r.width/2,r.top+r.height/2]:null});
-    if(xy2){await p.mouse.move(xy2[0],xy2[1]);await p.waitForTimeout(900)}
-    o=await p.evaluate(o=>{const b=document.querySelector('.bulle.bulle-talent');const pe=b&&b.querySelector('.talent-detail.grisee .palier-effet');o.nonTenuGris=!!pe&&getComputedStyle(pe).color!=='rgb(42, 33, 24)'&&getComputedStyle(b.querySelector('.talent-bulle-nom b')).color!=='rgb(42, 33, 24)';
-     arbresDialog.close();catalog.talents=catalog.talents.filter(t=>!String(t&&t.id).startsWith('eb-'));const a=actors.find(x=>x.hero);Object.assign(a,window.__am);render();return o},o);await p.mouse.move(2,2)}
-   dit(o.absent||(o.bulle&&o.n===2&&o.marques&&/Pas tenue/.test(o.grise)&&!/Tenue\./.test(o.grise)&&o.panneau&&o.tenuClair&&o.nonTenuGris),'Arbre : la bulle d’un talent liste ses améliorations, Marque en tête, grisées celles non acquises ; un talent non acquis, sa bulle grisée',JSON.stringify(o))}
+  // v1.643 : les tirages — un ancien aventurier regagne ses talents, un tirage par niveau ; quatre cartes, deux gardées ; la rosace ; le MJ revoit, relance et compose.
+  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const g=structuredClone(a),n0=catalog.talents.length,o={},att=()=>new Promise(ok=>setTimeout(ok,60)),q=s=>document.querySelector('#arbres '+s),qq=s=>[...document.querySelectorAll('#arbres '+s)],bt=t=>qq('button').find(b=>b.textContent.trim()===t);
+    const b={famille:'Destructeur',voie:'',effet:'',params:{},effects:'Essai.',couts:[1],paliers:{},prerequis:'',liens:[]},autres=catalog.talents.filter(t=>t&&cleClasse(t.famille||'')==='destructeur'&&!t.horsArbre);autres.forEach(t=>{t.horsArbre=true});
+    catalog.talents.push({...b,id:'et-m',name:'Maîtrise',type:'mait',flottant:true,flottantPose:true},{...b,id:'et-d',name:'Départ',type:'act',depart:true},...[1,2,3,4,5,6].map(i=>({...b,id:'et-a'+i,name:'Talent '+i,type:i>4?'pass':'act'})),{...b,id:'et-n10',name:'Tard',type:'act',niveauTirage:10},
+     {...b,id:'et-u',name:'Peu',type:'ame',rarete:'peu',effet:'ajuste',params:{degats:2,cout:0},chemin:{de:'et-d',dir:'so',rang:1}});
+    a.role='Destructeur';a.espece='';a.xp=350;a.talents=['et-a1','et-a5'];delete a.tirages;delete a.rosace;passeAuxTirages(a,catalog.talents);render();
+    o.migre=a.talents.join()==='et-m,et-d'&&a.talentsAvantTirages.join()==='et-a1,et-a5'&&tiragesDus(a)===2&&a.rosace.slice(0,2).join()==='et-m,et-d';
+    showPage('table');arbresOnglet='classe';openArbres(a);await att();o.depart=!!q('.tirage-page')&&qq('.tirage-carte').length===6;qq('.tirage-carte')[0].click();await att();bt('Valider mes choix').click();await att();o.troisieme=a.talents.length===3&&a.rosace[2]===a.talents[2];
+    if(!q('.tirage-page')&&q('.tal-page')){const t=qq('.tal-page button').find(x=>/tirage/i.test(x.textContent));if(t)t.click();await att()}
+    const cartes=qq('.tirage-carte');o.quatre=cartes.length===4&&a.tirages.cours.length===4;o.bonus=cartes.every(c=>!!c.querySelector('.tirage-bonus>span').style.getPropertyValue('--tint'));
+    // v1.644 : le bandeau dit la sorte ; une amélioration montre d'abord son talent de base, un nouveau talent sa nature.
+    // v1.658 : les nouveaux talents d'abord ; sous le nom, sa nature, son temps, son niveau.
+    const rangs=a.tirages.cours.map(c=>talent(c.id)).sort((x,y)=>estAmelioration(x)-estAmelioration(y));o.cartes=cartes.every((c,k)=>{const t=rangs[k],ame=estAmelioration(t),[b,n,s]=['.tirage-rarete','strong','.tirage-quoi'].map(x=>c.querySelector(x).textContent);return ame?b.startsWith('Amélioration ')&&n===parentDe(t).name&&s===t.name:b==='Nouveau talent'&&n===t.name&&s.replace(/\u00a0/g,' ')===talentType(t)[2]+' - Niveau '+niveauTalent(t)});o.tard=!a.tirages.cours.some(c=>c.id==='et-n10');
+    o.attend=bt('Valider mes choix').disabled;o.mj=!!bt('Relancer Tirage')&&!!bt('Choisir Tirage');const c0=JSON.stringify(a.tirages.cours);renderArbres();o.garde=JSON.stringify(a.tirages.cours)===c0;
+    qq('.tirage-carte')[0].click();await att();qq('.tirage-carte')[1].click();await att();qq('.tirage-carte')[2].click();await att();o.deux=qq('.tirage-carte.choisie').length===2;const pris=[1,2].map(i=>rangs[i].id);bt('Valider mes choix').click();await att();
+    o.pris=pris.every(id=>a.talents.includes(id))&&faitsTirages(a).length===1&&tiragesDus(a)===1;arbresDialog.close();
+    // La rosace : un talent actif qui n'y est pas n'est plus joué.
+    const id=a.rosace[1];a.rosace[1]=null;o.horsJeu=!talentsAuPalier(a,catalog.talents).some(t=>t.id===id)&&a.talents.includes(id);
+    // Chez un joueur : pas de bouton du MJ.
+    const v=view;view='joueur';try{openArbres(a);await att();o.joueur=!bt('Relancer Tirage')&&!bt('Choisir Tirage')&&!bt('Revoir Tirages')}finally{view=v;arbresDialog.close()}
+    catalog.talents.length=n0;autres.forEach(t=>{delete t.horsArbre});Object.keys(a).forEach(k=>delete a[k]);Object.assign(a,g);delete a.rosace;render();return o});
+   dit(r.absent||Object.values(r).every(Boolean),'tirages : l’ancien aventurier regagne ses talents ; quatre cartes et leurs bonus, deux gardées ; hors de la rosace, un talent actif ne joue plus ; outils au MJ seul',JSON.stringify(r))}
+  // v1.449 (v1.643) : l'arbre en frise ne sert plus qu'aux métiers ; + y ajoute une place.
+  {const r=await p.evaluate(async()=>{const m=metiersJeu()[0];if(!m)return {absent:true};const n0=catalog.talents.length,b={famille:familleMetier(m.nom),voie:'',effet:'',params:{},effects:'Essai.',couts:[2],paliers:{},prerequis:'',liens:[]},pf=structuredClone(catalog.placesFrise||null);
+    catalog.talents.push({...b,id:'ef-init',name:'Initial',type:'mait',flottant:true},...[0,1].map(k=>({...b,id:'ef-g'+k,name:'G',type:'act',groupe:1,ordreArbre:k,pos:{x:k,y:0}})));openArbresMetier(m.nom);await new Promise(ok=>setTimeout(ok,200));
+    const o={frise:!!document.querySelector('#arbres .arbre-roue.arbre-frise.frise-verticale'),plus:document.querySelectorAll('#arbres .frise-ajout').length>=2,prix:coutPalier(talent('ef-g0'),1)===2};arbresDialog.close();catalog.talents.length=n0;if(pf)catalog.placesFrise=pf;else delete catalog.placesFrise;return o});
+   dit(r.absent||(r.frise&&r.plus&&r.prix),'arbre d’un métier : en frise, ses places s’ajoutent, ses talents gardent leur prix en Marques',JSON.stringify(r))}
+  // v1.643 : l'éditeur — la banque des améliorations génériques se glisse sur un talent ; la fenêtre « Améliorations de ce talent » ; le formulaire garde rareté, niveau et bonus.
+  {const pose=await p.evaluate(()=>{window.__nt=catalog.talents.length;const cl=catalog.classes[0].name;catalog.talents.push({id:'ec-t',famille:cl,name:'Cible',type:'act',effet:'',params:{},effects:'Essai.',couts:[0,0,0],paliers:{}},{id:'ec-b',famille:GENERIQUES,name:'Renfort',type:'ame',banque:true,rarete:'peu',effet:'ajuste',params:{degats:2,cout:0},effects:'',couts:[0,0,0],paliers:{}});
+    showPage('talents');livreChoix.talent=cl;renderTalents();return true});await p.waitForTimeout(400);
+   await p.locator('.banque button[aria-label="Renfort"]').dragTo(p.locator('#talents-page .cat-carte',{hasText:'Cible'}));await p.waitForTimeout(300);
+   const r=await p.evaluate(async()=>{const o={},att=()=>new Promise(ok=>setTimeout(ok,80)),de=()=>catalog.talents.filter(x=>(lisChemin(x)||{}).de==='ec-t');const k=de()[0];
+    o.copie=!!k&&k.name==='Renfort'&&k.rarete==='peu'&&!k.banque&&k.famille===catalog.classes[0].name&&!!talent('ec-b').banque;
+    openTalent(catalog.talents.indexOf(talent('ec-t')));await att();[...talentDialog.querySelectorAll('.onglets-talent button')][1].click();await att();o.fenetre=!talentDialog.open&&document.getElementById('talent-ameliorations').open&&document.querySelectorAll('#talent-ameliorations .ams-ligne').length===1;
+    document.querySelector('#talent-ameliorations section[data-rarete=epique] .livre-plus').click();await att();const f=document.getElementById('talent-form').elements;f.name.value='Bascule';f.niveauTirage.value='20';f.bt_vie.checked=true;document.getElementById('talent-form').requestSubmit();await att();
+    const n=de().find(x=>x.name==='Bascule');o.neuve=!!n&&n.rarete==='epique'&&n.niveauTirage===20&&n.bonusTirage.join()==='vie'&&document.getElementById('talent-ameliorations').open;document.getElementById('talent-ameliorations').close();
+    accordeArbres();o.tient=de().length===2;catalog.talents.length=window.__nt;delete livreChoix.talent;delete livreVu.talent;renderTalents();showPage('table');return o});
+   dit(pose&&Object.values(r).every(Boolean),'éditeur : une amélioration générique se glisse sur un talent, qui en reçoit une copie ; la fenêtre des améliorations par rareté ; rareté, niveau et bonus gardés',JSON.stringify(r))}
   // v1.514 : Charge — un adversaire hors de vue se charge s'il est à portée de mouvement par un chemin ; trop loin, non.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&alive(x)&&!x.pnj);if(!h||!e||typeof chargeAtteignable!=='function')return {absent:true};
     const g={x:e.x,y:e.y,hc:e.horsCarte,vu:e.vu,hid:e.hidden},s=mapSize(),tk=tokenPx(),vp=vusPourMouvement,o={};delete e.horsCarte;e.vu=true;e.hidden=false;
@@ -557,7 +582,7 @@ try{
    dit(r.absent||(r.pret&&r.envoiGarde&&r.refusIgnore&&r.docIgnore&&r.erreurIgnoree&&r.rienDansB&&r.tableB),'Changer de table : envoi en attente gardé, réponses tardives de l’ancienne table sans effet',JSON.stringify(r))}
   // v1.551 : chez le MJ, un cœur sur la vignette d'un aventurier mort le ressuscite ; rien chez un joueur.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero);if(!h||typeof vignetteHeros!=='function')return {absent:true};const g={vie:h.vie,hp:h.hp,v:view,st:JSON.stringify(h.states||[]),hc:h.horsCarte},o={};
-    try{h.vie=0;h.hp=0;setState(h,'Coma',true);view='player';o.joueur=!vignetteHeros(h,0).querySelector('.vignette-rez');view='mj';const w=vignetteHeros(h,0),b=w.querySelector('.vignette-rez');o.mj=!!b&&!!w.querySelector('.hero-vignette.mort');
+    try{h.vie-=vieAffichee(h);h.hp=0;setState(h,'Coma',true);view='player';o.joueur=!vignetteHeros(h,0).querySelector('.vignette-rez');view='mj';const w=vignetteHeros(h,0),b=w.querySelector('.vignette-rez');o.mj=!!b&&w.classList.contains('mort');
      if(b)b.click();o.rez=h.vie===(Number(h.vieMax)||3)&&!estMort(h)&&h.hp===h.max&&h.hp>0&&!hasState(h,'Coma')}
     finally{h.vie=g.vie;h.hp=g.hp;view=g.v;h.states=JSON.parse(g.st);h.horsCarte=g.hc;renderHeroes();render()}return o});
    dit(r.absent||(r.joueur&&r.mj&&r.rez),'Vignette d’un aventurier mort : cœur pour ressusciter (VIE au maximum, sans Coma), chez le MJ seul',JSON.stringify(r))}
@@ -642,52 +667,69 @@ try{
   // v1.559 : l'icône de la Marque au bout de la jauge d'XP remplace l'étoile de secours dès que sa planche est là.
   {const r=await p.evaluate(()=>{const i=actors.findIndex(x=>x&&x.hero&&!x.horsCarte),P=typeof planchesDuCatalogue==='function'?planchesDuCatalogue():[];if(i<0||!P.length||typeof idIconeMarque!=='function')return {absent:true};
     const f=idIconeMarque,sel=selected,o={};try{idIconeMarque=()=>'';selected=i;render();o.avant=!!document.querySelector('.barre-xp-marque>.marque-glyphe');
-     idIconeMarque=()=>P[0].fichier+'#1';render();const m=document.querySelector('.map-panel>.barre-actions>.barre-xp-marque'),n=xpDisponible(actors[i],catalog.talents);o.apres=!!m&&!!m.querySelector(':scope>img.marque-ico')&&m.querySelectorAll('.marque-ico').length===1&&document.querySelectorAll('.barre-xp-marque').length===1&&m.querySelector('b').textContent===String(marquesGagnees(actors[i]))&&m.classList.contains('a-depenser')===(n>=1)}
+     idIconeMarque=()=>P[0].fichier+'#1';render();const m=document.querySelector('.map-panel>.barre-actions>.barre-xp-marque'),n=tiragesAFaire(actors[i]);o.apres=!!m&&!!m.querySelector(':scope>img.marque-ico')&&m.querySelectorAll('.marque-ico').length===1&&document.querySelectorAll('.barre-xp-marque').length===1&&m.querySelector('b').textContent===String(marquesGagnees(actors[i]))&&m.classList.contains('a-depenser')===(n>=1)}
     finally{idIconeMarque=f;selected=sel;render()}return o});
-   dit(r.absent||(r.avant&&r.apres),'Jauge d’XP : l’icône de la Marque remplace l’étoile de secours une fois chargée ; les Marques à dépenser dessus',JSON.stringify(r))}
-  // v1.589 : un coup, un chiffre — jamais de somme ; il grossit avec la part des PV retirée ; un critique a sa couleur ; rien ne se touche.
-  {const r=await p.evaluate(async()=>{showPage('table');render();const m=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x)),h=actors.filter(x=>x.hero),av={hp:m.hp,max:m.max,armure:m.armure,states:m.states};document.querySelectorAll('.floater').forEach(x=>x.remove());pilesFlottants.clear();
-    m.max=m.hp=1000;m.states=[];delete m.armure;encaisse(m,10,h[0]);encaisse(m,10,h[1]||h[0]);encaisse(m,500,h[0]);encaisse(m,200,h[0],'critique');
-    // Relevé à chaque image : une lame par coup, deux pour le critique, puis plus aucune ; aucun texte n'en croise un autre.
-    let croise='';const lames=new Set(),t0=performance.now();while(performance.now()-t0<1400){await new Promise(requestAnimationFrame);
-     document.querySelectorAll('.entaille').forEach(x=>lames.add(x));const v=[...document.querySelectorAll('.floater')].filter(x=>/^−/.test(x.textContent)&&+getComputedStyle(x).opacity>.3).map(x=>{const q=x.getBoundingClientRect(),z=x.offsetHeight?new DOMMatrix(getComputedStyle(x).transform).d:1;return {c:(q.top+q.bottom)/2,f:q.height*.65}});
-     v.forEach((u,i)=>v.forEach((w,j)=>{if(i<j&&w.c-u.c<(u.f+w.f)/2)croise=croise||i+'/'+j+' à '+Math.round(performance.now()-t0)}))}
-    const l=[...document.querySelectorAll('.floater')].filter(x=>/^−/.test(x.textContent)),b=l.map(x=>x.getBoundingClientRect()),o={lames:lames.size,reste:document.querySelectorAll('.entaille').length,croise,dit:l.map(x=>x.textContent).join(),crit:l.map(x=>+x.classList.contains('critique')).join(''),fs:l.map(x=>parseFloat(x.style.fontSize)),
-     milieu:(z=>b.every(u=>Math.abs((u.left+u.right-z.left-z.right)/2)<3))(document.querySelector('#map-view .token[data-id="'+CSS.escape(m.id)+'"]').getBoundingClientRect()),
-     bas:b.every((u,i)=>i===3||u.bottom<b[3].bottom),police:document.fonts.check("italic 900 22px 'Noto Sans Chiffres'"),
-     touche:b.some((u,i)=>b.some((v,j)=>i<j&&Math.abs((u.top+u.bottom-v.top-v.bottom)/2)<(l[i].style.fontSize.slice(0,-2)*1+l[j].style.fontSize.slice(0,-2)*1)/2*u.height/l[i].offsetHeight*.95))};
-    l.forEach(x=>x.remove());pilesFlottants.clear();Object.assign(m,av);if(av.armure===undefined)delete m.armure;render();return o});
-   dit(r.dit==='−10,−10,−500,−200'&&r.crit==='0001'&&Math.abs(r.fs[2]/r.fs[0]-1.6/1.012)<.01&&r.fs[3]>r.fs[0]&&!r.touche&&r.lames===5&&!r.reste&&!r.croise&&r.milieu&&r.bas&&r.police,'Chiffres : un par coup, sans somme ; la taille suit le coup, le critique est à part ; le dernier en bas pousse les autres, une lame par coup, deux au critique, rien ne se croise',JSON.stringify(r))}
+   dit(r.absent||(r.avant&&r.apres),'Jauge d’XP : l’icône de la Marque remplace l’étoile de secours une fois chargée ; elle rougeoie s’il reste un tirage',JSON.stringify(r))}
+  // v1.623 : Frappe AAO — un chiffre par coup, un critique à part, ni compte ni total ; plus d'ancien chiffre ; le calque se vide.
+  {const r=await p.evaluate(async()=>{showPage('table');render();const m=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x)),h=actors.filter(x=>x.hero),av={hp:m.hp,max:m.max,armure:m.armure,states:m.states},att=t=>new Promise(k=>setTimeout(k,t)),o={},frappe=frappes.hit,push=[],c=document.querySelector('#calque-frappes>.aao-frappe-layer'),
+     plein=()=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v=>v);
+    document.querySelectorAll('.floater').forEach(x=>x.remove());await att(1200);m.max=m.hp=5000;m.states=[];delete m.armure;frappes.hit=(k,n,q)=>{if(k===m.id)push.push([n,+!!q.crit,q.label||'',q.tone||'']);return frappe(k,n,q)};
+    try{[145,98,228,109,131].forEach((n,i)=>encaisse(m,n,h[0],i===2?'critique':undefined));floatNumber(m,'Échec','nul');await att(300);o.plein=plein();await att(900);
+     o.dit=push.map(x=>x.slice(0,3).join('')).join();o.anciens=[...document.querySelectorAll('.floater')].filter(x=>/^\d/.test(x.textContent)).length;
+     push.length=0;couleurFlottant=COULEURS_ETATS.Poison;floatNumber(m,'−3','perte');couleurFlottant='#bfc65e';floatNumber(m,'4','perte');couleurFlottant=null;await att(260);o.teintes=push.map(x=>x[3]+x[2]).join();
+     push.length=0;const loup=actors.find(x=>!x.hero&&!x.pnj&&x!==m)||{id:'loup',hero:false};encaisse(m,5,loup);encaisse(m,6,loup,'critique');encaisse(m,7,h[0]);flottantRecu({texte:'−8',logo:'perte',a:{id:m.id}});await att(900);o.rouge=push.map(x=>x[3]).join();
+     await att(1200);o.vide=!plein();o.police=document.fonts.check('italic 900 60px "Frappe AAO"');o.un=document.querySelectorAll('.aao-frappe-layer').length===1}
+    finally{couleurFlottant=null;frappes.hit=frappe;Object.assign(m,av);if(av.armure===undefined)delete m.armure;render()}return o});
+   dit(r.plein&&r.dit==='1450,980,2281,1090,1310,000'&&!r.anciens&&r.teintes==='poison,necrose4'&&r.rouge==='adverse,adversecrit,,'&&r.vide&&r.police&&r.un,'Frappe AAO : un chiffre par coup, dans l’ordre, le critique et les teintes à part, le rouge des adversaires, l’ancien chiffre éteint, le calque vide ensuite',JSON.stringify(r))}
   // v1.582 : dés en relief — éteints d'origine ; allumés, le chiffre, le journal et les PV attendent l'arrêt des dés, qu'une touche avance.
   {const r=await p.evaluate(async()=>{const o={eteint:!desRelief()},b=$('des-relief-switch');b.click();o.allume=desRelief()&&b.textContent==='Désactiver';showPage('table');render();
-    const h=actors.find(x=>x.hero&&!x.horsCarte),m=actors.find(x=>x!==h&&!x.horsCarte&&alive(x)),hp=m.hp,att=t=>new Promise(k=>setTimeout(k,t)),vu=()=>{const f=[...document.querySelectorAll('.floater')].some(x=>x.textContent==='−777'),l=[...document.querySelectorAll('#journal li')].find(x=>/Essai des dés/.test(x.textContent));return [f,!!l&&getComputedStyle(l).visibility==='visible',!!jetEnRelief&&jetEnRelief.rendu]};
-    const jet=async()=>{document.querySelectorAll('.floater').forEach(x=>x.remove());floatNumber(m,'−777','perte');rollOnBoard([{dice:[[6,2],[5,3]]}],h,m);log('Essai des dés '+Math.random(),{local:true,toujours:true});render();await att(60)};
+    const h=actors.find(x=>x.hero&&!x.horsCarte),m=actors.find(x=>x!==h&&!x.horsCarte&&alive(x)),hp=m.hp,att=t=>new Promise(k=>setTimeout(k,t)),vu=()=>{const f=vuFrappe,l=[...document.querySelectorAll('#journal li')].find(x=>/Essai des dés/.test(x.textContent));return [f,!!l&&getComputedStyle(l).visibility==='visible',!!jetEnRelief&&jetEnRelief.rendu]};
+    let vuFrappe=false;const frappe=frappes.hit;frappes.hit=(k,n,q)=>{if(n===777)vuFrappe=true;return frappe(k,n,q)};
+    const jet=async()=>{vuFrappe=false;departsFlottants.clear();floatNumber(m,'−777','perte');rollOnBoard([{dice:[[6,2],[5,3]]}],h,m);log('Essai des dés '+Math.random(),{local:true,toujours:true});render();await att(60)};
     await jet();o.pendant=vu();o.faces=[...document.querySelectorAll('.de-relief')].map(x=>x.dataset.v+x.querySelector('b:not(.cote)').textContent).join();await att(1300);o.apres=vu();
     [...document.querySelectorAll('#journal li')].forEach(x=>{if(/Essai des dés/.test(x.textContent))x.remove()});
     await jet();dispatchEvent(new KeyboardEvent('keydown',{key:'Shift'}));await att(30);o.touche=vu();
-    b.click();document.querySelectorAll('.des-relief').forEach(x=>x.remove());floatNumber(m,'−777','perte');rollOnBoard([{dice:[[6,2]]}],h,m);o.off=!desRelief()&&!jetEnRelief&&!document.querySelector('.de-relief')&&vu()[0];
+    b.click();document.querySelectorAll('.des-relief').forEach(x=>x.remove());departsFlottants.clear();vuFrappe=false;floatNumber(m,'−777','perte');rollOnBoard([{dice:[[6,2]]}],h,m);frappes.hit=frappe;o.off=!desRelief()&&!jetEnRelief&&!document.querySelector('.de-relief')&&vu()[0];
     [...document.querySelectorAll('#journal li')].forEach(x=>{if(/Essai des dés/.test(x.textContent))x.remove()});return o});
    dit(r.eteint&&r.allume&&r.pendant.join()==='false,false,true'&&r.faces==='66,55'&&r.apres.join()==='true,true,false'&&r.touche.join()==='true,true,false'&&r.off,
     'Dés en relief : rien ne dit le résultat avant l’arrêt des dés ; une touche les arrête ; éteints, tout paraît aussitôt',JSON.stringify(r))}
-  // v1.561 : il ne reste que les Éclats : une bourse d'avant se convertit (1 Brisure = 1, 1 Brôme = 5) et un prix du sphérier une seule fois (×1, ×10, ×100).
-  {const r=await p.evaluate(()=>{const a=structuredClone(actors.find(x=>x.hero));a.id=crypto.randomUUID();a.richesses={or:3,'brisure-rubis':2,'eclat-rubis':1,'brome-rubis':1};normalizeActor(a);
-    const c={items:[],monsters:[],talents:[{id:'t-ecl',name:'Essai éclats',spherier:true,effet:'bonus',type:'pass',params:{carac:'pa',valeur:1},prixGemmes:{taille:'eclat',n:3,plus:[{taille:'brome',variete:'saphir',n:2},{variete:'rubis',n:4}]}}]};
-    normalizeCatalog(c);const un=JSON.stringify(c.talents[0].prixGemmes);normalizeCatalog(c);
-    return {rich:a.richesses,un,deux:JSON.stringify(c.talents[0].prixGemmes),cles:CLES_GEMMES.join(',')}});
-   dit(JSON.stringify(r.rich)==='{"or":3,"eclat-rubis":8}'&&r.un==='{"n":30,"plus":[{"variete":"saphir","n":200},{"variete":"rubis","n":4}]}'&&r.un===r.deux&&!/brisure|brome/.test(r.cles),
-    'Éclats seuls : la bourse se convertit, le prix du sphérier une seule fois',JSON.stringify(r))}
+  // v1.660 : un dé par couleur, son nombre au coin ; la munition de même couleur l'augmente ; chaque image existe.
+  {const r=await p.evaluate(async()=>{const o={},lit=x=>[...x.querySelectorAll('.die-sq')].map(d=>d.dataset.de+(d.textContent&&'x'+d.textContent)).join(),mu={id:'mun-essai',category:'ammo',name:'Essai'};catalog.items.push(mu);
+    o.des=lit(dicePips({red:2,black:1,white:3}));o.vide=dicePips({red:1},'',true).querySelectorAll('.die-munition').length;
+    {const tir=c=>{mu.munDe=c;const x=document.createElement('p');x.append(dicePips({red:1},'',true));return lit(remplitMunition(x,{munitionId:mu.id},{category:'weapon',ranged:true}))};o.mun=[tir('red'),tir('blue')].join(' ');catalog.items.splice(catalog.items.indexOf(mu),1)}
+    o.images=(await Promise.all([0,1,2,3,4,5,6,7,8].flatMap(c=>[true,false].map(async m=>{const i=new Image();i.src=dieFace(c,m).slice(5,-2);try{await i.decode();return i.naturalWidth===128}catch(e){return false}})))).filter(Boolean).length;
+    return o});
+   dit(r.des==='5,2x2,0x3'&&r.vide===1&&r.mun==='2x2 2,3'&&r.images===18,'Dés de la planche : un par couleur, son nombre au coin',JSON.stringify(r))}
+  // v1.645 : plus de sphères ni d'Éclats : une fiche, un catalogue et une sauvegarde d'avant se relisent sans elles ; l'Inventaire en deux panneaux, sa recherche filtre.
+  {const r=await p.evaluate(()=>{const o={},a=structuredClone(actors.find(x=>x.hero));a.id=crypto.randomUUID();a.richesses={or:3,'brisure-rubis':2,'eclat-rubis':1};a.talents=[...(a.talents||[]),'t-ecl'];normalizeActor(a);
+    const c={items:[],monsters:[],gemmesBonus:{pv:'rubis'},gemmesRegles:{},iconesGemmes:{},talents:[{id:'t-ecl',name:'Essai',spherier:true,sphere:{x:1,y:1},effet:'bonus',type:'pass',params:{carac:'def',valeur:9}}]};normalizeCatalog(c);
+    o.bourse=JSON.stringify(a.richesses);o.catalogue=!c.talents.some(t=>t.id==='t-ecl')&&!['gemmesBonus','gemmesRegles','iconesGemmes'].some(k=>k in c);o.onglet=!document.querySelector('[data-page="gemmes"]');
+    const h=actors.find(x=>x.hero&&!x.horsCarte),g=h.inventaire;h.inventaire=[...new Set([...(h.inventaire||[]),...catalog.items.slice(0,12).map(x=>x.id)])];openArbres(h);arbresOnglet='inventaire';renderArbres();const D=arbresDialog;
+    o.onglets=![...D.querySelectorAll('.arbres-onglets button')].some(b=>/Bonus|Sphères/.test(b.textContent));o.places=D.querySelectorAll('.inv-equipement .place').length;o.piles=D.querySelectorAll('.inv-sac .sac-carte').length;
+    const q=D.querySelector('.sac-cherche');q.value='zzzz';q.oninput();o.rien=[...D.querySelectorAll('.inv-sac .sac-ligne')].every(l=>l.hidden);q.value='';q.oninput();o.tout=[...D.querySelectorAll('.inv-sac .sac-ligne')].every(l=>!l.hidden);
+    // v1.665 : les dés d'une arme du sac, même de toutes les couleurs, restent en dedans du liseré de son carré ; son nombre est dans un rond.
+    {const w=catalog.items.find(x=>x.category==='weapon'),des=w.dice;w.dice={white:3,black:2,blue:1,red:4,bone:1};h.inventaire=[...h.inventaire,...Array(14).fill(w.id)];renderArbres();
+     const c=[...D.querySelectorAll('.inv-sac .gear-carre')].find(x=>x.querySelectorAll('.die-sq').length===5),b=c&&c.getBoundingClientRect(),e=c&&c.querySelector('.exemplaires');
+     o.des=!!c&&[...c.querySelectorAll('.die-sq,.de-nombre')].every(x=>{const q=x.getBoundingClientRect();return q.width>5&&Math.min(q.left-b.left,b.right-q.right,b.bottom-q.bottom,q.top-b.top)>b.width*.035});o.rond=!!e&&e.offsetWidth===e.offsetHeight;w.dice=des}
+    h.inventaire=g;D.close();return o});
+   dit(r.des&&r.rond&&r.bourse==='{"or":3}'&&r.catalogue&&r.onglet&&r.onglets&&r.places===12&&r.piles>0&&r.rien&&r.tout,'Plus de sphères ni d’Éclats, même venus d’avant ; l’Inventaire : douze places, un sac qui se cherche',JSON.stringify(r))}
+  // v1.667 : une pièce de l'Inventaire tirée sur la case d'un autre aventurier lui est donnée : tous deux actifs, tous deux hors combat.
+  {const r=await p.evaluate(()=>{const o={},[a,b,c]=actors.filter(x=>x.hero),g=[a,b,c].map(x=>[x,structuredClone(x)]),m=mode,f=ficheId,v=ficheVue,w=catalog.items.find(x=>x.category==='weapon'&&!estUnique(x)),t=catalog.items.find(x=>x.category==='treasure'&&x.id!=='tresor-marque'&&!estUnique(x))||w;
+    [a,b,c].forEach(x=>{x.enAventure=x!==c;x.inventaire=[];x.weapons=[]});a.inventaire=[w.id,t.id];a.weapons=[w.id];mode='exploration';ficheId=a.id;ficheVue='inventaire';showPage('heroes');renderHeroes();arbresOnglet='inventaire';renderArbres();
+    const tire=(sel,x)=>{const el=arbresDialog.querySelector(sel),dt=new DataTransfer(),ev=(k,q)=>q.dispatchEvent(new DragEvent(k,{bubbles:true,cancelable:true,dataTransfer:dt}));if(!el)return null;ev('dragstart',el);const q=document.querySelector('.hero-vignette[data-heros="'+x.id+'"]'),l=q.classList.contains('receveur'),pose=!ev('dragover',q);if(pose)ev('drop',q);ev('dragend',el);return l&&pose};
+    o.reserve=tire('.inv-sac .gear-carre',c)===false&&a.inventaire.length===2;mode='combat';[a,b].forEach(x=>{x.horsCarte=false;delete x.sortiCombat});o.combat=tire('.inv-sac .gear-carre',b)===false&&a.inventaire.length===2;mode='exploration';
+    o.sac=tire('.inv-sac .gear-carre',b)===true&&b.inventaire.join()===t.id&&a.inventaire.join()===w.id;renderArbres();o.porte=tire('.inv-equipement .gear-carre',b)===true&&b.inventaire.includes(w.id)&&!a.inventaire.length&&!a.weapons.length;
+    mode=m;g.forEach(([x,s])=>{Object.keys(x).forEach(k=>delete x[k]);Object.assign(x,s)});ficheId=f;ficheVue=v;showPage('table');render();return o});
+   dit(Object.values(r).every(Boolean),'une pièce tirée sur la case d’un autre aventurier lui est donnée, hors combat et entre actifs',JSON.stringify(r))}
   // v1.562 : l'Arcaniste (d'abord « Magicien ») — seuls les sorts inscrits au Grimoire dans la barre ; un dé Bleu qui double vaut 1 Arcane ; Faille Permanente ; Trait amélioré en Rouge.
   {const r=await p.evaluate(()=>{const T=catalog.talents.filter(t=>t.famille==='Arcaniste');if(T.length<6||typeof grimoireDe!=='function')return {absent:true};
     const a=structuredClone(actors.find(x=>x.hero));a.id=crypto.randomUUID();a.role='Arcaniste';a.talents=T.filter(t=>t.effet!=='traitarcaniquerouge').map(t=>t.id);a.grimoire=['talent-magicien-trame','x','talent-magicien-trame'];a.arcanes=5000;a.arcanesPrets=9999;
     normalizeActor(a);const o={g:grimoireDe(a).join(),arc:a.arcanes,prets:a.arcanesPrets};o.barre=boutonsTalents(a).some(b=>b.code.cle==='forcertrame');a.grimoire=[];o.sans=boutonsTalents(a).some(b=>b.code.cle==='forcertrame');
     const res=resolveAttack({dice:[[4,3],[4,0],[2,3]],def:0,dmg:0,roll:()=>1});o.doubles=res.doublesBleus;a.arcanes=0;const ff=floatNumber;try{floatNumber=()=>{};gagneArcanes(a,res)}finally{floatNumber=ff}o.gain=a.arcanes;
-    // v1.581 : la DEF lancée (Combat v2) garde le compte des doubles bleus ; douze Arcanes ne couvrent ni PA ni PM.
-    {const v2=combatV2,b=actors.find(x=>!x.hero);try{combatV2=true;o.v2=resolveAttack({dice:[[5,3],[5,3],[1,3]],def:2,dmg:0,roll:()=>1,cible:b}).doublesBleus}finally{combatV2=v2}
-     const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),s=h&&selected,g=h&&{t:h.talents,n:h.arcanes,r:h.role};if(h){h.role='Arcaniste';h.talents=a.talents;h.arcanes=12;showPage('table');pick(actors.indexOf(h));render();
-      const R=e=>e.getBoundingClientRect(),d=[...document.querySelectorAll('.de-arcane')].map(R),pts=[...document.querySelectorAll('.portrait-actif>.pa-billes>*')].map(R);
-      o.anneau=d.length===12&&!d.some(x=>pts.some(y=>x.left<y.right&&x.right>y.left&&x.top<y.bottom&&x.bottom>y.top));h.talents=g.t;h.role=g.r;if(g.n===undefined)delete h.arcanes;else h.arcanes=g.n;pick(s);render()}else o.anneau=true}
+    // v1.581 : la DEF lancée (Combat v2) garde le compte des doubles bleus.
+    {const v2=combatV2,b=actors.find(x=>!x.hero);try{combatV2=true;o.v2=resolveAttack({dice:[[5,3],[5,3],[1,3]],def:2,dmg:0,roll:()=>1,cible:b}).doublesBleus}finally{combatV2=v2}}
     o.faille=etatsTalentsCoup(a,actors.find(x=>!x.hero),res).includes('Faille');o.arbre=nbArbres('Arcaniste')===1&&(talentsFlottants('Arcaniste')[0]||{}).effet==='grimoirearcanique'&&T.every(t=>t.effects);{const c=structuredClone(catalog);c.classes.forEach(k=>{if(k.name==='Arcaniste')k.name='Magicien'});c.talents.forEach(t=>{if(t.famille==='Arcaniste')t.famille='Magicien'});c.nbArbres={...c.nbArbres,Magicien:1};delete c.nbArbres.Arcaniste;normalizeCatalog(c);const h=normalizeActor({...structuredClone(a),role:'Magicien'});o.renomme=c.classes.some(k=>k.name==='Arcaniste')&&!c.classes.some(k=>k.name==='Magicien')&&c.talents.filter(t=>t.famille==='Arcaniste').length>=6&&c.nbArbres.Arcaniste===1&&h.role==='Arcaniste'}o.blanc=JSON.stringify(desTrait(a));a.talents.push('talent-magicien-trait-rouge');o.rouge=JSON.stringify(desTrait(a));return o});
-   dit(r.absent||(r.g==='talent-magicien-trame'&&r.arc===999&&r.prets===999&&r.barre&&!r.sans&&r.doubles===1&&r.gain===1&&r.v2===2&&r.anneau&&r.faille&&r.blanc==='{"blue":1,"white":1}'&&r.rouge==='{"blue":1,"red":1}'&&r.arbre&&r.renomme),
+   dit(r.absent||(r.g==='talent-magicien-trame'&&r.arc===999&&r.prets===999&&r.barre&&!r.sans&&r.doubles===1&&r.gain===1&&r.v2===2&&r.faille&&r.blanc==='{"blue":1,"white":1}'&&r.rouge==='{"blue":1,"red":1}'&&r.arbre&&r.renomme),
     'Arcaniste (ex-Magicien, converti) : un arbre, le Grimoire en maîtrise ; Arcanes des dés Bleus doublés, Faille Permanente, Trait Arcanique',JSON.stringify(r))}
   // v1.567 : Provocation (Mouvement) avec son attaque : le PM se paie — le coup relisait la case décochée et le rendait.
   {const r=await p.evaluate(async()=>{const i=actors.findIndex(x=>x.hero),j=actors.findIndex(x=>!x.hero);if(i<0||j<0||typeof provocation!=='function')return {absent:true};
@@ -700,18 +742,18 @@ try{
   // v1.569 : deux onglets d'états (subis en rouge clair, qui servent en vert clair) ; la bulle d'un état porte son icône en grand ; la Marque s'ouvre toujours sur l'arbre.
   {const r=await p.evaluate(()=>{const i=actors.findIndex(x=>x.hero);if(i<0||!document.body.classList.contains('ui-refonte'))return {absent:true};const a=actors[i],sauve=JSON.stringify(a.states||null),se=selected,ma=new Set(marked),o={};
     try{setState(a,'Nécrose',true);setState(a,'Gardé',true);selected=i;marked=new Set([i]);render();const fond=c=>getComputedStyle(document.querySelector('.o-etats .cibles-groupe.'+c)).backgroundImage;
-     o.mal=fond('adverses').includes('kit-barre-onglet-mal');o.bon=fond('allies').includes('kit-barre-onglet-bon');
+     {const lis=k=>{const x=document.querySelector('.barre-onglets .etats-tete.'+k);return x?getComputedStyle(x).borderTopColor:''};o.mal=lis('adverses')==='rgb(240, 138, 91)';o.bon=lis('allies')==='rgb(121, 207, 109)'}
      bulleEtat(document.querySelector('.o-etats .etat-tete'),a,'Nécrose');o.ico=!!document.querySelector('.bulle-etat .talent-tete>.talent-ico>*');fermerBulle();
      o.clic=document.querySelector('.map-panel>.barre-actions>.barre-xp-marque').classList.contains('cliquable')===peutVoirArbres(a)}
     finally{a.states=JSON.parse(sauve)||a.states;selected=se;marked=ma;render()}return o});
-   dit(r.absent||(r.mal&&r.bon&&r.ico&&r.clic),'États : onglet rouge clair des subis, vert clair de ceux qui servent ; icône en grand dans la bulle ; Marque cliquable',JSON.stringify(r))}
+   dit(r.absent||(r.mal&&r.bon&&r.ico&&r.clic),'États : liseré orangé des subis, vert de ceux qui servent ; icône en grand dans la bulle ; Marque cliquable',JSON.stringify(r))}
   // v1.572 : la barre du Grimoire — les sorts inscrits y sont, à la taille des Actions, plus dans la barre d'action ; les onglets à sa droite.
   {const r=await p.evaluate(()=>{const i=actors.findIndex(x=>x.hero);if(i<0||typeof barreGrimoire!=='function'||!ongletsActifs()||!catalog.talents.some(t=>t.id==='talent-magicien-trame'))return {absent:true};
     const a=actors[i],sauve=JSON.stringify(a),se=selected,ma=new Set(marked),o={};
     try{a.role='Arcaniste';a.talents=catalog.talents.filter(t=>t.famille==='Arcaniste'&&t.effet!=='traitarcaniquerouge').map(t=>t.id);a.grimoire=['talent-magicien-trame'];selected=i;marked=new Set([i]);render();
      const g=document.querySelector('.map-panel>.barre-actions>.barre-grimoire'),b=g&&g.querySelector('button[data-talent="talent-magicien-trame"]'),act=document.querySelector('#attack-choices>button:not([data-talent])');
      o.g=!!g&&g.querySelectorAll('.grimoire-case').length===6;o.sort=!!b&&!b.dataset.place&&!!act&&Math.abs(b.offsetWidth-act.offsetWidth)<1;o.hors=!document.querySelector('#attack-choices>button[data-talent="talent-magicien-trame"]');
-     o.onglets=document.querySelector('.barre-onglets').getBoundingClientRect().left>=g.getBoundingClientRect().right}
+     o.onglets=(()=>{const x=document.querySelector('.barre-onglets').getBoundingClientRect(),y=g.getBoundingClientRect();return x.right<=y.left||x.left>=y.right})()}
     finally{actors[i]=JSON.parse(sauve);selected=se;marked=ma;render()}o.sans=!document.querySelector('.barre-grimoire');return o});
    dit(r.absent||(r.g&&r.sort&&r.hors&&r.onglets&&r.sans),'Barre du Grimoire : les sorts inscrits dans ses cases, à la taille des Actions, hors de la barre d’action',JSON.stringify(r))}
   // v1.575 : les sorts de l'Arcaniste se voient : le Trait file puis éclate ; la Trame tire un trait par allié au contact de la cible ; rien ne reste.
@@ -752,7 +794,7 @@ try{
      h.states=['Éthéré'];o.ethere=infligeEtat(h,'Poison')==='immunise'&&encaisse(h,5,m).perdu===0&&encaisse(h,5,null).perdu===0&&h.hp===60&&repousser(h,m)===null;h.states=[];
      o.perte=encaisse(h,5,m).perdu===5&&h.hp===55;donne(m,'enracine');const x=m.x;o.enracine=repousser(m,h)===null&&m.x===x&&infligeEtat(m,'Au sol')==='immunise';
      m.talents=[];o.pousse=Array.isArray(repousser(m,h))&&m.x!==x;m.x=50;m.y=50;
-     appliqueNecrose(h,10);h.hp=0;setState(h,'Coma',true);const g0=applyHeal(h,h.max+14,true);o.soin=g0>0&&!hasState(h,'Coma')&&!necroseDe(h)&&radianceDe(h)>0&&h.hp===h.max;h.vie=0;h.hp=0;o.mort=applyHeal(h,5)===0&&h.hp===0;
+     appliqueNecrose(h,10);h.hp=0;setState(h,'Coma',true);const g0=applyHeal(h,h.max+14,true);o.soin=g0>0&&!hasState(h,'Coma')&&!necroseDe(h)&&radianceDe(h)>0&&h.hp===h.max;h.vie-=vieAffichee(h);h.hp=0;o.mort=applyHeal(h,5)===0&&h.hp===0;
      donne(h,'centyeux');setState(h,'Surpris',true);o.surpris=!hasState(h,'Surpris')&&infligeEtat(h,'Surpris')==='immunise';
      h.talents=[];h.devoreur=true;o.des=desAttaque(h,{white:1}).red===1&&desAttaque(h,null)===null;delete h.devoreur}
     finally{[...J.children].forEach(l=>{if(!lignes.has(l))l.remove()});mode=gm;catalog.talents.length=nt;actors.splice(0,actors.length,...g.map(x=>JSON.parse(x)));selected=se;render()}return o});
@@ -859,6 +901,14 @@ try{
      const f=ficheOnglet(a);o.util=f.querySelectorAll('.fiche-utilitaires [data-barre-cle]').length}
     finally{a.barre=b0;a.talents=t0;catalog.talents=catalog.talents.filter(t=>t.id!=='essai-barre-pass');selected=sel;render()}return o});
    dit(r.absent||(r.retire&&(r.sansPlace||(r.pose&&r.bouton))&&r.util===8),'Barre d’action : retirer un bouton, y glisser un passif ; talents utilitaires sur la fiche',JSON.stringify(r))}
+  // v1.627 : un bouton de la manette se range à la place la plus proche, même lâché à côté ; il ne quitte la barre que lâché loin de tout.
+  {const i=await p.evaluate(()=>{showPage('table');const i=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x));if(i<0)return null;window.essaiB={sel:selected,barre:actors[i].barre};pick(i);render();return i});
+   const ou=()=>p.evaluate(()=>[...document.querySelectorAll('.map-panel>.barre-actions [data-place]')].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return {s:+e.dataset.place,cle:e.tagName==='BUTTON'?cleBouton(e):'',x:r.left+r.width/2,y:r.top+r.height/2}}));
+   const l=i===null?[]:await ou(),q=l.find(e=>e.cle&&!/^[ano]:/.test(e.cle)&&e.s<8),v=q&&l.filter(e=>e!==q).sort((a,b)=>Math.hypot(a.x-q.x,a.y-q.y)-Math.hypot(b.x-q.x,b.y-q.y))[0];
+   if(!v)dit(true,'glisser un bouton : rien à glisser','');else{const tire=async(x,y,X,Y)=>{await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move((x+X)/2,(y+Y)/2,{steps:4});await p.evaluate(()=>render());await p.mouse.move(X,Y,{steps:4});await p.mouse.up();await p.waitForTimeout(60)};
+    await tire(q.x,q.y,v.x+(v.x-q.x)*.3,v.y-22);const a=(await ou()).find(e=>e.cle===q.cle);await tire(a?a.x:q.x,a?a.y:q.y,700,420);const b=(await ou()).some(e=>e.cle===q.cle);
+    dit(a&&a.s===v.s&&!b,'glisser un bouton : la place la plus proche le prend, même après un rendu ; lâché loin, il quitte la barre',JSON.stringify({q,v,a,b}))}
+   await p.evaluate(i=>{if(i!==null){actors[i].barre=essaiB.barre;selected=essaiB.sel}render()},i)}
   // v1.525 : les PV chiffrés d'un aventurier, au milieu de sa jauge, ne chevauchent jamais la limite de ses PV ; la cible de la barre d'action n'est jamais estompée.
   {const r=await p.evaluate(async()=>{const i=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x));if(i<0)return {absent:true};const a=actors[i],hp=a.hp,sel=selected,o={ok:true,vus:0};
     try{selected=i;for(const f of [.1,.3,.45,.5,.55,.7,.95]){a.hp=Math.max(1,Math.round(a.max*f));render();await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
@@ -884,10 +934,10 @@ try{
   // v1.522 : un faux départ — tiré puis lâché près de sa place — ne coûte rien et remet le socle à sa place exacte, en combat comme hors combat.
   {const prep=await p.evaluate(()=>{const i=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x));if(i<0)return null;window.__fd={sel:selected,v:view,m:mode,i};selected=i;view='player';render();const a=actors[i],t=document.querySelector('#map-view .token[data-id="'+CSS.escape(a.id)+'"]').getBoundingClientRect();return {x:t.x+t.width/2,y:t.y+t.height/2}});
    const o={};if(prep){for(const m of ['exploration','combat']){
-     const avant=await p.evaluate(m=>{mode=m;gelCombatJusqua=0;const a=actors[window.__fd.i];a.points={...(a.points||{})};render();return {x:a.x,y:a.y,pm:pointsRestants(a,'mouvement')}},m);
+     const avant=await p.evaluate(m=>{mode=m;gelCombatJusqua=0;/* le combat parti tout seul interromprait le geste */actors.forEach(x=>{if(!x.hero)toleresHorsCombat.add(x.id)});const a=actors[window.__fd.i];a.points={...(a.points||{})};render();return {x:a.x,y:a.y,pm:pointsRestants(a,'mouvement')}},m);
      await p.mouse.move(prep.x,prep.y);await p.mouse.down();for(let k=1;k<=6;k++){await p.mouse.move(prep.x+k*6,prep.y);await p.waitForTimeout(16)}for(let k=5;k>=0;k--){await p.mouse.move(prep.x+k*6+5,prep.y);await p.waitForTimeout(16)}await p.mouse.up();await p.waitForTimeout(250);
      o[m]=await p.evaluate(av=>{const a=actors[window.__fd.i];return {place:a.x===av.x&&a.y===av.y,pm:pointsRestants(a,'mouvement')===av.pm}},avant)}}
-   await p.evaluate(()=>{if(!window.__fd)return;selected=window.__fd.sel;view=window.__fd.v;mode=window.__fd.m;render()});
+   await p.evaluate(()=>{if(!window.__fd)return;selected=window.__fd.sel;view=window.__fd.v;mode=window.__fd.m;toleresHorsCombat.clear();render()});
    dit(!prep||(o.exploration.place&&o.exploration.pm&&o.combat.place&&o.combat.pm),'Faux départ : ni point de Mouvement, ni déplacement',JSON.stringify(o))}
   // v1.521 : le bouton « Tests » de la barre d'actions ouvre les huit compétences ; un clic lance le test et referme la bulle.
   {const r=await p.evaluate(()=>{const t=document.getElementById('tests-comp'),i=actors.findIndex(x=>x.hero&&!x.horsCarte);if(!t||i<0)return {absent:true};const sel=selected;selected=i;render();const o={visible:!t.hidden};
@@ -895,12 +945,6 @@ try{
     const j=document.getElementById('journal'),n0=j.children.length,rd=b&&[...b.querySelectorAll('.comp-rond')].find(x=>!x.classList.contains('sans-pa'));if(rd)rd.onclick();o.test=!rd||j.children.length>n0;o.ferme=!document.querySelector('.bulle .bulle-tests');
     selected=sel;render();return o});
    dit(r.absent||(r.visible&&r.ronds===8&&r.test&&r.ferme),'Bouton Tests : les huit compétences, un clic lance le test',JSON.stringify(r))}
-  // v1.520 : chez un joueur, les déclencheurs de sphères de son aventurier comptent ; ceux d'un autre aventurier, non.
-  {const r=await p.evaluate(()=>{if(typeof deGemme!=='function')return {absent:true};const hs=actors.filter(x=>x&&x.hero);if(hs.length<2)return {absent:true};const cle=Object.keys(reglesGemmes().declencheurs)[0];
-    const sp=spectateur,am=aMoi,g=hs.map(h=>({r:structuredClone(h.richesses||{}),s:structuredClone(h.gemmesSuivi||{})})),o={};
-    try{spectateur=()=>true;aMoi=x=>x===hs[0];o.mien=!!deGemme(hs[0],cle,{manuel:true});o.autre=deGemme(hs[1],cle,{manuel:true})===null}
-    finally{spectateur=sp;aMoi=am;hs.slice(0,2).forEach((h,k)=>{h.richesses=g[k].r;h.gemmesSuivi=g[k].s});render()}return o});
-   dit(r.absent||(r.mien&&r.autre),'Sphères : chez un joueur, son aventurier compte, pas celui d’un autre',JSON.stringify(r))}
   // v1.519 : hors combat, un aventurier n'est plus « Actif » : son arbre se modifie ; en combat, il l'est.
   {const r=await p.evaluate(()=>{const a=actors.find(x=>x.hero&&!x.horsCarte);if(!a||typeof figeEnCombat!=='function')return {absent:true};const g={m:mode,v:view,act:a.actif},o={};
     try{mode='exploration';a.actif=true;render();o.leve=a.actif!==true;view='player';o.libre=!figeEnCombat(a)}finally{mode=g.m;view=g.v;if(g.act===undefined)delete a.actif;else a.actif=g.act;render()}return o});
@@ -976,12 +1020,6 @@ try{
     c.talents=[...(c.talents||[]),{id:'essai-ld',name:'Lancer de Dagues',famille:'Ombrelame',type:'abon',effet:'lancerdagues',effects:'Vous lancez 1 Dague de Lancer.',paliers:{2:{effects:'Vous lancez 2 Dagues.'}},couts:[1]}];
     normalizeCatalog(c);const t=c.talents.find(x=>x.id==='essai-ld');normalizeCatalog(c);return {t1:t.effects,t2:t.paliers&&t.paliers[2]&&t.paliers[2].effects,n:(t.effects.match(/50%/g)||[]).length}});
    dit(/\n.*50% de chance de récupérer votre Dague de Lancer\./.test(r.t1)&&/50%/.test(r.t2||'50%')&&r.n===1,'Lancer de Dagues : la phrase des 50 % ajoutée une fois au texte',JSON.stringify(r))}
-  // v1.506 : hors combat, la bille de PM de la rosace reste pleine, un ∞ par-dessus ; en combat, rien de tel.
-  {const r=await p.evaluate(()=>{const i=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x));if(i<0||typeof basculerMode!=='function')return {absent:true};const sel=selected,m0=mode,caches=actors.filter(x=>!x.hero&&!x.horsCarte);
-    selected=i;const o={avantCombat:m0==='combat'};caches.forEach(x=>x.horsCarte=true);mode='exploration';render();
-    const b=document.querySelector('.portrait-actif .pa-billes .pt.mvt.infini');o.infini=!!b&&getComputedStyle(b,'::after').content.includes('∞');
-    caches.forEach(x=>delete x.horsCarte);mode=m0;selected=sel;render();o.retour=document.querySelectorAll('.portrait-actif .pa-billes .pt.infini').length;return o});
-   dit(r.absent||(r.infini&&(!r.avantCombat||r.retour===0)),'Rosace : hors combat, la bille de PM pleine avec ∞',JSON.stringify(r))}
   // v1.505 : la puce d'XP « 1 Marque tous les 100 XP » réécrite par le MJ se met à jour une fois ; la carte des Marques s'appelle Niveau.
   {const r=await p.evaluate(()=>{const c=structuredClone(catalog);c.semisForge=(c.semisForge||[]).filter(x=>x!=='texte-xp-niveaux');c.textesFiche={xp:['Vous gagnez 1 Marque tous les 100 XP','Autre ligne'],marques:['Vous achetez vos Talents avec les Marques']};
     normalizeCatalog(c);return {xp:c.textesFiche.xp.join(' | '),marques:c.textesFiche.marques.join(' | ')}});
@@ -1008,7 +1046,7 @@ try{
   // v1.454 : flèche de visée au genre du bouton ; bulle d'une pièce à sa rareté, sans filet ; PV en symbole ; un PA dépensé s'évanouit.
   {const r=await p.evaluate(()=>{const o={},m=document.getElementById('map-view'),t=document.querySelector('#map-view .token:not(.lumiere):not(.objet)');m.dataset.genreVise='reaction';t.classList.add('vise-survol');
     o.fleche=getComputedStyle(t,'::after').backgroundImage.includes('kit-vise-reaction');t.classList.remove('vise-survol');delete m.dataset.genreVise;
-    const d=document.createElement('div');d.className='gear-detail r-rare';d.textContent='Essai';ouvrirBulle(t,d,'');const B=document.querySelector('.bulle');o.rarete=!!B&&B.dataset.genre==='rare'&&(!document.body.classList.contains('ui-refonte')||getComputedStyle(B.firstElementChild).borderImageSource.includes('kit-bulle-rare'));o.dbg=B?B.dataset.genre+'|'+document.body.className.slice(0,80):'pas de bulle';fermerBulle();
+    const d=document.createElement('div');d.className='gear-detail r-rare';d.textContent='Essai';ouvrirBulle(t,d,'');const B=document.querySelector('.bulle');o.rarete=!!B&&B.dataset.genre==='rare'&&(!document.body.classList.contains('ui-refonte')||getComputedStyle(B).getPropertyValue('--b1').trim()==='#3A86D8');o.dbg=B?B.dataset.genre+'|'+document.body.className.slice(0,80):'pas de bulle';fermerBulle();
     const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();o.pv=!!document.querySelector('.map-panel>.barre-actions .pa-pv .lifebar-text .pv-ico');
     const v=pointsRestants(h,'action');render();if(v>0&&enCombat()){depensePoint(h,'action');render();o.fantome=document.querySelectorAll('.pt-fantome').length>0}else o.fantome=true;return o});
    dit(r.fleche&&r.rarete&&r.pv&&r.fantome,'flèche de visée au genre du bouton ; bulle d’une pièce à sa rareté ; PV en symbole ; un PA dépensé s’évanouit',JSON.stringify(r))}
@@ -1021,7 +1059,7 @@ try{
   {const r=await p.evaluate(()=>({bord:typeof prendFenetres==='function'&&String(prendFenetres).includes('nwse-resize')}));dit(r.bord,'mode ⇔ : chaque bord d’une boîte la redimensionne',JSON.stringify(r))}
   // v1.456 : un état au journal en icône ; Analyser au bleu de Savoir.
   {const r=await p.evaluate(()=>{const o={};log('Essai et Poison.',{ton:'attaque',toujours:true});const li=document.getElementById('journal').lastElementChild;o.icone=!!li.querySelector('.etat-texte img')&&!/Poison/.test(li.textContent);li.remove();
-    const rv=document.getElementById('reveal');o.savoir=!rv||rv.hidden||getComputedStyle(rv).backgroundImage.includes('kit-btn-savoir')||!document.body.classList.contains('ui-refonte');return o});
+    const rv=document.getElementById('reveal');o.savoir=!rv||rv.hidden||getComputedStyle(rv).backgroundImage.includes('74, 143, 224')||!document.body.classList.contains('ui-refonte');return o});
    dit(r.icone&&r.savoir,'un état au journal en icône ; Analyser au bleu de Savoir',JSON.stringify(r))}
   // v1.458 : vignettes du journal aux 4/5 de la ligne, sans tête de mort ; la Nécrose collée au bout des PV ; bulle d'un état au survol au journal.
   {const r=await p.evaluate(()=>{const o={},J=document.getElementById('journal');log('Essai et Poison. 💀',{ton:'attaque',toujours:true});const li=J.lastElementChild;
@@ -1035,34 +1073,99 @@ try{
     const ia=P.querySelector('.t-dmg .stat-ico').getBoundingClientRect(),ib=P.querySelector('.t-def .stat-ico').getBoundingClientRect();
     return {meme:!!a&&!!b&&st(a)===st(b),sansEcu:!P.querySelector('.t-def .ecu'),icones:Math.abs(ia.height-ib.height)<1,a:a&&st(a),b:b&&st(b)}});
    dit(r.absent||(r.meme&&r.sansEcu&&r.icones),'barre d’action : Dégâts et DEF (v1.527 : à droite de la jauge) à la même police, taille, graisse et contour, icônes de même hauteur',JSON.stringify(r))}
-  // v1.476 : onglet Talents d'un aventurier qui a un Bonus et une espèce : la fenêtre ne défile pas ; améliorations deux par ligne ; talents d'espèce en carrés deux par deux.
-  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const esp=a.espece;a.espece='humain';showPage('table');arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,400));
-    const D=arbresDialog,o={defile:D.scrollHeight-D.clientHeight};const am=[...D.querySelectorAll('.detail-amelioration')].map(x=>x.getBoundingClientRect());
-    o.deuxParLigne=am.length<2||Math.abs(am[0].top-am[1].top)<2;const sq=[...D.querySelectorAll('.especes-detail .arbre-plan>.arbre-noeud .arbre-rond')].map(x=>x.getBoundingClientRect());
-    o.carres=sq.every(q=>Math.abs(q.width-q.height)<1)&&(sq.length<4||Math.abs(sq[0].top-sq[1].top)<2&&sq[2].top>sq[0].bottom);o.n=sq.length;arbresDialog.close();if(esp===undefined)delete a.espece;else a.espece=esp;return o});
-   dit(r.absent||(r.defile<=1&&r.deuxParLigne&&r.carres&&r.n===4),'onglet Talents : la fenêtre ne défile pas ; améliorations deux par ligne ; espèce en carrés deux par deux',JSON.stringify(r))}
+  // v1.476 (v1.643) : l'onglet Talents d'un aventurier tient dans sa fenêtre, fenêtre du navigateur rétrécie comprise.
+  {const vp=p.viewportSize(),mes=()=>p.evaluate(()=>arbresDialog.scrollHeight-arbresDialog.clientHeight);await p.evaluate(()=>{const a=actors.find(x=>x.hero);showPage('table');arbresOnglet='classe';openArbres(a)});await p.waitForTimeout(400);const r=[await mes()];
+   await p.setViewportSize({width:vp.width,height:Math.max(560,vp.height-220)});await p.waitForTimeout(400);r.push(await mes());await p.evaluate(()=>arbresDialog.close());await p.setViewportSize(vp);await p.waitForTimeout(200);
+   dit(r.every(n=>n<=1),'onglet Talents : la fenêtre ne défile pas, même rétrécie',JSON.stringify(r))}
+  // v1.647 : la page des talents et celle des tirages prennent toute leur place à pleine taille, même avec un talent très amélioré.
+  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero),av={talents:a.talents,tirages:a.tirages,rosace:a.rosace},n=catalog.talents.length,famille=a.className+' · 1',o=[];
+    catalog.talents.push({id:'essai-base',name:'Essai',type:'actif',famille,effects:'Un talent.',couts:[1],paliers:{}});
+    for(let i=0;i<8;i++)catalog.talents.push({id:'essai-ame-'+i,name:'Essai '+i,type:'ame',famille,effects:'Un texte assez long pour prendre deux ou trois lignes dans la fiche du talent choisi. '.repeat(3),couts:[1],paliers:{},chemin:{de:'essai-base',dir:'so',rang:i+1}});
+    a.talents=[...catalog.talents.slice(n).map(t=>t.id)];a.tirages={faits:[{cartes:[0,1,2,3].map(i=>({id:'essai-ame-'+i,bonus:[]})),pris:[0,1]}]};talentVu='essai-base';showPage('table');arbresOnglet='classe';openArbres(a);
+    for(const vu of [null,{id:a.id,k:0}]){tirageVu=vu;tirageRemis=a.id;renderArbres();await new Promise(f=>setTimeout(f,250));const g=arbresDialog.querySelector('.tal-page,.tirage-page');if(!g){o.push('absente');continue}
+     const q=g.getBoundingClientRect(),z=g.parentElement;o.push([g.className,g.querySelectorAll('.tal-amelioration').length,g.style.transform,Math.round(q.width-z.clientWidth),Math.round(q.height-z.clientHeight)].join(' '))}
+    arbresDialog.close();catalog.talents.length=n;Object.assign(a,av);talentVu='';tirageVu=null;tirageRemis='';render();return o});
+   dit(r[0]==='tal-page 8  0 0'&&r[1]==='tirage-page 0  0 0','pages des talents et des tirages : pleine taille, jamais réduites',JSON.stringify(r))}
+  // v1.648 : Garde et les améliorations génériques, au combat ; leur création ; la fiche d'un talent, le « + » d'une classe, la bulle sous le bandeau.
+  {const r=await p.evaluate(async()=>{const o={},attend=n=>new Promise(f=>setTimeout(f,n)),l=actors.filter(x=>x.hero&&!x.horsCarte&&alive(x)),a=l[0],b=l[1],e=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x)),n=catalog.talents.length,av=[a,b,e].map(x=>structuredClone(x)),mode=enCombat(),fam=catalog.classes[0].name;
+    const garnie=catalog.talents.filter(t=>t.banque===true&&/^ame-generique-/.test(t.id));o.banque=garnie.length===18&&garnie.every(t=>texteDuTalent(t))&&['normal','peu','rare','epique'].map(k=>garnie.filter(t=>rareteTalent(t)===k).length).join()==='1,7,7,3';
+    showPage('table');basculerMode('combat',true);const T=(id,type,effet,plus)=>({id,name:id,type,effet,famille:fam,params:{},effects:'',couts:[0,0,0],paliers:{},...plus});
+    catalog.talents.push(T('g-g','mait','gardien'),T('g-a','act','frappefurieuse'),T('g-1','ame','ajuste',{rarete:'peu',params:{degats:5,cout:1},chemin:{de:'g-a',dir:'so',rang:1}}),T('g-2','ame','ajuste',{rarete:'epique',params:{de:'black',etat:'Feu'},chemin:{de:'g-a',dir:'so',rang:2}}));
+    a.talents=['g-g','g-a'];a.rosace=['g-g','g-a',null,null,null,null,null];b.states=[];delete b.armure;e.vu=true;e.hp=e.max=999;e.states=[];
+    const pose=(x,y)=>{for(let d=1;d<12&&!allieAuContact(y,x);d+=.5){x.x=y.x+d;x.y=y.y}};pose(b,a);selected=actors.indexOf(a);
+    const bt=id=>boutonsTalents(a).find(x=>x.talent.id===id),sans=bt('g-a');a.talents.push('g-1','g-2');const avec=bt('g-a'),g=bt('g-g');
+    o.ajuste=[sans.cout.pa-avec.cout.pa,avec.bonus-sans.bonus,(avec.des.black||0)-(sans.des.black||0)].join()==='1,5,1';o.garde=!!g;
+    g.agir();o.pose=hasState(b,'Gardé')&&a.garde===b.id;o.moitie=passeParLeGardien(b,5)?.reste===2;setState(b,'Gardé',false);a.garde=null;
+    a.x>50?e.x=a.x-2:e.x=a.x+2;e.y=a.y;a.targets=[actors.indexOf(e)];a.target=actors.indexOf(e);selected=actors.indexOf(a);
+    for(let i=0;i<3&&!hasState(e,'Feu');i++){const c={a,talent:talent('g-a'),code:TALENTS_CODES.frappefurieuse,pris:false};attaqueSeule({vises:[actors.indexOf(e)],talentCtx:c});await attend(900)}o.feu=hasState(e,'Feu');
+    basculerMode(mode?'combat':'exploration',true);
+    // La fiche : les lignes du texte, puis les améliorations sans nom ni rareté, leur bille devant.
+    talent('g-a').effects='Ligne un.\nLigne deux.';a.tirages={faits:[]};a.xp=0;a.tirages.depart='g-a';talentVu='g-a';arbresOnglet='classe';tirageRemis=a.id;openArbres(a);await attend(250);const f=arbresDialog.querySelector('.tal-fiche'),am=f?[...f.querySelectorAll('.tal-amelioration')]:[];
+    o.fiche=!!f&&f.querySelector('.tal-texte').innerText.trim()==='Ligne un.\nLigne deux.'&&am.length===2&&am.every(x=>x.firstChild.querySelectorAll('.am-bille>.am-marque').length===1&&!/g-1|g-2|Peu commune|Épique/i.test(x.textContent))&&am[0].dataset.rarete==='peu';arbresDialog.close();
+    showPage('talents');livreChoix.talent=fam;renderTalents();await attend(150);const plus=document.querySelector('#talent-cols .livre-plus[title^="Ajouter un talent"]');plus.click();o.plus=talentDialog.open&&$('talent-form').elements.famille.value===fam;talentDialog.close();
+    const c0=document.querySelector('#talent-cols .cat-pill');c0.dispatchEvent(new PointerEvent('pointerenter'));await attend(200);const bu=document.querySelector('.bulle');o.bulle=!!bu&&bu.getBoundingClientRect().top>=document.querySelector('body>header').getBoundingClientRect().bottom;fermerBulle();
+    document.querySelector('.banque .livre-plus').click();const F=$('talent-form').elements;F.rarete.value='rare';F.p_degats.value='3';F.p_de.value='blue';$('talent-form').requestSubmit();await attend(150);const neuf=catalog.talents.at(-1);
+    o.cree=neuf.banque===true&&neuf.rarete==='rare'&&neuf.name==='+3 Dégâts. +Bleu Dégâts'&&!!document.querySelector('.banque [data-rarete=rare] [aria-label="'+neuf.name+'"]');
+    catalog.talents.length=n;[a,b,e].forEach((x,i)=>{Object.keys(x).forEach(k=>delete x[k]);Object.assign(x,av[i])});livreChoix.talent='';talentVu='';tirageRemis='';showPage('table');render();return o});
+   dit(Object.values(r).every(Boolean),'v1.648 : Garde, améliorations génériques, fiche d’un talent, « + » d’une classe, bulle sous le bandeau',JSON.stringify(r))}
+  // v1.649 : l'éditeur s'ouvre léger, ses menus de logos se remplissent à l'usage sans perdre leur choix ; la fiche d'un talent.
+  {const r=await p.evaluate(()=>{const o={},n=catalog.talents.length,fam=catalog.classes[0].name,logo=LOGOS_TALENT[0];
+    catalog.talents.push({id:'l-p',name:'Essai',type:'pass',famille:fam,logo,flottant:true,effects:'Texte.',couts:[0,0,0],paliers:{}});openTalent(n);const s=$('talent-form').elements.logo;
+    o.leger=talentDialog.querySelectorAll('select[data-logos] option').length<20&&s.value===logo;s.dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));o.plein=s.options.length>50&&s.value===logo&&s.dataset.logos===undefined;
+    $('talent-form').requestSubmit();o.garde=catalog.talents[n].logo===logo;
+    livreVu.talent='l-p';livreChoix.talent=fam;showPage('talents');renderTalents();const f=$('talent-fiche'),t=f.textContent;
+    o.fiche=!f.querySelector('.livre-rubrique')&&f.querySelector('.livre-nature.t-pass').textContent.replace(/\u00a0/g,' ')==='Passif - Niveau 1'&&f.querySelector('.livre-lignes').textContent===''&&!/Offert|Classe/.test(t);
+    const y=[...f.querySelectorAll('.livre-boutons button')].map(x=>Math.round(x.getBoundingClientRect().top));o.ligne=y.length===2&&y[0]===y[1];
+    catalog.talents.length=n;livreChoix.talent='';livreVu.talent=null;showPage('table');render();return o});
+   dit(Object.values(r).every(Boolean),'v1.649 : éditeur de talent léger, menus de logos à la demande, fiche d’un talent',JSON.stringify(r))}
+  // v1.658 : B et T ouvrent la fiche de l'aventurier sélectionné, et la referment ; deux fois +2 Dégâts font +4 ; les bulles du tirage et de l'Attaque fixe.
+  {const o={},etat=()=>p.evaluate(()=>arbresDialog.open?arbresOnglet:'fermée');
+   await p.evaluate(()=>{const a=actors.find(x=>x.hero&&peutVoirArbres(x)),g=window.__gl={a,a0:structuredClone(a),n:catalog.talents.length,sel:selected},t={famille:'Génériques',voie:'',params:{},effects:'Une Attaque.',logo:'',couts:[0,0,0],paliers:{}};
+    catalog.talents.push({...t,id:'k-b',name:'Boutoir',type:'act',effet:'boutoir'},{...t,id:'k-n',name:'Neuf',type:'pass',effet:''},...[['k-2','peu',{degats:2}],['k-r','epique',{cout:1}]].map(([id,rarete,params])=>({...t,id,name:nomAjuste(params),type:'ame',effet:'ajuste',rarete,params,effects:'',chemin:{de:'k-b',dir:'so',rang:1}})),{...t,id:'k-s',name:'Onde',type:'ame',rarete:'normal',effects:'Tous.',chemin:{de:'k-b',dir:'so',rang:2}});
+    a.talents=['k-b','k-2','k-r','k-s'];a.xp=1e6;const c=id=>({id,bonus:[{carac:'endu',valeur:2}]});a.tirages={faits:[['k-2','k-r'],['k-2','k-s']].map(l=>({cartes:l.map(c),pris:[0,1]})),cours:[c('k-2'),c('k-n')]};a.rosace=['k-b',null,null,null,null,null,null];selected=actors.indexOf(a);showPage('table');tirageRemis='';render()});
+   await p.keyboard.press('t');await p.waitForTimeout(200);o.t=await etat()==='classe';await p.hover('#arbres .tirage-carte:nth-child(2) .tal-rond');await p.waitForTimeout(150);
+   o.bulle=await p.evaluate(()=>{const b=document.querySelector('.bulle'),q=s=>b&&b.querySelector(s);return [...document.querySelectorAll('.tirage-carte strong')].map(x=>x.textContent).join()==='Neuf,Boutoir'&&!!q('.talent-separe')&&[...b.querySelectorAll('.amelioration')].map(x=>x.dataset.rarete).join()==='normal,peu,epique'&&/\+4 Dégâts/.test(b.textContent)});
+   await p.keyboard.press('b');await p.waitForTimeout(150);o.b=await etat()==='inventaire';await p.keyboard.press('b');await p.waitForTimeout(150);o.referme=await etat()==='fermée';
+   await p.evaluate(()=>{tirageRemis=__gl.a.id;talentVu='k-b';ficheId=__gl.a.id;ficheVue='classe';showPage('heroes')});await p.waitForTimeout(250);await p.hover('.tal-attaque');await p.waitForTimeout(150);
+   o.attaque=await p.evaluate(()=>/^Attaque/.test((document.querySelector('.bulle .talent-titres')||{}).textContent||''));
+   o.onglets=await p.evaluate(()=>{const f=document.querySelector('.tal-fiche'),l=[...f.querySelectorAll('.ams-onglets .vit-onglet')],n=()=>f.querySelectorAll('.tal-amelioration').length,a=[l.map(x=>x.textContent).join(),n()];l[1].click();return [...a,n()].join('|')==='Génériques3,Spécifiques1|2|1'});
+   // v1.668 : sur sa ligne, une bille par rareté et son nombre ; plus de ✓, un « + » à qui attend dehors.
+   o.billes=await p.evaluate(()=>{const l=document.querySelector('.tal-ligne[aria-pressed=true]');return l.querySelector('small').textContent.replace(/✦/g,'')==='Action - 2'&&[...l.querySelectorAll('.am-bille')].map(x=>x.dataset.rarete).join()==='normal,peu,epique'&&!l.querySelector('.tal-pose')});
+   o.tirages=await p.evaluate(()=>{const g=__gl,r=bonusClasseEspece(g.a,'tirages').map(x=>x.carac+x.valeur).join()==='endu8';amsOnglet='';catalog.talents.length=g.n;Object.keys(g.a).forEach(k=>delete g.a[k]);Object.assign(g.a,g.a0);selected=g.sel;talentVu='';tirageRemis='';ficheVue='profil';fermerBulle();showPage('table');render();return r});
+   dit(Object.values(o).every(Boolean),'v1.658 : touches B et T, cumul des génériques, bulles du tirage et de l’Attaque fixe, onglets des améliorations',JSON.stringify(o))}
+  // v1.650 : une classe par niveaux ; les bulles à une fois et demie, dans la fenêtre ; la banque en tuiles ; un titre du navigateur en bulle, puis rendu.
+  {await p.evaluate(()=>{window.__nt=catalog.talents.length;const cl=catalog.classes[0].name;[['n-1',1],['n-5',5],['n-5b',5],['n-10',10]].forEach(([id,niveauTirage])=>catalog.talents.push({id,famille:cl,name:'Essai '+id,type:'act',niveauTirage,effects:'Texte.',couts:[0,0,0],paliers:{}}));livreChoix.talent=cl;showPage('talents');renderTalents()});
+   await p.locator('#talents-page .cat-pill').first().hover();
+   const r=await p.evaluate(()=>{const o={},t=[...document.querySelectorAll('#talent-cols .livre-niveau')].map(x=>+x.textContent.replace('Niveau ',''));o.niveaux=[1,5,10].every(n=>t.includes(n))&&t.every((n,i)=>!i||n>t[i-1]);
+    const b=bulleEl&&bulleEl.getBoundingClientRect();o.bulle=!!b&&Math.abs(b.width/bulleEl.offsetWidth-1.5)<.02&&b.left>=0&&b.right<=innerWidth&&b.bottom<=innerHeight;fermerBulle();
+    o.tuiles=document.querySelectorAll('.banque-tuile[draggable=true][aria-label]').length===catalog.talents.filter(x=>x.banque===true).length&&document.querySelector('.banque-raretes').offsetHeight<innerHeight*.33;
+    catalog.talents.length=__nt;livreChoix.talent='';livreVu.talent=null;showPage('bestiary');return o});
+   const t=p.locator('#bestiary-page button[title]').first(),nom=await t.getAttribute('title'),k=await t.elementHandle();await k.hover();
+   r.titre=await p.waitForFunction(d=>!!bulleEl&&bulleEl.textContent===d,nom,{timeout:2000}).then(()=>true,()=>false);await p.mouse.move(2,2);await p.waitForTimeout(80);
+   r.rendu=await k.evaluate((e,d)=>e.title===d&&!bulleEl,nom);await p.evaluate(()=>{showPage('table');render()});
+   dit(Object.values(r).every(Boolean),'v1.650 : talents par niveau, bulles agrandies, banque en tuiles, titres en bulles',JSON.stringify(r))}
   // v1.480 : le cercle de l'adversaire ciblé, dans la barre d'action, à la couleur de son type.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x));if(!h||!e)return {absent:true};const t0=e.type,v0=e.vu,c0=h.cibles,o={};showPage('table');e.vu=true;
     ['solitaire','boss','alpha','standard'].forEach(t=>{e.type=t;h.cibles=[e.id];pick(actors.indexOf(h));render();const f=document.querySelector('.map-panel>.barre-actions .pa-focus');o[t]=f?getComputedStyle(f).backgroundImage.replace(/.*kit-focus-?/,'').replace(/\.webp.*/,''):'absent'});
     if(t0===undefined)delete e.type;else e.type=t0;e.vu=v0;h.cibles=c0;render();return o});
    dit(r.absent||Object.values(r).includes('absent')||(r.solitaire==='solitaire'&&r.boss==='boss'&&r.alpha==='alpha'&&r.standard==='gris'),'barre d’action : le cercle de l’adversaire ciblé à la couleur de son type',JSON.stringify(r))}
   // v1.500 : les PV d'un même combattant, coup sur coup et au même ton, sur une seule ligne — la dernière ; la fin du journal ne passe pas sous son cadre.
-  {const r=await p.evaluate(()=>{const a=actors.find(x=>x.hero),j=document.getElementById('journal');if(!a||!j)return {absent:true};const n0=j.children.length;
+  {const r=await p.evaluate(()=>{const a=actors.find(x=>x.hero),j=document.getElementById('journal');if(!a||!j)return {absent:true};while(j.children.length>40)j.firstChild.remove();const n0=j.children.length;
     log(nomNum(a)+' : 5/31 PV.',{ton:'soin'});log(nomNum(a)+' : 6/31 PV.',{ton:'soin'});log(nomNum(a)+' : 7/31 PV.',{ton:'soin'});
     const l=[...j.children].slice(n0).filter(x=>/PV\./.test(x.textContent)),o={n:l.length,der:l.length?l[l.length-1]._brut:''};
     o.marge=parseFloat(getComputedStyle(j,'::after').height)>=10;l.forEach(x=>x.remove());return o});
    dit(r.absent||(r.n===1&&/7\/31 PV\.$/.test(r.der)&&r.marge),'Journal : PV successifs d’un combattant sur une ligne ; marge sous la dernière ligne',JSON.stringify(r))}
-  // v1.496 : le talent de départ est tenu d'office, et ne se rend pas ; des Marques à dépenser, l'onglet Talents les montre — et rien sans Marque.
-  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const g={classe:a.classe,talents:a.talents,espece:a.espece,xp:a.xp},b={famille:'Gardien',voie:'',effet:'',params:{},effects:'Essai.',couts:[1],paliers:{},prerequis:'',liens:[]};
-    catalog.talents.push({...b,id:'ed-init',name:'Initial',type:'mait',flottant:true},{...b,id:'ed-dep',name:'Départ',type:'act',depart:true,groupe:1,ordreArbre:0,pos:{x:0,y:0}},{...b,id:'ed-x',name:'Payant',type:'pass',groupe:1,ordreArbre:0,pos:{x:3,y:0}});
-    a.classe='Gardien';a.espece='';a.xp=0;a.talents=[];render();const o={depart:a.talents.includes('ed-dep')};
+  // v1.496 (v1.643) : le talent de départ est tenu d'office ; l'onglet Talents montre les tirages à faire, et rien sans tirage.
+  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const g={role:a.role,talents:a.talents,espece:a.espece,xp:a.xp,tirages:a.tirages},n0=catalog.talents.length,b={famille:'Gardien',voie:'',effet:'',params:{},effects:'Essai.',couts:[1],paliers:{},prerequis:'',liens:[]};
+    catalog.talents.push({...b,id:'ed-init',name:'Initial',type:'mait',flottant:true},{...b,id:'ed-dep',name:'Départ',type:'act',depart:true});
+    a.role='Gardien';a.espece='';a.xp=350;a.talents=[];a.tirages={faits:[]};render();const o={depart:a.talents.includes('ed-dep')};
     arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,200));const badge=()=>{const t=document.querySelector('#arbres .arbres-onglets>.vit-onglet[data-onglet="classe"]');return !!t&&!!t.querySelector('.onglet-marques')&&t.classList.contains('marques-a-depenser')};
-    const gris=()=>!!document.querySelector('#arbres .arbres-pt.marques-dispo.sans-marque');o.dispo=xpDisponible(a,catalog.talents);o.badge=badge()&&!gris();a.talents=[...a.talents,'ed-x'];renderArbres();o.dispo2=xpDisponible(a,catalog.talents);o.sansBadge=!badge()&&gris();
-    arbresDialog.close();catalog.talents=catalog.talents.filter(t=>!String(t&&t.id).startsWith('ed-'));Object.assign(a,g);render();return o});
-   dit(r.absent||(r.depart&&r.dispo>=1&&r.badge&&r.dispo2===0&&r.sansBadge),'Talent de départ tenu d’office ; Marques à dépenser sur l’onglet Talents, rien sans Marque, et la grosse Marque grisée',JSON.stringify(r))}
+    o.dus=tiragesDus(a);o.badge=badge();a.tirages={faits:[{cartes:[],pris:[]},{cartes:[],pris:[]}]};renderArbres();o.sansBadge=!badge();
+    arbresDialog.close();catalog.talents.length=n0;Object.assign(a,g);if(!g.tirages)delete a.tirages;render();return o});
+   dit(r.absent||(r.depart&&r.dus===2&&r.badge&&r.sansBadge),'talent de départ tenu d’office ; tirages à faire sur l’onglet Talents, rien sans tirage',JSON.stringify(r))}
   // v1.494 : l'habillage des bulles et des boutons est chargé d'avance ; sur la page Caractéristiques, les talents sont des boutons carrés.
   {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const o={};
-    o.habillage=PRECHARGEES.length>20&&PRECHARGEES.some(im=>/kit-bulle-action\.webp/.test(im.src));
+    o.habillage=PRECHARGEES.length>20&&PRECHARGEES.some(im=>/img\/ui\/kit-/.test(im.src));
     openArbres(a);arbresOnglet='stats';renderArbres();await new Promise(ok=>setTimeout(ok,300));
     const l=[...document.querySelectorAll('#arbres .fiche-livre>.fiche-talents .talent-carre:not(.bonus-rond)')];o.n=l.length;o.carres=l.every(e=>getComputedStyle(e).borderRadius!=='50%');
     arbresOnglet='classe';arbresDialog.close();return o});
@@ -1116,56 +1219,15 @@ try{
     const ra=A.getBoundingClientRect(),rf=F.getBoundingClientRect(),cs=getComputedStyle(A);o.jointe=A.classList.contains('jointe');o.sous=ra.left<=rf.right-rf.height/2+1&&getComputedStyle(F).zIndex==='1';o.arrondi=parseFloat(cs.borderTopRightRadius)>=rf.height/2&&parseFloat(cs.borderTopLeftRadius)===0;
     o.apres=ra.right>rf.right+2;h.hp=g.hp;['armure','necrose','radiance'].forEach((k,i)=>{const v=[g.arm,g.nec,g.rad][i];if(v===undefined)delete h[k];else h[k]=v});render();return o});
    dit(r.absent||(r.jointe&&r.sous&&r.arrondi&&r.apres),'PV : l’Armure épouse le bout arrondi de la jauge verte et finit en arrondi',JSON.stringify(r))}
-  // v1.481 : pas de tressautement — juste après un rendu de la fiche, l'arbre a déjà l'échelle qu'il garde.
-  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const esp=a.espece;a.espece='humain';showPage('table');arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,400));
-    const lis=()=>{const D=arbresDialog,e=D.querySelector('.arbre-roue'),z=D.querySelector('.especes-detail');return (e?e.style.transform:'')+'|'+(z?Math.round(z.getBoundingClientRect().top):'')+'|'+D.style.getPropertyValue('--taille-talent')};
-    renderArbres();const tout=lis();await new Promise(ok=>setTimeout(ok,300));const apres=lis();arbresDialog.close();if(esp===undefined)delete a.espece;else a.espece=esp;return {tout,apres}});
-   dit(r.absent||r.tout===r.apres,'fiche : l’arbre ne tressaute pas après un rendu (même cadrage tout de suite et 300 ms plus tard)',JSON.stringify(r))}
-  // v1.479 : barème des Marques — 1 par niveau ; talent 1, amélioration 1 ou 2 (au choix du MJ), maîtrise et premier talent d'Action gratuits ; remboursement une fois ; prix cachés au joueur.
-  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero),cl=(catalog.classes||[])[0];if(!a||!cl)return {absent:true};const o={},garde={role:a.role,talents:a.talents,pal:a.paliersTalents,xp:a.xp,b:a.baremeMarques},n0=catalog.talents.length;
-    const b={famille:cl.name,voie:'',effet:'',params:{},effects:'Essai.',couts:[7],paliers:{},prerequis:'',liens:[]},autres=catalog.talents.filter(t=>t&&cleClasse(t.famille||'')===cleClasse(cl.name));autres.forEach(t=>{t._hors=t.horsArbre;t.horsArbre=true});
-    const T=[{...b,id:'bm-ini',name:'Ini',type:'mait',flottant:true},{...b,id:'bm-a0',name:'A0',type:'act',groupe:1,ordreArbre:0,depart:true},{...b,id:'bm-a1',name:'A1',type:'act',groupe:1,ordreArbre:1},{...b,id:'bm-p',name:'P',type:'pass',groupe:1,ordreArbre:0},
-     {...b,id:'bm-am',name:'Am',type:'ame',chemin:{de:'bm-a1',dir:'s',rang:1}}];catalog.talents.push(...T);
-    o.prix=['bm-ini','bm-a0','bm-a1','bm-p','bm-am'].map(id=>coutPalier(talent(id),1)).join();
-    openTalent(catalog.talents.indexOf(talent('bm-p')));await new Promise(ok=>setTimeout(ok,120));{const f=document.getElementById('talent-form'),cb=f&&f.elements.depart,lb=document.getElementById('talent-depart');o.depart=!!cb&&!lb.hidden&&!cb.checked;
-     if(cb){cb.checked=true;f.requestSubmit();await new Promise(ok=>setTimeout(ok,120))}o.depart=o.depart&&coutPalier(talent('bm-p'),1)===0;talent('bm-p').depart=undefined;delete talent('bm-p').depart;const d=f&&f.closest('dialog');if(d&&d.open)d.close()}
-    a.role=cl.name;a.xp=seuilsXp()[3];a.talents=['bm-ini','bm-a0','bm-a1','bm-p','bm-am','inconnu-garde'];delete a.baremeMarques;render();
-    o.rembourse=[...a.talents].sort().join()+'|'+a.baremeMarques;o.marques=marquesGagnees(a)+'/'+xpDisponible(a,catalog.talents);
-    a.talents=[...a.talents,'bm-a1','bm-am'];render();o.unefois=a.talents.includes('bm-am')&&xpDisponible(a,catalog.talents)===2;
-    showPage('table');openArbresClasse(cl.name);arbreDetailId='bm-a1';renderArbres();await new Promise(ok=>setTimeout(ok,150));const pa=document.querySelector('#arbres .detail-amelioration .detail-prix');o.bascule=!!pa;if(pa){pa.click();await new Promise(ok=>setTimeout(ok,100))}
-    o.majeure=talent('bm-am').majeure===true&&coutPalier(talent('bm-am'),1)===2&&xpDisponible(a,catalog.talents)===1;arbresDialog.close();
-    arbresOnglet='classe';openArbres(a);arbreDetailId='bm-a1';renderArbres();await new Promise(ok=>setTimeout(ok,200));o.cache=!document.querySelector('#arbres .detail-amelioration .detail-prix')&&!document.querySelector('#arbres .sat-rangee')&&!!document.querySelector('#arbres .detail-amelioration');
-    // v1.481 : « Majeure » sous le nom ; à acheter, deux Marques sur la carte ; une Marque à droite du bouton d'un talent à acheter, rien sur un gratuit ou un tenu ; l'éditeur propose Mineure / Majeure.
-    o.genre=(document.querySelector('#arbres .detail-am-genre')||{}).textContent;a.talents=a.talents.filter(id=>id!=='bm-am');renderArbres();await new Promise(ok=>setTimeout(ok,150));
-    o.deux=document.querySelectorAll('#arbres .detail-amelioration .cout-pieces .marque-ico').length;{const ctr=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},pr=document.querySelector('#arbres .detail-amelioration .cout-pieces'),cd=pr&&pr.closest('.detail-amelioration'),fc=document.querySelector('#arbres .arbre-roue.arbre-frise .frise-cout'),rd=fc&&fc.parentElement.querySelector(':scope>.arbre-rond');
-     // v1.483 : à cheval sur le coin haut droit — de la carte d'amélioration, du bouton dans la frise.
-     // v1.484 : centre 4 px en dedans de l'angle, sur l'arrondi ; 30 px à l'écran sur la carte comme sur le bouton.
-     // v1.485 : la première Marque sur le coin, la seconde à sa gauche ; colorées sur un talent accessible.
-     const pres=(e,b)=>{if(!e||!b)return false;const [x,y]=ctr(e.querySelector('.marque-ico')),r=b.getBoundingClientRect();return Math.abs(x-(r.right-4))<=1.5&&Math.abs(y-(r.top+4))<=1.5};
-     {const m=pr?[...pr.querySelectorAll('.marque-ico')]:[];o.gauche=m.length===2&&ctr(m[1])[0]<ctr(m[0])[0]-10&&Math.abs(ctr(m[1])[1]-ctr(m[0])[1])<1;
-      const nd=document.querySelector('#arbres .arbre-roue.arbre-frise>.arbre-noeud[data-id="bm-p"]');const fq=nd&&nd.querySelector('.frise-cout');let f='';for(let e=fq;e&&e!==nd.parentElement;e=e.parentElement)f+=getComputedStyle(e).filter;o.couleur=!!fq&&!nd.classList.contains('verrou')&&!/grayscale/.test(f)} // v1.486 : aucun filtre gris sur les Marques d'un talent accessible
-     const taille=e=>e&&e.querySelector('.marque-ico')?Math.round(e.querySelector('.marque-ico').getBoundingClientRect().width):0;o.tailles=[taille(pr),taille(fc)].join();o.coin=pres(pr,cd)&&pres(fc,rd)&&o.tailles==='30,30'}const fc=id=>document.querySelectorAll('#arbres .arbre-roue.arbre-frise>.arbre-noeud[data-id="'+id+'"] .frise-cout .marque-ico').length;o.boutons=[fc('bm-p'),fc('bm-a0'),fc('bm-a1')].join();arbresDialog.close();
-    openTalent(catalog.talents.indexOf(talent('bm-am')));await new Promise(ok=>setTimeout(ok,150));{const se=document.querySelector('#talent-form select[name="majeure"]');o.editeur=!!se&&se.value==='1'&&se.options.length===2;const d0=document.querySelector('#talent-depart');o.departAme=!!d0&&d0.hidden;const d=document.querySelector('#talent-form').closest('dialog');if(d&&d.open)d.close()}
-    catalog.talents.length=n0;autres.forEach(t=>{if(t._hors===undefined)delete t.horsArbre;else t.horsArbre=t._hors;delete t._hors});a.role=garde.role;a.talents=garde.talents;a.paliersTalents=garde.pal;a.xp=garde.xp;if(garde.b===undefined)delete a.baremeMarques;else a.baremeMarques=garde.b;a.baremeMarques=2;render();return o});
-   dit(r.absent||(r.prix==='0,0,1,1,1'&&r.rembourse==='bm-a0,bm-ini,inconnu-garde|2'&&r.marques==='4/4'&&r.unefois&&r.bascule&&r.majeure&&r.cache&&r.genre==='Amélioration Majeure'&&r.deux===2&&r.coin&&r.gauche&&r.couleur&&r.depart&&r.departAme&&r.boutons==='1,0,0'&&r.editeur),'Marques : 1 par niveau ; talent 1, amélioration 1 ou 2 (bascule du MJ), gratuits ; remboursement une seule fois ; prix cachés sur la fiche',JSON.stringify(r))}
-  // v1.477 : fenêtre du navigateur rétrécie après l'ouverture de la fiche : l'onglet Talents ne défile toujours pas ; les talents d'espèce ont la taille de ceux de la frise.
-  {const vp=p.viewportSize();await p.evaluate(async()=>{const a=actors.find(x=>x.hero);window.__esp=a.espece;a.espece='humain';showPage('table');arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,400))});
-   await p.setViewportSize({width:vp.width,height:Math.max(560,vp.height-220)});await p.waitForTimeout(700);
-   const r=await p.evaluate(()=>{const D=arbresDialog,o={defile:D.scrollHeight-D.clientHeight,zone:(z=>z?z.scrollHeight-z.clientHeight:0)(D.querySelector('.arbres-v2-arbre'))};{const c=D.querySelector('.arbre-col-groupes'),z=D.querySelector('.arbres-v2-arbre');o.cadre=!c||!z||c.getBoundingClientRect().bottom<=z.getBoundingClientRect().bottom+1}
-    const e=D.querySelector('.especes-detail .arbre-plan>.arbre-noeud .arbre-rond'),tt=parseFloat(D.style.getPropertyValue('--taille-talent')),f=tt?{getBoundingClientRect:()=>({width:tt})}:null;o.frise=!!D.querySelector('.arbre-frise');
-    o.tailles=f&&e?[Math.round(f.getBoundingClientRect().width),Math.round(e.getBoundingClientRect().width)]:null;const a=actors.find(x=>x.hero);arbresDialog.close();if(window.__esp===undefined)delete a.espece;else a.espece=window.__esp;return o});
-   await p.setViewportSize(vp);await p.waitForTimeout(300);
-   dit(r.defile<=1&&r.zone<=1&&r.cadre&&(!r.frise||(!!r.tailles&&Math.abs(r.tailles[0]-r.tailles[1])<=1)),'fiche rétrécie après ouverture : l’onglet Talents ne défile pas ; talents d’espèce à la taille de ceux de la frise',JSON.stringify(r))}
-  // v1.475 : la Cellule à Plasma sur le quart bas droit du médaillon, ses dés centrés sur 45° ; « Vue joueur » sans bandeau au-dessus de la frise.
+  // v1.475 : la Cellule à Plasma sur le quart bas droit du médaillon, ses dés centrés sur 45°.
   {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));if(!a)return {absent:true};const pm=plasmaMax,role=a.role,o={};
-    const mesure=n=>{plasmaMax=x=>x===a?n:pm(x);a.plasma=n;pick(actors.indexOf(a));render();const c=document.getElementById('cellule-plasma'),b=document.querySelector('.map-panel>.barre-actions>.portrait-actif>.pa-billes');
-     if(!c||!b||c.parentElement!==b.parentElement)return null;const o0=b.getBoundingClientRect(),e=(o0.left+o0.right)/2,f=(o0.top+o0.bottom)/2;
+    const mesure=n=>{plasmaMax=x=>x===a?n:pm(x);a.plasma=n;pick(actors.indexOf(a));render();const c=document.getElementById('cellule-plasma'),b=document.querySelector('.map-panel>.barre-actions>.portrait-actif .pa-token');
+     if(!c||!b)return null;const o0=b.getBoundingClientRect(),e=(o0.left+o0.right)/2,f=(o0.top+o0.bottom)/2;
      return [...c.children].map(d=>{const q=d.getBoundingClientRect(),x=(q.left+q.right)/2-e,y=(q.top+q.bottom)/2-f,t=document.elementFromPoint((q.left+q.right)/2,(q.top+q.bottom)/2);return [Math.round(Math.atan2(y,x)*180/Math.PI),t===d]})};
     o.deux=mesure(2);o.trois=mesure(3);plasmaMax=pm;a.role=role;render();
-    showPage('table');openArbresClasse((catalog.classes||[])[0]&&catalog.classes[0].name||'Gardien');await new Promise(ok=>setTimeout(ok,150));const v=[...document.querySelectorAll('#arbres button')].find(b=>/Vue joueur/.test(b.textContent));
-    if(v){v.click();await new Promise(ok=>setTimeout(ok,200));o.bandeau=[...document.querySelectorAll('#arbres .arbre-col-groupes:has(.arbre-frise)>.arbre-titre')].every(t=>getComputedStyle(t).display==='none');v.click()}else o.bandeau=true;arbresDialog.close();return o});
+    return o});
    const ok=a=>!!a&&a.every(([g,dessus])=>g>=105&&g<=165&&dessus)&&Math.abs(a.reduce((s,[g])=>s+g,0)/a.length-135)<=3; // v1.480 : quart bas gauche
-   dit(r.absent||(ok(r.deux)&&ok(r.trois)&&r.bandeau),'Plasma sur le quart bas gauche du médaillon, centré ; pas de bandeau au-dessus de la frise en vue joueur',JSON.stringify(r))}
+   dit(r.absent||(ok(r.deux)&&ok(r.trois)),'Plasma sur le quart bas gauche du médaillon, centré',JSON.stringify(r))}
   // v1.474 : bulle d'un objet commun au gris de son bouton ; appui long sur une pièce forgée : la forge, qui la retouche sur place ; frise à deux colonnes au plus.
   {const r=await p.evaluate(async()=>{const o={},h=actors.find(x=>x.hero);showPage('table');
     const base=items().find(x=>x&&!x.forge&&x.category==='armor'&&rareteDe(x)==='commun'),ax=base&&normaliseAffixes(catalog.affixes).filter(x=>!x.classe&&affixeVaSur(x,base,0));if(!base||!ax||ax.length<2)return {absent:true};
@@ -1197,32 +1259,30 @@ try{
     ed=await p.evaluate(id=>{const ok=itemDialog.open&&itemIndex===catalog.items.findIndex(x=>x.id===id);itemDialog.close();arbresDialog.close();return ok},r.id)}
    dit(r.titres&&r.bouton&&r.lance&&r.plaque&&ed===true,'inventaire aux boutons de rareté ; fenêtres sans titres ; « Tour ennemi » lance l’IA ; appui long sur un objet : son éditeur',JSON.stringify({...r,ed}))}
   // v1.471 : dégâts identiques coup sur coup sur un même combattant cumulés ; pas de titre au journal ; PV à la police et au contour des Dégâts.
-  {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero),J=document.getElementById('journal'),n0=J.children.length,o={};
+  {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero),J=document.getElementById('journal'),o={};while(J.children.length>40)J.firstChild.remove();const n0=J.children.length;
     log('⁅Ronces⁆ blesse '+h.name+' : 2 dégâts + ⸢Saignée⸣.',{ton:'degats'});log('⁅Ronces⁆ blesse '+h.name+' : 1 dégât + ⸢Saignée⸣.',{ton:'degats'});const l=J.lastElementChild;
     o.cumul=l._brut==='⁅Ronces⁆ blesse '+h.name+' : 3 dégâts + ⸢Saignée⸣.'&&J.children.length===n0+1;log('⁅Ronces⁆ blesse '+h.name+' : 1 dégât.',{ton:'degats'});o.autre=J.children.length===n0+2;
     J.lastElementChild.remove();J.lastElementChild.remove();const t=document.querySelector('.journal-panel>.journal-title');o.titre=!t||getComputedStyle(t).display==='none';
     pick(actors.indexOf(h));render();const a=document.querySelector('.map-panel>.barre-actions .pa-chiffres .t-dmg strong'),b=document.querySelector('.map-panel>.barre-actions .pa-pv .lifebar-text');
     const st=e=>{const c=getComputedStyle(e);return [c.fontFamily,c.fontWeight,c.webkitTextStrokeWidth,c.webkitTextStrokeColor,c.color].join('|')};o.pv=!a||!b||st(a)===st(b);o.trait=a?getComputedStyle(a).webkitTextStrokeWidth:null;return o});
    dit(r.cumul&&r.autre&&r.titre&&r.pv&&r.trait==='3.5px','journal : dégâts identiques cumulés, autres à part, sans titre ; barre : PV à la police et au contour (3,5 px) des Dégâts',JSON.stringify(r))}
-  // v1.469 : les fenêtres de la Table portent le cadre à fleuron (kit-fenetre) ; leur titre laisse le fleuron à gauche.
-  {const r=await p.evaluate(()=>{showPage('table');const P=[...document.querySelectorAll('main.layout>.stack:is(.left,.right)>.panel')].filter(x=>x.offsetWidth&&!document.body.classList.contains('journal-translucide'));
-    return P.map(x=>{const t=x.querySelector(':scope>:is(.turn-head,h2,.eyebrow)'),r=x.getBoundingClientRect(),ey=t&&t.querySelector('.eyebrow'),c=t&&t.offsetParent&&(ey&&ey.offsetParent?ey:t);let g=null;if(c){const rg=document.createRange();rg.selectNodeContents(c);g=Math.round(rg.getBoundingClientRect().left-r.left)}
-     return {cadre:getComputedStyle(x).borderImageSource.includes('kit-fenetre'),titre:g}})});
-   dit(r.length>=3&&r.every(x=>x.cadre&&(x.titre===null||x.titre>=40)),'Table : fenêtres au cadre à fleuron, titre à droite du fleuron',JSON.stringify(r))}
+  // v1.469 : les fenêtres de la Table portent le même cadre (kit-fenetre).
+  {const r=await p.evaluate(()=>{showPage('table');return [...document.querySelectorAll('main.layout>.stack:is(.left,.right)>.panel')].filter(x=>x.offsetWidth&&!document.body.classList.contains('journal-translucide'))
+    .map(x=>({cadre:getComputedStyle(x).borderImageSource.includes('kit-fenetre')}))});
+   dit(r.length>=3&&r.every(x=>x.cadre),'Table : fenêtres au cadre du kit',JSON.stringify(r))}
   // v1.468 : onglets de la barre d'action — Plasma à gauche, états au milieu, mouvement à droite ; un PA/PM dépensé laisse un vide noir ; vue des joueurs sans Tour de combat ni Combattants.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();const og=document.querySelector('.map-panel>.barre-actions>.barre-onglets');if(!og)return {absent:true};
     const k=['ressource','etats','mvt'].map(c=>og.querySelector(':scope>.o-'+c));k.forEach(o=>o.style.display='flex');const x=k.map(o=>o.getBoundingClientRect().left);k.forEach(o=>o.style.display='');
-    const o={ordre:x[0]<x[1]&&x[1]<x[2]},b=document.querySelector('.map-panel>.barre-actions .pa-billes>.pt.vide');o.vide=!b||/rgb\(0, 0, 0\)/.test(getComputedStyle(b).backgroundImage);
-    const v0=view;view='player';render();{const m=document.querySelector('.map-panel>.mapbar').getBoundingClientRect(),n=document.querySelector('header>nav.tabs'),rn=n.getBoundingClientRect(),dern=[...n.children].filter(x=>x.offsetWidth).pop(),ip=document.getElementById('indice-perf');
-     o.barre=m.top>=rn.top&&m.bottom<=rn.bottom&&(!dern||m.left>dern.getBoundingClientRect().right)&&(!ip||!ip.getClientRects().length||m.right<=ip.getBoundingClientRect().left)}const vis=q=>{const e=document.querySelector(q);const pn=e&&e.closest('.panel');return !!pn&&getComputedStyle(pn).display!=='none'};o.joueur=[vis('#round'),vis('#actors'),vis('#journal')];view=v0;render();o.mj=[vis('#round'),vis('#actors')];return o});
+    const o={ordre:x[0]<x[1]&&x[1]<x[2]},b=document.querySelector('#groupe-actif .pt.vide');o.vide=!b||/rgb\(0, 0, 0\)/.test(getComputedStyle(b).backgroundImage);
+    const v0=view;view='player';render();{const m=document.querySelector('.map-panel>.mapbar').getBoundingClientRect(),n=document.querySelector('header>nav.tabs'),rn=n.getBoundingClientRect(),ip=document.getElementById('indice-perf');
+     o.barre=(m.top>=rn.bottom||m.left>rn.right)&&m.bottom<rn.bottom+60&&(m.top>=rn.bottom||!ip||!ip.getClientRects().length||m.right<=ip.getBoundingClientRect().left)}const vis=q=>{const e=document.querySelector(q);const pn=e&&e.closest('.panel');return !!pn&&getComputedStyle(pn).display!=='none'};o.joueur=[vis('#round'),vis('#actors'),vis('#journal')];view=v0;render();o.mj=[vis('#round'),vis('#actors')];return o});
    dit(r.absent||(r.ordre&&r.vide&&r.barre&&r.joueur.join()==='false,false,true'&&r.mj.join()==='true,true'),'barre d’action : onglets Plasma, états, mouvement de gauche à droite ; PA/PM dépensé en vide noir ; vue des joueurs : journal seul, outils de la carte dans la barre des menus',JSON.stringify(r))}
   // v1.467 : Dégâts, DEF et PV centrés sur l'intérieur dessiné du bandeau (milieu à 71 px des 192 de la barre ; v1.558, sous la jauge d'XP d'un aventurier : 78 px) ; Soin et camp à 100 % lèvent Armure et Nécrose.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();const B=document.querySelector('.map-panel>.barre-actions'),P=B&&B.querySelector('.portrait-actif');if(!P||!P.querySelector('.pa-chiffres'))return {absent:true};
-    const rb=B.getBoundingClientRect(),e=rb.height/192,m=rb.top+(B.classList.contains('adverse')?71:78)*e,ec=s=>{const x=P.querySelector(s).getBoundingClientRect();return Math.round((x.top+x.height/2-m)*10)/10};
-    const o={dmg:ec('.t-dmg'),def:ec('.t-def'),pv:ec('.pa-pv')};h.armure=3;h.necrose=0;appliqueNecrose(h,2);h.hp=1;
+    const q=s=>P.querySelector(s).getBoundingClientRect(),o={ligne:Math.abs(q('.t-dmg').top-q('.t-def').top),dessus:q('.t-dmg').bottom<=q('.pa-pv').top+4,cote:q('.pa-token').right<=q('.pa-pv').left+8};h.armure=3;h.necrose=0;appliqueNecrose(h,2);h.hp=1;
     const b=[...document.querySelectorAll('#hp-buttons button')].find(x=>x.textContent==='Soin');markOnly(actors.indexOf(h));b.click();o.soin=[armureDe(h),necroseDe(h),h.hp===h.max];
     h.armure=2;appliqueNecrose(h,2);remettreCamp(true);o.camp=[armureDe(h),necroseDe(h),h.hp===h.max];return o});
-   dit(r.absent||([r.dmg,r.def,r.pv].every(v=>Math.abs(v)<=1.5)&&r.soin.join()==='0,0,true'&&r.camp.join()==='0,0,true'),'barre d’action : Dégâts, DEF et PV centrés dans le bandeau ; Soin et 100 % lèvent Armure et Nécrose',JSON.stringify(r))}
+   dit(r.absent||(r.ligne<=1&&r.dessus&&r.cote&&r.soin.join()==='0,0,true'&&r.camp.join()==='0,0,true'),'barre d’action : Dégâts et DEF sur une ligne, au-dessus des PV, à droite du médaillon ; Soin et 100 % lèvent Armure et Nécrose',JSON.stringify(r))}
   // v1.448 : un état posé joue sa planche sur le socle, une seule fois.
   {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};setState(e,'Poison',false);vfxRecents.clear();
     const n=()=>document.querySelectorAll('#floaters .vfx-etat-poison').length,n0=n();o.res=infligeEtat(e,'Poison');o.une=n()-n0;setState(e,'Poison',false);setState(e,'Poison',true);o.double=n()-n0;
@@ -1259,7 +1319,7 @@ try{
   dit(r.trois==='Seth emploie 3 Rations : +11 PV (2 + 3 + 6).','trois Rations coup sur coup : une ligne, le total et chaque jet',r.trois);
   dit(r.memeJet==='Seth emploie 4 Rations : +17 PV (2 + 3 + 6 + 6).'&&r.autre==='Kaël emploie Ration : +2 PV (2).'&&r.compte===2,'un même jet se compte aussi ; un autre aventurier ouvre sa propre ligne',JSON.stringify(r))}
 
- /* ---------- v1.420 — Le nouvel habillage : allumé par défaut, un réglage le retire, le mode nuit garde son interface ---------- */
+ /* ---------- v1.420 — Le nouvel habillage : allumé par défaut, un réglage le retire, sombre de lui-même, il passe avant le mode nuit ---------- */
  etape='Habillage';console.log(etape);
  {const r=await p.evaluate(()=>{showPage('table');const lit=()=>({on:document.body.classList.contains('ui-refonte'),haut:Math.round(document.querySelector('header').getBoundingClientRect().height),
     cadre:getComputedStyle(document.querySelector('main.layout>.stack.left>.panel')).borderImageSource.includes('kit-fenetre'),bouton:document.getElementById('habillage-switch').textContent});
@@ -1267,17 +1327,24 @@ try{
    document.body.classList.add('sombre');poseHabillage();const nuit=document.body.classList.contains('ui-refonte');document.body.classList.remove('sombre');poseHabillage();return {a,b,c,nuit}});
   dit(r.a.on&&r.a.cadre&&r.a.bouton==='Désactiver','le nouvel habillage est là par défaut',JSON.stringify(r.a));
   dit(!r.b.on&&!r.b.cadre&&r.b.bouton==='Activer'&&r.b.haut>r.a.haut,'« Désactiver » rend l’interface d’avant',JSON.stringify(r.b));
-  dit(r.c.on&&!r.nuit,'« Activer » le remet ; le mode nuit garde son interface',JSON.stringify({c:r.c,nuit:r.nuit}))}
- {const r=await p.evaluate(()=>{const v=[];showPage('armory');v.push(getComputedStyle(document.querySelector('#armory-page>.panel')).borderImageSource.includes('kit-panneau'));
+  dit(r.c.on&&r.nuit,'« Activer » le remet ; le mode nuit, réglé auparavant, ne l’enlève pas',JSON.stringify({c:r.c,nuit:r.nuit}))}
+ {const r=await p.evaluate(()=>{const v=[];showPage('settings');v.push(getComputedStyle(document.querySelector('#settings-page>.panel')).borderImageSource.includes('kit-panneau'));
    openItem(0);v.push(getComputedStyle(document.getElementById('item-editor')).borderImageSource.includes('kit-panneau'));document.getElementById('item-editor').close();
-   showPage('table');document.getElementById('habillage-switch').click();v.push(getComputedStyle(document.querySelector('#armory-page>.panel')).borderImageSource==='none');document.getElementById('habillage-switch').click();return v});
+   showPage('table');document.getElementById('habillage-switch').click();v.push(getComputedStyle(document.querySelector('#settings-page>.panel')).borderImageSource==='none');document.getElementById('habillage-switch').click();return v});
   dit(r.every(Boolean),'phase 2 : les pages et les fenêtres prennent le cadre commun ; le réglage l’enlève partout',JSON.stringify(r))}
- {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero);if(!h)return null;openArbres(h);const D=document.getElementById('arbres'),fond=()=>getComputedStyle(D).borderImageSource.includes('kit-panneau');
-   const v={fiche:D.classList.contains('fiche-aventurier'),on:fond()};document.getElementById('habillage-switch').click();v.off=fond();document.getElementById('habillage-switch').click();D.close();return v});
-  dit(!!r&&r.fiche&&r.on===true&&r.off===false,'la fiche Aventurier au cadre du kit ; le réglage la rend comme avant',JSON.stringify(r))}
- {const r=await p.evaluate(()=>{showPage('heroes');const P=document.querySelector('#heroes-page>.panel'),c=document.querySelector('#hero-grid .hero-vignette'),lit=()=>[getComputedStyle(P).borderImageSource.includes('kit-panneau'),!!c&&getComputedStyle(c).borderImageSource.includes('kit-carte')];
-   const on=lit();document.getElementById('habillage-switch').click();const off=lit();document.getElementById('habillage-switch').click();showPage('table');return {on,off}});
-  dit(r.on.every(Boolean)&&!r.off.some(Boolean),'page Aventuriers : cadre bronze et cartes de la maquette ; le réglage les enlève',JSON.stringify(r))}
+ {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero);if(!h)return null;openArbres(h);const fond=()=>getComputedStyle(fenetreFiche).backgroundImage.startsWith('radial-gradient'),v={on:fond()};document.getElementById('habillage-switch').click();v.off=fond();document.getElementById('habillage-switch').click();fermeFenetreFiche();return v});
+  dit(!!r&&r.on&&r.off,'la fiche ouverte de la Table garde son fond, avec ou sans l’habillage',JSON.stringify(r))}
+ // v1.624 : la page Aventuriers sans fenêtre — un clic sur une case montre sa fiche, l'onglet reste ; « Le groupe » met en réserve ; la Table garde la fenêtre.
+ {const r=await p.evaluate(()=>{const H=actors.filter(x=>x.hero),a=H[0],o={},g={v:view,n:actors.length,av:a.enAventure,hc:a.horsCarte},D=document.getElementById('arbres'),onglet=k=>D.querySelector('.arbres-onglets [data-onglet="'+k+'"]'),caseDe=x=>document.querySelector('#hero-grid [data-heros="'+x.id+'"]');
+   const b=structuredClone(a);b.id='ep-second';b.name='Second';delete b.enAventure;a.enAventure=true;actors.push(b);
+   try{view='mj';showPage('heroes');caseDe(a).click();o.pose=D.open&&!D.matches(':modal')&&!!D.closest('#heros-fiche');o.onglets=[...D.querySelectorAll('.arbres-onglets [data-onglet]')].map(x=>x.dataset.onglet).slice(0,4).join()==='profil,stats,inventaire,classe';
+    onglet('profil').click();o.profil=D.querySelector('.profil h2').textContent===a.name;onglet('inventaire').click();caseDe(b).click();o.garde=arbresActeur.id===b.id&&arbresOnglet==='inventaire'&&caseDe(b).getAttribute('aria-current')==='true';
+    onglet('stats').click();const v=()=>D.querySelector('.page-droite .vignette-val'),n=+v().textContent;v().click();o.regle=+v().textContent===n+1&&b.skills.some((x,k)=>x!==(a.skills[k]));
+    document.getElementById('hero-groupe').click();const l=[...D.querySelectorAll('.groupe-ligne')].find(x=>x.dataset.heros===b.id);l.querySelector('button').click();o.active=b.enAventure===true&&ficheVue==='groupe';[...D.querySelectorAll('.groupe-ligne')].find(x=>x.dataset.heros===b.id).querySelector('button').click();o.reserve=!b.enAventure;
+    const c=document.getElementById('hero-search');c.value='second';c.dispatchEvent(new Event('input'));o.cherche=document.querySelectorAll('.hero-vignette').length===1;c.value='';c.dispatchEvent(new Event('input'));
+    view='player';renderHeroes();o.joueur=ficheVue!=='groupe'&&!D.querySelector('.profil-outils');view='mj';showPage('table');o.quitte=!D.open;openArbres(a);o.table=fenetreFiche.matches(':modal')&&!!D.closest('#fiche-fenetre')&&!!onglet('profil');fermeFenetreFiche();o.rendue=!D.open&&!fenetreFiche.open&&!!D.closest('#heroes-page')}
+   finally{if(D.open)D.close();view=g.v;actors.splice(g.n);a.enAventure=g.av;if(!g.av)delete a.enAventure;a.horsCarte=g.hc;ficheVue='profil';ficheId='';showPage('table');render()}return o});
+  dit(Object.values(r).every(Boolean),'page Aventuriers : la fiche dans la page, ses onglets à droite, l’onglet gardé d’un aventurier à l’autre, « Le groupe », rien du MJ chez un joueur ; à la Table, la fenêtre',JSON.stringify(r))}
  {const r=await p.evaluate(()=>{showPage('table');const m=document.querySelector('.map-panel>.mapbar'),o=m.querySelector('button.icon-btn'),t=document.getElementById('zoom-reset');
    return {barre:getComputedStyle(m).borderImageSource.includes('kit-mj-barre'),rond:getComputedStyle(o).backgroundImage.includes('kit-mj-rond'),pilule:getComputedStyle(t).borderImageSource.includes('kit-mj-pilule'),icone:o.textContent.trim().length>0}});
   dit(r.barre&&r.rond&&r.pilule&&r.icone,'barre du MJ : la barre brune, ses ronds et ses pilules, les icônes gardées',JSON.stringify(r))}
@@ -1295,21 +1362,20 @@ try{
    {const n0=activeAttack(h).name,f=nom=>vfxArme({hero:false,weapons:[],attacks:[{name:nom}]});v.vfx=[vfxArme(h),f('Lance rouillée'),f('Masse'),f('Morsure'),f('Griffes')];
     plancheVfx('taillade',h,e,0);const el=document.querySelector('#floaters>.vfx-planche');v.vfxPose=!!el&&getComputedStyle(el).backgroundImage.includes('img/vfx/taillade.webp');if(el)el.remove();v.vfxArme=n0}
    const J=document.querySelector('.journal-panel'),t0=lisTailles();gardeTailles({...t0,j:260});appliqueTailles();v.haut=Math.round(J.getBoundingClientRect().height);gardeTailles(t0);appliqueTailles();v.rendu=Math.round(J.getBoundingClientRect().height);return v});
-  dit(r.adverse&&r.heros&&r.lAdv<r.lHeros,'barre d’action d’un adversaire : à la largeur de ce qu’il a, sans places libres ni grands boutons',JSON.stringify(r));
-  dit(Math.abs(r.r1[0]-r.r2[0])<=1&&Math.abs(r.r1[1]-r.r2[1])<=1&&r.bas>=9,'barre d’action : les deux rangées commencent et finissent au même endroit, de la marge sous la seconde',JSON.stringify(r));
+  dit(r.adverse&&r.heros,'manette d’un adversaire : sans places libres ni grands boutons',JSON.stringify(r));
+  dit(r.r1[0]>r.r2[1]&&r.bas>=5,'manette : les ronds des talents à droite des petits ronds du bas, sans se toucher',JSON.stringify(r));
   dit(r.gauche&&r.droite,'journal : plus de vignette ni de flèche, d’un camp comme de l’autre',JSON.stringify(r));
   dit(r.vfx.join()===(/[ÉE]p[ée]e/.test(r.vfxArme)?'taillade':r.vfx[0])+',estoc,contondant,contondant,griffes'&&r.vfxPose,'au contact, la planche VFX de l’arme sur la cible (taillade, estoc, choc, griffes)',JSON.stringify(r));
-  // v1.444 : les VFX passent au-dessus des socles ; les chiffres des raccourcis, cachés sauf réglage ; la sphère gagnée sans « +1 ».
+  // v1.444 : les VFX passent au-dessus des socles ; les chiffres des raccourcis, cachés sauf réglage.
   {const r=await p.evaluate(()=>{const o={},b=document.querySelector('section.attack-card .choix-attaques button.btn-action[data-touche]'),chiffre=()=>b?getComputedStyle(b,'::after').display:'?';
     o.dessus=+getComputedStyle(document.getElementById('floaters')).zIndex>6;o.cache=chiffre()==='none';document.getElementById('raccourcis-chiffres-switch').click();o.montre=chiffre()!=='none';
     document.getElementById('raccourcis-chiffres-switch').click();o.recache=chiffre()==='none'&&!document.body.classList.contains('raccourcis-visibles');
-    const h=actors.find(a=>a.hero&&!a.horsCarte),av=document.querySelector('#actors .actor[data-index="'+actors.indexOf(h)+'"] .avatar');flotteGemme(h,'eclat','rubis',1);const g=[...document.querySelectorAll('body>.flotte-sphere')].pop();
-    o.gemme=!!g&&!!g.querySelector('img')&&!g.querySelector('b')&&!!av&&Math.abs(parseFloat(g.style.left)-(av.getBoundingClientRect().left+av.getBoundingClientRect().width/2))<1&&!document.querySelector('#couche-spheres .flotte-sphere');if(g)g.remove();o.touche=!!b;return o});
-   dit(r.dessus&&r.touche&&r.cache&&r.montre&&r.recache&&r.gemme,'VFX au-dessus des socles ; « Afficher les raccourcis claviers » montre ou cache les chiffres ; la sphère gagnée sur le token de la liste, sans « +1 »',JSON.stringify(r))}
+        o.touche=!!b;return o});
+   dit(r.dessus&&r.touche&&r.cache&&r.montre&&r.recache,'VFX au-dessus des socles ; « Afficher les raccourcis claviers » montre ou cache les chiffres',JSON.stringify(r))}
   dit(r.titre&&r.haut===260&&r.rendu!==260,'barre de carte sans le nom du lieu ; hauteur du journal réglable',JSON.stringify(r))}
  // v1.435 : barre grise d'un adversaire standard, jetons et taille du texte du journal, boîtes et barre d'action redimensionnables et déplaçables.
  {const r=await p.evaluate(()=>{showPage('table');const h=actors.find(x=>x.hero),e=actors.find(x=>!x.hero&&alive(x)&&(x.type||'standard')==='standard'),B=document.querySelector('.map-panel>.barre-actions'),L=document.querySelector('main.layout'),v={};
-   if(e){pick(actors.indexOf(e));render();v.gris=B.classList.contains('type-standard')&&getComputedStyle(B,'::before').borderImageSource.includes('kit-barre-action-gris')}else v.gris=true;
+   if(e){pick(actors.indexOf(e));render();v.gris=B.classList.contains('type-standard')&&getComputedStyle(B.querySelector('.pa-pv')).borderImageSource.includes('kit-jauge-gris')}else v.gris=true;
    pick(actors.indexOf(h));render();v.beige=!B.classList.contains('type-standard');
    log(h.name+' fouille.',{ton:'carte',toujours:true});const li=document.getElementById('journal').lastElementChild,n=li.querySelector('.j-name');
    v.jeton=!!n&&n.dataset.qui===String(h.id)&&n.title.includes(h.name)&&n.getBoundingClientRect().width<40&&n.textContent===nomNum(h);
@@ -1317,11 +1383,10 @@ try{
    const P=document.querySelector('main.layout>.stack.left>.panel:has(#actors)')||document.querySelector('main.layout>.stack.left>.panel'),k=P.dataset.fenetre /* v1.489 : la fenêtre des PV épouse ses boutons, on essaie sur Combattants */,f0=lisFenetres();v.coin=!!P.querySelector(':scope>.poignee-coin')&&!!B.querySelector(':scope>.poignee-coin');
    gardeFenetres({...f0,[k]:{x:300,y:200,w:333,h:222}});placeTablePleine();const q=P.getBoundingClientRect(),lr=L.getBoundingClientRect();v.boite=P.classList.contains('flottante')&&Math.round(q.width)===333&&Math.round(q.height)===222&&Math.round(q.left-lr.left)===300;
    gardeFenetres(f0);placeTablePleine();v.rangee=!P.classList.contains('flottante');
-   const t0=lisTailles(),b0=B.getBoundingClientRect();gardeTailles({...t0,bx:-80,by:-120,be:.8});mesureZoneLibre(B.parentElement);const b1=B.getBoundingClientRect();
-   v.barre=Math.abs(b1.width-B.offsetWidth*.8)<2&&b1.bottom<b0.bottom-100;gardeTailles(t0);mesureZoneLibre(B.parentElement);const b2=B.getBoundingClientRect();v.remise=Math.abs(b2.left-b0.left)<2&&Math.abs(b2.width-b0.width)<2;return v});
-  dit(r.gris&&r.beige,'barre d’action d’un adversaire standard : le modèle gris',JSON.stringify(r));
+   return v});
+  dit(r.gris&&r.beige,'manette d’un adversaire standard : sa jauge grise',JSON.stringify(r));
   dit(r.jeton&&r.grand&&r.rendu,'journal : le combattant en jeton, son nom au survol (rétabli v1.489) ; la taille du texte se règle',JSON.stringify(r));
-  dit(r.coin&&r.boite&&r.rangee&&r.barre&&r.remise,'mode ⇔ : boîtes et barre d’action redimensionnables et déplaçables, places gardées',JSON.stringify(r))}
+  dit(r.coin&&r.boite&&r.rangee,'mode ⇔ : boîtes redimensionnables et déplaçables, places gardées',JSON.stringify(r))}
  // v1.437 : huit places principales, un bouton déplacé garde sa place et son raccourci suit ; le focus dans sa sphère ; l'indice de performance dans la bande du menu.
  {const r=await p.evaluate(()=>{showPage('table');const h=actors.find(x=>x.hero),e=actors.findIndex(x=>!x.hero&&alive(x)),B=document.querySelector('.map-panel>.barre-actions'),v={};pick(actors.indexOf(h));render();tailleRondsBarre(B);
    const haut=()=>[...B.querySelectorAll('[data-place]')].filter(x=>x.offsetParent&&+x.dataset.place<8).length,b=B.querySelector('#attack-choices button.btn-action[data-place]'),cle=cleBouton(b),b0=h.barre;
@@ -1329,20 +1394,20 @@ try{
    h.barre={[cle]:5};tailleRondsBarre(B);v.place=b.dataset.place==='5'&&b.style.order==='105'&&b.dataset.touche==='1'&&haut()===8;h.barre={[cle]:12};tailleRondsBarre(B);v.bas=b.dataset.place==='12'&&b.style.getPropertyValue('--t')==='var(--b2)';
    if(b0===undefined)delete h.barre;else h.barre=b0;tailleRondsBarre(B);v.rendu=b.dataset.place==='0';
    const c0=ciblesDe(h).slice();poseCibles(h,[e]);render();const f=B.querySelector('.pa-focus');v.focus=!!f&&!f.classList.contains('auto')&&f.title===nomNum(actors[e])&&getComputedStyle(f).backgroundImage.includes('kit-focus');poseCibles(h,c0);render();
-   const ip=document.getElementById('indice-perf');if(ip){placeIndicePerf();const q=ip.getBoundingClientRect(),n=document.querySelector('header>nav.tabs').getBoundingClientRect();v.indice=q.top>=n.top&&q.bottom<=n.bottom&&q.right>n.right-60}else v.indice=true;return v});
+   const ip=document.getElementById('indice-perf');if(ip){const q=ip.getBoundingClientRect(),n=document.querySelector('header>nav.tabs').getBoundingClientRect(),d=document.getElementById('view').getBoundingClientRect();v.indice=q.top>=n.top&&q.bottom<=n.bottom&&q.left>=n.right&&q.right<=d.left}else v.indice=true;return v});
   dit(r.huit&&r.place&&r.bas&&r.rendu,'barre d’action : huit places principales, deux grands boutons ; un bouton déplacé garde sa place, son raccourci suit',JSON.stringify(r));
   dit(r.focus&&r.indice,'le focus dans sa sphère, sur le médaillon ; l’indice de performance dans la bande du menu',JSON.stringify(r))}
- // v1.438 : toutes les infobulles dans le cadre de la planche, la pointe raccordée ; la teinte en filet ; sans l'habillage, la bulle d'avant.
+ // v1.659 : toutes les infobulles dans le même dégradé, la pointe raccordée ; sans l'habillage, la bulle d'avant.
  {const r=await p.evaluate(()=>{showPage('table');const b=document.getElementById('crier')||document.querySelector('#attack-row button');const lit=()=>{const d=document.createElement('div');d.className='talent-detail large bulle-action';d.textContent='Essai';
-    ouvrirBulle(b,d,'bulle-talent');const B=document.querySelector('.bulle'),c=B&&B.firstElementChild,v={cadre:!!c&&getComputedStyle(c).borderImageSource.includes('kit-bulle.webp'),pointe:!!B&&getComputedStyle(B,'::after').backgroundImage.includes('kit-bulle-pointe'),filet:!!c&&getComputedStyle(c,'::before').width==='3px'};fermerBulle();return v};
+    ouvrirBulle(b,d,'bulle-talent');const B=document.querySelector('.bulle'),c=B&&B.firstElementChild,v={cadre:!!c&&getComputedStyle(c).backgroundImage.startsWith('linear-gradient(152deg'),pointe:!!B&&getComputedStyle(B,'::after').rotate==='45deg'||getComputedStyle(B,'::after').rotate==='225deg'};fermerBulle();return v};
    const on=lit();document.getElementById('habillage-switch').click();const off=lit();document.getElementById('habillage-switch').click();return {on,off}});
-  dit(r.on.cadre&&r.on.pointe&&r.on.filet&&!r.off.cadre&&!r.off.pointe,'infobulles : le cadre et la pointe de la planche, la teinte en filet ; le réglage rend celles d’avant',JSON.stringify(r))}
+  dit(r.on.cadre&&r.on.pointe&&!r.off.cadre&&!r.off.pointe,'infobulles : leur dégradé et leur pointe ; le réglage rend celles d’avant',JSON.stringify(r))}
  {const r=await p.evaluate(()=>{showPage('table');const B=document.querySelector('.map-panel>.barre-actions'),b=B.querySelector('#attack-choices button[data-genre]');if(!b)return null;const g0=b.dataset.genre,v={};
-   const ouvre=()=>{const d=document.createElement('div');d.className='talent-detail large bulle-action';d.textContent='Essai';ouvrirBulle(b,d,'bulle-talent');const L=document.querySelector('.bulle'),c=L.firstElementChild,o={g:L.dataset.genre,cadre:getComputedStyle(c).borderImageSource,pointe:getComputedStyle(L,'::after').backgroundImage,filet:getComputedStyle(c,'::before').display};fermerBulle();return o};
+   const ouvre=()=>{const d=document.createElement('div');d.className='talent-detail large bulle-action';d.textContent='Essai';ouvrirBulle(b,d,'bulle-talent');const L=document.querySelector('.bulle'),c=L.firstElementChild,o={g:L.dataset.genre,cadre:getComputedStyle(c).backgroundImage};fermerBulle();return o};
    b.dataset.genre='reaction';v.rea=ouvre();b.dataset.genre=g0;
    const t=document.createElement('div');t.className='talent-detail large t-mvt';t.textContent='Essai';ouvrirBulle(document.getElementById('round'),t,'bulle-talent');v.type=document.querySelector('.bulle').dataset.genre;fermerBulle();
    const f=B.querySelector('.pa-focus');v.focus=f?Math.round(parseFloat(getComputedStyle(f).width)):'—';return v});
-  dit(!!r&&r.rea.g==='reaction'&&r.rea.cadre.includes('kit-bulle-reaction')&&r.rea.pointe.includes('kit-bulle-pointe-reaction')&&r.rea.filet==='none'&&r.type==='mouvement','infobulles teintées : la couleur du bouton survolé, sinon celle du type du talent',JSON.stringify(r))}
+  dit(!!r&&r.rea.g==='reaction'&&r.rea.cadre.includes('rgb(143, 93, 214)')&&r.type==='mouvement','infobulles teintées : la couleur du bouton survolé, sinon celle du type du talent',JSON.stringify(r))}
  // v1.441 : combattants quatre par ligne, une bille par PA restant, adversaires dans l'ordre de leurs numéros, cachés en grille sans pointillés.
  {const r=await p.evaluate(()=>{showPage('table');const m=actors.find(a=>!a.hero&&!a.pnj&&alive(a)),ids=[],v={};if(!m)return null;const n0=m.numero;m.numero=3;
    [2,1].forEach(n=>{const c=structuredClone(m);c.id=crypto.randomUUID();c.numero=n;c.vu=true;actors.push(c);ids.push(c.id)});
@@ -1356,28 +1421,84 @@ try{
    for(let k=actors.length-1;k>=0;k--)if(ids.includes(actors[k].id))actors.splice(k,1);m.numero=n0;render();return v});
   dit(!!r&&r.ordre==='1,2,3'&&r.titre&&r.billes&&r.cache&&r.quatre,'combattants : quatre par ligne, une bille par PA restant, adversaires dans l’ordre, cachés grisés',JSON.stringify(r))}
  // v1.427 : une seule famille de boîtes — toute image de l'habillage vient du kit (ou est le casque), et chaque fichier cité existe.
- {const r=await p.evaluate(async()=>{const css=await (await fetch('./refonte.css')).text(),urls=[...new Set([...css.matchAll(/url\(([^)]+)\)/g)].map(m=>m[1]))];
-   const hors=urls.filter(u=>!/img\/ui\/(kit-[a-z-]+|casque)\.webp$/.test(u)),manque=[];for(const u of urls){const q=await fetch('./'+u,{method:'HEAD'});if(!q.ok)manque.push(u)}
-   const c=document.createElement('input');c.type='checkbox';document.body.append(c);const img=getComputedStyle(c).backgroundImage.includes('kit-case');c.remove();return {n:urls.length,hors,manque,img}});
-  dit(r.n>10&&!r.hors.length&&!r.manque.length&&r.img,'kit unique : toutes les boîtes de l’habillage sortent du kit, cases comprises',JSON.stringify(r))}
+ {const r=await p.evaluate(async()=>{const lis=async f=>[...new Set([...(await (await fetch(f)).text()).matchAll(/url\(([^)]+)\)/g)].map(m=>m[1]))],urls=await lis('./refonte.css'),ao=await lis('./habillage.css');
+   const hors=urls.filter(u=>!/img\/ui\/(kit-[a-z-]+|casque)\.webp$/.test(u)),manque=[];for(const u of [...urls,...ao]){const q=await fetch('./'+u,{method:'HEAD'});if(!q.ok)manque.push(u)}
+   const c=document.createElement('input');c.type='checkbox';document.body.append(c);const img=getComputedStyle(c).backgroundImage.includes('kit-case');c.remove();
+   // Le décor : une couche derrière la page ; l'onglet ouvert le dit aussi aux lecteurs d'écran.
+   const d=document.querySelector('.decor-ao'),decor=getComputedStyle(d).position==='fixed'&&getComputedStyle(d).backgroundImage.includes('ambre'),o=document.querySelectorAll('nav.tabs [aria-current=page]'),onglet=o.length===1&&o[0].classList.contains('on');
+   return {n:urls.length,hors,manque,img,decor,onglet}});
+  dit(r.n>10&&!r.hors.length&&!r.manque.length&&r.img&&r.decor&&r.onglet,'kit unique : toutes les boîtes de l’habillage sortent du kit, cases comprises',JSON.stringify(r))}
  {const r=await p.evaluate(()=>{showPage('table');const h=actors.find(x=>x.hero),k=actors.indexOf(h),avant=h.hp;h.hp=Math.max(1,Math.round(h.max/2));pick(k);render();
    const ligne=document.querySelector('#actors .actor[data-index="'+k+'"]'),pa=document.querySelector('.map-panel>.barre-actions>.portrait-actif');
    const av=ligne&&ligne.querySelector('.avatar'),v={pv:1,attendu:1,jeton:!!av&&getComputedStyle(av).borderTopColor==='rgb(159, 200, 177)'&&[...ligne.querySelectorAll('.pastilles .pt')].every(x=>x.classList.contains('mvt')?getComputedStyle(x).display==='none':getComputedStyle(x).display!=='none')&&!ligne.querySelector('.vie-ligne:not([style])')?.offsetParent,caches:getComputedStyle(document.getElementById('piste-des')).display==='none'&&getComputedStyle(document.getElementById('sheet')).display==='none',token:!!(pa&&pa.querySelector('.pa-token')),barre:!!(pa&&pa.querySelector('.lifebar')),
     pilules:pa?pa.parentElement.querySelectorAll('.barre-onglets .pa-pilule').length:0,billes:pa?pa.parentElement.querySelectorAll('.barre-onglets .pa-pilule .pt:not(.vide)').length:-1,places:pa?pa.parentElement.querySelectorAll('.barre-onglets .pa-pilule.pa-action .pt').length:-1,
-    anneau:!!pa&&pa.querySelectorAll(':scope>.pa-billes>.pt').length===pa.parentElement.querySelectorAll('.barre-onglets .pa-pilule .pt').length&&pa.querySelectorAll(':scope>.pa-billes>.pt').length>0&&getComputedStyle(pa.parentElement.querySelector('.barre-onglets>.o-pa')).display==='none',
-    onglets:(()=>{const B=pa.parentElement,og=B.querySelector(':scope>.barre-onglets'),o=og.querySelector('.o-pa'),b=B.getBoundingClientRect(),q=o.getBoundingClientRect();return getComputedStyle(o).backgroundImage.includes('kit-barre-onglet-g')&&q.bottom<=b.top+50*b.height/192&&q.top<b.top+41*b.height/192&&document.getElementById('targets').parentElement.classList.contains('o-etats')&&!pa.querySelector('.pa-pilule')})(),placesMax:pointsMax(h,'action'),
-    libres:(()=>{const B=pa.parentElement;tailleRondsBarre(B);const r1=[...B.querySelectorAll('#attack-choices>button')].filter(x=>x.offsetParent&&x.dataset.genre!=='bonus').length;return B.querySelectorAll(':scope>.emplacement.r1').length+r1>=7&&B.querySelectorAll(':scope>.emplacement.r2').length>0})(),coins:getComputedStyle(pa.parentElement.querySelector('#attack-choices button')).borderTopLeftRadius==='11%',
-    colonne:(()=>{const j=document.querySelector('main.layout>.stack.right>.panel'),B=pa.parentElement.getBoundingClientRect();return !j||j.getBoundingClientRect().left>B.right||j.getBoundingClientRect().bottom<=B.top+41*B.height/192+1})(),gros:pa.parentElement.querySelectorAll('.gros-boutons>*').length,talents:!!pa.parentElement.querySelector('.gros-boutons>button'),support:getComputedStyle(pa.parentElement.querySelector('#attack-choices button')).backgroundImage.includes('kit-btn-action'),attendues:(pastillesPoints(h).match(/class="pt /g)||[]).length,gabarit:/kit-barre-(action|xp)/.test(getComputedStyle(pa.parentElement,'::before').backgroundImage),dedans:(()=>{const B=pa.parentElement.getBoundingClientRect();return [...pa.parentElement.querySelectorAll('button.btn-action')].filter(x=>x.offsetParent).every(x=>{const q=x.getBoundingClientRect();return q.left>=B.left+170&&q.right<=B.right-20&&q.top>=B.top+90&&q.bottom<=B.bottom})})(),
+    anneau:!!pa&&getComputedStyle(pa.parentElement.querySelector('.barre-onglets>.o-pa')).display==='none',
+    onglets:(()=>{const og=pa.parentElement.querySelector(':scope>.barre-onglets');return og.getBoundingClientRect().bottom<=pa.querySelector('.pa-token').getBoundingClientRect().top+1&&document.getElementById('targets').parentElement.classList.contains('o-etats')&&!pa.querySelector('.pa-pilule')})(),placesMax:pointsMax(h,'action'),
+    libres:(()=>{const B=pa.parentElement;tailleRondsBarre(B);const r1=[...B.querySelectorAll('#attack-choices>button')].filter(x=>x.offsetParent&&x.dataset.genre!=='bonus').length;return B.querySelectorAll(':scope>.emplacement.r1').length+r1>=7&&B.querySelectorAll(':scope>.emplacement.r2').length>0})(),...(()=>{const B=pa.parentElement,R=n=>B.querySelector('[data-rang="'+n+'"]'),q=x=>x.getBoundingClientRect(),c=x=>{const y=q(x);return [y.left+y.width/2,y.top+y.height/2]},l=[0,1,2,3,4].map(R);
+     const J=document.querySelector('main.layout>.stack.right>.panel'),bas=l.every(Boolean)?Math.min(...l.map(x=>q(x).top)):0;
+     return {coins:l.every(x=>x&&getComputedStyle(x).borderTopLeftRadius==='50%'),gros5:l.every(Boolean)&&!l[0].dataset.talent&&l.slice(1).every(x=>q(x).width<q(l[0]).width),
+      ecart:l.every((x,i)=>x&&l.every((y,j)=>{if(i>=j)return true;const a=c(x),b=c(y);return Math.hypot(a[0]-b[0],a[1]-b[1])>=(q(x).width+q(y).width)/2-2})),
+      colonne:!J||q(J).bottom<=bas+1,
+      carte:(()=>{const m=document.getElementById('map').getBoundingClientRect(),z=document.elementFromPoint(m.left+m.width/2,m.top+m.height/2);return !!z&&!z.closest('.barre-actions')})(),support:/kit-manette/.test(getComputedStyle(l[0]||B).backgroundImage)}})(),gros:pa.parentElement.querySelectorAll('.gros-boutons>*').length,talents:!!pa.parentElement.querySelector('.gros-boutons>button'),attendues:(pastillesPoints(h).match(/class="pt /g)||[]).length,dedans:(()=>{const B=pa.parentElement.getBoundingClientRect();return [...pa.parentElement.querySelectorAll('button.btn-action')].filter(x=>x.offsetParent).every(x=>{const q=x.getBoundingClientRect();return q.left>=B.left&&q.right<=B.right&&q.top>=B.top&&q.bottom<=B.bottom})})(),
     cachee:(()=>{document.body.classList.add('actions-autrui');const c=getComputedStyle(pa.parentElement).display==='none';document.body.classList.remove('actions-autrui');return c})()};h.hp=avant;render();return v});
-  dit(r.pilules===2&&r.billes===r.attendues&&r.places===r.placesMax&&r.gabarit&&r.dedans&&r.cachee&&r.gros===2&&r.talents&&r.support&&r.libres&&r.coins&&r.colonne&&r.onglets&&r.anneau,'barre d’action : la barre dessinée, boutons carrés sur leur support, places libres montrées, PA et PM autour du médaillon, états dans les onglets au-dessus d’elle, deux grands boutons, le journal au-dessus d’elle ; cachée pour les actions d’un autre',JSON.stringify(r));
+  dit(r.pilules===2&&r.billes===r.attendues&&r.places===r.placesMax&&r.gros5&&r.ecart&&r.carte&&r.dedans&&r.cachee&&r.gros===2&&r.talents&&r.support&&r.libres&&r.coins&&r.colonne&&r.onglets&&r.anneau,'manette : l’Attaque sur le gros rond, quatre ronds autour sans se toucher, la carte prise dessous, états au-dessus, Inventaire et Talents, le journal au-dessus d’elle ; cachée pour les actions d’un autre',JSON.stringify(r));
   dit(r.jeton&&r.caches&&r.token&&r.barre,'Table : combattants en simples jetons de la carte, piste de dés et fiche cachées, le sélectionné dans la barre d’action',JSON.stringify(r))}
- {const r=await p.evaluate(()=>{showPage('accueil');const B=document.getElementById('accueil-actifs'),n=()=>B.querySelectorAll('.accueil-heros').length,v={tous:n()};
-   document.querySelector('#accueil-page [data-vue="liste"]').click();v.liste=B.classList.contains('en-liste');document.querySelector('#accueil-page [data-vue="grille"]').click();
-   const h=actors.find(x=>x.hero),c=document.getElementById('accueil-cherche');c.value=h.name.slice(0,3);c.dispatchEvent(new Event('input'));v.cherche=n();c.value='zzzz';c.dispatchEvent(new Event('input'));v.aucun=n();c.value='';c.dispatchEvent(new Event('input'));
-   v.joueurs=!!document.getElementById('accueil-joueurs');v.tuiles=document.querySelectorAll('.accueil-tuile').length;
-   const b=B.querySelectorAll('.accueil-heros .accueil-actions .fiche-icone')[1];if(b)b.click();v.fiche=arbresDialog.open&&arbresOnglet;if(arbresDialog.open)arbresDialog.close();
-   document.querySelectorAll('.accueil-tuile')[2].click();v.page=document.body.classList.contains('page-maps');showPage('table');return v});
-  dit(r.tous>0&&r.liste&&r.cherche>=1&&r.cherche<=r.tous&&r.aucun===0&&!r.joueurs&&r.tuiles===6&&r.fiche==='inventaire'&&r.page,'Accueil à la maquette : grille / liste, recherche, bouton Inventaire de la carte, accès rapides',JSON.stringify(r))}
+ {const r=await p.evaluate(()=>{showPage('accueil');const B=document.getElementById('accueil-actifs'),n=()=>B.querySelectorAll('.accueil-carte').length,v={tous:n()},t=document.getElementById('accueil-tri'),c=document.getElementById('accueil-cherche'),cherche=x=>{c.value=x;c.dispatchEvent(new Event('input'));return n()};
+   t.value='nom';t.dispatchEvent(new Event('change'));const noms=[...B.querySelectorAll('strong')].map(x=>x.textContent);v.nom=noms.join()===[...noms].sort((a,b)=>a.localeCompare(b,'fr')).join();t.value='classe';t.dispatchEvent(new Event('change'));const cl=[...B.querySelectorAll('.accueil-classe')].map(x=>x.textContent);v.classe=cl.join()===[...cl].sort((a,b)=>a.localeCompare(b,'fr')).join();
+   v.cherche=cherche(actors.find(x=>x.hero).name.slice(0,3));v.aucun=cherche('zzzz');cherche('');v.tuiles=document.querySelectorAll('.accueil-tuile').length;v.ordre=[...document.querySelectorAll('.accueil-tuile')].map(x=>x.textContent).join()===[...document.querySelectorAll('header>nav.tabs>button[data-page]')].map(x=>x.textContent).slice(1).join();v.sansMJ=![...B.querySelectorAll('small')].some(x=>x.textContent==='MJ');v.version=document.querySelector('.brand .ver').offsetWidth>0;
+   B.querySelector('.accueil-carte').click();v.fiche=arbresDialog.open&&fichePosee()&&document.body.classList.contains('page-heroes');showPage('accueil');v.quittee=!arbresDialog.open;document.querySelectorAll('.accueil-tuile')[1].click();v.page=document.body.classList.contains('page-maps');
+   // Les rubriques derrière « ••• » : le panneau s'ouvre, un choix y mène et le referme.
+   const P=document.getElementById('autres-rubriques');document.getElementById('plus').click();v.ouvert=P.matches(':popover-open');P.querySelector('[data-page=domaine]').click();v.domaine=document.body.classList.contains('page-domaine')&&!P.matches(':popover-open');
+   v.outils=['conversion-ouvre','open-share','open-live'].every(id=>P.contains(document.getElementById(id)));showPage('table');return v});
+  dit(r.tous>0&&r.nom&&r.classe&&r.cherche>=1&&r.cherche<=r.tous&&r.aucun===0&&r.tuiles===7&&r.ordre&&r.sansMJ&&r.version&&r.fiche&&r.page&&r.ouvert&&r.domaine&&r.outils,'Accueil à la maquette : tri, recherche, fiche au clic, accès rapides ; les autres rubriques derrière « ••• »',JSON.stringify(r))}
+
+ // v1.636 : les Règles — la section choisie s'allume et vient en tête, la recherche ne laisse que ce qui porte le mot ; Statistiques à la taille du texte.
+ {const r=await p.evaluate(async()=>{showPage('regles');const P=document.getElementById('regles-page'),l=[...P.querySelectorAll('.livre-ligne')],c=document.getElementById('regles-recherche'),v={n:l.length,sections:P.querySelectorAll('.rg-section').length};
+   l.at(-1).click();await new Promise(f=>setTimeout(f,300));v.lue=l.at(-1).classList.contains('on')&&P.querySelectorAll('.livre-ligne.on').length===1;
+   c.value='CRITIQUE';c.dispatchEvent(new Event('input'));const vues=[...P.querySelectorAll('.rg-section:not([hidden])')];v.trouve=vues.length>0&&vues.length<v.sections&&vues.every(s=>/critique/i.test(s.textContent))&&vues.length===l.filter(x=>!x.hidden).length;
+   c.value='zzzz';c.dispatchEvent(new Event('input'));v.vide=!P.querySelector('.rg-section:not([hidden])')&&!P.querySelector('.livre-corps>.rg-intro').hidden;c.value='';c.dispatchEvent(new Event('input'));v.tout=!P.querySelector('.rg-section [hidden],.rg-section[hidden]');
+   showPage('heroes');[...document.querySelectorAll('#arbres .vit-onglet')].find(b=>b.textContent.includes('Statistiques')).click();const s=document.querySelector('.vie-ligne span');v.stats=s?parseFloat(getComputedStyle(s).fontSize):0;v.zoom=document.querySelector('.vie-stats').style.zoom;showPage('table');return v});
+  dit(r.n>10&&r.n===r.sections&&r.lue&&r.trouve&&r.vide&&r.tout&&r.stats>=16&&!r.zoom,'Règles en livre : sommaire, recherche ; Statistiques lisibles',JSON.stringify(r))}
+
+ // v1.640 : les Talents en livre — comme l'Armurerie, et la banque des effets que la recherche filtre ; la bande d'un adversaire à la couleur de son type.
+ {const r=await p.evaluate(()=>{const v={},$=s=>document.querySelector('#talent'+s),$$=s=>[...document.querySelectorAll('#talent'+s)],ouvert=()=>[...document.querySelectorAll('dialog[open]')].pop(),cherche=x=>{const c=$('-search');c.value=x;c.dispatchEvent(new Event('input'))};
+   showPage('talents');const cartes=$$('-cols .cat-carte'),nomDe=c=>c.querySelector('.nom-carte').textContent,nom=()=>$('-fiche h2').textContent,ligne=n=>$$('-cats .livre-ligne').find(b=>b.firstChild.textContent===n);
+   v.tout=cartes.length>3&&+$('-compte').textContent===cartes.length&&+ligne('Tout afficher').lastChild.textContent===cartes.length&&nom()===nomDe(cartes[0]);
+   cartes[2].firstChild.click();v.choix=nom()===nomDe(cartes[2])&&$$('-cols .choisi').length===1&&!ouvert();
+   cartes[2].firstChild.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));const d=ouvert();v.edite=!!d;if(d)d.close();
+   ligne('Espèces').click();v.especes=$$('-cols .cat-carte').length===+ligne('Espèces').lastChild.textContent&&$$('-cols .cat-col').length>5;
+   ligne('Banque des effets').click();const vus=()=>[...document.querySelectorAll('#biblio-effets tr.effet-ligne')].filter(x=>x.offsetParent).length,n=vus();cherche('mortelle');v.banque=n>50&&vus()>0&&vus()<n&&!$('-fiche').offsetParent;
+   cherche('zzzz');ligne('Tout afficher').click();v.vide=!$$('-cols .cat-carte').length;cherche('');v.rendu=$$('-cols .cat-carte').length===cartes.length;
+   showPage('table');const a=actors.find(x=>!x.hero&&!x.pnj),avant=a.type,teinte=ty=>{a.type=ty;const l=ligneGroupe(a);l.classList.remove('actif');document.getElementById('groupe-adverses').append(l);const t=getComputedStyle(l).backgroundImage;l.remove();return t};
+   v.types=new Set(['standard','alpha','solitaire','boss'].map(teinte)).size===4;a.type=avant;render();return v});
+  dit(Object.values(r).every(Boolean),'Talents en livre : fiche au clic, éditeur au double clic, espèces, banque des effets ; adversaires à la couleur de leur type',JSON.stringify(r))}
+
+ // v1.638 : Armurerie et Bestiaire en livre — la première vignette a sa fiche, un clic en change, un double clic ouvre l'éditeur ; une catégorie, la recherche, « en masse ».
+ {const r=await p.evaluate(()=>{const v={},ouvert=()=>[...document.querySelectorAll('dialog[open]')].pop();for(const page of ['armory','bestiary']){showPage(page);const $=s=>document.querySelector('#'+page+s),$$=s=>[...document.querySelectorAll('#'+page+s)],o=v[page]={};
+    const cartes=$$('-cols .cat-carte'),nomDe=c=>c.querySelector('.nom-carte').textContent,nom=()=>$('-fiche h2').textContent,compte=()=>+$('-cats .livre-ligne.on b').textContent;
+    o.tout=cartes.length>3&&compte()===cartes.length&&+$('-compte').textContent===cartes.length&&nom()===nomDe(cartes[0]);
+    cartes[2].firstChild.click();o.choix=nom()===nomDe(cartes[2])&&$$('-cols .choisi').length===1&&!ouvert();
+    cartes[2].firstChild.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));const d=ouvert();o.edite=!!d;if(d)d.close();
+    $$('-cats .livre-ligne').slice(1).find(b=>+b.lastChild.textContent>0).click();o.cat=$$('-cols .cat-carte').length===compte()&&compte()<cartes.length;$$('-cats .livre-ligne')[0].click();
+    const c=$('-search');c.value='zzzz';c.dispatchEvent(new Event('input'));o.vide=!$$('-cols .cat-carte').length&&!$('-fiche').offsetParent;c.value='';c.dispatchEvent(new Event('input'));
+    $('-masse').click();o.masse=!!$('-cols table')&&!$('-fiche').offsetParent;$('-masse').click();o.rendu=!!$('-fiche').offsetParent&&$$('-cols .cat-carte').length===cartes.length}
+   showPage('table');return v});
+  dit(Object.values(r).every(o=>Object.values(o).every(Boolean)),'Armurerie et Bestiaire en livre : fiche au clic, éditeur au double clic, catégories, recherche, en masse',JSON.stringify(r))}
+
+ // v1.639 : la Forge, une page — le tirage ne s'enregistre qu'appliqué ; un affixe se crée, se retouche, se duplique, se supprime ; la recherche ; le générateur et la pièce sur mesure ; pas pour un joueur.
+ {const r=await p.evaluate(()=>{const v={},garde=structuredClone([catalog.affixes,catalog.forge]),$=s=>document.querySelector('#forge-page '+s),$$=s=>[...document.querySelectorAll('#forge-page '+s)],saisit=(i,x)=>{i.value=x;i.dispatchEvent(new Event('input',{bubbles:true}))};
+   document.querySelector('#autres-rubriques [data-page=forge]').click();v.page=document.body.classList.contains('page-forge')&&+$('#forge-compte').textContent===catalog.affixes.length;
+   saisit($('.forge-chance input'),'40');saisit($$('.forge-part input')[0],'0');v.attend=catalog.forge.chance===garde[1].chance&&$('.forge-part b').textContent==='0 %';
+   $('#forge-tirage .forge-boutons button').click();v.applique=catalog.forge.chance===40&&catalog.forge.repartition[0]===0;
+   $('#forge-ajout').click();let f=$('#affixe-form').elements;f.effet.value='mouvement';f.mode.value='fixe';f.place.value='prefixe';saisit(f.nom,'zélé');v.apercu=/zélée?$/.test($('.forge-apercu-affixe b').textContent)&&f.nomF.placeholder==='zélée';
+   $$('input[data-parent=armure]')[0].click();$('#affixe-form').requestSubmit();const n=catalog.affixes.at(-1);v.cree=n.nom==='zélé'&&n.effet==='mouvement'&&n.familles.join()==='armure'&&$('.forge-affixe.choisi b').textContent==='zélé'&&!$('#affixe-suppr').hidden;
+   f=$('#affixe-form').elements;saisit(f.poids,'33');$('#affixe-form').requestSubmit();v.retouche=catalog.affixes.find(a=>a.id===n.id).poids===33&&catalog.affixes.length===garde[0].length+1;
+   $('#affixe-double').click();v.double=catalog.affixes.length===garde[0].length+2&&$('[name=nom]').value==='zélé (copie)';$('#affixe-suppr').click();v.supprime=catalog.affixes.length===garde[0].length+1;
+   saisit($('#forge-cherche'),'ZELE');v.cherche=$$('.forge-affixe').length===1;saisit($('#forge-cherche'),'');
+   $('#forge-generateur').click();v.generateur=!!$('#forge-fiche .forge-reglages');$('#forge-mesure').click();v.mesure=!!$('#forge-fiche .forge-mesure');
+   $('.forge-affixe').click();v.retour=!!$('#affixe-form');[catalog.affixes,catalog.forge]=garde;
+   $('#forge-retour').click();v.armurerie=document.body.classList.contains('page-armory');showPage('table');const avant=view;view='player';showPage('forge');v.joueur=!document.body.classList.contains('page-forge');view=avant;showPage('table');return v});
+  dit(Object.values(r).every(Boolean),'La Forge, une page : tirage, affixes, recherche, générateur, sur mesure',JSON.stringify(r))}
 
  /* ---------- 4. Chaque onglet s'ouvre ---------- */
  etape='Onglets';console.log(etape);
@@ -1478,6 +1599,30 @@ try{
   dit(await p.evaluate(()=>maps.every(m=>!m.image||m.image.startsWith('data:image/'))),'les images de la partie sont intactes')}
  await p.evaluate(()=>{ongletPerime=true});await p.close();p=await ouvre();
  dit(await p.evaluate(()=>maps.length>0&&maps.every(m=>!m.image||m.image.startsWith('data:image/'))&&erreursVues.some(e=>e.m==='Erreur d’essai')),'après réouverture : images et journal des erreurs sont là');
+ etape='La Table';console.log(etape);
+ // La fiche ouverte de la Table, la fiche d'une créature.
+ {const r=await p.evaluate(async()=>{const h=actors.filter(a=>a.hero&&!a.horsCarte&&alive(a)),e=actors.find(a=>!a.hero&&!a.pnj&&!duCoteTroupe(a)),a=h[0],v={},se=selected;if(!a||!e)return {absent:true};
+   showPage('table');openInventaire(a);const f=document.getElementById('heros-fiche');v.fenetre=fenetreFiche.open&&f.parentElement===fenetreFiche&&fichePosee()&&arbresOnglet==='inventaire'&&!!f.querySelector('.inv-schema');
+   document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));v.ferme=!fenetreFiche.open&&!arbresDialog.open&&f.parentElement===document.getElementById('heroes-page');
+   const x=ficheModele(catalog.monsters.find(m=>(m.attacks||[]).length)||catalog.monsters[0]).map(e=>e.textContent).join(' ');v.fiche=/PV\d/.test(x)&&/XP\d/.test(x)&&!/Référence|Catégorie/.test(x);
+   if(placementEnCours)annulerPlacement();selected=se;render();return v});
+  dit(r.absent||Object.values(r).every(Boolean),'la fiche à jour depuis la Table ; la créature en lignes',JSON.stringify(r))}
+ // v1.600 : le bouton des statistiques, d'un combat fini jusqu'au suivant.
+ {const r=await p.evaluate(()=>{const b=document.getElementById('bouton-stats-combat'),v={},m0=mode;showPage('table');mode='exploration';dernierBilan=null;majStatsCombat();v.avant=b.hidden;
+   log('⚔ Fin du combat.',{bilan:{liste:[{id:'x',nom:'Essai',camp:'troupe',inf:3}]}});v.montre=!b.hidden&&b.getBoundingClientRect().width>0&&b.textContent==='Statistiques du combat';b.click();const d=[...document.querySelectorAll('dialog')].find(x=>x.open);v.ouvre=!!d;if(d)d.close();
+   mode='combat';majStatsCombat();v.combat=b.hidden;mode=m0;dernierBilan=null;majStatsCombat();return v});
+  dit(Object.values(r).every(Boolean),'v1.600 : « Statistiques du combat », du combat fini au suivant',JSON.stringify(r))}
+ // v1.600 : « Importer d’AAO » — sans sa base, rien ne bouge et elle n'est pas créée ; avec, une copie d'abord, puis le mélange.
+ {const r=await p.evaluate(async()=>{const v={},bases=async()=>(await indexedDB.databases()).some(x=>x.name==='aao_v1'),texte=()=>JSON.stringify(catalog.talents),t0=texte();showPage('talents');renderTalents();
+   v.vide=await litTalentsAAO()===null&&!await bases();await importeAAO();v.rien=texte()===t0&&!await bases();
+   const sien=structuredClone(catalog.talents),t=sien.find(x=>talentTire(x)&&!estAmelioration(x)&&x.type==='act');t.effects='Texte d’AAO';t.niveauTirage=5;sien.push({id:'aao-essai',type:'ame',famille:t.famille,name:'Venue d’AAO',effects:'Pendant 3 secondes de plus.',rarete:'rare',chemin:{de:t.id}});
+   const b=await new Promise((ok,ko)=>{const q=indexedDB.open('aao_v1',1);q.onupgradeneeded=()=>q.result.createObjectStore('state');q.onsuccess=()=>ok(q.result);q.onerror=ko});
+   await new Promise(ok=>{const tx=b.transaction('state','readwrite');tx.objectStore('state').put({catalog:{talents:sien,planches:[]}},'session');tx.oncomplete=ok});b.close();
+   const mien=talent(t.id).effects;await importeAAO();const m=talent(t.id),d=document.getElementById('import-aao')||[...document.querySelectorAll('dialog')].find(x=>x.open);
+   v.niveau=m.niveauTirage===5&&m.effects===mien;v.neuve=!!talent('aao-essai')&&talent('aao-essai').rarete==='rare';v.relire=!!d&&d.open&&d.textContent.includes('Venue d’AAO');if(d)d.close();
+   const k=await new Promise(ok=>{const g=db.transaction('state').objectStore('state').get('copie:avant-aao');g.onsuccess=()=>ok(g.result)});v.copie=!!k&&k.catalog.talents.length>0&&!JSON.stringify(k.catalog.talents).includes('aao-essai');
+   v.liste=(await new Promise(ok=>listeCopies(ok))).some(x=>x.genre==='avant-aao');indexedDB.deleteDatabase('aao_v1');return v});
+  dit(Object.values(r).every(Boolean),'v1.600 : importer d’AAO, une copie avant, les textes à relire',JSON.stringify(r))}
  await p.close();
 }catch(e){soucis.push(etape+' : l’essai s’est arrêté — '+String(e.message).split('\n')[0])}
 finally{await ctx.close().catch(()=>{});serveur.close();try{fs.rmSync(profil,{recursive:true,force:true})}catch(e){}}

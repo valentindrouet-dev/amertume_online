@@ -173,8 +173,9 @@ function recupereLumiereFait(a,l,pieces){
  // Un sac plein ne prend rien : la lumière reste où elle est.
  const pris=pieces.filter(it=>{if(typeof ajouterInventaire==='function')return ajouterInventaire(a,it)!==false;noteInventaire(a,it.name);return true});if(!pris.length)return;
  // Posée au sol, elle s'en va avec son objet ; une lumière de la carte s'éteint, et la carte rouverte la rallume.
- if(l.pose){const m=currentMap(),k=m?(m.lumieres||[]).indexOf(l):-1;if(k>=0)m.lumieres.splice(k,1);log(nomNum(a)+' ramasse '+pris.map(it=>'⟦'+it.id+'⟧').join(' ')+'.',{ton:'butin'})}
- else{l.eteinte=true;l.prise=true;log(nomNum(a)+' prend '+pris.map(it=>'⟦'+it.id+'⟧').join(' ')+' : '+l.nom+' s’éteint.',{ton:'butin'})}
+ volAuSac(a,pris.map(it=>[it,1]),l);
+ if(l.pose){const m=currentMap(),k=m?(m.lumieres||[]).indexOf(l):-1;if(k>=0)m.lumieres.splice(k,1);log(nomNum(a)+' ramasse '+pris.map(it=>'⟦'+it.id+'⟧').join(' ')+'.',{ton:'butin',vu:true})}
+ else{l.eteinte=true;l.prise=true;log(nomNum(a)+' prend '+pris.map(it=>'⟦'+it.id+'⟧').join(' ')+' : '+l.nom+' s’éteint.',{ton:'butin',vu:true})}
  render();saveMaps();scheduleSave()}
 /* Poser une source de lumière : l'objet qui éclaire quitte l'inventaire et reste au sol, sous l'aventurier, allumé, jusqu'à
    ce que quelqu'un à son contact le ramasse. */
@@ -834,7 +835,7 @@ function recolteFaite(a,o){if(!o||o.pris)return;const r=normaliseRecolte(o.recol
  [n,n+1,2*n].forEach((s,j)=>{if(total<s)return;r.paliers[j].forEach(x=>{const it=(catalog.items||[]).find(i=>i&&i.id===x.id);if(!it)return;
   const q=tireQuantite(x.q,d6);let mis=0;for(let c=0;c<q;c++){if(typeof ajouterInventaire!=='function'||!ajouterInventaire(a,it))break;mis++}if(typeof noteTrouve==='function')noteTrouve(a,it,mis);
   if(mis)gains.set(it.id,(gains.get(it.id)||0)+mis)})});
- if(gains.size)log(nomNum(a)+' récolte '+[...gains].map(([id,q])=>'⟦'+id+'⟧'+(q>1?' ×'+q:'')).join(' ')+'.',{ton:'butin'});
+ if(gains.size){volAuSac(a,[...gains].map(([id,q])=>[objetDe(id),q]),o);log(nomNum(a)+' récolte '+[...gains].map(([id,q])=>'⟦'+id+'⟧'+(q>1?' ×'+q:'')).join(' ')+'.',{ton:'butin',vu:true})}
  render();saveMaps();scheduleSave()}
 /* Récupérer un objet : ses pièces vont à l'inventaire de l'aventurier, son trésor à ses notes, et
    l'objet quitte la carte pour toute la table — jusqu'à ce que la carte soit rechargée. */
@@ -854,12 +855,12 @@ function recupereObjetFait(a,o,rang){if(o&&o.indice)return;
  if(r+1>=toursObjet(o)){o.pris=true;delete o.prisN}else o.prisN=r+1;
  /* v1.041 — Prises répétées sur un même objet, l'une après l'autre : une seule ligne au journal, le nombre de chaque pièce
     qui grandit (l'icône, puis ×2, ×3…). */
- const nb=new Map();pieces.forEach(it=>nb.set(it.id,(nb.get(it.id)||0)+1));
+ const nb=new Map();pieces.forEach(it=>nb.set(it.id,(nb.get(it.id)||0)+1));volAuSac(a,[...nb].map(([id,n])=>[objetDe(id),n]),o);
  {const der=$('journal')&&$('journal').lastElementChild,r=der&&der._rec,pre=nomNum(a)+' récupère ';
   if(!tresor&&pieces.length&&r&&r.ton==='butin'&&typeof r.texte==='string'&&r.texte.startsWith(pre)&&r.texte.endsWith('.')&&der._objetSol===o.id){
    const avant=new Map(),reste=r.texte.slice(pre.length,-1).replace(/⟦([^⟧]{1,80})⟧(?: ×(\d+))?/g,(m,id,n)=>{avant.set(id,(avant.get(id)||0)+(Number(n)||1));return ''}).trim();
    if(!reste&&avant.size){avant.forEach((n,id)=>nb.set(id,(nb.get(id)||0)+n));der.remove()}}}
- log(nomNum(a)+' récupère '+(pieces.length?[...nb].map(([id,n])=>'⟦'+id+'⟧'+(n>1?' ×'+n:'')).join(' '):o.nom)+(tresor?' et '+tresor:'')+'.',{ton:'butin'});
+ log(nomNum(a)+' récupère '+(pieces.length?[...nb].map(([id,n])=>'⟦'+id+'⟧'+(n>1?' ×'+n:'')).join(' '):o.nom)+(tresor?' et '+tresor:'')+'.',{ton:'butin',vu:true});
  {const li=$('journal')&&$('journal').lastElementChild;if(li)li._objetSol=o.id}
  render();saveMaps();scheduleSave()}
 function heroLePlusProche(o){const size=mapSize(),loin=h=>Math.hypot((h.x-o.x)/100*size.width,(h.y-o.y)/100*size.height);
@@ -969,7 +970,7 @@ function renderFouilles(){const vue=$('map-view');if(!vue)return;let c=$('fouill
   n.textContent=f.n;n.style.left=f.x+'%';n.style.top=f.y+'%';n.setAttribute('aria-label',f.n+' réussite'+(f.n>1?'s':'')+' — '+f.par.name);
   // Au survol du chiffre, l'icône de l'aventurier qui a fouillé.
   if(typeof surveille==='function')surveille(n,()=>{const d=document.createElement('div');d.className='fouilleur';
-   if(f.par.image){const im=document.createElement('img');im.src=f.par.image;im.alt='';d.append(im)}else d.textContent=(f.par.name||'?')[0].toUpperCase();
+   if(f.par.image){const im=document.createElement('img');im.src=f.par.image;im.alt='';poseCadrage(im,f.par.cadrage);d.append(im)}else d.textContent=(f.par.name||'?')[0].toUpperCase();
    ouvrirBulle(n,d,'bulle-fouilleur')});
   c.append(n)})}
 if($('fouilles-vue')){$('fouilles-vue').onclick=()=>{fouillesOn=!fouillesOn;try{localStorage.setItem('amertume-fouilles',fouillesOn?'1':'0')}catch(e){}renderFouilles()};
@@ -1126,10 +1127,10 @@ function bulleCoffre(c){const g=document.createElement('div');g.className='gear-
  const n=document.createElement('p');n.className='gear-nom';n.textContent=c.nom||'Coffre';g.append(n);
  // v1.034 : sa description dit ce qu'il contient — la troupe ne la lit qu'une fois le coffre ouvert ; le MJ, toujours.
  if(c.desc&&(c.ouvert||c.groupe===true||(view==='mj'&&!oeilJoueur()))){const p=document.createElement('p');p.className='objet-desc-bulle';p.textContent=c.desc;g.append(p)}
- // Ce qu'il contient, le MJ seul le voit : l'icône de chaque pièce et son nombre, l'or, les gemmes.
+ // Ce qu'il contient, le MJ seul le voit : l'icône de chaque pièce et son nombre, l'or.
  if(view==='mj'){const comptes=new Map();(c.items||[]).forEach(id=>{const o=objetDe(id);if(o)comptes.set(o,(comptes.get(o)||0)+1)});const r=c.richesses||{};
   const l=document.createElement('div');l.className='coffre-contenu-bulle';comptes.forEach((n,o)=>l.append(carreInventaire(o,n)));
-  if(r.or>0)l.append(ligneOr(r.or,null));const gem=ligneGemmes(r,null);if(gem)l.append(gem);const des=ligneBourse(c.bourse);if(des)l.append(des);if(l.childElementCount)g.append(l)}
+  if(r.or>0)l.append(ligneOr(r.or,null));const des=ligneBourse(c.bourse);if(des)l.append(des);if(l.childElementCount)g.append(l)}
  if(view==='mj'){const p=document.createElement('p');p.className='muted objet-cache-bulle';
   p.textContent=[c.cache&&!c.revele?'Caché : Perception '+(c.perception||1):'',coffreVerrouille(c)?'Verrou '+c.verrou+(c.cleId?' ou '+nomCle(c.cleId):'')+(c.code?' ou « '+c.code+' »':''):'',coffreArme(c)?'Piège '+c.piege:''].filter(Boolean).join(' · ');if(p.textContent)g.append(p)}
  return g}
@@ -1250,11 +1251,10 @@ function ouvreCoffreFait(c,h){if(h&&!payeAction(h))return;
  const pieces=(c.items||[]).map(id=>(catalog.items||[]).find(x=>x&&x.id===id)).filter(Boolean),rich={...(c.richesses||{})},gains=[];
  Object.entries(tireBourse(c.bourse)).forEach(([k,v])=>{rich[k]=(Math.trunc(Number(rich[k]))||0)+v});
  if(h){const parPiece=new Map();pieces.forEach(it=>{if(typeof ajouterInventaire==='function'){if(ajouterInventaire(h,it)!==false&&typeof noteTrouve==='function')noteTrouve(h,it)}else noteInventaire(h,it.name);parPiece.set(it.id,(parPiece.get(it.id)||0)+1)});
-  parPiece.forEach((n,id)=>gains.push((n>1?n+' × ':'')+'⟦'+id+'⟧'));
+  volAuSac(h,[...parPiece].map(([id,n])=>[objetDe(id),n]),centreForme(c));parPiece.forEach((n,id)=>gains.push((n>1?n+' × ':'')+'⟦'+id+'⟧'));
   if(rich.or>0)ajouteOr(h,rich.or);
-  h.richesses={...(h.richesses||{})};CLES_GEMMES.forEach(k=>{const v=Math.trunc(Number(rich[k]))||0;if(v>0)h.richesses[k]=(Math.trunc(Number(h.richesses[k]))||0)+v});
   gains.push(...phraseRichesses(rich))}
- log((h?nomNum(h)+' ouvre '+c.nom:c.nom+' s’ouvre')+(gains.length?' : '+gains.join(', '):', vide')+'.',{ton:'butin'});
+ log((h?nomNum(h)+' ouvre '+c.nom:c.nom+' s’ouvre')+(gains.length?' : '+gains.join(', '):', vide')+'.',{ton:'butin',vu:!!h});
  if(h&&enCombat()&&typeof afterAction==='function')afterAction(h);
  render();saveMaps();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))}
 /* ---------- Les pièges à la table (v0.615) ----------
@@ -1767,17 +1767,21 @@ function ouvreCarte(m,reprendre){const id=m.id;
 /* ---------- Onglets de page, réservés au MJ ---------- */
 const tabs=document.createElement('nav');tabs.className='tabs';
 tabs.innerHTML='<button data-page="accueil">Accueil</button><button data-page="table" class="on">Table</button><button data-page="maps">Cartes</button>'
- +'<button data-page="domaine">Domaine</button><button data-page="heroes">Aventuriers</button><button data-page="talents">Talents</button>'
- +'<button data-page="armory">Armurerie</button><button data-page="bestiary">Bestiaire</button><button data-page="icones">Icônes</button><button data-page="gemmes">Sphères</button>'
- +'<button data-page="regles">Règles</button><button data-page="settings">Paramètres</button><button data-page="maj">Versions</button>';
+ +'<button data-page="heroes">Aventuriers</button><button data-page="talents">Talents</button><button data-page="armory">Armurerie</button><button data-page="bestiary">Bestiaire</button><button data-page="regles">Règles</button>';
+/* v1.611 — Derrière « ••• » : les autres rubriques, puis les outils de l'en-tête (Conversion, Partager, Table en ligne, Joueurs connectés s'y ajoutent). */
+const autresRubriques=$('autres-rubriques');autresRubriques.insertAdjacentHTML('afterbegin','<span>Autres rubriques</span><button data-page="domaine">Domaine</button><button data-page="forge">Forge</button>'
+ +'<button data-page="icones">Icônes</button><button data-page="settings">Paramètres</button><button data-page="maj">Versions</button><i aria-hidden="true"></i>');
+tabs.append(autresRubriques);
+// Un choix fait, le panneau se referme ; ailleurs et Échap, le navigateur s'en charge.
+autresRubriques.addEventListener('click',e=>{if(e.target.closest('button'))autresRubriques.hidePopover()});
 document.querySelector('.view-controls').before(tabs);
-const PAGES=['accueil','table','maps','domaine','heroes','talents','armory','bestiary','icones','gemmes','regles','settings','maj'];
+const PAGES=['accueil','table','maps','domaine','heroes','talents','armory','bestiary','forge','icones','regles','settings','maj'];
 /* Sous l'onglet ouvert, chez le MJ seul et pendant une table en ligne : un petit viseur. Un clic envoie tous les joueurs
    connectés sur cet onglet, s'il leur est ouvert. */
 const envoiOngletBtn=document.createElement('button');envoiOngletBtn.type='button';envoiOngletBtn.className='envoi-onglet';envoiOngletBtn.textContent='⌖';envoiOngletBtn.hidden=true;let envoiOngletPage=null;
 envoiOngletBtn.setAttribute('aria-label','Envoyer les joueurs sur cet onglet');tabs.append(envoiOngletBtn);
 function majEnvoiOnglet(){const b=tabs.querySelector('button.on[data-page]'),p=b&&b.dataset.page;
- const montre=!!b&&view==='mj'&&typeof estMJ==='function'&&estMJ()&&typeof enLigne!=='undefined'&&enLigne&&ongletsJoueurs().includes(p);
+ const montre=!!b&&!b.closest('#autres-rubriques')&&view==='mj'&&typeof estMJ==='function'&&estMJ()&&typeof enLigne!=='undefined'&&enLigne&&ongletsJoueurs().includes(p);
  envoiOngletBtn.hidden=!montre;if(montre){envoiOngletPage=p;envoiOngletBtn.style.left=(b.offsetLeft+b.offsetWidth/2)+'px'}}
 envoiOngletBtn.onclick=e=>{e.stopPropagation();if(typeof envoyerOnglet!=='function')return;envoyerOnglet(envoiOngletPage);
  envoiOngletBtn.classList.remove('envoye');void envoiOngletBtn.offsetWidth;envoiOngletBtn.classList.add('envoye')};
@@ -1797,14 +1801,15 @@ function lastPage(){try{const p=localStorage.getItem('amertume-page');
  return PAGES.includes(p)?p:'table'}catch(e){return 'table'}}
 /* « retenir » distingue le choix d'un onglet du repli imposé : passer en vue joueur
    ramène à la table, mais cela ne doit pas effacer l'onglet où le MJ travaillait. */
-// Changer d'onglet montre les colonnes cachées ; les pages Mises à jour et Gemmes se dessinent à l'ouverture.
-function showPage(p,retenir){cacheInterfaceTable(false);ouvrePage(p,retenir);if(p==='maj')renderMaj();requestAnimationFrame(placeTablePleine);if(p==='gemmes'&&typeof renderGemmes==='function')renderGemmes()}
+// Changer d'onglet montre les colonnes cachées ; la page Mises à jour se dessine à l'ouverture.
+function showPage(p,retenir){cacheInterfaceTable(false);ouvrePage(p,retenir);if(p==='maj')renderMaj();requestAnimationFrame(placeTablePleine)}
 function ouvrePage(p,retenir=true){if(!ongletsJoueurs().includes(p)&&view!=='mj')return;
  // Une bulle ouverte appartient à la page qu'on quitte : elle s'en va avec elle.
  if(typeof fermerBulle==='function')fermerBulle();
  if(retenir)rememberPage(p);
  PAGES.forEach(x=>document.body.classList.toggle('page-'+x,x===p&&x!=='table'));
- tabs.querySelectorAll('button[data-page]').forEach(b=>b.classList.toggle('on',b.dataset.page===p));majEnvoiOnglet();
+ fermeFenetreFiche();if(p!=='heroes'&&fichePosee()&&arbresDialog.open)arbresDialog.close();
+ tabs.querySelectorAll('button[data-page]').forEach(b=>{b.classList.toggle('on',b.dataset.page===p);if(b.dataset.page===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});majEnvoiOnglet();
  // v1.059 : rechargée, la page rouvre la carte qu'on éditait — l'appareil s'en souvient —, sinon celle de la table.
  if(p==='maps'){if(!maps.length)newMap();if(!mapDraft){let id='';try{id=localStorage.getItem('amertume-carte-editee')||''}catch(e){}mapDraft=maps.find(m=>m.id===id)||maps.find(m=>m.id===currentMapId)||maps[0]}
   // La carte du domaine, si c'est elle qu'on éditait, se rouvre à sa place.
@@ -1819,6 +1824,7 @@ function ouvrePage(p,retenir=true){if(!ongletsJoueurs().includes(p)&&view!=='mj'
  else if(p==='talents')renderTalents();
  else if(p==='armory')renderArmory();
  else if(p==='bestiary')renderBestiary();
+ else if(p==='forge')renderForge();
  else if(p==='icones')renderIcones();
  else if(p==='settings')renderSettings();
  // v0.924 : les Règles, tirées du moteur à chaque ouverture.
@@ -1837,7 +1843,7 @@ mapsPage.innerHTML=
  +'<div class="divider"></div><h2>Sauvegarde</h2>'
  +'<div class="side-actions"><button id="map-export">⇩ Exporter</button><button id="map-import">⇧ Importer</button><button id="map-elements" title="Ajouter à la carte ouverte les adversaires, objets, coffres, pièges, lumières et Notes de MJ d’un fichier">⇧ Importer sur cette carte</button></div>'
  +'<input type="file" id="map-json" accept="application/json,.json" hidden></aside>'
- +'<section class="maps-main panel"><div class="maps-bar"><label class="grow">Nom de la carte<input id="map-name" maxlength="80"></label><label class="map-code">Code<input id="map-code" maxlength="24"></label><label>Lieu<select id="map-lieu"></select></label><label>Bâtiment<select id="map-batiment"></select></label><label class="field-check map-jcj" title="Les aventuriers s’y affrontent : chacun est neutre, ennemi de tous ; pas d’XP sur cette carte."><input type="checkbox" id="map-jcj">PvP</label><label class="field-check map-sans-brisures" title="Aucune gemme gagnée sur cette carte : combat, tests, fin de combat, titres, boss."><input type="checkbox" id="map-sans-brisures">Pas d’Éclats</label><span class="map-xp" id="map-xp"></span>'
+ +'<section class="maps-main panel"><div class="maps-bar"><label class="grow">Nom de la carte<input id="map-name" maxlength="80"></label><label class="map-code">Code<input id="map-code" maxlength="24"></label><label>Lieu<select id="map-lieu"></select></label><label>Bâtiment<select id="map-batiment"></select></label><label class="field-check map-jcj" title="Les aventuriers s’y affrontent : chacun est neutre, ennemi de tous ; pas d’XP sur cette carte."><input type="checkbox" id="map-jcj">PvP</label><span class="map-xp" id="map-xp"></span>'
  +'<button id="map-image">Image de fond</button><button id="map-image-clear">Retirer l’image</button><button id="map-murs-auto-effacer" hidden>Effacer les murs automatiques</button><button id="map-play" class="primary">Ouvrir la Carte</button><button id="map-progression" hidden>Effacer la progression</button><button id="paysage-play" class="primary">Afficher le paysage</button></div>'
  +'<input type="file" id="map-file" accept="image/png,image/jpeg,image/webp" hidden>'
  +'<div class="tool-bar" id="map-tools"><button data-tool="select">Sélection</button><button data-tool="wall">Zone de blocage</button>'
@@ -1973,8 +1979,6 @@ $('map-lieu').onchange=()=>{const s=$('map-lieu');if(!mapDraft)return;
  if(s.value==='*'){const n=prompt('Nom du nouveau lieu :','');if(n&&n.trim())poseLieuCarte(mapDraft,n);else renderMapList();return}
  poseLieuCarte(mapDraft,s.value)};
 /* v1.108 — Carte PvP : une case de la carte ; les aventuriers s'y affrontent, sans XP à gagner. */
-// v1.369 : une carte où l'on ne gagne pas de gemmes (v1.561 : « Pas d’Éclats »).
-$('map-sans-brisures').onchange=()=>{if(!mapDraft)return;if($('map-sans-brisures').checked)mapDraft.sansBrisures=true;else delete mapDraft.sansBrisures;saveMaps()};
 $('map-jcj').onchange=()=>{if(!mapDraft)return;if($('map-jcj').checked)mapDraft.jcj=true;else delete mapDraft.jcj;jcjMemo.t=0;renderMapList();saveMaps();if(typeof render==='function')render()};
 let jcjMemo={t:0,v:false};
 // La carte sur la table est-elle PvP ? Relue au plus toutes les 300 ms : le camp de chacun se demande à chaque instant.
@@ -2145,7 +2149,6 @@ function renderMapList(){if(mapDraft&&mapDraft.id)try{localStorage.setItem('amer
  {const c=$('map-code');if(c){c.value=mapDraft&&mapDraft.code||'';c.disabled=!mapDraft;c.placeholder=mapDraft?mapDraft.name.slice(0,24):''}}
  if(typeof majBoutonProgression==='function')majBoutonProgression();
  {const j=$('map-jcj');if(j){j.checked=!!(mapDraft&&mapDraft.jcj===true);j.disabled=!mapDraft}}
- {const j=$('map-sans-brisures');if(j){j.checked=!!(mapDraft&&mapDraft.sansBrisures===true);j.disabled=!mapDraft}}
  remplitModelesAdv()}
 /* v1.070 — La famille Tokens : un outil par Type d'adversaire (Standard, Élite, Solitaire, Boss) et un pour les PNJ. Le menu
    des modèles ne montre que ceux du Type de l'outil choisi, par ordre alphabétique ; celui des PNJ aussi. */
@@ -3069,7 +3072,7 @@ $('door-cle-use').onchange=()=>{const d=mapSel&&mapSel.kind==='door'&&shapeAt(ma
 /* ---------- La fiche d'un coffre ----------
    Son nom et la description que la troupe lit au survol ; caché ou non, et les réussites de Perception
    qui le révèlent ; son verrou et son piège, en réussites de Ruse ou de Technique (0 : sans) ; ce que
-   le piège inflige à qui est au contact ; et ce qu'il contient : des pièces, de l'or, des gemmes. */
+   le piège inflige à qui est au contact ; et ce qu'il contient : des pièces, de l'or. */
 /* Les déclencheurs d'un piège, sur le plan : chaque zone en pointillé, chaque fil d'un trait, et un fin lien de chacun au
    piège. Une zone se tire par ses coins ; un fil, par ses bouts. */
 /* La hitbox sous un point de la carte, la dernière tracée d'abord : celle qu'on voit au-dessus. */
@@ -3194,7 +3197,7 @@ function openCoffre(i){const m=mapDraft,c=m&&m.coffres&&m.coffres[i];if(!c||view
  const montre=()=>{coffreDialog.querySelectorAll('.coffre-si').forEach(b=>{b.hidden=!f[b.dataset.si].checked});
   montreCrans(coffreDialog)};
  ['cache','ferme','piege_on'].forEach(k=>{f[k].onchange=montre});coffreDialog.querySelectorAll('input[name="etat"]').forEach(x=>{x.onchange=montre});montre();
- /* L'or et les gemmes, tirés aux dés à l'ouverture : « x d y » par ligne. Ce qu'un coffre d'avant tenait
+ /* L'or, tiré aux dés à l'ouverture : « x d y ». Ce qu'un coffre d'avant tenait
     en nombres fixes s'y lit en dés à une face, trente pièces valant 30d1. */
  const bourse={bourse:[...normaliseBourse(c.bourse,false),...CLES_RICHESSES.filter(k=>(Math.trunc(Number((c.richesses||{})[k]))||0)>0).map(k=>({k,n:Math.min(9999,Math.trunc(Number(c.richesses[k]))),f:1}))]};
  $('coffre-bourse').append(editeurBourse(bourse,null,false));
@@ -3334,7 +3337,8 @@ const BOUTONS_CARTE={
  'zoom-reset':()=>['Ajuster','Ajuste la carte entière au cadre.'],
  'zoom-centre':()=>['Centrer','Centre la vue sur le token sélectionné, sans changer le zoom.']};
 function bulleBouton(b){let nom='',dit=texteBouton(b);if(BOUTONS_CARTE[b.id])try{[nom,dit]=BOUTONS_CARTE[b.id]()}catch(e){signaleErreur(e,'règle')}
- if((!nom&&!dit)||b.hidden||typeof ouvrirBulle!=='function'||bulleEpinglee)return;
+ bulleTitre(b,nom,dit)}
+function bulleTitre(b,nom,dit){if((!nom&&!dit)||b.hidden||typeof ouvrirBulle!=='function'||bulleEpinglee)return;
  const d=document.createElement('div');d.className='talent-detail large bulle-etat bulle-bouton-texte';
  if(nom){const t=document.createElement('p');t.className='talent-bulle-nom';const n=document.createElement('b');n.textContent=nom;t.append(n);d.append(t)}
  if(dit){const p=document.createElement('p');p.className='palier-effet';p.textContent=dit;d.append(p)}
@@ -3348,6 +3352,23 @@ barreCarte.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;
 barreCarte.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b===boutonSurvole)requestAnimationFrame(()=>{if(b===boutonSurvole)bulleBouton(b)})});
 barreCarte.addEventListener('pointerout',e=>{const b=e.target.closest('button');if(!b||b!==boutonSurvole||b.contains(e.relatedTarget))return;
  boutonSurvole=null;if(bulleAncre===b&&!bulleEpinglee)fermerBulle()});
+/* v1.650 : ailleurs aussi, l'infobulle du navigateur, dont la taille ne se règle pas, cède la place à une bulle du site, après un court arrêt.
+   Le titre revient dès que la souris s'en va : le code qui le relit le retrouve. */
+let titreSurvole=null;
+const veilleTitre=new MutationObserver(()=>{const s=titreSurvole;if(s&&s.el.title){s.dit=s.el.title;s.el.removeAttribute('title');if(s.ouverte&&bulleAncre===s.el)bulleTitre(s.el,'',s.dit)}});
+function rendTitre(){const s=titreSurvole;if(!s)return;titreSurvole=null;veilleTitre.disconnect();clearTimeout(s.pause);
+ if(!s.el.title)s.el.title=s.dit;if(s.nom)s.el.removeAttribute('aria-label');if(s.ouverte&&bulleAncre===s.el&&!bulleEpinglee)fermerBulle()}
+document.addEventListener('pointerover',e=>{if(e.pointerType==='touch'||!e.target.closest)return;const s=titreSurvole,b=e.target.closest('[title]');
+ if(s&&s.el.contains(e.target)&&(!b||b.contains(s.el)))return;
+ // Redessiné sous la souris (les vignettes, en plein combat), l'élément garde le temps déjà attendu, et sa bulle.
+ const debut=s&&!s.el.isConnected?s.debut:performance.now();rendTitre();
+ if(!b||!b.title||barreCarte.contains(b))return;
+ const n=titreSurvole={el:b,debut,dit:b.title,nom:!b.hasAttribute('aria-label'),ouverte:false};if(n.nom)b.setAttribute('aria-label',n.dit);b.removeAttribute('title');
+ veilleTitre.observe(b,{attributes:true,attributeFilter:['title']});
+ const ouvre=()=>{if(!bulleEl&&b.isConnected){n.ouverte=true;bulleTitre(b,'',n.dit)}},reste=debut+400-performance.now();
+ if(reste>0)n.pause=setTimeout(ouvre,reste);else ouvre()});
+document.addEventListener('pointerdown',()=>{const s=titreSurvole;if(!s)return;clearTimeout(s.pause);if(s.ouverte&&bulleAncre===s.el&&!bulleEpinglee)fermerBulle()},true);
+document.documentElement.addEventListener('pointerleave',rendTitre);
 const zonesCanvas=document.createElement('canvas');zonesCanvas.id='map-zones';zonesCanvas.setAttribute('aria-hidden','true');
 const zonesNoms=document.createElement('div');zonesNoms.id='map-zones-noms';zonesNoms.setAttribute('aria-hidden','true');
 $('fog').before(zonesCanvas,zonesNoms);
@@ -4325,9 +4346,10 @@ function redessineCarte(){redessinePour=hautTable;if(redessinePrevu)return;redes
    pour le zoom, qui la lit à chaque cran sans rien remesurer. */
 let zoneCarte=null;
 function zoneLibreCarte(){return cartePleine()?zoneCarte:null}
-function mesureZoneLibre(p){const pr=p.getBoundingClientRect(),g=colonneTable('left'),d=colonneTable('right'),bar=p.querySelector(':scope>.mapbar'),act=p.querySelector(':scope>.barre-actions');
+function mesureZoneLibre(p){const pr=p.getBoundingClientRect(),g=colonneTable('left'),d=colonneTable('right'),act=p.querySelector(':scope>.barre-actions');
  let l=g?g.getBoundingClientRect().right-pr.left+12:12,r=d?d.getBoundingClientRect().left-pr.left-12:pr.width-12;if(r-l<240){l=12;r=pr.width-12}
- let t=bar&&bar.offsetParent?bar.getBoundingClientRect().bottom-pr.top+12:12,b=pr.height-Math.max(150,act&&act.offsetHeight?act.offsetHeight+26:0);if(b-t<200){t=12;b=pr.height-12}
+ // v1.620 : la place de la barre de la carte sur une ligne, toujours la même ; mesurée, comme la manette (tout l'écran, ou rien sans sélection), elle décalait la carte à chaque clic.
+ let t=78,b=pr.height-Math.max(150,act&&act.offsetHeight&&!act.classList.contains('manette')?act.offsetHeight+26:0);if(b-t<200){t=12;b=pr.height-12}
  /* v1.432 : la barre d'action a sa place à elle, au bas de l'écran, sur toute la largeur : --ech, son échelle — 1 dès que ses 790 px tiennent, davantage sur un grand écran (60 % de la largeur, 27 % de la hauteur, 1,5 au plus) ;
     --bas-g et --bas-d, ce dont chaque colonne s'arrête plus haut quand la barre passe sous elle (rien si elle ne l'atteint pas). */
  /* v1.435 : sa taille (be) et sa place (bx, by : l'écart à sa place d'origine) peuvent être celles que le MJ lui a données en mode ⇔. Une colonne ne s'arrête
@@ -4337,6 +4359,9 @@ function mesureZoneLibre(p){const pr=p.getBoundingClientRect(),g=colonneTable('l
   L.style.setProperty('--ech',String(ech));L.style.setProperty('--barre-dx',dx+'px');L.style.setProperty('--barre-dy',dy+'px');
   const bas=q=>Math.max(0,Math.round(pr.height-12-haut-q+8))+'px',sous=c=>{if(!c||!enBas)return false;const q=c.getBoundingClientRect();return q.right-pr.left>bx+4&&q.left-pr.left<bx+bw-4};
   L.style.setProperty('--bas-g',sous(g)?bas(0):'0px');L.style.setProperty('--bas-d',sous(d)?bas(41*ech):'0px')}
+ /* La manette : rien au milieu de l'écran que la rangée des petits ronds ; --e, son échelle ; chaque colonne s'arrête au-dessus de ce qui est dans son coin. */
+ if(act&&act.classList.contains('manette')){const L=p.closest('main.layout')||p,e=Math.round(Math.max(.62,Math.min(pr.width/1400,pr.height/780,1.4))*1000)/1000,la=act.offsetHeight>0;
+  L.style.setProperty('--e',String(e));L.style.setProperty('--bas-g',la?Math.round(190*e)+'px':'0px');L.style.setProperty('--bas-d',la?Math.round(338*e)+'px':'0px');b=pr.height-Math.round(100*e);if(b-t<200)b=pr.height-12}
  return {l,t,r,b}}
 {const ar=applyMapRatio;applyMapRatio=function(){const el=$('map'),avant=el?[el.style.width,el.style.height,el.style.marginLeft,el.style.marginTop].join():'';
  const change=ar.apply(this,arguments),p=el&&el.closest('.map-panel');
@@ -4381,7 +4406,8 @@ function prendFenetres(){const L=document.querySelector('main.layout');if(!L)ret
       x=pres(x,[E,r.width-E-w,...autres.flatMap(o=>[o.l,o.r-w,o.r+E,o.l-E-w])]);y=pres(y,[E,r.height-E-h,...autres.flatMap(o=>[o.b+E,o.t-E-h,o.t,o.b-h])])}
      p.style.left=Math.round(r.left+x-c.left)+'px';p.style.top=Math.round(r.top+y-c.top)+'px';
      // La colonne sous le pointeur : la place s'ouvre avant le premier panneau rangé dont le milieu est plus bas que lui.
-     const col=['left','right'].map(colonneTable).find(s=>{if(!s)return false;const q=s.getBoundingClientRect();return dernier.clientX>=q.left-24&&dernier.clientX<=q.right+24});
+     // Sans le bloc des combattants, le tour de combat flotte : il ne se range dans aucune colonne.
+     const col=k==='tour'&&document.body.classList.contains('sans-combattants')?null:['left','right'].map(colonneTable).find(s=>{if(!s)return false;const q=s.getBoundingClientRect();return dernier.clientX>=q.left-24&&dernier.clientX<=q.right+24});
      if(!col){if(place.parentElement)place.remove();return}
      const ref=[...col.children].filter(n=>n!==p&&estRangee(n)).find(n=>{const q=n.getBoundingClientRect();return q.top+q.height/2>dernier.clientY})||null;
      let n=place.parentElement===col?place.nextElementSibling:undefined;while(n&&n!==ref&&!estRangee(n))n=n.nextElementSibling;
@@ -4425,7 +4451,7 @@ prendFenetres();placeTablePleine();
    sont gardées sur l'appareil avec celles des panneaux. Double clic sur le coin : elle revient au bas de l'écran, à sa taille d'elle-même. */
 {const B=document.querySelector('.map-panel>.barre-actions');if(B){const coin=document.createElement('div');coin.className='poignee-taille poignee-coin';coin.setAttribute('aria-hidden','true');B.append(coin);
   let glisse=false;const pose=()=>{mesureZoneLibre(B.parentElement)};
-  B.addEventListener('pointerdown',e=>{if(e.button!==0||!document.body.classList.contains('redim')||!cartePleine())return;
+  B.addEventListener('pointerdown',e=>{if(e.button!==0||!document.body.classList.contains('redim')||!cartePleine()||B.classList.contains('manette'))return;
    const surCoin=e.target===coin,T0=lisTailles(),r=B.getBoundingClientRect(),P=B.parentElement.getBoundingClientRect(),x0=e.clientX,y0=e.clientY;
    const ech0=parseFloat(getComputedStyle(B).getPropertyValue('--ech'))||1,dx0=Number(T0.bx)||0,dy0=Number(T0.by)||0;let parti=false;
    const bouge=ev=>{if(!parti){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<4)return;parti=true;glisse=true;try{B.setPointerCapture(e.pointerId)}catch(err){}}

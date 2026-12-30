@@ -8,14 +8,14 @@ function rgEl(tag,cls,...kids){const e=document.createElement(tag);if(cls)e.clas
 const rgHtml=html=>({html});
 // Un dé, à la couleur du jeu : sa face, ou son nom en bulle.
 function rgDe(c,v){const s=document.createElement('span');s.className='j-de rg-de'+(typeof DARK_DIE!=='undefined'&&DARK_DIE.includes(c)?' dark':'');
- s.style.setProperty('--die',(typeof colors!=='undefined'&&colors[c])||'#ccc');s.textContent=v===undefined?'':v;s.title=(typeof types!=='undefined'&&types[c])||'';return s}
+ s.style.setProperty('--face',dieFace(c,v===undefined));s.textContent=v===undefined?'':v;s.title=(typeof types!=='undefined'&&types[c])||'';return s}
 // Une carte teintée : un titre, un glyphe, et ce qu'elle explique.
 function rgCarte(teinte,titre,...kids){const c=rgEl('div','rg-carte',titre?rgEl('h4','rg-carte-titre',titre):null,...kids);if(teinte)c.style.setProperty('--teinte',teinte);return c}
 // Une ligne de calcul : des morceaux posés côte à côte, les dés en dés, les opérateurs en gros.
 function rgCalcul(...morceaux){return rgEl('div','rg-calcul',...morceaux.map(m=>typeof m==='string'&&/^[+−×=÷→]$/.test(m)?rgEl('span','rg-op',m):typeof m==='string'?rgEl('span','rg-terme',m):m))}
 function rgListe(items){return rgEl('ul','rg-liste',...items.map(x=>rgEl('li','',typeof x==='string'?rgHtml(x):x)))}
-function rgSection(id,titre,teinte,glyphe,intro,...kids){const s=rgEl('section','rg-section');s.id='rg-'+id;s.dataset.titre=titre;s.style.setProperty('--teinte',teinte);
- s.append(rgEl('h2','rg-titre',rgEl('span','rg-glyphe',glyphe),titre));if(intro)s.append(rgEl('p','rg-intro',rgHtml(intro)));s.append(...kids);return s}
+function rgSection(id,titre,teinte,intro,...kids){const s=rgEl('section','rg-section');s.id='rg-'+id;s.dataset.titre=titre;s.style.setProperty('--teinte',teinte);
+ s.append(rgEl('div','accueil-titre',rgEl('h2','',titre),rgEl('i'),rgEl('small')));if(intro)s.append(rgEl('p','rg-intro',rgHtml(intro)));s.append(...kids);return s}
 // Ce qu'un état fait, tel que la table le dit à son survol : un combattant fictif qui le porte une fois.
 function rgEtatTexte(etat){if(typeof descriptionEtat!=='function')return '';try{return descriptionEtat({id:'',name:'',states:[etat],cumuls:{[etat]:1},bleed:1},etat)||''}catch(e){return ''}}
 function rgEtats(){const l=(typeof STATES!=='undefined'?STATES:[]).filter(e=>e!=='Aucun');
@@ -34,24 +34,36 @@ function rgClasses(){const l=(typeof catalog!=='undefined'&&Array.isArray(catalo
  if(!l.length)return rgEl('p','rg-note','Aucune classe au catalogue.');
  return rgEl('div','rg-classes',...l.map(k=>{const comps=(typeof COMPETENCES_CLASSE!=='undefined'&&COMPETENCES_CLASSE[k.name])||k.comps||[];
   const c=rgEl('div','rg-classe',rgEl('h4','',k.name),rgEl('p','',(k.pv?'PV de départ '+k.pv+'. ':'')+(comps.length?'Compétences : '+comps.join(', ')+'.':'')));c.style.setProperty('--teinte',k.tint||'#8a8474');return c}))}
-function rgDes(){const l=typeof types!=='undefined'?types:[];return rgEl('div','rg-des',...l.map((n,c)=>rgEl('div','rg-de-ligne',rgDe(c,6),rgEl('div','',rgEl('b','',n),rgEl('p','',rgHtml(REGLES_DES[c]||''))))))}
-function rgSommaire(sections){return rgEl('nav','rg-sommaire',rgEl('p','rg-sommaire-titre','Sommaire'),...sections.map(s=>{const a=document.createElement('a');a.href='#'+s.id;a.textContent=s.dataset.titre;
- a.style.setProperty('--teinte',s.style.getPropertyValue('--teinte'));a.onclick=e=>{e.preventDefault();s.scrollIntoView({behavior:'smooth',block:'start'})};return a}))}
+function rgDes(){const l=typeof types!=='undefined'?types:[];return rgEl('div','rg-des',...l.map((n,c)=>rgEl('div','rg-de-ligne',rgDe(c),rgEl('div','',rgEl('b','',n),rgEl('p','',rgHtml(REGLES_DES[c]||''))))))}
+/* Le sommaire : la section lue est sur la plaque d'or. Un clic y mène ; même trop près de la fin pour venir en haut, il garde la plaque. */
+function rgSommaire(sections,contenu){const liens=sections.map(s=>{const a=rgEl('button','livre-ligne',s.dataset.titre);a.type='button';
+  a.onclick=()=>{ouvre(a);s.scrollIntoView({block:'start'});pose=s;haute=s.getBoundingClientRect().top};return a});
+ let pose=null,haute=0;const ouvre=a=>liens.forEach(x=>{x.classList.toggle('on',x===a);if(x===a)x.setAttribute('aria-current','true');else x.removeAttribute('aria-current')});
+ contenu.onscroll=()=>{if(pose&&Math.abs(pose.getBoundingClientRect().top-haute)<2)return;pose=null;const vues=sections.filter(s=>!s.hidden),haut=contenu.getBoundingClientRect().top+80;
+  const lue=vues.filter(s=>s.getBoundingClientRect().top<=haut).pop()||vues[0];ouvre(liens[sections.indexOf(lue)])};
+ ouvre(liens[0]);return rgEl('nav','livre-liste',...liens)}
+/* La recherche : une section dont le titre ou l'introduction porte le mot reste entière ; sinon, seules ses fiches qui le portent. */
+function rgCherche(sections,liens,mot){const nu=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),q=nu(mot).trim(),a=n=>!!n&&nu(n.textContent).includes(q);
+ sections.forEach((s,i)=>{const entiere=a(s.querySelector('h2'))||a(s.querySelector('.rg-intro'));
+  s.querySelectorAll('.rg-carte,.rg-etat,.rg-de-ligne,.rg-espece,.rg-classe').forEach(c=>{c.hidden=!entiere&&!a(c)&&a(s)&&[...s.querySelectorAll('.rg-carte,.rg-etat,.rg-de-ligne,.rg-espece,.rg-classe')].some(a)});
+  s.hidden=liens[i].hidden=!a(s)})}
 // Le texte écrit à la main, section par section (regles-texte en bas de ce fichier).
 const REGLES_DES={},REGLES_ETATS={};
 /* v0.927 — Les noms d'états, en gras et à la couleur de leur icône, comme partout sur le site (TEINTE_ETAT_MOT). « Vie » reste la
    caractéristique. */
 function rgColoreEtats(racine){if(typeof TEINTE_ETAT_MOT==='undefined')return;const noms=Object.keys(TEINTE_ETAT_MOT).filter(e=>e!=='Vie').sort((x,y)=>y.length-x.length);
  const rx=new RegExp('(^|[^\\p{L}])('+noms.map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','gu');
- const w=document.createTreeWalker(racine,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('.rg-sommaire,h1,h2,h3')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+ const w=document.createTreeWalker(racine,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('.livre-liste,h1,h2,h3')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
  const textes=[];while(w.nextNode())textes.push(w.currentNode);
  textes.forEach(t=>{const v=t.nodeValue;rx.lastIndex=0;if(!rx.test(v))return;rx.lastIndex=0;const f=document.createDocumentFragment();let fin=0,m;
   while((m=rx.exec(v))){const debut=m.index+m[1].length;f.append(v.slice(fin,debut));const b=document.createElement('b');b.textContent=m[2];b.style.color=TEINTE_ETAT_MOT[m[2]];f.append(b);fin=debut+m[2].length}
   f.append(v.slice(fin));t.replaceWith(f)})}
-function renderRegles(){const p=reglesPage;p.replaceChildren();
- const sections=REGLES_SECTIONS.map(f=>f()).filter(Boolean);
- p.append(rgEl('header','rg-entete',rgEl('h1','','Règles d’Amertüme'),rgEl('p','rg-version','Version '+(typeof IMG_V!=='undefined'?IMG_V:'')+' · tirées du moteur du jeu')),
-  rgEl('div','rg-corps',rgSommaire(sections),rgEl('div','rg-contenu',...sections)));rgColoreEtats(p)}
+function renderRegles(){const p=reglesPage;p.className='livre';p.replaceChildren();
+ const sections=REGLES_SECTIONS.map(f=>f()).filter(Boolean);sections.forEach((s,i)=>{s.querySelector('.accueil-titre small').textContent='§ '+(i+1)});
+ const contenu=rgEl('div','livre-corps',...sections),liste=rgSommaire(sections,contenu),vide=rgEl('p','rg-intro','Aucune règle trouvée.');vide.hidden=true;contenu.append(vide);
+ const champ=document.createElement('input');champ.type='search';champ.id='regles-recherche';champ.placeholder='Rechercher une règle…';champ.setAttribute('aria-label','Rechercher une règle');
+ champ.oninput=()=>{rgCherche(sections,[...liste.children],champ.value);vide.hidden=sections.some(s=>!s.hidden);contenu.scrollTop=0;contenu.onscroll()};
+ p.append(rgEl('div','livre-tete',rgEl('h1','','Règles d’Amertüme'),rgEl('div','livre-outils',champ)),rgEl('div','livre-cols deux',liste,contenu));rgColoreEtats(p)}
 const REGLES_SECTIONS=[];
 /* ———— Le texte des règles. À chaque règle qui change dans le moteur, la phrase qui la dit change ici, dans la même version. ———— */
 Object.assign(REGLES_DES,{
@@ -86,16 +98,16 @@ const RG={act:'#4f7fb5',mvt:'#8a6440',reac:'#8b6bb5',pass:'#8a8474',crit:'#b5525
 const rgN=(v,d)=>typeof v!=='undefined'?v:d;
 REGLES_SECTIONS.push(
  // 1. L'essentiel.
- ()=>rgSection('bases','L’essentiel',RG.accent,'📜','Amertüme se joue sur une carte, au tour par tour en combat et librement en exploration. Chaque combattant a des <b>points</b> à dépenser à chaque tour, lance des <b>dés de couleur</b> pour frapper, et encaisse ce qui passe sa <b>DEF</b>.',
+ ()=>rgSection('bases','L’essentiel',RG.accent,'Amertüme se joue sur une carte, au tour par tour en combat et librement en exploration. Chaque combattant a des <b>points</b> à dépenser à chaque tour, lance des <b>dés de couleur</b> pour frapper, et encaisse ce qui passe sa <b>DEF</b>.',
   rgEl('div','rg-grille',
    rgCarte(RG.act,'Points d’Action',rgEl('p','',rgHtml('Attaquer, jouer un talent d’Action, faire un test en combat. <b>1</b> par tour par défaut, <b>'+rgN(typeof POINTS_MAX!=='undefined'&&POINTS_MAX.action,4)+'</b> au plus.'))),
    rgCarte(RG.mvt,'Points de Mouvement',rgEl('p','',rgHtml('Un point achète <b>'+rgN(typeof DISTANCE_MOUVEMENT!=='undefined'&&DISTANCE_MOUVEMENT,9)+' m</b> (ou la Vitesse de l’espèce). <b>'+rgN(typeof POINTS_MAX!=='undefined'&&POINTS_MAX.mouvement,3)+'</b> au plus. En combat, la <b>zone de contact</b> du départ du tour est gratuite : on y bouge à volonté sans dépenser de point ; en franchir la limite dépense le point, et ses mètres se comptent depuis cette limite. Le mouvement épuisé, on s’ajuste encore dans la zone de contact de là où l’on s’est arrêté. Un socle reposé à moins d’un tiers de socle de son départ n’a pas bougé : rien n’est dépensé.'))),
    rgCarte(RG.pass,'Le mètre',rgEl('p','',rgHtml('<b>1 m</b> = le diamètre d’un socle moyen, de centre à centre. Socles : Petit ×0,7, Moyen ×1, Grand ×1,5, Énorme ×2.'))),
    rgCarte(RG.rouge,'La zone de contact',rgEl('p','',rgHtml('Un disque de <b>1,5 socle</b> autour du combattant : on y frappe au contact, on y subit l’opportunité en le quittant.'))))),
  // 2. Les dés.
- ()=>rgSection('des','Les dés',RG.act,'🎲','Tous les dés sont des d6. Leur <b>couleur</b> dit ce qu’ils font. Une arme compte au plus <b>12 dés</b> de chaque couleur.',rgDes()),
+ ()=>rgSection('des','Les dés',RG.act,'Tous les dés sont des d6. Leur <b>couleur</b> dit ce qu’ils font. Une arme compte au plus <b>12 dés</b> de chaque couleur.',rgDes()),
  // 3. L'attaque.
- ()=>rgSection('attaque','Résoudre une attaque',RG.rouge,'⚔','On lance la réserve des armes — un aventurier frappe de <b>toutes ses armes équipées</b> à la fois, un seul bouton d’Attaque, tous leurs dés : au contact s’il tient une arme de contact, sinon à distance —, puis on lit les dés dans cet ordre.',
+ ()=>rgSection('attaque','Résoudre une attaque',RG.rouge,'On lance la réserve des armes — un aventurier frappe de <b>toutes ses armes équipées</b> à la fois, un seul bouton d’Attaque, tous leurs dés : au contact s’il tient une arme de contact, sinon à distance —, puis on lit les dés dans cet ordre.',
   rgEl('div','rg-grille',
    rgCarte(RG.pass,'1. Les dés Légers doublés',rgEl('p','','Un dé Léger qui a la face d’un autre dé s’en va.')),
    rgCarte(RG.rouge,'2. Échec',rgEl('p','',rgHtml('<b>Deux 1</b> ou plus (hors dés Mortels et violets) : <b>échec</b>, rien ne porte.')),rgCalcul(rgDe(0,1),rgDe(2,1),'→','Échec')),
@@ -118,12 +130,12 @@ REGLES_SECTIONS.push(
    '<b>Débordement</b> : l’excédent sur une cible tombée frappe le prochain adversaire à portée.',
    '<b>Coût</b> : 1 PA ; une munition par tir.'])),
  // 4. Les dégâts.
- ()=>rgSection('degats','Dégâts et défense',RG.crit,'💥','Le bonus de Dégâts s’ajoute à chaque coup qui porte.',
+ ()=>rgSection('degats','Dégâts et défense',RG.crit,'Le bonus de Dégâts s’ajoute à chaque coup qui porte.',
   rgCalcul('Dégâts de la fiche','+','talents et équipement','+','Furie','+','Rage (contact)','=','bonus'),
   rgListe(['<b>Affaibli</b> : aucun bonus de Dégâts.','<b>Meute</b> : le bonus double.','<b>DEF</b> d’un aventurier : la somme des DEF de ses armures et de son bouclier. <b>Au sol</b> : DEF 0 contre les coups.',
    '<b>Opportunité</b> : quitter la zone de contact d’un adversaire fait subir ses Dégâts, sans dé ni DEF, une fois par adversaire et par tour — sauf si un autre combattant de votre camp reste à son contact : il vous couvre. Tirer ou lancer un sort au contact la fait toujours subir. Un adversaire Gelé, Au sol ou à 0 Dégâts n’en fait pas.'])),
  // 5. Tests.
- ()=>rgSection('tests','Tests de compétence',RG.vert,'🎯','On lance <b>autant de dés que la valeur</b> de la compétence. <b>Chaque 4+ est une réussite</b> ; <b>chaque 6</b> fait lancer un dé de plus.',
+ ()=>rgSection('tests','Tests de compétence',RG.vert,'On lance <b>autant de dés que la valeur</b> de la compétence. <b>Chaque 4+ est une réussite</b> ; <b>chaque 6</b> fait lancer un dé de plus.',
   rgCalcul('Valeur','=','1','+','points','+','classe','+','espèce','+','talents et objets'),
   rgCalcul(rgDe(0,6),rgDe(0,4),rgDe(0,2),'+',rgDe(0,5),'→','3 réussites'),
   rgCompetences(),
@@ -131,7 +143,7 @@ REGLES_SECTIONS.push(
    '<b>Force</b> : désamorcer un piège. <b>Agilité</b> : éviter ou enjamber un piège.','<b>Savoir</b> : Analyser un adversaire.','<b>Mysticisme</b>, <b>Robustesse</b> : tests du MJ.',
    'En combat, un test coûte <b>1 Action</b>. Hors combat, on ne refait pas le même test au même endroit.'])),
  // 6. Le tour de combat.
- ()=>rgSection('combat','Le tour de combat',RG.act,'⏳','Le combat commence quand la troupe voit un adversaire, ou à la main du MJ, et finit quand plus aucun adversaire n’est debout.',
+ ()=>rgSection('combat','Le tour de combat',RG.act,'Le combat commence quand la troupe voit un adversaire, ou à la main du MJ, et finit quand plus aucun adversaire n’est debout.',
   (()=>{const t=rgEl('table','rg-table');t.innerHTML='<tr><th>Geste</th><th>Coût</th></tr>'+[['Attaque','1 PA'],['Talent d’Action','1 PA (0 s’il est gratuit)'],['Talent de Mouvement','1 PM'],['Test de compétence','1 PA'],['Ouvrir un coffre','1 PA'],['Ouvrir ou fermer une porte','Action bonus, 1 fois par tour'],['Analyser','1 PM'],['Se relever','1 PM'],['Se réveiller','1 PA'],['Échanger un objet, changer d’armes','1 PM'],['Poser une lumière','1 PM']].map(([g,c])=>'<tr><td>'+g+'</td><td><b>'+c+'</b></td></tr>').join('');return t})(),
   rgListe(['Le combat vaut pour <b>toute la table</b> : dès qu’un adversaire révélé est debout, il commence pour tous ; hors combat, une attaque ou un talent offensif contre lui le déclenche d’abord. Il finit pour tous quand le dernier tombe.','Au début d’un combat, les déplacements des joueurs <b>gèlent 3 secondes</b>, puis reprennent d’eux-mêmes ; les adversaires attendent aussi. Le MJ peut toujours figer les socles des joueurs avec le cadenas de la carte.',
    // v1.413 : les adversaires menés par l'IA — les lignes ne paraissent que si ia-tour.js est chargé.
@@ -169,45 +181,38 @@ REGLES_SECTIONS.push(
    '<b>Mouvement forcé</b> (Provocation…) : jamais plus loin que le mouvement du provoqué, ses PM compris ; trop loin, il fait ce mouvement vers le porteur, puis s’arrête. Immobilisé, il ne bouge pas.',
    '<b>Fin</b> : tous les états tombent (sauf Coma et ceux d’une pièce portée), l’Armure aussi ; le repos court redevient possible.'])),
  // 7. Les états.
- ()=>rgSection('etats','Les états',RG.reac,'✦','<b>n</b> est le nombre de crans d’un état <b>cumulable</b> : chaque nouvelle fois en ajoute un. Les autres se posent une fois. L’<b>Onde</b> absorbe le prochain état ; <b>Feu et Gel</b> s’annulent.',
+ ()=>rgSection('etats','Les états',RG.reac,'<b>n</b> est le nombre de crans d’un état <b>cumulable</b> : chaque nouvelle fois en ajoute un. Les autres se posent une fois. L’<b>Onde</b> absorbe le prochain état ; <b>Feu et Gel</b> s’annulent.',
   rgEtats(),
   rgEl('div','rg-grille',
    // v1.099 : l'Armure avec son icône, celle de {armure}.
    (c=>{const h=c.querySelector('.rg-carte-titre'),ic=typeof iconeArmure==='function'?iconeArmure():null;if(h&&ic){ic.classList.add('rg-armure-ic');h.prepend(ic,' ')}return c})(rgCarte(RG.pass,'Armure',rgEl('p','','Des points pris après le Blindage et avant les PV. Tombe à la fin du combat, et au Soin du MJ, avec la Nécrose.'))),
    rgCarte(RG.mait,'Radiance',rgEl('p','','Le surplus d’un soin radiant monte les PV max. Perdue à la Nécrose, au Poison, au repos et à la fin du combat.')))),
  // 8. Les aventuriers.
- ()=>rgSection('aventuriers','Les aventuriers',RG.vert,'🧝','Un aventurier a sa VIE, son Endurance, ses Dégâts, ses PV et ses compétences.',
+ ()=>rgSection('aventuriers','Les aventuriers',RG.vert,'Un aventurier a sa VIE, son Endurance, ses Dégâts, ses PV et ses compétences.',
   rgCalcul('PV max','=','VIE','×','Endurance','+','PV de classe','+','bonus','−','Nécrose','+','Radiance'),
   rgEl('div','rg-grille',
    rgCarte(RG.act,'Création',rgListe(['Identité, Espèce, Classe, Caractéristiques, Compétences, Équipement, Illustration, Récapitulatif.','En ligne, <b>un aventurier par compte</b> ; chaque <b>Fragment d’Âme</b> donné par le MJ en ouvre un de plus.','<b>3 points</b> : +2 Endurance, +1 VIE ou +1 Dégâts chacun.','<b>3 points</b> de compétence, +2 au plus dans une même.','Départ : VIE 3, Endurance 2, 100 XP, 10 Rations, 10d6 or.'])),
    rgCarte(RG.rouge,'Coma et mort',rgListe(['À 0 PV : <b>Coma</b>. En combat, l’aventurier perd <b>1 VIE</b> pour de bon.','<b>VIE à 0</b> : mort ; seul le MJ ressuscite, VIE et PV au maximum.','Fin du combat : le comateux revient avec <b>1d6 + Endurance</b> PV, au prix d’un repos court.','À 0 PV sous Nécrose : mort.'])),
    rgCarte(RG.vert,'Repos court',rgListe(['<b>1d6 + Endurance</b> PV.','Lève les états (sauf Blindage), la Nécrose ; la Radiance se perd.','Rend les charges « par repos court ».','Autant que son <b>niveau</b> entre deux repos longs — le compte ne revient qu’au repos long —, un seul entre deux combats.','À PV pleins, sans état à lever, le repos court ne sert à rien. Les talents d’un aventurier sont figés <b>pendant un combat</b> seulement : sa fin les rouvre.'])),
    rgCarte(RG.mait,'Repos long',rgListe(['Par le MJ, hors combat.','VIE et PV au maximum, repos courts et charges rendus, états et Nécrose levés.'])),
-   rgCarte(RG.accent,'XP et Marques',rgListe(['Chaque aventurier présent gagne l’<b>XP entière</b> d’un adversaire vaincu.','Un adversaire que le MJ retire avec <b>Suppr</b> ne donne ni XP ni butin ; ceux que le crâne retire, si.','Chaque <b>niveau</b> vaut une <b>Marque</b> (1 Marque au niveau 1 ; niveau maximum <b>30</b>) : ce sont les Marques qui paient les talents et les améliorations. Un <b>talent</b> coûte <b>1 Marque</b> ; une <b>amélioration mineure</b>, 1 ; une <b>amélioration majeure</b>, 2. La maîtrise initiale de la classe et son <b>talent de départ</b> (choisi par le MJ) sont <b>gratuits</b> et <b>acquis d’office</b>, en permanence. Un talent rendu rend ses Marques, hors combat ; un bonus ne se rend qu’après un repos court.','Une <b>Marque</b> trouvée en trésor se change aussitôt en <b>100 XP</b>.','<b>Paliers</b> : l’arbre de talents a 3 paliers, ouverts par le <b>niveau</b> de l’aventurier (d’après son XP) : le premier dès le niveau <b>1</b>, puis aux niveaux <b>10</b> et <b>20</b>. Les Marques paient les talents ; elles n’ouvrent plus les paliers.'])))),
+   rgCarte(RG.accent,'XP et Marques',rgListe(['Chaque aventurier présent gagne l’<b>XP entière</b> d’un adversaire vaincu.','Un adversaire que le MJ retire avec <b>Suppr</b> ne donne ni XP ni butin ; ceux que le crâne retire, si.','Un aventurier commence au niveau <b>1</b>, à 0 XP ; le niveau maximum est <b>30</b>. Chaque niveau gagné donne un <b>tirage</b> de talents et une <b>Marque</b>. Les Marques ne paient plus que les talents de <b>métier</b>.','Une <b>Marque</b> trouvée en trésor se change aussitôt en <b>100 XP</b>.'])))),
  // 9. Les espèces.
- ()=>rgSection('especes','Les espèces',RG.mait,'🧬','Chaque espèce donne ses bonus pour toujours, sa Vitesse, et ses Talents d’Espèce.',rgEspeces()),
+ ()=>rgSection('especes','Les espèces',RG.mait,'Chaque espèce donne ses bonus pour toujours, sa Vitesse, et ses Talents d’Espèce.',rgEspeces()),
  // 10. Les classes.
- ()=>rgSection('classes','Les classes',RG.accent,'🛡','Chaque classe donne ses PV de départ, +1 à trois compétences, et son arbre de talents.',rgClasses()),
+ ()=>rgSection('classes','Les classes',RG.accent,'Chaque classe donne ses PV de départ, +1 à trois compétences, et ses talents, qui sortent aux tirages.',rgClasses()),
  // 11. Les talents.
- ()=>rgSection('talents','Les talents',RG.ame,'🌿','Les talents s’achètent en Marques (1 Marque par niveau ; 1 par talent, 1 ou 2 par amélioration) dans l’arbre de sa classe, palier par palier : chaque palier a son talent initial au centre ; les talents qui l’entourent s’ouvrent une fois ce centre acquis, et le centre d’un palier une fois celui du palier précédent acquis et le niveau du palier atteint (1, 10, 20). Une amélioration exige son talent de base, et lui seul : chacune s’achète et se rend sans toucher aux autres. Le MJ peut cocher <b>Talents libres</b> en haut de la page Aventuriers : chaque joueur rend et rachète alors ses talents quand il veut, même en combat, jusqu’à ce que le MJ décoche.',
+ ()=>rgSection('talents','Les talents',RG.ame,'Un aventurier commence avec <b>trois talents</b> : la Maîtrise et l’Action offertes par sa classe, et un troisième choisi à sa création. Puis chaque niveau révèle <b>quatre cartes</b> : il en garde <b>deux</b>, les autres sont écartées. Les talents se gèrent dans l’onglet Talents de sa fiche.',
   rgEl('div','rg-puces',...[['Maîtrise','mait'],['Action','act'],['Action bonus','bonus'],['Mouvement','mvt'],['Réaction','reac'],['Passif','pass'],['Critique','crit'],['Amélioration','ame']].map(([n,k])=>{const s=rgEl('span','rg-puce',n);s.style.setProperty('--teinte',RG[k]);return s})),
-  rgListe(['<b>Action</b> : 1 PA. <b>Action bonus</b> : aucun coût, une fois par tour chacune ; on peut en jouer plusieurs. Certaines ne reviennent qu’au combat suivant ou après un repos court ou long : leur limite s’écrit sous leur nom. <b>Mouvement</b> : 1 PM. Le MJ peut régler le coût de 0 à 9.','<b>Réaction</b> : une fenêtre <b>Activer / Laisser</b> de 10 s s’ouvre quand elle se déclenche.',
-   'Une fois par tour en combat ; certaines, une fois entre deux repos courts ou une fois par combat.','<b>À 50% des PV</b> : un talent qui porte ce déclencheur, écrit sous son nom, ne joue que lorsque son porteur est à la moitié de ses PV ou moins.','Les bonus ajoutent PV, Endurance, VIE, DEF, Dégâts, un orbe, des mètres à chaque mouvement, de l’Armure ou un état au début de chaque combat (un état qui se cumule, autant de crans), un état infligé au début de chaque combat à l’adversaire le plus proche en vue (Feu, Poison…), ou une compétence. Ils ne s’obtiennent plus dans les arbres de talents : ils s’infusent dans le seul <b>sphérier</b> de la classe (onglet Bonus de l’arbre), payés en <b>gemmes</b> de la bourse de l’aventurier. Chaque caractéristique, chaque compétence a sa variété (Citrine, Émeraude, Saphir, Rubis, Diamant), chaque bonus son prix, fixé par le MJ : tant de Brisures, d’Éclats ou de Brômes ; un bonus de PA ou de PM peut demander plusieurs gemmes de couleurs différentes. Un clic marque un bonus de départ, puis tout bonus relié à un bonus tenu ou marqué ; <b>Infuser les Sphères</b> les apprend tous et consomme les gemmes : on ne revient plus en arrière.','Un <b>métier</b> choisi sur la fiche — Alchimiste, Forgeron, Tanneur, Mineur, Herboriste, Arcaniste… —, a son propre arbre, aux mêmes paliers que celui de la classe : son talent initial est tenu d’office, les autres s’achètent en XP.','L’arbre se range en paliers <b>Niveau 1, 5, 10, 20 et 40</b> : un talent s’ouvre quand l’aventurier atteint le niveau de son groupe.'])),
- // 11 bis. Les gemmes gagnées en jouant (gemmes.js : ce que lit le moteur, tel que le MJ l'a réglé).
- ()=>{const R=typeof reglesGemmes==='function'?reglesGemmes():null,D=typeof DECLENCHEURS_GEMMES!=='undefined'?DECLENCHEURS_GEMMES:[],N=typeof NOM_COULEUR_GEMME!=='undefined'?NOM_COULEUR_GEMME:{};
-  const parCouleur=c=>'<b>'+(N[c]||c)+'</b> — '+D.filter(d=>R&&R.declencheurs[d.cle].actif&&R.declencheurs[d.cle].couleur===c).map(d=>d.nom.toLowerCase()+' ('+R.declencheurs[d.cle].seuil+'+)').join(' ; ')+'.';
-  return rgSection('gemmes','Les gemmes',RG.ame,'💎','Chaque aventurier a sa bourse de gemmes, que ses actions remplissent : à chaque action réussie liée à une couleur, il lance un dé de gemme : sur le seuil du déclencheur ou plus (entre parenthèses), il gagne un Éclat de la couleur, jamais plus d’un. Les gemmes ne sont plus que des Éclats, de cinq couleurs ; elles paient les bonus du sphérier.',
-   rgListe([...(R?['Un seul dé par déclencheur : sur son seuil (entre parenthèses) ou plus, un Éclat ; une <b>même action</b> ne donne qu’une gemme de chaque couleur, même si plusieurs déclencheurs réussissent. En combat, au plus <b>'+R.plafond+' Éclats</b> de chaque couleur par combat ; hors combat, chaque déclencheur ne joue qu’une fois par zone de la carte.',
-    'Un <b>boss vaincu</b> : '+(R.boss.n?R.boss.n+' '+(TAILLES_GEMMES.find(([k])=>k===R.boss.taille)||[])[R.boss.n>1?1:2]+' de la couleur la plus déclenchée pendant le combat, à chacun.':'rien.'),
-    'Sur une carte cochée <b>Pas d’Éclats</b> par le MJ, aucune gemme ne se gagne : ni dé de gemme (combat, tests, fin de combat…), ni titre de fin de combat, ni récompense du boss.',
-    'Les Brisures et les Brômes d’avant sont devenus des Éclats de leur couleur : 1 Brisure = 1 Éclat, 1 Brôme = 5 Éclats. Les prix du sphérier ont suivi : 1 Brisure = 1 Éclat, 1 Éclat = 10 Éclats, 1 Brôme = 100 Éclats.',
-    // v1.183 : les titres de fin de combat, et la Tour Mystique.
-    'Les <b>titres de fin de combat</b> (Stats de Combat) valent chacun 1 Éclat à l’aventurier qui les remporte : '+(typeof TITRES_GEMMES!=='undefined'&&typeof DISTINCTIONS!=='undefined'?TITRES_GEMMES.filter(([k])=>R.titres[k].actif).map(([k])=>{const d=DISTINCTIONS.find(x=>x[0]===k);return (d?d[2]:k)+' ('+(N[R.titres[k].couleur]||'')+')'}).join(', '):'')+'. Les titres se disputent entre aventuriers seulement ; l’Intouchable va au moins blessé.',
-    'La <b>Tour Mystique</b> (bâtiment du Domaine, où vit l’Arcaniste) : achat des Éclats ('+R.tour.achat.eclat.citrine+' or l’Éclat de citrine, jusqu’à '+R.tour.achat.eclat.diamant+' or l’Éclat de diamant ; les prix se règlent couleur par couleur), rachat à '+R.tour.vente+' % du prix, conversion de '+R.tour.conversion+' Éclats d’une couleur en 1 d’une autre, et le <b>savoir</b> : '+R.tour.savoir+' or la ligne, qui apprend à la troupe un déclencheur qu’elle ignorait, au hasard — elle n’en connaît aucun au départ. Un déclencheur connu de la troupe réussit un point plus bas (5+ devient 4+).']:[]),
-    ...(R?['citrine','emeraude','saphir','rubis','diamant'].map(parCouleur):[]),
-    'Les tests de compétence réussis hors combat donnent la couleur de la compétence, un état infligé à un adversaire celle de l’état (tableau des couleurs du MJ). Ce que l’appli ne voit pas — intimider, négocier, escalader, lire un grimoire… —, le MJ le lance depuis la fiche.']))},
+  rgListe(['<b>Tirage</b> : chaque carte est, une fois sur deux, un <b>nouveau talent</b> (60 % de sa classe, 40 % Génériques), sinon une <b>amélioration</b> d’un talent qu’il tient : Normale 40 %, Peu commune 30 %, Rare 20 %, Épique 10 %. Un genre épuisé laisse sa part aux autres. Certains talents et améliorations n’apparaissent qu’à partir du niveau 10, 20 ou plus.',
+   '<b>Raretés</b> : <b>Normal</b>, un nouveau talent. <b>Peu commun</b>, une amélioration mineure (dégâts, dé, état). <b>Rare</b>, un bonus important. <b>Épique</b>, le talent change de comportement.',
+   '<b>Améliorations génériques</b> : elles vont à n’importe quel talent et ne valent que pour lui. Des Dégâts en plus (+1 Normal, +2 Peu commun, +5 Rare, +10 Épique) ; un dé en plus (Blanc ; Rouge ou Bleu ; Noir) ; un coût réduit de <b>1 PA</b>, sinon de <b>1 PM</b> (Épique) ; un état infligé à chaque cible blessée (Feu, Gel, Foudre, Poison, Saignée ; Rare : Aveugle, Au sol, Nécrose, Corruption). Dégâts, dé et état ne jouent que sur un talent qui frappe. Dégâts, dés et états qui s’empilent (Feu, Gel, Foudre, Poison, Saignée, Corruption) se prennent <b>autant de fois qu’ils sortent</b> et s’additionnent : +2 Dégâts deux fois, +4 Dégâts ; Feu deux fois, Feu 2. Un coût réduit, Aveugle, Au sol et Nécrose ne se prennent qu’une fois.',
+   '<b>Bonus de carte</b> : une carte prise donne aussi, pour toujours, +2 Endurance, +1 VIE, +1 à une compétence, +1 Dégâts ou des PV (le double du niveau du tirage) ; un au hasard, à moins que le MJ n’en ait choisi.',
+   '<b>Rosace</b> : neuf emplacements autour de l’Attaque. Une Maîtrise, une Action, un Mouvement, une Action bonus ou une Réaction ne se joue que posée dans la rosace, qui se change hors combat. Les Passifs et les améliorations agissent toujours. Les talents de métier et les sorts du Grimoire n’y prennent pas de place.',
+   '<b>MJ</b> : Revoir Tirages, Relancer Tirage et Choisir Tirage. Changer de classe refait tous les tirages.',
+   '<b>Action</b> : 1 PA. <b>Action bonus</b> : aucun coût, une fois par tour chacune ; on peut en jouer plusieurs. Certaines ne reviennent qu’au combat suivant ou après un repos court ou long : leur limite s’écrit sous leur nom. <b>Mouvement</b> : 1 PM. Le MJ peut régler le coût de 0 à 9.','<b>Réaction</b> : une fenêtre <b>Activer / Laisser</b> de 10 s s’ouvre quand elle se déclenche.',
+   'Une fois par tour en combat ; certaines, une fois entre deux repos courts ou une fois par combat.','<b>À 50% des PV</b> : un talent qui porte ce déclencheur, écrit sous son nom, ne joue que lorsque son porteur est à la moitié de ses PV ou moins.','Les bonus ajoutent PV, Endurance, VIE, DEF, Dégâts, un orbe, des mètres à chaque mouvement, de l’Armure ou un état au début de chaque combat (un état qui se cumule, autant de crans), un état infligé au début de chaque combat à l’adversaire le plus proche en vue (Feu, Poison…), ou une compétence. Ils viennent des cartes de tirage, de la création, de l’espèce et de l’équipement.','Un <b>métier</b> choisi sur la fiche — Alchimiste, Forgeron, Tanneur, Mineur, Herboriste, Arcaniste… —, a son propre arbre : son talent initial est tenu d’office, les autres s’achètent en Marques. Avec <b>Talents libres</b> (« Groupe », à la page Aventuriers), chaque joueur les rend et les rachète quand il veut.'])),
  // 12. Les adversaires.
- ()=>rgSection('adversaires','Les adversaires',RG.rouge,'👹','Un adversaire a ses PV, sa DEF, ses Dégâts, ses attaques, sa Vitesse et son XP.',
+ ()=>rgSection('adversaires','Les adversaires',RG.rouge,'Un adversaire a ses PV, sa DEF, ses Dégâts, ses attaques, sa Vitesse et son XP.',
   rgEl('div','rg-puces',...Object.values(typeof TYPE_NOMS!=='undefined'?TYPE_NOMS:{}).map(n=>rgEl('span','rg-puce',n))),
   rgListe(['<b>Type</b> : il règle l’ordre des cibles (Standard d’abord, Boss en dernier), la Garde rapprochée (Standards) et le butin forgé : 15, 25, 40, 50 % de chances.',
    '<b>Nature</b> : vivant, mort-vivant ou mécanique ; certains talents en dépendent.',
@@ -221,7 +226,7 @@ REGLES_SECTIONS.push(
    '<b>Familles</b> : '+(typeof FAMILLES_MONSTRES!=='undefined'?FAMILLES_MONSTRES.map(([,n])=>n).join(', '):'')+' ; chacune a ses sous-familles'+(typeof famillesToutes==='function'?' ('+famillesToutes().filter(f=>f[2]).map(f=>f[1]).join(', ')+')':'')+', et un adversaire d’une sous-famille est aussi de sa famille. Vaincu, un adversaire peut laisser une plante d’Herboristerie de ses familles, chacune à sa chance — une seule au plus par adversaire.','<b>Vision</b> : un adversaire voit dans le noir.',
    '<b>Analyse</b> (1 PM, ligne de vue, une fois par combat et par modèle) : test de Savoir ; chaque réussite révèle une information parmi PV max, DEF, Dégâts, attaques, XP, talents, équipement, et rapporte XP ÷ 10 à chaque aventurier.'])),
  // 13. Les objets.
- ()=>rgSection('objets','Les objets',RG.mait,'🎒','Les objets se portent, s’emploient ou se forgent.',
+ ()=>rgSection('objets','Les objets',RG.mait,'Les objets se portent, s’emploient ou se forgent.',
   rgEl('div','rg-puces',...(typeof RARETES!=='undefined'?RARETES:[]).map(([k,n])=>rgEl('span','rg-puce r-'+k,n))),
   rgListe(['<b>Usages</b> : '+(typeof USAGES_OBJET!=='undefined'?USAGES_OBJET.map(([,n])=>n.split(' — ')[0]).join(', '):'')+'.',
    '<b>Emplacements</b> : 2 mains, '+(typeof EMPLACEMENTS!=='undefined'?EMPLACEMENTS.map(([,n,k])=>n+' '+k).join(', '):'')+'. Un bouclier tient une main ; une arme à distance, deux, sauf réglée à une main (les armes de lancer). Seules les pièces de base, grises, se forgent.',
@@ -230,13 +235,14 @@ REGLES_SECTIONS.push(
    '<b>Contre les Intangibles</b> : Onguent de lest (pour le combat) et Élixir de seuil (jusqu’au prochain repos court ; il fait subir +1 dégât de chacun de leurs coups) les rendent vulnérables, Intangibles comme Éthérés ; Eau de brume et Sel bleu les rendent <b>Tangibles</b> 2 tours ; le Sel bleu, tracé sur un seuil en deux clics (à 3 m au plus), les arrête jusqu’à la fin du combat ; la Lanterne de veille, portée, éclaire à 6 m, y révèle les Invisibles et y ôte l’Esquive des Intangibles. Potion d’Eau du Puits : 2 PV et la Nécrose levée ; Menthe d’Ysaure mâchée : tout le Gel levé.',
    '<b>Objets lancés en zone</b> : au clic, la zone suit le pointeur et se lance jusqu’à 10 m, sans mur entre le lanceur et elle ; elle a la taille d’une zone de contact (socle Petit, Moyen, Grand ou Très grand) et s’arrête aux murs. Ses dés et ses états frappent chaque combattant qu’elle touche, le lanceur excepté ; le Sel de racine y gomme le terrain dangereux coché « Sel », de la taille de la zone.',
    '<b>Objets lancés</b> : certains ne touchent que les créatures végétales ou fongiques ; d’autres épargnent, ou visent seuls, les lieutenants — créatures vivantes organiques, ni plantes, ni champignons, ni mécaniques, ni morts-vivants, qui ne sont pas des boss.',
-   '<b>Herboristerie</b> : construite et intacte, elle vend ses ingrédients, enseigne ses recettes contre de l’or — au rang d’herboriste voulu (Novice, Compagnon, Maître, par talent) et dans un laboratoire du niveau voulu (1 à 3) — et fabrique celles qu’on connaît : le sac, puis le coffre de groupe ; Fer, Bois, Argent, Bronze dans la réserve ; les gemmes dans la bourse. Certaines recettes ne s’apprennent que dans un grimoire ; d’autres se fabriquent à la Tannerie, ou en donnent plusieurs. Les recettes cochées « Forge » s’y apprennent et se fabriquent à la Forge du domaine.',
+   '<b>Herboristerie</b> : construite et intacte, elle vend ses ingrédients, enseigne ses recettes contre de l’or — au rang d’herboriste voulu (Novice, Compagnon, Maître, par talent) et dans un laboratoire du niveau voulu (1 à 3) — et fabrique celles qu’on connaît : le sac, puis le coffre de groupe ; Fer, Bois, Argent, Bronze dans la réserve. Certaines recettes ne s’apprennent que dans un grimoire ; d’autres se fabriquent à la Tannerie, ou en donnent plusieurs. Les recettes cochées « Forge » s’y apprennent et se fabriquent à la Forge du domaine.',
    // v1.196 : la Bibliothèque.
    '<b>Bibliothèque</b> : construite et intacte, son Bestiaire montre chaque adversaire que la troupe a analysé, avec ce qu’elle en sait ; le reste se lit « ? ».',
    '<b>Recettes</b> : chaque pièce qui se fabrique (herboristerie, tannerie, forge) a son objet Recette, de la rareté de la pièce : il se trouve, se porte, s’échange, se range au coffre et se vend. Lu par un aventurier du rang d’herboriste voulu, il lui apprend la recette et disparaît.',
+   '<b>Donner un objet</b> : dans l’Inventaire, une pièce portée ou du sac se tire sur la case d’un autre aventurier, à gauche. Les deux doivent être actifs et hors combat, pour le MJ comme pour les joueurs. En combat, « Échanger un objet » donne à un aventurier au contact.',
    '<b>Coffre de Groupe</b> : au contact, chacun y dépose et y reprend or et objets ; '+(typeof COFFRE_PLACES!=='undefined'?COFFRE_PLACES:50)+' emplacements par onglet, 2 onglets d’office, jusqu’à 10 ('+(typeof PRIX_ONGLETS!=='undefined'?PRIX_ONGLETS.slice(2).join(', '):'')+' or). Son or paie aux magasins ; ses ressources servent aux fabrications, après la réserve du domaine. Deux gestes croisés : ce que le coffre n’avait plus est rendu, un dépôt dans un onglet plein revient au sac, un onglet acheté deux fois est remboursé.'])),
  // 14. L'exploration.
- ()=>rgSection('exploration','L’exploration',RG.pass,'🗺','Hors combat, on se déplace librement, on fouille, on crochète et on évite les pièges.',
+ ()=>rgSection('exploration','L’exploration',RG.pass,'Hors combat, on se déplace librement, on fouille, on crochète et on évite les pièges.',
   rgListe(['<b>Obscurité</b> : on ne voit que sa zone de contact, plus loin avec la Vision dans le noir ; une zone éclairée se voit de loin.',
    '<b>Objets au sol</b> : visibles seulement dans le champ de vision de la troupe, à l’instant. Un clic au contact prend un exemplaire de chaque pièce ; s’il en reste, l’objet reste au sol.',
    '<b>Portes verrouillées</b> : elles s’ouvrent avec leur clé (une pièce de la catégorie Clé, gardée ou consommée selon la porte), en la crochetant (Ruse), ou par le MJ. Déverrouillées, elles le restent jusqu’à ce que la carte soit rouverte.',
@@ -251,7 +257,7 @@ REGLES_SECTIONS.push(
 // v2.001 — Tout ce qui suit ne joue que sous l'interrupteur « Combat v2 » du MJ (Paramètres) : la DEF lancée (combat-v2.js).
 // v2.012 — Le Combat actif (temps réel) est retiré : la section ne parle plus que de la DEF lancée.
 REGLES_SECTIONS.push(()=>{if(typeof v2Detail==='undefined')return null;
- return rgSection('combat-v2','Combat v2 (bêta)',RG.rouge,'⚔','Ce que change l’interrupteur « Combat v2 » du MJ, dans les Paramètres'+(typeof combatV2!=='undefined'&&combatV2?' (allumé)':' (éteint : rien de ceci ne joue)')+'.',
+ return rgSection('combat-v2','Combat v2 (bêta)',RG.rouge,'Ce que change l’interrupteur « Combat v2 » du MJ, dans les Paramètres'+(typeof combatV2!=='undefined'&&combatV2?' (allumé)':' (éteint : rien de ceci ne joue)')+'.',
   rgListe(['<b>DEF lancée</b> : la DEF n’écarte plus de dé. Au moment de subir les dégâts, la cible lance autant de dés que sa DEF (1 à '+rgN(typeof DEF_MAX!=='undefined'&&DEF_MAX,6)+'), additionne leurs faces et les ôte aux dégâts du coup. Une DEF ignorée (Au sol, Brise…) ne lance rien.',
    '<b>DEF blanche</b> : elle réduit les dés Simples, Légers, Mystiques, de Phase et de Poison, et le bonus de Dégâts ; jamais les dés Lourds (rouges) ni Mortels (noirs). <b>DEF rouge</b> : elle réduit aussi les dés Lourds. <b>DEF noire</b> : elle réduit aussi les Lourds et les Mortels. La Saignée ne se réduit pas.',
    '<b>Blocage</b> : un nombre fixe qui s’ajoute à la somme des dés de DEF. « DEF 1 +2 » : un dé de DEF, plus 2.',

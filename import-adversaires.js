@@ -74,7 +74,7 @@ function modeleImport(){const ext=(typeof EXTENSIONS!=='undefined'?EXTENSIONS:[]
  '# Bouclier : nom d’un bouclier de l’Armurerie   — équipé',
  '# Objet : nom | quantité | chance de butin %    — dans son inventaire ; [1] [25 %]',
  '#    une arme, une armure ou un bouclier équipés peuvent aussi avoir leur ligne Objet, pour leur chance de butin',
- '# Bourse : or | 2d6 | 100 %                     — ce qu’il laisse : or, ou une gemme eclat-citrine|emeraude|saphir|rubis|diamant (ex. eclat-rubis)',
+ '# Bourse : or | 2d6 | 100 %                     — l’or qu’il laisse, et sa chance',
  '# Forge : chance % | min | max                  — pièces forgées qu’il peut porter : chance 0 à 100, de min à max affixes (0 à 4)',
  '',
  'Nom : Gobelin pillard',
@@ -217,8 +217,8 @@ function telechargeModele(){const url=URL.createObjectURL(new Blob([modeleImport
  const a=document.createElement('a');a.href=url;a.download='modele-import-adversaires.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 // Les deux boutons, en tête du Bestiaire.
 {const act=document.querySelector('#bestiary-page .cat-actions');if(act){
- const m=document.createElement('button');m.type='button';m.id='bestiary-modele';m.textContent='📄 Modèle d’import';m.title='Télécharger le texte à remplir pour importer des adversaires';m.onclick=telechargeModele;
- const i=document.createElement('button');i.type='button';i.id='bestiary-import';i.textContent='⇧ Importer';i.title='Importer des adversaires depuis un texte rempli d’après le modèle';
+ const m=document.createElement('button');m.type='button';m.id='bestiary-modele';m.className='ao-btn';m.textContent='Modèle';m.title='Télécharger le texte à remplir pour importer des adversaires';m.onclick=telechargeModele;
+ const i=document.createElement('button');i.type='button';i.id='bestiary-import';i.className='ao-btn';i.textContent='Importer';i.title='Importer des adversaires depuis un texte rempli d’après le modèle';
  i.onclick=()=>{if(view!=='mj')return;$('import-adv-form').reset();$('import-adv-doublons').replaceChildren();$('import-adv-erreur').textContent='';lu=null;dlg.showModal()};
  const avant=$('bestiary-pnj');if(avant)act.insertBefore(m,avant),act.insertBefore(i,avant);else act.append(m,i)}}
 
@@ -799,7 +799,7 @@ window.semeAdversairesAzur=semeAdversairesAzur;
 if(typeof catalog!=='undefined'&&catalog&&Array.isArray(catalog.semisForge)&&!catalog.semisForge.includes('adversaires-tour-azur')&&catalog.semisForge.includes('recettes-seuil')){
  semeAdversairesAzur(catalog);catalog.semisForge.push('adversaires-tour-azur');if(typeof renderCatalogPages==='function')try{renderCatalogPages()}catch(e){signaleErreur(e,'renderCatalogPages')}}
 // Liens : la mémoire des vaincus de la campagne, que le MJ efface au Bestiaire.
-{const act=document.querySelector('#bestiary-page .cat-actions');if(act){const b=document.createElement('button');b.type='button';b.id='bestiary-vaincus';b.hidden=true;
+{const act=document.querySelector('#bestiary-page .cat-actions');if(act){const b=document.createElement('button');b.type='button';b.id='bestiary-vaincus';b.className='ao-btn';b.hidden=true;
  b.title='Oublier les adversaires vaincus de la campagne : leurs Liens redeviennent intacts';
  b.onclick=()=>{if(view!=='mj'||!confirm('Oublier les adversaires vaincus de la campagne ?'))return;catalog.vaincus=[];majVaincus();scheduleSave()};act.append(b)}}
 function majVaincus(){const b=$('bestiary-vaincus');if(!b)return;const n=Array.isArray(catalog.vaincus)?catalog.vaincus.length:0;b.hidden=!n||view!=='mj';b.textContent='↺ Vaincus · '+n}

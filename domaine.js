@@ -161,7 +161,7 @@ function dessineZonesDom(svg,etiquettes,opts){const d=domaine;svg.replaceChildre
   // Sur le plan, les aventuriers qui s'y trouvent : leur jeton sous le nom du bâtiment.
   if(opts.jeu){const presents=actors.filter(a=>a.hero&&lieuDe(a)===b.id);
    if(presents.length){const j=document.createElement('div');j.className='dom-etiquette-jetons';
-    presents.forEach(a=>{const t=jetonRond(a.image,a.name,'mini');t.title=a.name+(agitPour(a)?' — glisser vers un autre bâtiment construit':'');if(agitPour(a))t.classList.add('a-moi');t.onpointerdown=ev=>glisseJetonAventurier(ev,a,t);j.append(t)});e.append(j)}}
+    presents.forEach(a=>{const t=jetonRond(a.image,a.name,'mini',a.cadrage);t.title=a.name+(agitPour(a)?' — glisser vers un autre bâtiment construit':'');if(agitPour(a))t.classList.add('a-moi');t.onpointerdown=ev=>glisseJetonAventurier(ev,a,t);j.append(t)});e.append(j)}}
   if(opts.deplace||opts.clic&&!inerte)rendEtiquetteDeplacable(e,b,etiquettes,opts);etiquettes.append(e)});
  dessineCartouches(etiquettes,opts);
  /* Sur le plan du Domaine, le bâtiment choisi brille : sa zone s'éclaire d'une lueur aux bords
@@ -202,7 +202,7 @@ function glisseJetonAventurier(ev,a,t){if(ev.button!==0||!agitPour(a))return;ev.
   if(b){const z=plan.querySelector('.dom-zone[data-bat="'+domaine.batiments.indexOf(b)+'"]');if(z)z.classList.add('vise')}};
  const suit=m=>{if(m.pointerId!==id)return;
   if(!fantome){if(Math.hypot(m.clientX-depart.x,m.clientY-depart.y)<4)return;
-   fantome=jetonRond(a.image,a.name,'fantome-pose');document.body.append(fantome);plan.classList.add('glisse-jeton');t.classList.add('tire')}
+   fantome=jetonRond(a.image,a.name,'fantome-pose',a.cadrage);document.body.append(fantome);plan.classList.add('glisse-jeton');t.classList.add('tire')}
   fantome.style.left=m.clientX+'px';fantome.style.top=m.clientY+'px';const b=cibleSous(m);fantome.classList.toggle('hors',!b);allume(b)};
  const lache=m=>{if(m&&m.pointerId!==id)return;window.removeEventListener('pointermove',suit);window.removeEventListener('pointerup',lache);window.removeEventListener('pointercancel',lache);
   try{t.releasePointerCapture(id)}catch(_){}
@@ -569,7 +569,7 @@ function blocDeplacements(b){const troupe=actors.filter(a=>a.hero);if(!troupe.le
   const btn=document.createElement('button');btn.type='button';btn.className='dom-deplace'+(ici?' ici':'');
   const nom=document.createElement('span');nom.className='dom-deplace-nom';nom.textContent=a.name;
   const quoi=document.createElement('small');quoi.textContent=ici?'Ici':'S’y déplacer';
-  btn.append(jetonRond(a.image,a.name,'mini'),nom,quoi);btn.disabled=ici||!moi;
+  btn.append(jetonRond(a.image,a.name,'mini',a.cadrage),nom,quoi);btn.disabled=ici||!moi;
   btn.title=ici?a.name+' est ici.':moi?'Déplacer '+a.name+' : '+b.nom:'Seul le joueur de '+a.name+' le déplace.';
   btn.onclick=()=>deplaceAventurier(a,b);out.append(btn)});
  return out}
@@ -596,7 +596,7 @@ function enteteClient(out,b,ici){const presents=actors.filter(a=>a.hero&&lieuDe(
  if(client){
   if(clients.length>1){const choix=document.createElement('select');choix.setAttribute('aria-label','Qui agit ici');
    clients.forEach(a=>choix.add(new Option(a.name,a.id)));choix.value=client.id;choix.onchange=()=>{clientMagasin=choix.value;renderDomaine(true)};tete.append(choix)}
-  else{const n=document.createElement('strong');n.textContent=client.name;tete.append(jetonRond(client.image,client.name,'mini'),n)}
+  else{const n=document.createElement('strong');n.textContent=client.name;tete.append(jetonRond(client.image,client.name,'mini',client.cadrage),n)}
   tete.append(ligneOr(orDe(client),null))}
  else{const p=document.createElement('p');p.className='muted';
   p.textContent=presents.length?'Seul le joueur d’un aventurier présent agit ici.':'Personne '+ici+' : déplace un aventurier ici.';tete.append(p)}
@@ -690,7 +690,7 @@ function blocTannerie(out,b){const client=enteteClient(out,b,'à la tannerie');c
    Construite et intacte, elle vend ses ingrédients (les pièces cochées « Herboriste »), enseigne ses recettes contre de l'or —
    à qui a le rang d'herboriste qu'il faut (un talent « Herboriste Novice », « Compagnon » ou « Maître ») dans un laboratoire
    du niveau voulu — et fabrique celles qu'on connaît. Les ingrédients se prennent dans le sac de l'aventurier, puis dans le
-   Coffre de Groupe ; les ressources dans la réserve du domaine, puis le coffre ; les gemmes dans la bourse. */
+   Coffre de Groupe ; les ressources dans la réserve du domaine, puis le coffre. */
 const NOMS_RANGS_HERBO=['','Novice','Compagnon','Maître'];
 function rangHerboriste(a){let r=0;const l=typeof talentsAuPalier==='function'?talentsAuPalier(a,catalog.talents||[]):[];
  l.forEach(t=>{const m=/herboriste\s+(novice|compagnon|ma[iî]tre)/i.exec(String(t&&t.name||''));if(m){const k=m[1][0].toLowerCase();r=Math.max(r,k==='n'?1:k==='c'?2:3)}});return r}
@@ -702,14 +702,12 @@ function aLHerboristerie(a){const ici=a&&batimentDom(lieuDe(a));return !!a&&agit
 function manqueHerbo(a,o){const c=coffreVue(),out=[],dansCoffre=id=>c.tabs.reduce((n,t)=>n+t.filter(x=>x===id).length,0);
  normaliseIngredients(o.ingredients).forEach(({id,n})=>{const p=objetDe(id),a1=(a.inventaire||[]).filter(x=>x===id).length+dansCoffre(id);if(a1<n)out.push([p?p.name:id,n,a1])});
  const r=reserveAvecCoffre();normaliseRecette(o.recette).forEach(({cle,qte})=>{const v=Number(r[cle])||0;if(v<qte)out.push([(ressourcesJeu().find(x=>x.cle===cle)||{}).nom||cle,qte,v])});
- Object.entries(normaliseGemmesRecette(o.gemmes)).forEach(([k,n])=>{const v=Number((a.richesses||{})[k])||0;if(v<n)out.push([(phraseRichesses({[k]:1})[0]||k).replace(/^1 /,''),n,v])});
  return out}
 // Sous une recette : ce qu'il faut, pièce par pièce ; ce qui manque, en rouge.
 function puceIngredients(o,manque){const w=document.createElement('span');w.className='dom-recette';const rouge=new Set(manque.map(([n])=>n));
  const puce=(n,q)=>{const p=document.createElement('span');p.className='puce-res'+(rouge.has(n)?' manque':'');p.textContent=q+' '+n;p.title=q+' '+n;w.append(p)};
  normaliseIngredients(o.ingredients).forEach(({id,n})=>{const p=objetDe(id);puce(p?p.name:id,n)});
- normaliseRecette(o.recette).forEach(({cle,qte})=>puce((ressourcesJeu().find(x=>x.cle===cle)||{}).nom||cle,qte));
- Object.entries(normaliseGemmesRecette(o.gemmes)).forEach(([k,n])=>puce((phraseRichesses({[k]:1})[0]||k).replace(/^1 /,''),n));return w}
+ normaliseRecette(o.recette).forEach(({cle,qte})=>puce((ressourcesJeu().find(x=>x.cle===cle)||{}).nom||cle,qte));return w}
 // Ce qui manque pour l'apprendre ou la fabriquer, côté rang et laboratoire : une phrase, ou rien.
 function refusHerbo(a,o,b){const h=o.herbo||{};if(rangHerboriste(a)<h.rang)return 'Il faut être Herboriste '+NOMS_RANGS_HERBO[h.rang]+'.';
  if(b&&b.fonction==='herboristerie'&&(b.labo||1)<h.labo)return 'Il faut un laboratoire de niveau '+h.labo+'.';return ''}
@@ -749,8 +747,6 @@ function fabriquerHerbo(a,o,b){if(!o||!o.herbo||!(o.herbo.forge?aLaForge(a):o.he
   while(reste>0&&p&&(a.inventaire||[]).includes(id)){retirerInventaire(a,p);reste--}
   coffreVue().tabs.forEach((t,tab)=>{if(reste<=0)return;const k=Math.min(reste,t.filter(x=>x===id).length);if(k){versCoffre(a,{item:id,tab,n:-k,fab:o.id});reste-=k}})});
  prendRecette(a,o);
- // v1.289 : les sphères d'une recette comptent comme dépensées.
- Object.entries(normaliseGemmesRecette(o.gemmes)).forEach(([k,n])=>{a.richesses={...(a.richesses||{})};if(typeof ajouteVie==='function')ajouteVie(a,'gemmesDep',Math.min(n,Math.max(0,Number(a.richesses[k])||0)));a.richesses[k]=Math.max(0,(Number(a.richesses[k])||0)-n);if(!a.richesses[k])delete a.richesses[k]});
  // v1.014 : une recette peut en donner plusieurs.
  const q=o.herbo.quantite||1;let n=0;for(let i=0;i<q;i++){if(!ajouterInventaire(a,o))break;n++}
  log(nomNum(a)+' fabrique '+(n>1?n+' × ':'')+o.name+(o.herbo.forge?' à la forge.':o.herbo.tannerie?' à la tannerie.':' à l’herboristerie.'));apresMagasin()}
@@ -819,26 +815,14 @@ function renderDomFinances(){const boite=$('dom-finances');boite.replaceChildren
  if(!lignes.length){const li=document.createElement('li');li.className='muted';li.textContent='Aucun mouvement.';liste.append(li)}
  boite.append(liste)}
 /* ---------- Les ressources ---------- */
-/* Ce que le domaine a en réserve : ses matériaux, puis ses gemmes — son or est son trésor.
+/* Ce que le domaine a en réserve : ses matériaux — son or est son trésor.
    Le MJ corrige un compte d'un clic ; les joueurs lisent. */
 function renderDomRessources(){const boite=$('dom-ressources');if(!boite)return;boite.replaceChildren();
  // Chez un joueur, la réserve compte aussi les dépôts que le MJ n'a pas encore versés.
  const mj=mjDom(),r=mj?(domaine.ressources||(domaine.ressources={})):reserveVue();
- renderRessourcesLues(boite,r);if(mj){const b=document.createElement('button');b.className='dom-ajout';b.textContent='± Ressources';b.onclick=openReserve;boite.append(b)}return;
- const poser=mj?(k,v)=>{poseCompte(r,k,v);renderDomRessources();sauveDomaine()}:null;
- const titre=t=>{const h=document.createElement('h3');h.className='reglage-titre';h.textContent=t;return h};
- const mats=document.createElement('div');mats.className='materiaux';
- // Les ressources du catalogue, sous leur clé fixe : les renommer ne vide pas la réserve.
- ressourcesJeu().filter(x=>x.cle!=='or').forEach(({cle:k,nom:m,piece})=>{const n=r[k]||0;
-  const chip=document.createElement('span');chip.className='materiau'+(n?'':' zero');
-  const nom=document.createElement('span');nom.textContent=m;const v=document.createElement('b');v.textContent=n.toLocaleString('fr-FR');
-  if(poser)champVif(v,()=>r[k]||0,t=>poser(k,t),m+' — réserve du domaine','petit');
-  // L'icône choisie pour elle dans l'Armurerie, devant son nom.
-  const lg=piece&&logoEquipement(piece,'materiau-logo');if(lg)chip.append(lg);
-  chip.append(nom,v);mats.append(chip)});
- boite.append(titre('Matériaux'),mats,titre('Gemmes'),grilleGemmes(r,poser,'réserve du domaine'))}
+ renderRessourcesLues(boite,r);if(mj){const b=document.createElement('button');b.className='dom-ajout';b.textContent='± Ressources';b.onclick=openReserve;boite.append(b)}}
 /* Chez les joueurs, les ressources du domaine se lisent comme les richesses d'un aventurier : l'or du trésor, les matériaux que la
-   réserve contient, en carrés, puis ses gemmes ; rien de ce qui manque. */
+   réserve contient, en carrés ; rien de ce qui manque. */
 function renderRessourcesLues(boite,r){const out=document.createElement('div');out.className='richesses dom-richesses';
  const titre=t=>{const x=document.createElement('span');x.className='richesses-titre';x.textContent=t;return x};
  const or=Math.max(0,domaine.finances.tresor||0);if(or)out.append(titre('Or'),ligneOr(or,null));
@@ -850,16 +834,14 @@ function renderRessourcesLues(boite,r){const out=document.createElement('div');o
    else{c=document.createElement('span');c.className='materiau';const nm=document.createElement('span');nm.textContent=nom;const v=document.createElement('b');v.textContent=n.toLocaleString('fr-FR');c.append(nm,v)}
    c.setAttribute('aria-label',nom+' : '+n);l.append(c)});
   out.append(titre('Matériaux'),l)}
- const g=ligneGemmes(r,null,'');if(g)out.append(titre('Gemmes'),g);
  if(out.childElementCount)boite.append(out)}
-/* Corriger la réserve, au MJ : une ressource ou une gemme, une quantité, ajouter ou retirer. */
+/* Corriger la réserve, au MJ : une ressource, une quantité, ajouter ou retirer. */
 const reserveDialog=dialog('dom-reserve-editor','Ressources du domaine','<form id="dom-reserve-form"><div class="edit-grid"><label>Quoi<select name="quoi" id="dom-reserve-quoi"></select></label>'
  +'<label>Quantité<input name="n" type="number" min="-999999" max="999999" step="1" value="1" required></label></div>'
  +'<div class="form-actions"><button type="button" id="dom-reserve-vider">Tout retirer</button><button type="button" id="dom-reserve-retirer">Retirer</button><button class="primary">Ajouter</button></div></form>');
 function openReserve(){if(!mjDom())return;const r=domaine.ressources||(domaine.ressources={}),menu=$('dom-reserve-quoi'),avant=menu.value;menu.replaceChildren();
  const opt=(k,t)=>new Option(t+((r[k]||0)?' — '+(r[k]).toLocaleString('fr-FR'):''),k);
  const mats=document.createElement('optgroup');mats.label='Matériaux';ressourcesJeu().filter(x=>x.cle!=='or').forEach(({cle,nom})=>mats.append(opt(cle,nom)));menu.append(mats);
- TAILLES_GEMMES.forEach(([ta,nt])=>{const g=document.createElement('optgroup');g.label=nt;VARIETES_GEMMES.forEach(([v])=>g.append(opt(cleGemme(ta,v,false),nomGemme(ta,v,false))));menu.append(g)});
  if(avant&&[...menu.options].some(o=>o.value===avant))menu.value=avant;$('dom-reserve-form').elements.n.value='1';reserveDialog.showModal()}
 function bougeReserve(signe){const f=$('dom-reserve-form').elements,k=f.quoi.value,q=lisQuantite(f.n.value);if(!k)return;
  // « Tout retirer » (signe 0) vide la ligne ; une quantité négative retire, quel que soit le bouton.
@@ -882,17 +864,16 @@ function debloqueQuete(a,id){const q=(domaine.quetes||[]).find(x=>x.id===id);if(
 function quetesAuContact(a){if(!a||!a.hero||typeof currentMap!=='function')return;const m=currentMap(),size=mapSize();if(!m||!size.width)return;
  actors.forEach(o=>{if(!o||o===a||!o.pose||!alive(o))return;const f=(m.foes||[]).find(x=>x&&x.id===o.pose);if(!f||!f.quete)return;
   if(inContact(a,o,size,tokenOf(a),tokenOf(o))||inContact(o,a,size,tokenOf(o),tokenOf(a)))debloqueQuete(a,f.quete)})}
-// La récompense en mots : « 30 or », « 2d6 or », « 1 éclat de rubis ».
-function ditBourse(l){const nom=(phraseRichesses({[l.k]:2})[0]||'').replace(/^2 /,'');return l.f===1?(phraseRichesses({[l.k]:l.n})[0]||''):l.n+'d'+l.f+' '+nom}
-/* Réussie, la quête donne sa récompense, une fois : l'or et les gemmes tirés aux dés, puis partagés entre ceux qui l'ont prise —
+// La récompense en mots : « 30 or », « 2d6 or ».
+const ditBourse=l=>(l.f===1?l.n:l.n+'d'+l.f)+' or';
+/* Réussie, la quête donne sa récompense, une fois : l'or tiré aux dés, puis partagé entre ceux qui l'ont prise —
    toute la troupe, si personne ne l'a prise ; les pièces, une à chacun tour à tour. */
 function donneRecompense(q){if(q.donnee)return;q.donnee=true;const tire=tireBourse(q.gains.bourse),items=(q.gains.items||[]).map(objetDe).filter(Boolean);
  let qui=preneursQuete(q).filter(a=>!a.horsCarte);if(!qui.length)qui=actors.filter(a=>a&&a.hero&&!a.horsCarte);if(!qui.length)return;
- const gains=new Map(qui.map(a=>[a,{or:0,rich:{},objets:[]}]));let k=0;
- Object.entries(tire).forEach(([cle,v])=>{if(cle==='or'){const part=Math.floor(v/qui.length);let reste=v-part*qui.length;qui.forEach(a=>{const n=part+(reste>0?1:0);if(reste>0)reste--;if(n){ajouteOr(a,n);gains.get(a).or+=n}})}
-  else for(let i=0;i<v;i++){const a=qui[k++%qui.length];a.richesses={...(a.richesses||{})};a.richesses[cle]=(Math.trunc(Number(a.richesses[cle]))||0)+1;gains.get(a).rich[cle]=(gains.get(a).rich[cle]||0)+1}});
+ const gains=new Map(qui.map(a=>[a,{or:0,objets:[]}]));let k=0;
+ const v=tire.or||0,part=Math.floor(v/qui.length);let reste=v-part*qui.length;qui.forEach(a=>{const n=part+(reste>0?1:0);if(reste>0)reste--;if(n){ajouteOr(a,n);gains.get(a).or+=n}});
  items.forEach(o=>{const a=qui[k++%qui.length];if(ajouterInventaire(a,o)){gains.get(a).objets.push(o.id);if(typeof noteTrouve==='function')noteTrouve(a,o)}});
- gains.forEach((g,a)=>{const dits=[...g.objets.map(id=>'⟦'+id+'⟧'),...phraseRichesses({or:g.or,...g.rich})];if(dits.length)log(a.name+' reçoit '+dits.join(', ')+' ('+q.titre+').',{ton:'butin'})});
+ gains.forEach((g,a)=>{const dits=[...g.objets.map(id=>'⟦'+id+'⟧'),...phraseRichesses({or:g.or})];if(dits.length)log(a.name+' reçoit '+dits.join(', ')+' ('+q.titre+').',{ton:'butin'})});
  if(typeof renderHeroes==='function')renderHeroes();render();scheduleSave()}
 const finieQuete=q=>q.statut==='reussie'||q.statut==='echouee';
 function nomLieuQuete(q){if(q.ou==='region'){const m=(typeof maps!=='undefined'?maps:[]).find(x=>x&&x.id===q.carte);return m?m.name:'Région'}const b=q.lieu?batimentDom(q.lieu):null;return b?b.nom:domaine.nom}
@@ -906,7 +887,7 @@ function carteQuete(q,avecLieu){const e=etatQuete(q),c=document.createElement('a
  tete.append(t,badge);c.append(tete);
  if(avecLieu){const l=document.createElement('small');l.className='dom-quete-lieu';l.textContent=nomLieuQuete(q);c.append(l)}
  if(q.texte){const p=document.createElement('p');p.className='dom-quete-texte';p.textContent=q.texte;c.append(p)}
- // La récompense : l'or et les gemmes en mots, les pièces en petits carrés.
+ // La récompense : l'or en mots, les pièces en petits carrés.
  {const mots=[...q.gains.bourse.map(ditBourse),...(q.recompense?[q.recompense]:[])].filter(Boolean),items=new Map();q.gains.items.map(objetDe).filter(Boolean).forEach(o=>items.set(o,(items.get(o)||0)+1));
   if(mots.length||items.size){const p=document.createElement('div');p.className='dom-quete-recompense';const b=document.createElement('b');b.textContent='Récompense : ';p.append(b);
    if(mots.length)p.append(mots.join(', '));items.forEach((n,o)=>{const x=carreInventaire(o,n);x.removeAttribute('role');x.tabIndex=-1;p.append(x)});c.append(p)}}
@@ -915,7 +896,7 @@ function carteQuete(q,avecLieu){const e=etatQuete(q),c=document.createElement('a
  const bouton=(txt,fn,cls)=>{const x=document.createElement('button');x.type='button';x.textContent=txt;if(cls)x.className=cls;x.onclick=fn;actions.append(x)};
  const miens=actors.filter(a=>a&&a.hero&&agitPour(a)),tousPris=miens.length&&miens.every(a=>pris.includes(a)),unPris=miens.some(a=>pris.includes(a));
  if(!finieQuete(q)&&ouverte(q)&&miens.length){if(!tousPris)bouton('Accepter',()=>prendreQuete(q,true),'primary');if(unPris)bouton('Abandonner',()=>prendreQuete(q,false))}
- if(mjDom()){if(!finieQuete(q)){bouton('✓ Réussie',()=>issueQuete(q,'reussie'));bouton('✗ Échouée',()=>issueQuete(q,'echouee'))}bouton('✎',()=>openQuete(q.id),'dom-quete-edit')}
+ if(mjDom()){if(!finieQuete(q)){bouton('✓ Réussie',()=>issueQuete(q,'reussie'),'reussir');bouton('✗ Échouée',()=>issueQuete(q,'echouee'))}bouton('✎',()=>openQuete(q.id),'dom-quete-edit')}
  if(actions.childElementCount)c.append(actions);return c}
 // Les quêtes de tout le domaine, dans la colonne : en cours et proposées ; les terminées vont au journal.
 function renderDomQuetes(){const boite=$('dom-quetes');if(!boite)return;boite.replaceChildren();
@@ -941,7 +922,7 @@ function openQuete(id,lieu){if(!mjDom())return;const q=id?(domaine.quetes||[]).f
   +(q&&q.recompense?field('Récompense écrite','recompense',q.recompense,'text','maxlength="300"'):'')
   +'<h2 class="sous-titre">Récompense</h2><div class="coffre-tresor" id="dom-quete-bourse"></div><div id="dom-quete-contenu"></div>';
  const fo=$('dom-quete-form').elements,montreOu=()=>$('dom-quete-fields').querySelectorAll('[data-ou]').forEach(x=>{x.hidden=x.dataset.ou!==fo.ou.value});fo.ou.onchange=montreOu;montreOu();
- // Comme un coffre : l'or et les gemmes aux dés, les pièces de l'armurerie d'un clic.
+ // Comme un coffre : l'or aux dés, les pièces de l'armurerie d'un clic.
  const bourse={bourse:[...(q?q.gains.bourse:[])]},contenu={inventaire:[...(q?q.gains.items:[])]};
  $('dom-quete-bourse').append(editeurBourse(bourse,null,false));contenuCoffre($('dom-quete-contenu'),contenu);
  $('dom-quete-suppr').hidden=!q;
@@ -1000,7 +981,7 @@ function renderDomAventuriers(){const boite=$('dom-aventuriers');boite.replaceCh
  const groupes=[['',nomLieu('')],...domaine.batiments.filter(b=>batimentConstruit(b)&&troupe.some(a=>lieuVu(a)===b.id)).map(b=>[b.id,b.nom]),['route',nomLieu('route')],['aventure',nomLieu('aventure')],['absent',nomLieu('absent')]];
  groupes.forEach(([k,n])=>{const g=document.createElement('div');g.className='dom-av-groupe';g.dataset.lieu=k;
   const t=document.createElement('h4');t.className='dom-av-groupe-nom';t.textContent=n;const l=document.createElement('div');l.className='dom-av-jetons';
-  troupe.filter(a=>lieuVu(a)===k).forEach(a=>{const j=jetonRond(a.image,a.name,'mini');j.classList.add('dom-av-jeton');j.setAttribute('aria-label',a.name+' — '+nomLieu(lieuVu(a)));
+  troupe.filter(a=>lieuVu(a)===k).forEach(a=>{const j=jetonRond(a.image,a.name,'mini',a.cadrage);j.classList.add('dom-av-jeton');j.setAttribute('aria-label',a.name+' — '+nomLieu(lieuVu(a)));
    if(typeof surveille==='function')surveille(j,()=>{const d=document.createElement('div');d.className='gear-detail large';const p=document.createElement('p');p.className='gear-nom';p.textContent=a.name;
     const q=document.createElement('p');q.className='muted';q.textContent=nomLieu(lieuVu(a));d.append(p,q);ouvrirBulle(j,d,'bulle-gear')});
    if(agitPour(a)){j.classList.add('glissable');j.onpointerdown=ev=>glisseJetonListe(ev,a,j)}l.append(j)});
@@ -1015,7 +996,7 @@ function glisseJetonListe(ev,a,t){if(ev.button!==0||!agitPour(a))return;ev.stopP
  const allume=c=>{plan.querySelectorAll('.dom-zone.vise').forEach(z=>z.classList.remove('vise'));document.querySelectorAll('.dom-av-groupe.vise').forEach(z=>z.classList.remove('vise'));
   if(c&&c.g)c.g.classList.add('vise');else if(c&&c.b){const z=plan.querySelector('.dom-zone[data-bat="'+domaine.batiments.indexOf(c.b)+'"]');if(z)z.classList.add('vise')}};
  const suit=m=>{if(m.pointerId!==id)return;
-  if(!fantome){if(Math.hypot(m.clientX-depart.x,m.clientY-depart.y)<4)return;fantome=jetonRond(a.image,a.name,'fantome-pose');document.body.append(fantome);t.classList.add('tire')}
+  if(!fantome){if(Math.hypot(m.clientX-depart.x,m.clientY-depart.y)<4)return;fantome=jetonRond(a.image,a.name,'fantome-pose',a.cadrage);document.body.append(fantome);t.classList.add('tire')}
   fantome.style.left=m.clientX+'px';fantome.style.top=m.clientY+'px';const c=cible(m);fantome.classList.toggle('hors',!c);allume(c)};
  const lache=m=>{if(m&&m.pointerId!==id)return;window.removeEventListener('pointermove',suit);window.removeEventListener('pointerup',lache);window.removeEventListener('pointercancel',lache);
   try{t.releasePointerCapture(id)}catch(_){}
@@ -1138,7 +1119,7 @@ function dessineCoffreGroupe(){const a=actors.find(x=>x&&x.id===coffreGroupeDe);
  $('cg-or-coffre').replaceChildren(ligneOrCoffre(c.or,'Retirer',c.or,v=>orAuCoffre(a,v,-1)));
  const comptes=new Map();t.forEach(id=>comptes.set(id,(comptes.get(id)||0)+1));
  sacCoffre($('cg-coffre'),comptes,o=>'Reprendre '+o.name,(o,tous)=>prendreAuCoffre(a,o.id,tous));
- $('cg-qui').replaceChildren(jetonRond(a.image,a.name,'mini'),document.createTextNode(a.name));
+ $('cg-qui').replaceChildren(jetonRond(a.image,a.name,'mini',a.cadrage),document.createTextNode(a.name));
  $('cg-or-sac').replaceChildren(ligneOrCoffre(orDe(a),'Déposer',orDe(a),v=>orAuCoffre(a,v,1)));
  const sac=new Map();(a.inventaire||[]).forEach(id=>sac.set(id,(sac.get(id)||0)+1));
  sacCoffre($('cg-sac'),sac,o=>'Ranger '+o.name,(o,tous)=>deposerAuCoffre(a,o,tous))}
@@ -1153,11 +1134,9 @@ coffreGroupeDialog.addEventListener('close',()=>{clearInterval(coffreGroupeMinut
 const ONGLETS_VITRINE={magasin:[['acheter','Acheter'],['vendre','Vendre']],
  tannerie:[['acheter','Acheter'],['fabriquer','Fabriquer'],['vendre','Vendre'],['convertir','Convertir']],
  herboristerie:[['acheter','Acheter'],['apprendre','Apprendre une recette'],['fabriquer','Fabriquer']],forge:[['fabriquer','Fabriquer']],
- // v1.183 : la Tour Mystique, chez l'Arcaniste.
- tour:[['achat','Achat de Sphères'],['vente','Vente de Sphères'],['conversion','Conversion de Sphères'],['connaissance','Connaissance']],
  // v1.196 : la Bibliothèque — le Bestiaire de ce que la troupe a analysé ; Parchemins et Cartes viendront.
  bibliotheque:[['bestiaire','Bestiaire'],['parchemins','Parchemins'],['cartes','Cartes']]};
-const ICI_VITRINE={magasin:'au magasin',tannerie:'à la tannerie',herboristerie:'à l’herboristerie',forge:'à la forge',tour:'à la Tour Mystique',bibliotheque:'à la Bibliothèque'};
+const ICI_VITRINE={magasin:'au magasin',tannerie:'à la tannerie',herboristerie:'à l’herboristerie',forge:'à la forge',bibliotheque:'à la Bibliothèque'};
 const ICONES_VITRINE={herboristerie:'<path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14zm0 0 8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  magasin:'<path d="M4 9h16l-1.5 10h-13zM8 9a4 4 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
  tannerie:'<path d="M7 4h10l2 5-3 2 1 9H7l1-9-3-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
@@ -1210,12 +1189,11 @@ function articlesVitrine(b,client,onglet){const f=b.fonction,inv=new Map();
  if(onglet==='convertir')return [...inv.entries()].filter(([o])=>o.category==='restes'&&Object.keys(rendementReste(o)).length).sort(([x],[y])=>alpha(x,y))
   .map(([o,n])=>({o,n,prix:null,ok:true,raison:'',action:'Convertir',sous:puceRessources(rendementReste(o)),faire:()=>convertirReste(client,o)}));
  return []}
-// Les ingrédients d'une recette, un par ligne : ce qu'il faut, ce qu'on en a — le sac et le coffre, la réserve, la bourse.
+// Les ingrédients d'une recette, un par ligne : ce qu'il faut, ce qu'on en a — le sac et le coffre, la réserve.
 function besoinsVitrine(a,o,herbo){const out=[];
  if(herbo){const c=coffreVue(),dansCoffre=id=>c.tabs.reduce((n,t)=>n+t.filter(x=>x===id).length,0);
   normaliseIngredients(o.ingredients).forEach(({id,n})=>{const p=objetDe(id);out.push({icone:p?vitLogo(p):null,nom:p?p.name:id,q:n,v:a?(a.inventaire||[]).filter(x=>x===id).length+dansCoffre(id):0})})}
  const r=reserveAvecCoffre();normaliseRecette(o.recette).forEach(({cle,qte})=>out.push({icone:iconeRessource(cle),nom:(ressourcesJeu().find(x=>x.cle===cle)||{}).nom||cle,q:qte,v:Number(r[cle])||0}));
- if(herbo)Object.entries(normaliseGemmesRecette(o.gemmes)).forEach(([k,n])=>out.push({icone:null,nom:(phraseRichesses({[k]:1})[0]||k).replace(/^1 /,''),q:n,v:a?Number((a.richesses||{})[k])||0:0}));
  return out}
 function recettesVitrine(b,client){if(!client)return [];const f=b.fonction,out=[];
  if(f==='tannerie')(catalog.items||[]).filter(o=>o&&o.tanneur===true&&o.recette&&o.recette.length).sort((x,y)=>x.name.localeCompare(y.name,'fr')).forEach(o=>{const manque=manqueRecette(reserveAvecCoffre(),o);
@@ -1252,7 +1230,6 @@ function habilleVitrine(){const boite=$('dom-fiche'),b=batimentDom(domPageSel);i
  if(cherchait){const s=corps.querySelector('.vit-recherche');if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length)}}}
 function vitRendCorps(){const corps=vitBoite,b=vitBat,client=vitClient;if(!corps||!b)return;corps.replaceChildren();
  if(vitrine.onglet==='batiment'){corps.append(vitFiche);return}
- if(b.fonction==='tour'){vitTour(corps,b,client,vitrine.onglet);return}
  if(b.fonction==='bibliotheque'){vitBibliotheque(corps,b,client,vitrine.onglet);return}
  if(vitrine.onglet==='fabriquer'){vitEtabli(corps,b,client);return}
  vitGrille(corps,b,client,vitrine.onglet)}
@@ -1332,69 +1309,10 @@ function vitEtabli(corps,b,client){corps.className='vit-corps vit-a-etabli';cons
   l.append(tout);corps.append(l)}}
 {const rf=renderDomFiche;renderDomFiche=function(...x){const r=rf(...x);try{habilleVitrine()}catch(e){console.error(e)}return r}}
 
-/* ---------- v1.183 — La Tour Mystique ----------
-   L'Arcaniste y vend les sphères (v1.561 : plus de fusion), les rachète à une part de leur prix, les convertit
-   d'une couleur à l'autre à taille égale, et vend le savoir des déclencheurs, une ligne à la fois — la troupe n'en connaît aucune au
-   départ, et ce qu'elle apprend est à elle (domaine.savoirSpheres). L'or et les sphères sont ceux de l'aventurier présent. */
-const savoirSpheres=()=>Array.isArray(domaine.savoirSpheres)?domaine.savoirSpheres:[];
-function vitTour(corps,b,client,onglet){const R=reglesGemmes(),T=R.tour,cle=b.id+'|'+onglet,or=client?orDe(client):0;
- const bourse=client?{...(client.richesses||{})}:{},q=k=>Math.max(0,Math.trunc(Number(bourse[k]))||0);
- const icone=(t,c,cls)=>{const im=document.createElement('img');poseGemme(im,t,c);im.alt='';im.draggable=false;if(cls)im.className=cls;return im};
- const unNom=(t,c)=>nomGemme(t,c,false).replace(/^\S+/,(TAILLES_GEMMES.find(([k])=>k===t)||[])[2]||'');
- const donne=(a,k,n)=>{a.richesses={...(a.richesses||{})};const v=(Math.trunc(Number(a.richesses[k]))||0)+n;if(v>0)a.richesses[k]=v;else delete a.richesses[k]};
- // v1.188 : rien au journal — c'est celui du combat.
- const fini=()=>apresMagasin();
- if(onglet==='connaissance'){vitSavoir(corps,client,R);return}
- corps.className='vit-corps vit-a-grille';const gauche=vitEl('div','vit-gauche'),droite=vitEl('aside','vit-fiche');corps.append(gauche,droite);
- const items=[];
- if(onglet==='achat')TAILLES_GEMMES.forEach(([t])=>COULEURS_GEMMES.forEach(c=>{const prix=T.achat[t][c],k=cleGemme(t,c,false),ok=!!client&&or>=prix;
-  items.push({id:k,nom:unNom(t,c),t,c,prix,ok,raison:!client?'Il faut être à la Tour Mystique pour acheter.':'Il manque '+(prix-or)+' or.',action:'Acheter',
-   faire:()=>{ajouteOr(client,-prix);donne(client,k,1);fini(nomNum(client)+' achète 1 '+unNom(t,c).toLowerCase()+' à la Tour Mystique pour '+prix+' or.')}})}));
- if(onglet==='vente')TAILLES_GEMMES.forEach(([t])=>COULEURS_GEMMES.forEach(c=>{const k=cleGemme(t,c,false),n=q(k);if(!n)return;const prix=Math.floor(T.achat[t][c]*T.vente/100);
-  items.push({id:k,nom:unNom(t,c),t,c,n,prix,ok:true,action:'Vendre',faire:()=>{donne(client,k,-1);ajouteOr(client,prix);fini(nomNum(client)+' vend 1 '+unNom(t,c).toLowerCase()+' à la Tour Mystique pour '+prix+' or.')}})}));
- if(onglet==='conversion')TAILLES_GEMMES.forEach(([t])=>COULEURS_GEMMES.forEach(c=>{const k=cleGemme(t,c,false),a=q(k);if(!client||!a)return;const n=T.conversion,ok=a>=n;
-  items.push({id:k,nom:n+' '+nomGemme(t,c,false).toLowerCase()+' → 1 d’une autre couleur',t,c,n:a,prix:null,ok,raison:ok?'':'Il manque '+(n-a)+' '+nomGemme(t,c,false).toLowerCase()+'.',
-   choix:COULEURS_GEMMES.filter(x=>x!==c).map(x=>({c:x,nom:NOM_COULEUR_GEMME[x],faire:()=>{donne(client,k,-n);donne(client,cleGemme(t,x,false),1);fini(nomNum(client)+' convertit '+n+' '+nomGemme(t,c,false).toLowerCase()+' en 1 '+unNom(t,x).toLowerCase()+' à la Tour Mystique.')}}))})}));
- if(!items.length){const vide=!client?'Personne à la Tour Mystique : déplace un aventurier ici.':onglet==='vente'?client.name+' n’a pas de sphère à vendre.':client.name+' n’a pas de sphère à convertir.';
-  gauche.append(vitEl('p','muted vit-vide',vide));droite.remove();corps.className='vit-corps';return}
- const choisi=items.find(x=>x.id===vitrine.sel[cle])||items[0],grille=vitEl('div','vit-grille');
- items.forEach(x=>{const ca=vitEl('button','vit-case'+(x.ok?' ok':' non')+(x===choisi?' choisie':''));ca.type='button';ca.append(icone(x.t,x.c,'vit-case-logo'));
-  if(x.n>1)ca.append(vitEl('span','vit-nombre','×'+x.n));ca.append(vitEl('span','vit-case-nom',x.nom));if(x.prix!==null)ca.append(vitPrix(x.prix));ca.onclick=()=>{vitrine.sel[cle]=x.id;vitRendCorps()};grille.append(ca)});
- gauche.append(grille);
- droite.append(vitEl('h3','vit-fiche-nom',choisi.nom));const grand=vitEl('div','vit-fiche-logo');grand.append(icone(choisi.t,choisi.c));if(choisi.n>1)grand.append(vitEl('span','vit-nombre','×'+choisi.n));droite.append(grand);
- if(choisi.prix!==null){const p=vitPrix(choisi.prix);p.classList.add('grand');droite.append(p)}
- droite.append(vitEl('hr','vit-trait'));
- if(choisi.choix){const l=vitEl('div','vit-choix-couleurs');choisi.choix.forEach(ch=>{const bt=vitEl('button','vit-choix-couleur'+(choisi.ok?'':' non'));bt.type='button';bt.append(icone(choisi.t,ch.c),ch.nom);
-   if(!choisi.ok){bt.classList.add('inactif');bt.setAttribute('aria-disabled','true');vitRefus(bt,choisi.raison)}bt.onclick=()=>{if(choisi.ok)ch.faire()};l.append(bt)});droite.append(l);return}
- const agir=vitEl('button','vit-agir',choisi.action);agir.type='button';if(!choisi.ok){agir.classList.add('inactif');agir.setAttribute('aria-disabled','true')}vitRefus(agir,choisi.ok?'':choisi.raison);agir.onclick=()=>{if(choisi.ok)choisi.faire()};droite.append(agir)}
-// Le savoir : les lignes que la troupe connaît ; une ligne de plus, au hasard parmi celles qu'elle ignore, contre de l'or. Le MJ voit tout.
-function vitSavoir(corps,client,R){corps.className='vit-corps';const mj=mjDom(),connu=savoirSpheres(),prix=R.tour.savoir,or=client?orDe(client):0;
- const actifs=DECLENCHEURS_GEMMES.filter(d=>R.declencheurs[d.cle].actif),inconnus=actifs.filter(d=>!connu.includes(d.cle));
- const liste=vitEl('div','vit-tour-savoir');corps.append(vitEl('h4','vit-section','Le savoir des sphères'));
- const couleurDe=cle=>{const c=R.declencheurs[cle].couleur;return c==='competence'?'Couleur de la compétence':c==='etat'?'Couleur de l’état':NOM_COULEUR_GEMME[c]};
- /* v1.186 : chaque ligne porte le texte que lisent les joueurs, et son seuil — abaissé d'un point une fois connu (« 5+ → 4+ »).
-    Le MJ lit toutes les lignes et récrit chaque texte dans son champ ; la troupe ne lit que celles qu'elle a achetées. */
- const ligne=(d,sue)=>{const r=R.declencheurs[d.cle],l=vitEl('div','vit-savoir-ligne'+(sue?'':' inconnue')),c=['competence','etat'].includes(r.couleur)?'citrine':r.couleur;
-  const im=document.createElement('img');poseGemme(im,'eclat',c);im.alt='';im.draggable=false;if(['competence','etat'].includes(r.couleur))im.hidden=true;
-  const tete=vitEl('div','vit-savoir-tete');tete.append(im,vitEl('span','vit-savoir-nom',sue||mj?d.nom:'?'));
-  const seuilTxt=sue?r.seuil+'+ → '+seuilGemme(d.cle)+'+':r.seuil+'+';
-  tete.append(vitEl('span','muted',(sue||mj?couleurDe(d.cle)+' · '+seuilTxt+' · '+(d.phase==='combat'?'en combat':'hors combat'):'')+(sue?'':(mj?' · inconnu de la troupe':'inconnu'))));l.append(tete);
-  if(sue||mj){if(mj){const ch=vitEl('textarea','vit-savoir-texte');ch.rows=2;ch.maxLength=400;ch.value=r.texte||'';ch.placeholder=typeof TEXTES_JOUEURS_GEMMES!=='undefined'&&TEXTES_JOUEURS_GEMMES[d.cle]||'';ch.setAttribute('aria-label','Texte lu par les joueurs : '+d.nom);
-    ch.onchange=()=>{poseReglesGemmes(g=>{const v=ch.value.trim();if(v)g.declencheurs[d.cle].texte=v;else delete g.declencheurs[d.cle].texte})};l.append(ch)}
-   else l.append(vitEl('p','vit-savoir-lu',texteJoueurGemme(d.cle)))}
-  return l};
- const montrees=mj?actifs:actifs.filter(d=>connu.includes(d.cle));
- if(!montrees.length)liste.append(vitEl('p','muted vit-vide','La troupe ne connaît encore aucun déclencheur.'));
- montrees.forEach(d=>liste.append(ligne(d,connu.includes(d.cle))));corps.append(liste);
- corps.append(vitEl('p','muted',connu.filter(k=>actifs.some(d=>d.cle===k)).length+' ligne(s) connue(s) sur '+actifs.length+'.'));
- const ok=!!client&&inconnus.length>0&&or>=prix,raison=!client?'Il faut être à la Tour Mystique pour apprendre.':!inconnus.length?'L’Arcaniste n’a plus rien à apprendre à la troupe.':'Il manque '+(prix-or)+' or.';
- const agir=vitEl('button','vit-agir','Acheter une ligne de savoir — '+prix+' or');agir.type='button';if(!ok){agir.classList.add('inactif');agir.setAttribute('aria-disabled','true')}vitRefus(agir,ok?'':raison);
- agir.onclick=()=>{if(!ok)return;const d=inconnus[Math.floor(Math.random()*inconnus.length)];ajouteOr(client,-prix);domaine.savoirSpheres=[...connu,d.cle];sauveDomaine();
-  apresMagasin()};corps.append(agir)}
 /* v1.196 — La Bibliothèque. Le Bestiaire : chaque adversaire que la troupe a analysé, ce qu'elle en sait — le reste se lit « ? ».
    Une grille de portraits ; à droite, celui qu'on regarde. Parchemins et Cartes attendent leur contenu. */
 function bestiaireConnu(){const an=(catalog&&catalog.analyses)||{};return (catalog.monsters||[]).filter(m=>m&&Array.isArray(an[m.id])&&an[m.id].length).sort((x,y)=>String(x.name).localeCompare(String(y.name),'fr'))}
-function portraitBestiaire(m,cls){const p=vitEl('span',cls);if(m.image){const im=vitEl('img');im.src=m.image;im.alt='';im.draggable=false;p.append(im)}else p.textContent=String(m.name||'?').trim().charAt(0).toUpperCase();return p}
+function portraitBestiaire(m,cls){const p=vitEl('span',cls);if(m.image){const im=vitEl('img');im.src=m.image;im.alt='';im.draggable=false;poseCadrage(im,m.cadrage);p.append(im)}else p.textContent=String(m.name||'?').trim().charAt(0).toUpperCase();return p}
 function lignesBestiaire(m){const o={...profilDuModele(m)},eq=typeof equipeAdversaire==='function'?equipeAdversaire(o):o,att=attackChoices(eq,items());
  const nomT=id=>{const t=typeof talent==='function'?talent(id):null;return t?(typeof nomEnClair==='function'?nomEnClair(t.name):t.name):''};
  return {pv:()=>String(Math.trunc(Number(m.pv))||0),def:()=>String(defOf(o)),dmg:()=>'+ '+degatsDe(o),attaques:()=>att.length?att.map(at=>(at.name||'Attaque')+' '+desAuJournal(at.dice)).join(' · '):'aucune',

@@ -227,7 +227,7 @@ function retireAventure(r,aussiUtilises){const b=bilanRetrait(r),otes={};
 // Avant un retrait, la partie telle qu'elle est se garde : « Avant le dernier retrait d'aventure », dans les copies.
 /* v1.546 (audit) : la copie est la partie À L'INSTANT du clic, au format de l'export complet (Domaine et images compris), et non
    la dernière sauvegarde, qui peut avoir un temps de retard. Un échec rejette la promesse : le retrait n'a pas lieu. */
-function gardeAvantRetrait(){
+function gardeAvantRetrait(cle='copie:avant-retrait'){
  return new Promise((ok,refus)=>{
   if(typeof db==='undefined'||!db||loading||!sessionLue||ongletPerime||sessionDeCote)
    throw Error('La sauvegarde locale de cette fenêtre est indisponible.');
@@ -239,7 +239,7 @@ function gardeAvantRetrait(){
   const tx=db.transaction('state','readwrite');
   tx.oncomplete=()=>ok();
   tx.onerror=tx.onabort=()=>refus(Error('Écriture de la copie impossible.'));
-  tx.objectStore('state').put(copie,'copie:avant-retrait');
+  tx.objectStore('state').put(copie,cle);
  })}
 
 const nomNote=n=>n.titre||n.texte.slice(0,40)||'Note';
