@@ -1214,6 +1214,15 @@ try{
    r.titre=await p.waitForFunction(d=>!!bulleEl&&bulleEl.textContent===d,nom,{timeout:2000}).then(()=>true,()=>false);await p.mouse.move(2,2);await p.waitForTimeout(80);
    r.rendu=await k.evaluate((e,d)=>e.title===d&&!bulleEl,nom);await p.evaluate(()=>{showPage('table');render()});
    dit(Object.values(r).every(Boolean),'v1.650 : talents par niveau, bulles agrandies, banque en tuiles, titres en bulles',JSON.stringify(r))}
+  // Les pointeurs : le bouton d'Attaque et l'adversaire visé, la carte pendant un geste, puis rendue ; au Bestiaire, ni bulle ni pastille.
+  {const r=await p.evaluate(()=>{const o={},h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x));if(!h||!e)return {absent:true};const cur=x=>(/pointeurs\/([a-z]+)/.exec(getComputedStyle(x).cursor)||[])[1],s0=selected,c0=[h.targets,h.target];
+    try{showPage('table');poseCibles(h,[actors.indexOf(e)]);selected=actors.indexOf(h);render();const k=pointeurAttaque(activeAttack(h)),b=document.querySelector('#attack-choices>button:not([data-talent])');b.classList.remove('inerte');b.disabled=false;
+     o.normal=cur(document.documentElement)==='normal';o.bouton=cur(b)===k;b.classList.add('inerte');o.interdit=cur(b)==='interdit';
+     o.cible=!hostiles(e,h)||cur(document.querySelector('#map-view .token[data-id="'+e.id+'"]'))===k;
+     viserCible('essai',()=>{});o.geste=cur($('map'))==='zone';annulerPlacement();o.rendu=!$('map').dataset.pointeur;
+     showPage('bestiary');const j=document.querySelector('#bestiary-page .best-carre');j.dispatchEvent(new PointerEvent('pointerenter'));o.bestiaire=!document.querySelector('.bulle-modele')&&!document.querySelector('.best-carre .pastille-extension')}
+    finally{[h.targets,h.target]=c0;selected=s0;showPage('table');render()}return o});
+   dit(r.absent||Object.values(r).every(Boolean),'pointeurs : bouton, cible, geste, interdit ; le Bestiaire sans bulle ni pastille',JSON.stringify(r))}
   // v1.480 : le cercle de l'adversaire ciblé, dans la barre d'action, à la couleur de son type.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x));if(!h||!e)return {absent:true};const t0=e.type,v0=e.vu,c0=h.cibles,o={};showPage('table');e.vu=true;
     ['solitaire','boss','alpha','standard'].forEach(t=>{e.type=t;h.cibles=[e.id];pick(actors.indexOf(h));render();const f=document.querySelector('.map-panel>.barre-actions .pa-focus');o[t]=f?getComputedStyle(f).backgroundImage.replace(/.*kit-focus-?/,'').replace(/\.webp.*/,''):'absent'});
@@ -1492,7 +1501,7 @@ try{
   dit(!!r&&r.ordre==='1,2,3'&&r.titre&&r.billes&&r.cache&&r.quatre,'combattants : quatre par ligne, une bille par PA restant, adversaires dans l’ordre, cachés grisés',JSON.stringify(r))}
  // v1.427 : une seule famille de boîtes — toute image de l'habillage vient du kit (ou est le casque), et chaque fichier cité existe.
  {const r=await p.evaluate(async()=>{const lis=async f=>[...new Set([...(await (await fetch(f)).text()).matchAll(/url\(([^)]+)\)/g)].map(m=>m[1]))],urls=await lis('./refonte.css'),ao=await lis('./habillage.css');
-   const hors=urls.filter(u=>!/img\/ui\/(kit-[a-z-]+|casque)\.webp$/.test(u)),manque=[];for(const u of [...urls,...ao]){const q=await fetch('./'+u,{method:'HEAD'});if(!q.ok)manque.push(u)}
+   const hors=urls.filter(u=>!/img\/(ui\/(kit-[a-z-]+|casque)|pointeurs\/[a-z]+)\.webp$/.test(u)),manque=[];for(const u of [...urls,...ao]){const q=await fetch('./'+u,{method:'HEAD'});if(!q.ok)manque.push(u)}
    const c=document.createElement('input');c.type='checkbox';document.body.append(c);const img=getComputedStyle(c).backgroundImage.includes('kit-case');c.remove();
    // Le décor : une couche derrière la page ; l'onglet ouvert le dit aussi aux lecteurs d'écran.
    const d=document.querySelector('.decor-ao'),decor=getComputedStyle(d).position==='fixed'&&getComputedStyle(d).backgroundImage.includes('ambre'),o=document.querySelectorAll('nav.tabs [aria-current=page]'),onglet=o.length===1&&o[0].classList.contains('on');

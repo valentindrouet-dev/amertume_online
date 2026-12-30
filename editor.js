@@ -1230,7 +1230,7 @@ function renderAttackChoices(){const boite=$('attack-choices');if(!boite)return;
  // Les objets ne s'y montrent plus : on les emploie d'un clic dans l'inventaire de la fiche.
  boite.replaceChildren();boite.hidden=!liste.length&&!talents.length;revient();
  liste.forEach((at,i)=>{const b=document.createElement('button');
-  b.className='btn-action choix-attaque rond'+(i===(retenu<liste.length?retenu:0)?' on':'');b.dataset.genre='action';
+  b.className='btn-action choix-attaque rond'+(i===(retenu<liste.length?retenu:0)?' on':'');b.dataset.genre='action';b.dataset.pointeur=pointeurAttaque(at);
   // Au milieu du rond, le logo de la seule arme de la main droite : la première ; deux armes n'en montrent qu'un.
   const logos=document.createElement('span');logos.className='logos';
   // Sans arme en main, l'Attaque d'un aventurier prend l'icône que le MJ a choisie pour elle.
@@ -1263,7 +1263,7 @@ function renderAttackChoices(){const boite=$('attack-choices');if(!boite)return;
   survol(b,desDeLAttaque(a,at),bonusDe(at),at.useOwnDamage!==false,logosDeAttaque(at));boite.append(b)});
  // Les talents à leur suite : ceux d'action, puis les réactions.
  talents.forEach(t=>{if(t==='|'){if(boite.lastElementChild&&!boite.lastElementChild.classList.contains('barre-sep'))boite.append(Object.assign(document.createElement('span'),{className:'barre-sep'}));return}
-  const b=document.createElement('button');b.className=t.classe+' choix-attaque rond'+(bonusActions.has(t)?' t-bonus':'');b.dataset.talent=t.talent&&t.talent.id||'';
+  const b=document.createElement('button');b.className=t.classe+' choix-attaque rond'+(bonusActions.has(t)?' t-bonus':'');b.dataset.talent=t.talent&&t.talent.id||'';{const p=pointeurTalent(a,t);if(p)b.dataset.pointeur=p}
   // v1.431 : le genre du bouton — son support dans la barre d'action (Action, Maîtrise, Mouvement, Réaction, Bonus, Passif).
   b.dataset.genre=bonusActions.has(t)?'bonus':({act:'action',abon:'bonus',mvt:'mouvement',reac:'reaction',pass:'passif',mait:'maitrise'})[t.talent.type]||'action';
   if(t.teinte){b.style.setProperty('--fond',t.teinte);b.classList.add('teinte-propre')}
@@ -3628,9 +3628,7 @@ function prioriteDe(a){if(a&&(a.priorite==='contact'||a.priorite==='distance'))r
 function bestiaryRow(m,i){const carte=document.createElement('div');carte.className='cat-carte';const mj=view==='mj';
  const p=document.createElement('span');p.className='cat-pill gear-carre best-carre k-'+(m.type||'standard')+(m.pnj?' al-'+alignementDe(m):'');p.setAttribute('role','button');p.tabIndex=0;
  p.append(jetonRond(m.image,m.name,'plein',m.cadrage));
- {const px=pastilleExtension(m.extension);if(px)p.append(px)}
  p.setAttribute('aria-label',m.name);
- if(BULLES)surveille(p,()=>ouvrirBulle(p,bulleModele(m),'bulle-modele'));
  if(mj)p.ondblclick=()=>openActor(null,false,i);p.onkeydown=e=>{if(e.target===p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();p.click()}};
  if(mj&&modeleAnalyse(m)){const coche=document.createElement('span');coche.className='coche-modele';coche.textContent='✓';
   coche.setAttribute('role','button');coche.tabIndex=0;coche.setAttribute('aria-label','Analysé par la troupe : cliquer pour le lui reprendre, '+m.name);

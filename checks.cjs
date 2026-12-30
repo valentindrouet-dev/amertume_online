@@ -1108,11 +1108,17 @@ assert.equal(readStat('level','9',1),9);assert.equal(readStat('level','25',1),25
  assert.deepEqual([0,99,100,299,300,650,1149,1150,5000,99999,100000,169999,170000,9999999].map(niveauDeXp),[1,1,2,2,3,4,4,5,10,39,40,49,50,50]); // v1.601 : niveau maximum 50
  const h={hero:true,xp:0,level:1};writeStat(h,'xp','14000');assert.equal(h.level,16);
  const m={hero:false,xp:0,level:3};writeStat(m,'xp','900');assert.equal(m.level,3,'un adversaire garde le niveau qu’on lui donne');}
+// Les pointeurs : une image chacun, aucun écrit en dur, et chaque code de talent rangé existe.
+{const fs=require('fs'),C=require('./combat.js'),page=fs.readFileSync('index.html','utf8'),css=['editor.css','refonte.css','habillage.css'].map(f=>fs.readFileSync(f,'utf8')).join('')+page;
+ assert.ok(!/cursor:(pointer|default|help|not-allowed|crosshair)/.test(css),'un pointeur du navigateur écrit en dur : prendre var(--p-…)');
+ const noms=[...new Set([...css.matchAll(/var\(--p-([a-z]+)\)/g)].map(x=>x[1]))];assert.equal(noms.length,12);noms.forEach(n=>assert.ok(fs.existsSync('img/pointeurs/'+n+'.webp'),n));
+ const P=eval('('+/const POINTEURS=(\{[^;]*\});/.exec(page)[1]+')');Object.values(P).flat().forEach(k=>assert.ok(C.TALENTS_CODES[k],'pointeur d’un talent inconnu : '+k))}
 // v1.602 : 10 % sur le niveau précédent ; un dé de plus tous les 5 niveaux ; l'ancienne échelle se convertit une seule fois.
 {const C=require('./combat.js'),lit=a=>[a.level,a.hp,a.max,a.def,a.dmg,a.xp].join(),ancien=()=>({level:6,hp:35,max:35,def:3,dmg:9,xp:23});
  assert.equal(lit(C.migreNiveau(ancien())),'6,37,37,3,10,24');const a=C.migreNiveau(ancien());assert.equal(lit(C.migreNiveau(a)),lit(a));assert.equal(lit(C.migreNiveau({...ancien(),hero:true})),lit(ancien()));
  assert.equal(lit(C.poseNiveauAdv(a,1)),'1,23,23,2,6,15');const seul=C.migreNiveau({level:6,hp:10,max:20});assert.deepEqual(seul,{level:6,hp:11,max:21,echelle:2});
- const des=(level,d,hero)=>C.avecDesNiveau({level,hero},d);assert.deepEqual([4,5,20,50].map(n=>{const d=des(n,{white:1,bone:1});return [d.white,d.black||0,d.bone]}),[[1,0,1],[2,0,1],[3,2,1],[6,5,1]]);
+ const des=(level,d,hero)=>C.avecDesNiveau({level,hero},d);assert.deepEqual([4,5,20,35,40,50].map(n=>{const d=des(n,{white:1,bone:1});return [d.white,d.blue||0,d.red||0,d.black||0,d.bone].join('')}),['10001','20001','32001','32301','32311','32331']);
+ assert.deepEqual([['standard',24],['standard',25],['alpha',20],['alpha',40],['boss',15],['boss',34],['boss',35],['standard',50]].map(([type,level])=>C.couleurDefNiveau({type,level})),['','rouge','rouge','noire','rouge','rouge','noire','noire']);assert.equal(C.couleurDefNiveau({hero:true,level:50}),'');
  assert.deepEqual(des(50,{white:1},true),{white:1});assert.deepEqual(des(50,{green:2}),{green:2});assert.deepEqual(des(50,{white:0}),{white:0});assert.equal(des(50,null),null)}
 // v1.601 : un adversaire, du niveau 1 au 50 : 10 % par niveau, sans perte au retour ; ses dés avec, bonus et saignée à part ; un aventurier n'y gagne rien.
 {const C=require('./combat.js'),neuf=()=>({hp:23,max:23,def:2,dmg:6,xp:15,level:1}),lit=a=>[a.level,a.hp,a.max,a.def,a.dmg,a.xp].join();
@@ -1489,7 +1495,7 @@ assert.ok(!page.includes("chips.push('Niveau '+a.level)")
  assert.deepEqual(montantRegeneration({},{quantite:4,forme:'fixe'},()=>1),{total:4,jets:[]});
  assert.ok(phraseTalent('regeneration',{quantite:2,forme:'des',moment:'immediat',bloque:'Feu'}).includes('2d6')&&phraseTalent('regeneration',{quantite:2,forme:'des',moment:'immediat',bloque:'Feu'}).includes('Feu'));
  assert.ok(phraseTalent('invocation',{modele:''}).includes('un combattant du bestiaire'));}
-assert.ok(page.includes('function invocation(a,p,talent)')&&page.includes('function annulerPlacement()')&&page.includes('function regenerer(a,quand)')&&page.includes('applyDamage=function(a,montant)')&&page.includes("if(actors.filter(o=>regenerer(o,'debut')).length)render()")&&page.includes('.placement #map{cursor:crosshair}')
+assert.ok(page.includes('function invocation(a,p,talent)')&&page.includes('function annulerPlacement()')&&page.includes('function regenerer(a,quand)')&&page.includes('applyDamage=function(a,montant)')&&page.includes("if(actors.filter(o=>regenerer(o,'debut')).length)render()")&&page.includes('.placement #map{cursor:var(--p-tir)}')
  &&src.includes("const opts=p.type==='modele'?[['','— choisir un adversaire —'],...(catalog.monsters||[]).map(m=>[m.id,m.name])]:(p.options||[]);")&&src.includes('function nomModele(id)')
  &&!src.includes("logos.classList.add('croises')")&&!feuille.includes('.logos.croises'),'Invocation, Régénération ; plus de logos croisés : le rond ne montre que la main droite');
 /* Inventaire et équipement : tout ce qu'on possède d'un côté, ce qu'on porte de l'autre — deux mains au
@@ -1582,7 +1588,7 @@ assert.ok(src.includes("function sousTitre(texte,titre,fn,glyphe='+')")&&src.inc
  &&src.includes("if(!avant){const d=talentDefauts||{};t.voie=d.voie||'';t.prerequis='';if(d.chemin)t.chemin=d.chemin;")
  &&feuille.includes('#arbres{width:fit-content;max-width:96vw}')
  &&feuille.includes('.arbre-titre{width:100%;')&&feuille.includes('clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),50% 100%,0 calc(100% - 8px))}')
- &&feuille.includes('.arbre-noeud.acquis .arbre-rond::after{content:\'✓\';')&&feuille.includes('.arbre-noeud.verrou{opacity:.45;cursor:not-allowed}')
+ &&feuille.includes('.arbre-noeud.acquis .arbre-rond::after{content:\'✓\';')&&feuille.includes('.arbre-noeud.verrou{opacity:.45;cursor:var(--p-interdit)}')
  &&feuille.includes('.hero-sous .ico.plus.rouage{')&&feuille.includes('.cat-pill .tag.voie{'),'arbres de talents : rouage, popup, voie au formulaire, plus de maîtrise d’office');
 {const morceau=(debut,fin)=>{const i=src.indexOf(debut);return src.slice(i,src.indexOf(fin,i))};
  const ctx={catalog:{classes:[{name:'Gardien',tint:'#3f7bc0'}],talents:[
@@ -1874,7 +1880,7 @@ assert.ok(src.includes('let arbresActeur=null,arbresClasse=null,arbreGlisse=null
  /* Un clic hors de la fenêtre la referme, et ni l'intitulé ni la notice d'édition ne paraissent sur l'arbre d'une classe. */
  &&src.includes("arbresDialog.addEventListener('click',e=>{if(e.target===arbresDialog&&!fichePosee())arbresDialog.close()});")
  &&src.includes("titre.textContent='Arbres de talents — '+(a?a.name:classe);titre.hidden=true;")&&!src.includes("$('arbres-note').hidden=!a;")&&src.includes("function noteArbres(texte){const n=$('arbres-note');n.textContent=texte||'';n.hidden=!texte}")
- &&!src.includes('NOTE_ARBRES')&&feuille.includes('.arbre-noeud.modele{cursor:pointer}')
+ &&!src.includes('NOTE_ARBRES')&&feuille.includes('.arbre-noeud.modele{cursor:var(--p-main)}')
  &&!page.includes("annonceFlottante('📣 '"),'l’arbre d’une classe s’ouvre depuis l’onglet Talents');
 /* Trois mécaniques de plus : Ignition charge un allié désigné d'un orbe, Invulnérable refuse
    une affection au porteur, Brise ouvre la garde d'une cible affligée. Aucune n'exige de
@@ -2197,7 +2203,7 @@ assert.ok(src.includes('function traceChemins(){const corps=$(\'arbres-corps\');
  &&src.includes("arbresDialog.addEventListener('cancel',e=>{if(!lienDepuis)return;e.preventDefault();lienDepuis=null;noteArbres('');renderArbres()});")
  &&src.includes(" requestAnimationFrame(traceChemins)}")
  &&feuille.includes('.arbre-chemins{position:absolute;inset:0;')&&feuille.includes('.arbre-grille{--case-l:74px;--case-h:88px;')&&feuille.includes('.arbre-grille>*{pointer-events:auto}')
- &&feuille.includes('.arbre-col.editable .arbre-chemins .chemin{pointer-events:stroke;cursor:pointer}')&&feuille.includes('.arbre-chemins .chemin .pointe{')
+ &&feuille.includes('.arbre-col.editable .arbre-chemins .chemin{pointer-events:stroke;cursor:var(--p-main)}')&&feuille.includes('.arbre-chemins .chemin .pointe{')
  &&feuille.includes('.arbre-noeud.relie-source .arbre-rond{')&&feuille.includes('.arbre-place:empty{visibility:hidden}')&&feuille.includes('.arbres-vue.on{'),'les lignes tracées, effacées d’un clic, et la vue joueur');
 /* Les bonus de caractéristique : des nœuds d'arbre qui ne sont pas des talents. Appris,
    ils s'ajoutent à la lecture — PV max, Endurance, Vie, dégâts, un point de compétence — et
@@ -2447,7 +2453,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
   &&feuille.includes('#dom-contours.on,#dom-contours-editeur.on{')&&feuille.includes('#dom-canvas.sans-contours .dom-zone:not(.sel){stroke:transparent;fill:transparent}'),'un seul réglage de contours, deux boutons');
  assert.ok(fief.includes("window.addEventListener('pointermove',suit);window.addEventListener('pointerup',lache);window.addEventListener('pointercancel',lache)}}")
   &&fief.includes("const suit=m=>{if(m.pointerId!==id||!opts.deplace)return;")&&fief.includes("e.classList.add(opts.deplace?'deplacable':'cliquable');")
-  &&feuille.includes('.dom-etiquette.cliquable{pointer-events:auto;cursor:pointer;'),'le glisser du nom écoute la fenêtre, et ne vaut que dans l’éditeur');
+  &&feuille.includes('.dom-etiquette.cliquable{pointer-events:auto;cursor:var(--p-main);'),'le glisser du nom écoute la fenêtre, et ne vaut que dans l’éditeur');
 }
 /* v0.257 — La colonne des bâtiments du Domaine : le nom et l'étape, l'état dessous, rien d'autre. */
 {const fief=fs.readFileSync('domaine.js','utf8');
@@ -3048,7 +3054,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  assert.deepEqual((({name,logo,effects})=>[name,logo,effects])(C.talentPourElement({name:'Orbes de {élémént}',logo:'spell_orbes_feu',effects:'{Élement} et {truc}'},G)),['Orbes de Gel','spell_orbes_gel','Gel et {truc}'],'accents indifférents, accolade inconnue intacte, logo qui suit');
  assert.ok(!C.aDesAccolades('Le {truc}')&&C.aDesAccolades('{ETAT}'),'une accolade inconnue ne rend pas élémentaire');
  assert.ok(src.includes("p.className='cat-pill gear-carre talent-carre t-'+talentType(t)[0];")&&src.includes("if(mj)p.ondblclick=()=>openTalent(i);")&&src.includes("function ficheTalent(t){")
-  &&src.includes("p.ondblclick=()=>openActor(null,false,i);")&&src.includes("if(BULLES)surveille(p,()=>ouvrirBulle(p,bulleModele(m),'bulle-modele'));")&&src.includes("function bulleModele(m){")&&css.includes('.cat-pill.gear-carre.talent-carre{border:3px solid var(--teinte,#8a8474);width:69px;height:69px;min-width:0;min-height:0;padding:0;border-radius:50%}'),'talents et bestiaire en carrés');
+  &&src.includes("p.ondblclick=()=>openActor(null,false,i);")&&!src.includes("if(BULLES)surveille(p,()=>ouvrirBulle(p,bulleModele(m),'bulle-modele'));")&&src.includes("function bulleModele(m){")&&css.includes('.cat-pill.gear-carre.talent-carre{border:3px solid var(--teinte,#8a8474);width:69px;height:69px;min-width:0;min-height:0;padding:0;border-radius:50%}'),'talents et bestiaire en carrés');
  assert.ok(!src.includes('function talentBloc(')&&!src.includes('bestiaireOuverts')&&!src.includes('talentCorrige'),'plus de dépliant au clic');}
 /* v0.299 — Le palier d'un talent tenu, en chiffre romain à la Killam après son nom : dans le
    titre de sa bulle, sur la fiche, sur les boutons de la table. */

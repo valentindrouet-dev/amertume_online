@@ -14,10 +14,10 @@
 }
 .ao :where(.ao-btn,.ao-nav,.ao-tab,.ao-pas,.ao-carte,.ao-cible,.ao-fermer,.ao-retour) {
   font:inherit; color:inherit; text-shadow:inherit; appearance:none; padding:0;
-  background:none; border:none; cursor:pointer; box-sizing:border-box; touch-action:manipulation;
+  background:none; border:none; cursor:var(--p-main); box-sizing:border-box; touch-action:manipulation;
 }
 .ao :where(button,a,input,select,[tabindex]):focus-visible{outline:3px solid #fff4ad;outline-offset:3px}
-.ao :where(.ao-btn,.ao-nav,.ao-tab,.ao-pas,.ao-carte,.ao-cible,.ao-fermer,.ao-retour):disabled{cursor:default}
+.ao :where(.ao-btn,.ao-nav,.ao-tab,.ao-pas,.ao-carte,.ao-cible,.ao-fermer,.ao-retour):disabled{cursor:var(--p-normal)}
 .ao [hidden]{display:none!important}
 /* 1. L'écran des menus, peint une fois derrière tous les composants. */
 .ao-scene{position:relative;isolation:isolate;min-height:100vh;min-height:100dvh;

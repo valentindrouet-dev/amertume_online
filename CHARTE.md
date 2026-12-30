@@ -218,6 +218,19 @@ Palette des couleurs nommées que le MJ peut donner à ses mots : rouge `#b8352f
 
 Le texte d'un bouton est un **verbe court**, à l'infinitif ou à l'impératif, sans point final.
 
+**Pointeurs (v1.604)** (`img/pointeurs/`, fin de `refonte.css`) : douze images au double de leur taille, 32 px à l'écran, 40 pour Tir et Zone. On écrit
+`cursor:var(--p-main)`, jamais `cursor:pointer` ; `checks.cjs` le vérifie. Seuls restent ceux du navigateur pour saisir du texte, déplacer (`grab`,
+`move`) et redimensionner.
+
+| Pointeur | Quand |
+|---|---|
+| `normal`, `main`, `interdit` | partout ; ce qui se clique ; un bouton indisponible |
+| `attaque`, `tir` | une attaque au contact, à distance : son bouton, et un adversaire qu'un clic prend pour cible (chez un joueur), ou déjà ciblé (chez le MJ) |
+| `magie`, `soin`, `zone`, `mouvement`, `ruee` | le bouton d'un talent de ce genre (`POINTEURS`, `index.html`) |
+| `porte`, `fouille` | une porte qui s'ouvre, Crocheter ; un coffre, Fouiller, et les talents Diagnostic et Larcin |
+
+Tant qu'un geste attend un clic sur la carte, elle garde le pointeur du bouton qui l'a lancé, `zone` à défaut.
+
 ---
 
 ## 6. Cartouches et pastilles
@@ -231,7 +244,7 @@ Le texte d'un bouton est un **verbe court**, à l'infinitif ou à l'impératif, 
 
 ![Pastilles de bonus](img/charte/pastilles-carac.webp)
 
-**Pastille d'Extension** (`pastilleExtension(cle)`) : un rond de 26 px **au coin haut droit** de ce qui vient d'une extension, fond très pâle de la teinte du logo, bulle « Extension : … » au survol.
+**Pastille d'Extension** (`pastilleExtension(cle)`) : un rond de 26 px **au coin haut droit** de ce qui vient d'une extension, fond très pâle de la teinte du logo, bulle « Extension : … » au survol. Pas sur le jeton d'un adversaire, au Bestiaire (v1.604).
 
 ![Pastilles d'Extension](img/charte/pastilles-extension.webp)
 
@@ -546,7 +559,7 @@ Il reprend l'ossature du § 12 bis (mêmes boîtes, mêmes découpes, mêmes mes
 **Armurerie et Bestiaire (v1.638)** : un livre à trois colonnes. À gauche, les catégories et leur compte, puis, au bas, les outils du MJ en petits boutons sombres sur deux colonnes, l'ajout en or ; un outil allumé passe en or. À l'Armurerie, « Banque des effets » et « Guide des prix » ferment la liste et s'ouvrent au milieu. Au milieu, une section par catégorie (`.accueil-titre`, son compte au bout, « + » du MJ sur un losange d'or) et des vignettes de 54 à 76 px, le nom dessous ; rondes au Bestiaire. Un clic choisit : contour turquoise `#28FFCE`, nom `#86FFE3` ; un double clic du MJ, ou ✎, ouvre l'éditeur. À droite, la fiche de la vignette choisie (`.livre-fiche`, `ao-panneau`) : catégorie en petites capitales d'or, image de 84 à 125 px, nom, filet à losange, lignes sur `#4A2D1B70`, puis le corps de sa bulle, et le bouton d'or. « En masse », l'équilibrage, la banque et le guide prennent aussi la place de la fiche.
 **Niveau d'un adversaire (v1.601)**, de 1 à 50 : dans le menu du clic droit (`.menu-niveau`, sous les états, au-dessus de « Visible des joueurs »), « Niveau n » en gras, puis − et + de 30 × 30 px, éteints aux bornes, dix niveaux d'un coup avec Maj ; ils valent pour toute la sélection. Dans l'éditeur de cartes, un champ « Niveau » (`#foe-niveau`). Dès le niveau 2, sous ses attaques, « Niveau n : somme des dés × 1,9 » en discret (`niveauDesDes`). Dans la fiche du Bestiaire, dès le niveau 10 (v1.602), « Butin » montre les pièces qu'il porte à ce niveau, à la couleur de leur rareté.
 
-**Fiche d'une créature (v1.659, v1.674)**, deux fois plus large que celle d'un objet (`--fiche`, 506 à 740 px) : son jeton, son nom, sa famille si elle en a une, un curseur de niveau (`.fiche-niveau`, celui de la Forge, 1 à 50), puis PV, DEF, Dégâts et XP sur leurs icônes (`tuilesModele`, comme dans sa bulle). Tous les chiffres suivent le niveau, qui reste d'une créature à l'autre ; « Sur la table » la pose à ce niveau. Dessous, sous un titre d'or : « Attaques » (logo, nom, états, dés et bonus), « Talents » (rond, nom, nature), « Butin » (icône, nom à la couleur de sa rareté, « ×2 ») ; un talent, un objet montrent leur bulle au survol. Ni catégorie, ni référence. Chez les joueurs, « ? » pour ce que la troupe n'a pas analysé.
+**Fiche d'une créature (v1.659, v1.674, v1.604)**, une fois et demie plus large que celle d'un objet (`--fiche`, 380 à 555 px) ; elle seule renseigne : pas de bulle au survol des créatures du Bestiaire : son jeton, son nom, sa famille si elle en a une, un curseur de niveau (`.fiche-niveau`, celui de la Forge, 1 à 50), puis PV, DEF, Dégâts et XP sur leurs icônes (`tuilesModele`, comme dans sa bulle). Tous les chiffres suivent le niveau, qui reste d'une créature à l'autre ; « Sur la table » la pose à ce niveau. Dessous, sous un titre d'or : « Attaques » (logo, nom, états, dés et bonus), « Talents » (rond, nom, nature), « Butin » (icône, nom à la couleur de sa rareté, « ×2 ») ; un talent, un objet montrent leur bulle au survol. Ni catégorie, ni référence. Chez les joueurs, « ? » pour ce que la troupe n'a pas analysé.
 
 **La Forge (v1.639)** (`#forge-page`, derrière « ••• », au MJ seul ; aussi depuis l'Armurerie) : un livre à trois colonnes, son marteau dans un rond au bord `#D5C492` devant le titre, le séparateur à losange, « Générateur », « Sur mesure » et « ‹ Armurerie » à droite. **Tirage** (`ao-panneau`) : la chance en chiffre et sur un curseur d'or à losange, la répartition en barre aux couleurs des raretés (`#91D093`, `#8EC3F9`, `#C1B0FD`, `#FBA774`), le poids de chaque nombre d'affixes et sa part ; rien ne s'enregistre avant « Appliquer le tirage ». Le générateur et la pièce sur mesure prennent la place de la fiche. **Affixes** : la recherche, « Tout déplier / Tout replier », un bandeau en capitales par groupe et son compte ; une case par affixe (image, nom, effet, position et familles ; or, niveau, poids à droite), la choisie bordée de turquoise `#28FFCE`. **La fiche** (`ao-panneau`) : l'aperçu sur une pièce commune au choix, « Nom de l'objet », « Effet et tirage », les familles repliées ; « Supprimer » à gauche en rouge, « Annuler », « Enregistrer » en or.
 
