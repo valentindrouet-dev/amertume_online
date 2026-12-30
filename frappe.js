@@ -1,5 +1,6 @@
 /* Frappe AAO · nombre de dégâts en pixels CSS. Dépend uniquement de frappe.css.
-   Écarts avec le dossier Frappe-AAO livré : 30 px au lieu de 60 (v1.626) ; les teintes adverse, adversecrit (v1.653), poison et necrose (hit.tone) ;
+   Écarts avec le dossier Frappe-AAO livré : 30 px au lieu de 60 (v1.626) ; les teintes adverse, adversecrit (v1.653), poison et necrose, une par nature de talent, xp et or (hit.tone) ; l'échelle et la durée d'un coup
+   (hit.scale, hit.hold, v1.601) ;
    ni compte de coups ni total : chaque dégât garde son chiffre (v1.600) ; height(id) ;
    en mêlée, une pile ne s'écarte de sa voisine que de sa largeur réelle, du côté le plus proche, et garde son écart jusqu'à sa fin. */
 window.FrappeAAO=(()=>{
@@ -12,11 +13,22 @@ window.FrappeAAO=(()=>{
   adversecrit:['#2e0004','#160002',['#fff0a8','#ff5a35','#e0101a']],
   poison:['#1d0f2b','#12081c',['#fbeaff','#dd9cf2','#b968d3']],
   necrose:['#1c1f0a','#111305',['#fbffd6','#dbe384','#bfc65e']],
-  heal:['#09251c','#041912',['#ecffe6','#96ff96','#45e79b']]
+  heal:['#09251c','#041912',['#ecffe6','#96ff96','#45e79b']],
+  xp:['#3b1504','#240c02',['#ffe2bd','#ffad4d','#f4761b']],
+  or:['#3a2503','#231602',['#fff8d2','#ffe07a','#e2a52e']],
+  act:['#0a1a38','#050d20',['#e8f4ff','#8ecbff','#3a93f5']],
+  abon:['#04251f','#021511',['#e6fff9','#7de8d2','#1fbf9f']],
+  mvt:['#2a1407','#180a03',['#fff0e0','#e3a56c','#b0692f']],
+  reac:['#1d0d38','#10061f',['#f6edff','#cda6fb','#9257e6']],
+  mait:['#2e1d03','#1a1001',['#fffbe6','#ffe07a','#e0a51f']],
+  critique:['#350c16','#20060c',['#ffecee','#ff9aa3','#e04a5c']],
+  pass:['#14182a','#0a0c17',['#ffffff','#c9d2e4','#8b97b4']]
  }
  const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v))
  const out=t=>1-(1-clamp(t))**3
  const mix=(a,b,t)=>a+(b-a)*t
+ // L'échelle d'une pile : celle de sa plus grande ligne lisible.
+ const ampleur=hits=>Math.max(...hits.slice(0,3).map(h=>h.scale||1))
  const number=n=>n.toLocaleString('en-US',{maximumFractionDigits:0,useGrouping:true})
  const font=h=>'italic 900 '+h+'px "Frappe AAO"'
  const ready=async()=>{
@@ -64,14 +76,17 @@ window.FrappeAAO=(()=>{
  }
  // Le débit du jeu est indépendant de l'animation. Le temps est fourni en millisecondes.
  function paint(ctx,data,now,x,bottom,opts={}){
-  const cfg={...defaults,...opts},hits=data.hits
+  const hits=data.hits
   if(!hits.length)return false
+  const cfg={...defaults,...opts,...(hits[0].hold?{hold:hits[0].hold}:{})}
   const age=now-hits[0].t,h=cfg.size,still=cfg.reduced
   if(age<0||age>=cfg.hold+cfg.fade)return false
   const opacity=1-clamp((age-cfg.hold)/cfg.fade)
   const lift=still?0:cfg.rise*out(age/(cfg.hold+cfg.fade))+13*clamp((age-cfg.hold)/cfg.fade)
   const slide=still?1:1-(1-clamp(age/cfg.slide))**4
-  const y=bottom-lift, sizes=[1,.77,.64,.55],offsets=[0,.90,1.60,2.18]
+  const y=bottom-lift, sizes=[1,.77,.64,.55],k=i=>hits[i].scale||1
+  // La hauteur du coup i au-dessus du coup d, le dernier : la somme des lignes entre les deux.
+  const haut=(i,d)=>{let s=0;for(let j=d;j<i;j++)s+=sizes[j-d]*k(j);return s*.9}
   for(let i=Math.min(3,hits.length-1);i>=0;i--){
    const hit=hits[i],a=now-hit.t
    let size,dy,alpha
@@ -82,12 +97,12 @@ window.FrappeAAO=(()=>{
     alpha=still?1:clamp(.24+a/34)
    }else{
     size=mix(sizes[i-1],sizes[i],slide)
-    dy=mix(offsets[i-1],offsets[i],slide)
+    dy=mix(haut(i,1),haut(i,0),slide)
     alpha=mix([1,.95,.81][i-1],[.95,.81,0][i-1],slide)
    }
    if(alpha<.005)continue
    const value=hit.label??((hit.heal?'+':'')+number(hit.value))
-   ink(ctx,value,x,y-dy*h,h*size,hit.heal?'heal':hit.tone||(hit.crit?'crit':'normal'),cfg.outline,opacity*alpha)
+   ink(ctx,value,x,y-dy*h,h*size*k(i),hit.heal?'heal':hit.tone||(hit.crit?'crit':'normal'),cfg.outline,opacity*alpha)
   }
   return true
  }
@@ -111,18 +126,19 @@ window.FrappeAAO=(()=>{
   host.appendChild(canvas)
   const targets=new Map()
   let raf=0,dead=false
-  const tall=d=>cfg.size*([0,1.1,1.9,2.55][Math.min(3,d.hits.length)])+cfg.rise+9
+  const tall=d=>cfg.size*ampleur(d.hits)*([0,1.1,1.9,2.55][Math.min(3,d.hits.length)])+cfg.rise+9
+  const duree=d=>(d.hits[0].hold||cfg.hold)+cfg.fade
   function frame(now){
    raf=0
    const w=host.clientWidth,h=host.clientHeight
    resize(ctx,w,h);ctx.clearRect(0,0,w,h)
    const occupied=[]
    for(const [id,d] of targets){
-    if(now-d.hits[0].t>=cfg.hold+cfg.fade){targets.delete(id);continue}
+    if(now-d.hits[0].t>=duree(d)){targets.delete(id);continue}
     const p=anchor(id)
     if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))continue
-    const base=cfg.size
-    const span=base*(Math.max(...d.hits.map(h=>number(h.value).length))*.3+.1)
+    const base=cfg.size*ampleur(d.hits)
+    const span=base*(Math.max(...d.hits.map(h=>(h.label??number(h.value)).length))*.3+.1)
     const lim=Math.min(w/2,span+8)
     const x=clamp(p.x,lim,w-lim)
     const height=tall(d)
@@ -149,7 +165,7 @@ window.FrappeAAO=(()=>{
     targets.set(id,push(targets.get(id),hit,cfg))
     if(!raf)raf=requestAnimationFrame(frame)
    },
-   height(id){const d=targets.get(id);return d&&performance.now()-d.hits[0].t<cfg.hold+cfg.fade?tall(d)+cfg.margin:0},
+   height(id){const d=targets.get(id);return d&&performance.now()-d.hits[0].t<duree(d)?tall(d)+cfg.margin:0},
    clear,destroy(){dead=true;clear();canvas.remove()}
   }
  }

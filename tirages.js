@@ -6,9 +6,10 @@ const talBouton=(texte,fn,or)=>{const b=lienFiche(texte,fn,'ao-btn');if(or)b.dat
 const talVu=(t,a)=>talentPourAventurier(talentPourElement(logoHerite(t),a?elementDe(a):null),a);
 const parentDe=t=>{const c=lisChemin(t);return c?talent(c.de):null};
 const infoRarete=k=>RARETES_TALENT.find(([c])=>c===k)||RARETES_TALENT[0];
-function talRond(t,a){const v=talVu(t,a),r=talEl('span','tal-rond t-'+talentType(estAmelioration(t)?parentDe(t)||t:t)[0],logoTalent(v)||GLYPHES_TALENT[t.type]||'✦');r.setAttribute('aria-hidden','true');return r}
+function talRond(t,a){const v=talVu(t,a),base=estAmelioration(t)?parentDe(t)||t:t,r=talEl('span','tal-rond t-'+talentType(base)[0],a&&!t.logo&&base.id===TALENT_ATTAQUE&&logoArmeEquipee(a)||logoTalent(v)||GLYPHES_TALENT[t.type]||'✦');r.setAttribute('aria-hidden','true');return r}
 // Son texte, écrit par le MJ ; un Ajustement sans texte dit ses chiffres.
-const texteDuTalent=t=>String(t.effects||'').trim()||(t.effet==='ajuste'?texteAjuste([[t.params]]):'');
+// v1.674 : l'état qu'un Ajustement inflige porte son icône : « Inflige [Feu] Feu 2 ».
+const texteDuTalent=t=>{const dit=String(t.effects||'').trim();return t.effet!=='ajuste'?dit:(dit||texteAjuste([[t.params]])).replace(new RegExp('Inflige \\**('+ETATS_JEU.join('|')+')( \\d+)?\\**','g'),(m,e,n)=>'Inflige ['+e+'] '+e+(n||''))};
 function talTexte(t,a,cls='tal-texte'){const p=talEl('p',cls),dit=texteDuTalent(talentAuPalier(talVu(t,a),a?palierDe(a,t)||1:1));texteEnrichi(p,dit||'Effet à préciser.',nomsDeLArbre(parentDe(t)||t,t.fois>1?dit:''),a);return p}
 const ameliorationsAcquises=(a,t)=>(a.talents||[]).map(talent).filter(x=>x&&estAmelioration(x)&&!estBonus(x)&&(lisChemin(x)||{}).de===t.id);
 
@@ -79,14 +80,15 @@ function choisitTirage(a,k,cartes,pose){const niveau=k+2,L=catalog.talents,T=tal
  choixTirageDlg.showModal()}
 
 /* ---------- La page des talents acquis ---------- */
-function pageTalents(a){const libre=peutTirer(a)&&Array.isArray(a.rosace),tenus=talentsTenus(a.talents,catalog.talents).filter(t=>!estBonus(t)&&!estVide(t)&&!estAmelioration(t)&&!estFamilleMetier(talentFamily(t)));
+function pageTalents(a){const libre=peutTirer(a)&&Array.isArray(a.rosace),attaque=talent(TALENT_ATTAQUE),tenus=talentsTenus([TALENT_ATTAQUE,...a.talents||[]],catalog.talents).filter(t=>!estBonus(t)&&!estVide(t)&&!estAmelioration(t)&&!estFamilleMetier(talentFamily(t)));
  const place=t=>vaEnRosace(t,tenus),pose=t=>!Array.isArray(a.rosace)||a.rosace.includes(t.id),rang=t=>ORDRE_TYPES_TALENTS.indexOf(talentType(t)[0]),nom=t=>nomEnClair(talVu(t,a).name);
- const tri=(x,y)=>(talentTri==='nom'?0:rang(x)-rang(y))||nom(x).localeCompare(nom(y),'fr'),actifs=tenus.filter(t=>TYPES_ROSACE.includes(t.type)).sort(tri),passifs=tenus.filter(t=>!TYPES_ROSACE.includes(t.type)).sort(tri);
+ // L'Attaque d'abord.
+ const tri=(x,y)=>(y===attaque)-(x===attaque)||(talentTri==='nom'?0:rang(x)-rang(y))||nom(x).localeCompare(nom(y),'fr'),actifs=tenus.filter(t=>TYPES_ROSACE.includes(t.type)).sort(tri),passifs=tenus.filter(t=>!TYPES_ROSACE.includes(t.type)).sort(tri);
  const choisi=tenus.find(t=>t.id===talentVu)||actifs[0]||passifs[0]||null,choisit=t=>{talentVu=t.id;renderArbres()};
  const equipe=(t,k)=>{if(!libre)return;if(k===undefined&&pose(t))a.rosace=a.rosace.map(id=>id===t.id?null:id);else if(!equipeRosace(a,t,k))return;talentVu=t.id;apresTirage()};
  const tirable=(e,t)=>{if(!libre||!place(t))return;e.draggable=true;e.addEventListener('dragstart',ev=>{rosaceTenu=t.id;if(typeof fermerBulle==='function')fermerBulle();try{ev.dataTransfer.setData('text/plain',t.id);ev.dataTransfer.effectAllowed='move'}catch(_){}});e.addEventListener('dragend',()=>{rosaceTenu=''})};
  const ligne=t=>{const ams=ameliorationsAcquises(a,t),l=talEl('div','tal-ligne'+(t===choisi?' choisie':''),talRond(t,a),talEl('span','tal-nom',talEl('b','',nom(t)),talEl('small','t-'+talentType(t)[0],talentType(t)[2],...(ams.length?[' - ',billesAmelioration(raretesPrises(a,ams))]:[]))));l.tabIndex=0;l.setAttribute('role','button');l.setAttribute('aria-pressed',String(t===choisi));
-  l.dataset.nom=nom(t).toLowerCase();l.dataset.equipe=pose(t)&&place(t)?'1':'';l.onclick=()=>choisit(t);l.onkeydown=e=>{if(e.target===l&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choisit(t)}};
+  l.dataset.nom=nom(t).toLowerCase();l.dataset.equipe=t===attaque||pose(t)&&place(t)?'1':'';l.onclick=()=>choisit(t);l.onkeydown=e=>{if(e.target===l&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choisit(t)}};
   if(place(t)&&!pose(t)){const b=talEl('button','tal-pose','+');b.type='button';b.title='Équiper';b.setAttribute('aria-label',b.title+' '+nom(t));b.disabled=!libre||!a.rosace.includes(null);b.onclick=e=>{e.stopPropagation();equipe(t)};l.append(b)}
   tirable(l,t);return l};
  const colonne=(titre,l,groupe)=>talEl('section','ao-panneau tal-colonne',talEl('div','tal-tete',talEl('h4','',titre),talEl('b','',l.length||'0')),talEl('i','tirage-filet'),talEl('div','tal-liste',groupe&&l.length&&titreFilet(groupe),...l.map(ligne)));
@@ -126,7 +128,9 @@ function rosaceEl(a,{libre,choisi,equipe,choisit,tirable}){const R=Array.isArray
   const clic=()=>t?choisit(t):choisi&&!R.includes(choisi.id)&&equipe(choisi,k);b.onclick=clic;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clic()}};if(t){tirable(b,t);surveille(b,()=>bulleTalentSur(b,t,{a,vu:x=>talVu(x,a)}))}
   b.addEventListener('dragover',e=>{if(!libre||!rosaceTenu)return;e.preventDefault();e.stopPropagation();b.classList.add('cible-place')});b.addEventListener('dragleave',()=>b.classList.remove('cible-place'));
   b.addEventListener('drop',e=>{const x=talent(rosaceTenu);rosaceTenu='';b.classList.remove('cible-place');if(!x)return;e.preventDefault();e.stopPropagation();equipe(x,k)});z.append(b)});
- const at=talEl('span','tal-rond tal-attaque',logoArmeEquipee(a)||'⚔');at.dataset.rang=0;at.dataset.genre='action';at.tabIndex=0;at.setAttribute('aria-label','Attaque');surveille(at,()=>bulleAttaqueSur(at,a,activeAttack(a)));z.append(at,talEl('span','tal-fixe','🔒 Attaque fixe'));
+ const at=talEl('span','tal-rond tal-attaque',logoArmeEquipee(a)||'⚔');at.dataset.rang=0;at.dataset.genre='action';at.tabIndex=0;at.setAttribute('aria-label','Attaque');surveille(at,()=>bulleAttaqueSur(at,a,activeAttack(a)));
+ {const t=talent(TALENT_ATTAQUE);at.setAttribute('role','button');at.onclick=()=>choisit(t);at.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choisit(t)}};at.classList.toggle('choisie',!!t&&t===choisi)}
+ z.append(at,talEl('span','tal-fixe','🔒 Attaque fixe'));
  return talEl('section','ao-panneau tal-combat',talEl('div','tal-tete',talEl('h4','','Rosace de combat'),talEl('b','',R.filter(Boolean).length+' / '+ROSACE_PLACES)),z,libre&&talEl('p','tal-aide','Glissez un talent actif sur un emplacement.'))}
 
 /* ================= Au MJ : les talents et leurs améliorations ================= */
@@ -170,9 +174,11 @@ function litTirage(t,f){if(t.effet==='bonus'||!f.tirable)return;const ame=t.type
 let amsDlg=null;
 function ongletsTalent(t,ou){const o=(nom,actif,fn)=>{const b=talEl('button','vit-onglet'+(actif?' actif':''),nom);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(actif));if(!actif)b.onclick=fn;return b},n=catalog.talents.filter(x=>x&&x.type==='ame'&&(lisChemin(x)||{}).de===t.id).length;
  // Passer aux améliorations enregistre le talent : rien de tapé ne se perd.
- const r=talEl('div','vit-onglets onglets-talent',o('Éditeur de Talent',ou==='talent',()=>{amsDlg.close();openTalent(catalog.talents.indexOf(t))}),o('Améliorations de ce talent · '+n,ou==='ames',()=>{const f=$('talent-form');if(!f.reportValidity())return;amsRetour=t.id;f.requestSubmit()}));r.setAttribute('role','tablist');return r}
+ const r=talEl('div','vit-onglets onglets-talent',t.id!==TALENT_ATTAQUE&&o('Éditeur de Talent',ou==='talent',()=>{amsDlg.close();openTalent(catalog.talents.indexOf(t))}),o('Améliorations de ce talent · '+n,ou==='ames',()=>{const f=$('talent-form');if(!f.reportValidity())return;amsRetour=t.id;f.requestSubmit()}));r.setAttribute('role','tablist');return r}
 talentDialog.addEventListener('close',()=>{const t=amsRetour&&talent(amsRetour);amsRetour='';if(t)ouvreAmeliorations(t)});
 const prochainChemin=t=>({de:t.id,dir:'so',rang:petitsDe(t,'so').length+1});
+// Du catalogue, et de qui la tenait.
+function oteAmelioration(x){catalog.talents.splice(catalog.talents.indexOf(x),1);actors.forEach(a=>{if(a.talents)a.talents=a.talents.filter(id=>id!==x.id)})}
 function apresAmelioration(){renderCatalogPages();render();scheduleSave()}
 function ouvreAmeliorations(t){if(view!=='mj'||!t)return;amsDlg??=dialog('talent-ameliorations','','<div class="tal-ameliorations"></div>');const boite=amsDlg.querySelector('.tal-ameliorations');
  amsDlg.querySelector('h2').textContent=nomEnClair(t.name);
@@ -180,33 +186,40 @@ function ouvreAmeliorations(t){if(view!=='mj'||!t)return;amsDlg??=dialog('talent
  boite.replaceChildren(ongletsTalent(t,'ames'),...RARETES_TALENT.map(([k,nom])=>{const l=catalog.talents.filter(x=>x&&x.type==='ame'&&(lisChemin(x)||{}).de===t.id&&rareteTalent(x)===k),plus=talEl('button','livre-plus','+');
   plus.type='button';plus.title='Ajouter : '+nom;plus.setAttribute('aria-label',plus.title);plus.onclick=()=>edite({name:'Amélioration',type:'ame',rarete:k,famille:talentFamily(t),voie:t.voie||'',chemin:prochainChemin(t)});
   const s=talEl('section','',titreFilet(nom,talEl('b','',l.length||'0'),plus));s.dataset.rarete=k;
-  l.forEach(x=>{const r=talEl('div','ams-ligne'+(x.horsArbre?' ecartee':''),talRond(x),talEl('div','',talEl('b','',nomEnClair(x.name)),talTexte(x)),talEl('small','',x.horsArbre?'Écartée':'Niv. '+niveauTirage(x,catalog.talents))),c=document.createElement('span');
+  l.forEach(x=>{const r=talEl('div','ams-ligne'+(x.horsArbre?' ecartee':''),talRond(x),talEl('div','',texteDuTalent(x)?talTexte(x):nomEnClair(x.name)),talEl('small','',x.horsArbre?'Écartée':'Niv. '+niveauTirage(x,catalog.talents))),c=document.createElement('span');
    c.innerHTML=choixRarete(k);c.firstChild.onchange=e=>{x.rarete=e.target.value;delete x.majeure;apresAmelioration();ouvreAmeliorations(t)};
    const ico=(g,titre,fn,cls='ico')=>{const b=talEl('button',cls,g);b.type='button';b.title=titre;b.setAttribute('aria-label',titre+' '+nomEnClair(x.name));b.onclick=fn;return b};
-   r.append(c.firstChild,ico('✎','Modifier',()=>edite(x)),ico('✕','Supprimer',()=>{if(!confirm('Supprimer « '+nomEnClair(x.name)+' » ?'))return;catalog.talents.splice(catalog.talents.indexOf(x),1);actors.forEach(a=>{if(a.talents)a.talents=a.talents.filter(id=>id!==x.id)});apresAmelioration();ouvreAmeliorations(t)},'ico danger'));s.append(r)});
+   r.append(c.firstChild,ico('✎','Modifier',()=>edite(x)),ico('✕','Supprimer',()=>{if(!confirm('Supprimer « '+nomEnClair(x.name)+' » ?'))return;oteAmelioration(x);apresAmelioration();ouvreAmeliorations(t)},'ico danger'));s.append(r)});
   return s}));
  if(!amsDlg.open)amsDlg.showModal()}
 
 /* ---------- La banque des améliorations génériques ----------
-   Écrites une fois, par rareté, au bas de l'onglet Talents ; lâchée sur l'icône d'un talent, l'amélioration s'y copie. */
-let banqueTenue=null;
+   Écrites une fois, par rareté, au bas de l'onglet Talents. v1.672 : un clic l'attribue au talent choisi dans la liste, qui en reçoit une copie ; un autre
+   la lui retire. Une coche verte marque celles qu'il a. */
+let banqueTalent=null,banqueTuiles=[];
+// Ses copies sur un talent : la même rareté, les mêmes réglages.
+function copiesDe(t,m){const cle=x=>JSON.stringify([rareteTalent(x),x.effet,paramsTalent(x),estGenerique(x)?'':x.name]);return t?catalog.talents.filter(x=>x&&(lisChemin(x)||{}).de===t.id&&cle(x)===cle(m)):[]}
+function cocheBanque(t){banqueTalent=prendAmeliorations(t)?t:null;const b=talentsPage.querySelector('.banque');if(!b||b.hidden)return;
+ b.classList.toggle('sans-talent',!banqueTalent);b.querySelector('.tal-aide').textContent=banqueTalent?'Clic : attribuer ou retirer. Clic droit : modifier.':'Choisissez un talent qui en prend.';
+ // Le coût de l'Attaque ne se réduit pas.
+ banqueTuiles.forEach(([m,e])=>{e.setAttribute('aria-pressed',String(copiesDe(banqueTalent,m).length>0));e.disabled=!!banqueTalent&&t.id===TALENT_ATTAQUE&&estGenerique(m)&&paramsTalent(m).cout>0})}
+function basculeGenerique(m){const t=banqueTalent;if(!t)return;const l=copiesDe(t,m),pris=actors.filter(a=>(a.talents||[]).some(id=>l.some(x=>x.id===id)));
+ if(pris.length&&!confirm('Retirer « '+nomEnClair(m.name)+' » de « '+nomEnClair(t.name)+' » ? '+pris.length+' aventurier(s) l’ont, et la perdront.'))return;
+ if(l.length)l.forEach(oteAmelioration);else ajouteDeLaBanque(t,m);
+ $('talent-fiche').replaceChildren(...ficheTalent(t));if(pris.length)render();scheduleSave()}
 function ajouteDeLaBanque(t,m){const k=structuredClone(m);k.id=crypto.randomUUID();delete k.banque;k.famille=talentFamily(t);k.voie=t.voie||'';k.chemin=prochainChemin(t);catalog.talents.push(k);return k}
 /* v1.650 : une générique se lit d'un coup d'œil — son logo, sinon l'image de ce qu'elle règle (état, dé, coût, dégâts), et son chiffre au coin. */
 function tuileGenerique(x){const p=x.params||{},b=talEl('button','banque-tuile'),dit=p.degats?'+'+p.degats:p.cout?'−'+p.cout:p.de?'+':'';
  let i=x.logo&&logoTalent(x)||p.etat&&imageEtat(p.etat)||p.de&&deDansTexte(DICE_KEYS.indexOf(p.de))||p.cout&&pointsDeCout({pa:1,pm:0});
  b.type='button';b.append(i||p.degats&&iconeDegats()||talEl('span','',GLYPHES_TALENT.ame||'✦'));if(dit)b.append(talEl('b','',dit));b.setAttribute('aria-label',nomEnClair(x.name));return b}
-function poseBanque(cartes,cachee){let b=talentsPage.querySelector('.banque');if(!b){b=talEl('div','banque');talentsPage.querySelector('.livre-corps').after(b)}
+function poseBanque(cachee){let b=talentsPage.querySelector('.banque');if(!b){b=talEl('div','banque');talentsPage.querySelector('.livre-corps').after(b)}
  b.hidden=cachee||view!=='mj';if(b.hidden)return;
  const neuve=rarete=>openTalent(null,null,{name:'Amélioration',type:'ame',rarete,famille:GENERIQUES,banque:true,effet:'ajuste'});
- b.replaceChildren(titreFilet('Améliorations génériques',talEl('span','tal-aide','À glisser sur un talent.')),talEl('div','banque-raretes',...RARETES_TALENT.map(([k,nom])=>{const plus=talEl('button','livre-plus','+');plus.type='button';plus.title='Ajouter : '+nom;plus.setAttribute('aria-label',plus.title);
+ banqueTuiles=[];b.replaceChildren(titreFilet('Améliorations génériques',talEl('span','tal-aide')),talEl('div','banque-raretes',...RARETES_TALENT.map(([k,nom])=>{const plus=talEl('button','livre-plus','+');plus.type='button';plus.title='Ajouter : '+nom;plus.setAttribute('aria-label',plus.title);
   plus.onclick=()=>neuve(k);
-  const c=talEl('section','',talEl('p','',nom,talEl('i',''),plus),talEl('div','',...catalog.talents.filter(x=>x&&x.banque===true&&rareteTalent(x)===k).map(x=>{const e=tuileGenerique(x);e.draggable=true;
-   surveille(e,()=>bulleTalentSur(e,x,{}));e.onclick=()=>openTalent(catalog.talents.indexOf(x));
-   e.addEventListener('dragstart',ev=>{banqueTenue=x;fermerBulle();talentsPage.classList.add('banque-tenue');try{ev.dataTransfer.setData('text/plain',x.id);ev.dataTransfer.effectAllowed='copy'}catch(_){}});e.addEventListener('dragend',()=>{banqueTenue=null;talentsPage.classList.remove('banque-tenue')});return e})));
-  c.dataset.rarete=k;return c})));
- cartes.forEach(([t,carte])=>{if(!prendAmeliorations(t)){carte.classList.add('hors-banque');return}
-  carte.addEventListener('dragover',e=>{if(!banqueTenue)return;e.preventDefault();carte.classList.add('cible-place')});carte.addEventListener('dragleave',()=>carte.classList.remove('cible-place'));
-  carte.addEventListener('drop',e=>{if(!banqueTenue)return;e.preventDefault();ajouteDeLaBanque(t,banqueTenue);banqueTenue=null;talentsPage.classList.remove('banque-tenue');livreVu.talent=t.id;apresAmelioration()})})}
+  const c=talEl('section','',talEl('p','',nom,talEl('i',''),plus),talEl('div','',...catalog.talents.filter(x=>x&&x.banque===true&&rareteTalent(x)===k).map(x=>{const e=tuileGenerique(x);banqueTuiles.push([x,e]);
+   surveille(e,()=>bulleTalentSur(e,x,{}));e.onclick=()=>basculeGenerique(x);e.oncontextmenu=v=>{v.preventDefault();fermerBulle();openTalent(catalog.talents.indexOf(x))};return e})));
+  c.dataset.rarete=k;return c})));cocheBanque(null)}
 
 /* ---------- v1.600 — Importer d'Amertume Active Online ----------
    Les deux sites partagent le stockage du navigateur : la partie d'AAO se lit dans sa base, jamais écrite (ouvrir une base absente la créerait : la

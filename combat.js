@@ -9,10 +9,12 @@
 /* « facesEnPlus » (v0.873) : les faces de dés lancés à part — les dés de Plasma —, avec lesquelles un dé Mystique (bleu) double aussi. */
 /* v1.006 : le dé de Poison (violet, 7) blesse comme un dé Simple et, s'il passe la DEF, empoisonne la cible de sa face :
    « poison » somme les faces des dés violets qui passent. */
+/* v1.601 : « dixiemes » — le niveau d'un adversaire (dixiemesNiveau) : la somme de ses dés qui passent monte de 10 % par niveau au-delà du
+   premier ; « niveau » dit ce qu'il ajoute. */
 /* v1.535 : « ethere » — la cible est Éthérée : seuls les dés Mystiques (bleus) et Mortels (noirs) blessent ; les dés physiques
    (Simple, Léger, Lourd, Phase, Poison) touchent sans blesser — le coup porte ses états non physiques. Le bonus de Dégâts s'ajoute
    si un dé non physique passe ; ni saignée ni Poison. */
-function resolveAttack({dice,def,dmg,round=1,criticalColor=0,roll,faille=false,bleed=0,doublesCritiques=false,solidite=false,sansEchec=false,sansCritique=false,facesEnPlus=[],ethere=false}){
+function resolveAttack({dice,def,dmg,round=1,criticalColor=0,roll,faille=false,bleed=0,doublesCritiques=false,solidite=false,sansEchec=false,sansCritique=false,facesEnPlus=[],ethere=false,dixiemes=10}){
  const all=dice.map(d=>[...d]);
  if(!all.length||all.some(([v,c])=>!Number.isInteger(v)||v<1||v>6||![0,1,2,3,5,6,7].includes(c)))throw Error('Réserve offensive invalide');
  /* Un dé d'os qui double avec un autre dé lancé s'en va d'abord, avant tout le reste :
@@ -43,8 +45,9 @@ function resolveAttack({dice,def,dmg,round=1,criticalColor=0,roll,faille=false,b
     dégâts qu'elle a bloqués (les faces arrêtées, et les Dégâts si rien ne passe) ; les titres le lisent. */
  const passes=kept.filter(d=>passeDef(d,seuil,solidite)),arretes=kept.filter(d=>!passeDef(d,seuil,solidite));
  const detail={passes:passes.length,arretes:arretes.length,couleurs:[...new Set(passes.map(([,c])=>c))],bloque:arretes.reduce((n,[v])=>n+v,0)+(hit?0:Math.max(0,Math.trunc(dmg)||0))};
+ const niveau=Math.round(damage*(dixiemes-10)/10);
  // Hors des champs comptés : le résultat se compare toujours tel quel.
- return Object.defineProperties({dice:all,failleFace,bleed:saignee,damage:damage+((ethere?blesse:hit)?dmg:0)+saignee,failed:false,critical,hit,poison},{detail:{value:detail,enumerable:false},doublesBleus:{value:doublesBleus,enumerable:false}});
+ return Object.defineProperties({dice:all,failleFace,bleed:saignee,damage:damage+niveau+((ethere?blesse:hit)?dmg:0)+saignee,failed:false,critical,hit,poison,...(niveau?{niveau}:{})},{detail:{value:detail,enumerable:false},doublesBleus:{value:doublesBleus,enumerable:false}});
 }
 /* La DEF va de 0 à 6. v1.339 : un 6 passe toujours, même contre DEF 6 ; sous 6, la face doit dépasser la DEF (le Lourd et le
    Mortel passent toujours, hors Solidité). */
@@ -223,10 +226,19 @@ function chosenAttack(actor,items){const liste=attackChoices(actor,items);
    ce qu'il encaisse, et son chiffre propre — écailles, cuir épais — ne s'y ajoute plus.
    Sans armure, ce chiffre fait foi : c'est celui d'un ours. Un aventurier n'a jamais eu
    de DEF propre : la sienne est toujours celle de ce qu'il porte, zéro compris. */
-function defenseOf(actor,items){const porte=equippedDef(actor,items);
+/* v1.601 : le niveau d'un adversaire. Sa fiche du Bestiaire vaut au niveau 1 ; chaque niveau de plus ajoute 10 % de ces valeurs
+   aux PV, à la DEF, aux Dégâts, à ses dés (resolveAttack) et à l'XP. En dixièmes, pour que le calcul tombe juste : on revient sans perte au niveau 1. */
+const dixiemesNiveau=a=>a&&!a.hero?9+Math.max(1,Math.min(NIVEAU_MAX,Math.trunc(Number(a.level))||1)):10;
+function poseNiveauAdv(a,n){if(!a||a.hero)return a;
+ const avant=dixiemesNiveau(a),max=Number(a.max)||1;a.level=Math.max(1,Math.min(NIVEAU_MAX,Math.trunc(Number(n))||1));const apres=dixiemesNiveau(a);
+ ['max','def','dmg','xp'].forEach(k=>{a[k]=Math.round(Math.round((Number(a[k])||0)*10/avant)*apres/10)});
+ // Un blessé garde sa part de PV ; un tombé reste à terre.
+ if(a.hp>0)a.hp=Math.max(1,Math.round(a.hp*a.max/max));
+ return a}
+function defenseOf(actor,items){const porte=equippedDef(actor,items),niv=v=>Math.round(v*dixiemesNiveau(actor)/10);
  if(actor&&actor.hero)return porte||0;
  // Un adversaire : ce qu'il porte, sinon sa fiche ; puis son bonus de DEF, qui s'ajoute dans les deux cas.
- return (porte===null||porte===undefined?(Number(actor&&actor.def)||0):porte)+Math.max(0,Math.trunc(Number(actor&&actor.defBonus))||0)}
+ return (porte===null||porte===undefined?(Number(actor&&actor.def)||0):niv(porte))+niv(Math.max(0,Math.trunc(Number(actor&&actor.defBonus))||0))}
 /* Un passage secret est un mur pour la troupe tant qu'il est clos : il ne se dessine
    pas et le MJ seul le manœuvre. Ouvert, ce n'est plus qu'une porte — visible de tous
    et refermable par qui l'atteint, comme n'importe quelle autre. */
@@ -579,7 +591,7 @@ function cleanMap(m){const img=typeof (m&&m.image)==='string'&&IMAGE_RE.test(m.i
   matiere,obscurite:cleanMatiere(m&&m.obscurite).map(p=>({anneaux:p.anneaux})),...(m&&Array.isArray(m.impraticable)&&m.impraticable.length?{impraticable:cleanMatiere(m.impraticable).map(p=>({anneaux:p.anneaux}))}:{}),...(m&&Array.isArray(m.dangers)&&m.dangers.length?{dangers:m.dangers.slice(0,24).map(cleanDanger).filter(Boolean)}:{}),...(m&&Array.isArray(m.difficile)&&m.difficile.length?{difficile:cleanMatiere(m.difficile).map(p=>({anneaux:p.anneaux}))}:{}),lumieres:(Array.isArray(m&&m.lumieres)?m.lumieres:[]).slice(0,100).map(cleanLumiere),doors:cleanRects(m&&m.doors,true),
   start:cleanRect(m&&m.start),
   foes:(Array.isArray(m&&m.foes)?m.foes:[]).slice(0,200).map(f=>({x:borne(f&&f.x),y:borne(f&&f.y),
-   hidden:!!(f&&f.hidden),...(f&&f.cache===true?{cache:true}:{}),...(f&&typeof f.id==='string'&&f.id?{id:texte(f.id,40)}:{}),...portePropre(f),...(f&&typeof f.quete==='string'&&f.quete?{quete:texte(f.quete,60)}:{}),...(f&&['allie','neutre','adverse'].includes(f.alignement)?{alignement:f.alignement}:{}),locked:!!(f&&f.locked),tpl:modelePose(f&&f.tpl)})),
+   hidden:!!(f&&f.hidden),...(f&&f.cache===true?{cache:true}:{}),...(f&&typeof f.id==='string'&&f.id?{id:texte(f.id,40)}:{}),...portePropre(f),...(f&&typeof f.quete==='string'&&f.quete?{quete:texte(f.quete,60)}:{}),...(f&&['allie','neutre','adverse'].includes(f.alignement)?{alignement:f.alignement}:{}),...(f&&Number.isInteger(f.niveau)&&f.niveau>1&&f.niveau<=NIVEAU_MAX?{niveau:f.niveau}:{}),locked:!!(f&&f.locked),tpl:modelePose(f&&f.tpl)})),
   coffres:(Array.isArray(m&&m.coffres)?m.coffres:[]).slice(0,100).map(cleanCoffre).filter(Boolean),
   pieges:(Array.isArray(m&&m.pieges)?m.pieges:[]).slice(0,100).map(cleanPiege).filter(Boolean),
   objets:(Array.isArray(m&&m.objets)?m.objets:[]).slice(0,200).map(cleanObjet),
@@ -3188,6 +3200,9 @@ const coutEcrit=(t,n)=>Math.max(0,Math.trunc(Number((t&&Array.isArray(t.couts)?t
    métier —, le prix écrit sur le talent reste. Le catalogue se lit s'il est là (la page). */
 function talentDeClasse(t){if(!t||typeof catalog==='undefined'||!catalog||!Array.isArray(catalog.classes))return false;
  const f=cleClasse(t.famille||'');return !!f&&catalog.classes.some(c=>c&&cleClasse(c.name)===f)}
+/* v1.672 — L'Attaque est un talent Générique que chaque combattant tient d'office : jamais écrit sur sa fiche, jamais tiré, hors de la rosace. Ses
+   améliorations se tirent comme les autres et ne valent que pour elle (ajusteAttaque, index.html). */
+const TALENT_ATTAQUE='talent-attaque';
 const estAmelioration=t=>!!t&&(t.type==='ame'||!!(t.chemin&&typeof t.chemin==='object'&&t.chemin.de));
 /* v1.485 : le talent de départ, gratuit au niveau 1, est celui que le MJ coche « Talent de départ » dans l'éditeur. premierActeDeClasse
    (le premier talent d'Action du premier palier) ne sert plus qu'à poser cette case, une fois, sur les catalogues d'avant. */
@@ -3311,9 +3326,11 @@ function ameliorationsCumulees(a,l){const m=new Map(),dit=t=>String(t.effects||'
   return {...l[0],fois,billes:raretesPrises(a,l),effects:libre?dit(l[0])+(fois>1?' (×'+fois+')':''):texteAjuste(l.map(t=>[t.params,foisPris(a,t)]))}})}
 // « Gardienne » est de la classe « Gardien ».
 const deLaClasse=(t,moi)=>{const f=familleTalent(t);return f===moi||moi.startsWith(f)};
-function talentsTirables(a,niveau,talents){const L=(talents||[]).filter(Boolean),tenus=new Set(a&&a.talents||[]),moi=cleClasse(a&&a.role||'');
+function talentsTirables(a,niveau,talents){const L=(talents||[]).filter(Boolean),tenus=new Set([TALENT_ATTAQUE,...(a&&a.talents||[])]),moi=cleClasse(a&&a.role||'');
  const ouvert=t=>(!tenus.has(t.id)||seCumule(t))&&!t.horsArbre&&t.vide!==true&&t.effet!=='bonus'&&t.flottant!==true&&t.banque!==true&&niveauTirage(t,L)<=niveau&&!manqueTalent([...tenus],t,L);
  const neufs=L.filter(t=>!estAmelioration(t)&&ouvert(t)),ames=L.filter(t=>estAmelioration(t)&&t.chemin&&tenus.has(t.chemin.de)&&ouvert(t)
+  // L'Attaque coûte toujours 1 PA : à 0, elle partirait sans fin.
+  &&!(t.chemin.de===TALENT_ATTAQUE&&estGenerique(t)&&paramsTalent(t).cout)
   &&(p=>FAMILLES_COMMUNES.includes(familleTalent(p))||deLaClasse(p,moi))(talentDuCatalogue(L,t.chemin.de))
   // Celle qui remplace la précédente attend que la précédente soit prise.
   &&!(t.remplacePrecedente===true&&L.some(x=>x!==t&&x.chemin&&x.chemin.de===t.chemin.de&&x.chemin.dir===t.chemin.dir&&(Number(x.chemin.rang)||0)<(Number(t.chemin.rang)||0)&&!x.horsArbre&&!tenus.has(x.id))));
@@ -3353,7 +3370,7 @@ const equipeTire=(a,t,talents)=>vaEnRosace(t,talentsTenus(a.talents,talents))&&e
    Neuf places autour de l'Attaque. Un talent actif — Maîtrise, Action, Mouvement, Action bonus, Réaction — n'y est jouable que posé ; les
    passifs agissent toujours. Hors du compte : les talents de métier, et les sorts d'un Arcaniste, que son grimoire range. */
 const ROSACE_PLACES=9,TYPES_ROSACE=['mait','act','mvt','abon','reac'];
-const vaEnRosace=(t,tenus)=>!!t&&TYPES_ROSACE.includes(t.type)&&!estAmelioration(t)&&!String(t.famille||'').startsWith('Métier · ')
+const vaEnRosace=(t,tenus)=>!!t&&t.id!==TALENT_ATTAQUE&&TYPES_ROSACE.includes(t.type)&&!estAmelioration(t)&&!String(t.famille||'').startsWith('Métier · ')
  &&!(t.sousType==='sort'&&(tenus||[]).some(x=>x&&x.effet==='grimoirearcanique'));
 const horsRosace=(a,t,tenus)=>!!a&&a.hero===true&&Array.isArray(a.rosace)&&vaEnRosace(t,tenus)&&!a.rosace.includes(t.id);
 function normaliseRosace(a){if(!a||!Array.isArray(a.rosace)){if(a)delete a.rosace;return}const vus=new Set();
@@ -3401,7 +3418,7 @@ function reprendAAO(mien,sien,coute=()=>true){const S=(sien||[]).filter(t=>t&&t.
   // Le moteur d'Amertume Online laisse son Gardien se renouveler à chaque tour : AAO l'avait écarté.
   if(t.effet==='gardienrelance')delete k.horsArbre;
   if(estGenerique(t)&&(p.recharge||p.pourcent)){k.params=paramsTalent(t);
-   if(!k.params.degats&&!k.params.de&&!k.params.etat){if(reduits.has(de)||de!=='banque'&&!coute(parId.get(de)))return;reduits.add(de);Object.assign(k,{params:paramsTalent({effet:'ajuste',params:{cout:1}}),rarete:'epique',effects:''});k.name=nomAjuste(k.params)}
+   if(!k.params.degats&&!k.params.de&&!k.params.etat){if(reduits.has(de)||de===TALENT_ATTAQUE||de!=='banque'&&!coute(parId.get(de)))return;reduits.add(de);Object.assign(k,{params:paramsTalent({effet:'ajuste',params:{cout:1}}),rarete:'epique',effects:''});k.name=nomAjuste(k.params)}
    else{if(PARLE_SECONDES.test(k.name))k.name=nomAjuste(k.params);if(PARLE_SECONDES.test(k.effects||''))k.effects=''}}
   venus.push(k);r[t.banque===true?'generiques':'ameliorations']++;if(PARLE_SECONDES.test((k.name||'')+' '+(k.effects||'')))r.relire.push(k.id)});
  if(!venus.length)return r;
@@ -3620,7 +3637,7 @@ function applyHeal(a,montant){if(a&&a.hero===true&&a.vie!==undefined&&a.vie!==nu
    la valeur d'avant, ou s'arrête à la borne. La virgule vaut le point : on tape
    comme on écrit. */
 const STAT_LIMITS={hp:[0,99999],max:[1,99999],def:[0,6],dmg:[0,999],xp:[0,9999999],
- level:[1,30],endu:[1,999],pvBonus:[-9999,9999],skill:[0,30],
+ level:[1,50],endu:[1,999],pvBonus:[-9999,9999],skill:[0,30],
  vie:[0,999,true],
  vieMax:[1,999,true],
  pv:[1,99999],damage:[0,999]};   // pv et damage : les noms du bestiaire.
@@ -3695,9 +3712,10 @@ function conversionDegats(texte,combien=6){const dnd=lireDegatsDnd(texte);if(dnd
  const r={moyenne,min:dnd.des.reduce((s,d)=>s+d.n,0),max:dnd.des.reduce((s,d)=>s+d.n*d.f,0),propositions:pris.sort(tri)};
  if(CONVERSIONS_VUES.size>200)CONVERSIONS_VUES.clear();CONVERSIONS_VUES.set(cle,r);
  return {...dnd,...r,propositions:r.propositions.map(p=>({...p,des:{...p.des}}))}}
-// v1.124 : la table du MJ — 40 niveaux, l'XP cumulée qu'il faut pour chacun (100 000 au niveau 40).
+// v1.124 : la table du MJ, l'XP cumulée qu'il faut pour chaque niveau ; v1.601 : 50 niveaux, 200 XP de plus à chaque marche (170 000 au niveau 50).
 const NIVEAUX_XP=[0,100,300,650,1150,1750,2450,3200,4050,5000,6050,7200,8450,9800,11250,12800,14450,16200,18050,20000,
- 22100,24400,26900,29600,32500,35600,38900,42400,46100,50000,54100,58400,62900,67600,72500,77600,82900,88400,94100,100000];
+ 22100,24400,26900,29600,32500,35600,38900,42400,46100,50000,54100,58400,62900,67600,72500,77600,82900,88400,94100,100000,
+ 106100,112400,118900,125600,132500,139600,146900,154400,162100,170000];
 /* Les paliers d'XP se règlent à la main, par le MJ : la partie les porte (catalog.niveauxXp), autant de
    niveaux que d'origine, le premier à 0, chacun au-dessus du précédent. Sans réglage valable, ceux d'origine. */
 const XP_PALIER_MAX=9999999;
@@ -3711,11 +3729,11 @@ function seuilsXp(){const l=typeof catalog!=='undefined'&&catalog?catalog.niveau
 // v1.479 : la Marque en cours est le niveau en cours — l'XP repart de 0 à chaque niveau, sur ce que le suivant demande.
 function xpDuNiveau(a){const xp=Math.max(0,Math.trunc(Number(a&&a.xp))||0),s=seuilsXp(),niveau=niveauDeXp(xp),bas=s[niveau-1]||0,haut=niveau<NIVEAU_MAX?s[niveau]:0;
  return {niveau,dans:xp-bas,pour:haut>bas?haut-bas:0,bas}}
-// v1.485 : le niveau maximum est 30 ; l'XP au-delà ne fait plus monter.
-const NIVEAU_MAX=30;
+// v1.601 : le niveau maximum est 50, aventuriers et adversaires ; l'XP au-delà ne fait plus monter.
+const NIVEAU_MAX=50;
 function niveauDeXp(xp){const n=Math.max(0,Math.trunc(Number(xp))||0);let niv=1;seuilsXp().forEach((s,i)=>{if(n>=s)niv=i+1});return Math.min(NIVEAU_MAX,niv)}
 function writeStat(a,cle,texte){if(!a||!STAT_LIMITS[cle])return null;
- const v=readStat(cle,texte,a[cle]);a[cle]=v;
+ const v=readStat(cle,texte,a[cle]);if(cle==='level'&&!a.hero){poseNiveauAdv(a,v);return v}a[cle]=v;
  if(cle==='xp'&&a.hero)a.level=niveauDeXp(a.xp);
  // Un modèle du bestiaire n'a ni PV du moment ni états : sa cohérence s'arrête à ses bornes.
  const combattant=Number.isFinite(a.hp)&&Number.isFinite(a.max);
@@ -4437,12 +4455,12 @@ function deplaceZone(zone,dx,dy){const z=zoneValide(zone);if(!z)return null;
  dx=Math.max(-Math.min(...xs),Math.min(100-Math.max(...xs),Number(dx)||0));
  dy=Math.max(-Math.min(...ys),Math.min(100-Math.max(...ys),Number(dy)||0));
  return z.map(([x,y])=>[x+dx,y+dy])}
-const api={defLancee,dureePerce,metres,normaliseBourse,tireBourse,phraseRichesses,ALIGNEMENTS,alignementDe,campDe,duCoteTroupe,memeCamp,hostiles,dominateurDe,coffrePolygon,montantDegats,degatsPeril,phraseMontant,PARAMS_MONTANT,texteBrut,valeursReglage,variablesPhrase,DEF_MAX,defPlafonnee,passeDef,FACES_DND,lireDegatsDnd,moyennePoignee,moyenneDesAmertume,CONVERSION_COULEURS,conversionDegats,normaliseRecette,rendementReste,recetteDelta,appliqueDelta,manqueRecette,normaliseDepots,fonctionsPosees,lisQte,normaliseReserve,CLE_MATERIAU,visionPolygon,pointLibre,cleanMonster,pointsDuModele,Clipper,matiereDe,migreMatiere,ajouteMatiere,ajoutePolygones,masqueMagenta,polygonesDuMasque,contoursRetraites,poseMasque,portesDuMasque,posePorte,jugePorte,murPeint,etireRecalage,RECALAGE_NEUTRE,matiereTropLourde,retireMatiere,refondMatiere,polygoneContient,matiereSous,boitePolygone,transformePolygone,contoursMatiere,capsulePolygon,trouPorte,doorFrame,doorPolygon,anglePoignee,redimPorteTournee,polyInReach,uncontainPoints,cleanMatiere,ENCRE_TOL,packMaps,readMapsFile,cleanMap,BRUIT_PAS,BRUIT_PAS_PORTE,BRUIT_ATTAQUE,BRUIT_CRI,metresDiscretion,formuleDegats,lisFormuleDegats,tireDegats,cleanPiege,cleanPertes,malusDe,DETECTION_PIEGE,DESAMORCAGE_PIEGE,cleanObjet,TYPES_RESSOURCE_BASE,normaliseTypesRessources,normaliseQuantite,tireQuantite,normaliseRecolte,TAILLES_OBJET,MAP_FORMAT,polyTouchesDisc,rayHitsSegment,contourBox,simplifyClosed,encreDroite,ENCRE_TOL,wallShape,contoursOf,shapeContains,rectInReach,polygonArea,fillPolygonGrid,packMask,unpackMask,maskChars,regridMask,rayHitsRect,reachPolygon,resolveAttack,contactRadius,tokenDistance,inContact,socleFacteur,SOCLE_TAILLES,sightBlockers,hasLineOfSight,crosses,wallsBetween,segmentHitsPolys,
+const api={dixiemesNiveau,poseNiveauAdv,defLancee,dureePerce,metres,normaliseBourse,tireBourse,phraseRichesses,ALIGNEMENTS,alignementDe,campDe,duCoteTroupe,memeCamp,hostiles,dominateurDe,coffrePolygon,montantDegats,degatsPeril,phraseMontant,PARAMS_MONTANT,texteBrut,valeursReglage,variablesPhrase,DEF_MAX,defPlafonnee,passeDef,FACES_DND,lireDegatsDnd,moyennePoignee,moyenneDesAmertume,CONVERSION_COULEURS,conversionDegats,normaliseRecette,rendementReste,recetteDelta,appliqueDelta,manqueRecette,normaliseDepots,fonctionsPosees,lisQte,normaliseReserve,CLE_MATERIAU,visionPolygon,pointLibre,cleanMonster,pointsDuModele,Clipper,matiereDe,migreMatiere,ajouteMatiere,ajoutePolygones,masqueMagenta,polygonesDuMasque,contoursRetraites,poseMasque,portesDuMasque,posePorte,jugePorte,murPeint,etireRecalage,RECALAGE_NEUTRE,matiereTropLourde,retireMatiere,refondMatiere,polygoneContient,matiereSous,boitePolygone,transformePolygone,contoursMatiere,capsulePolygon,trouPorte,doorFrame,doorPolygon,anglePoignee,redimPorteTournee,polyInReach,uncontainPoints,cleanMatiere,ENCRE_TOL,packMaps,readMapsFile,cleanMap,BRUIT_PAS,BRUIT_PAS_PORTE,BRUIT_ATTAQUE,BRUIT_CRI,metresDiscretion,formuleDegats,lisFormuleDegats,tireDegats,cleanPiege,cleanPertes,malusDe,DETECTION_PIEGE,DESAMORCAGE_PIEGE,cleanObjet,TYPES_RESSOURCE_BASE,normaliseTypesRessources,normaliseQuantite,tireQuantite,normaliseRecolte,TAILLES_OBJET,MAP_FORMAT,polyTouchesDisc,rayHitsSegment,contourBox,simplifyClosed,encreDroite,ENCRE_TOL,wallShape,contoursOf,shapeContains,rectInReach,polygonArea,fillPolygonGrid,packMask,unpackMask,maskChars,regridMask,rayHitsRect,reachPolygon,resolveAttack,contactRadius,tokenDistance,inContact,socleFacteur,SOCLE_TAILLES,sightBlockers,hasLineOfSight,crosses,wallsBetween,segmentHitsPolys,
  rectPolygon,traitPolygon,TRAIT_EPAISSEUR,obstaclesFrom,indexMurs,rayonContre,formesAutour,uncontain,spreadInZone,
  CALQUES_DOMAINE,ETATS_BATIMENT,NOM_ETAT_BATIMENT,calqueDuBatiment,cleanSegments,cleanEtiquettes,traceCoupure,
  etatAdvBonus,segmentsMur,distSegments,dansPolygone,toucheMur,franchitMur,coutParDefaut,coutTalent,XP_PAR_MARQUE,marquesGagnees,marquesDisponibles,NIVEAUX_XP,niveauDeXp,xpDuNiveau,niveauxXpValides,seuilsXp,XP_PALIER_MAX,COMPETENCES,NOM_CARAC,libelleBonus,CARACS_AFFIXE,CARACS_POINTS,bonusTalents,bonusDebutCombat,metresBonus,bonusDe,vieDe,enduDe,elusMeneur,bonusDuMeneur,RARETES,rareteDe,NOM_RARETE,CARACS_EQUIP,ETATS_POSITIFS,FORGE_TYPE_ADV,FORGE_MAX_TYPE_ADV,plafondForgeAdv,forgeAdvEffectif,clesAffixes,repetable,ECHELLE_DEFAUT,RANG_RARETE,valeurTexte,valeurTiree,USAGES_AFFIXE,TYPES_ARME,typeArmeDe,ACCORDS,accordDe,formeAffixe,valeurAffixe,normaliseBonusEquip,bonusEquipement,bonusVide,rempliAnneaux,calculeZones,zoneAu,
  ETAPES_DOMAINE,NOM_ETAPE,BATIMENTS_DEFAUT,STATUTS_PNJ,STATUTS_QUETE,normaliseQuete,FAMILLES_AFFIXE,CASCADE_AFFIXE,MODES_ANTI,familleAffixe,EFFETS_AFFIXE,NOMS_DES,rareteForge,normaliseAffixe,normaliseAffixes,normaliseReglageForge,normaliseForgeAdv,normaliseForges,phraseAffixe,groupeAffixe,affixeVaSur,tireAffixes,tireNombreAffixes,nomForge,objetForge,affixesDe,idDomaine,zoneValide,nouveauBatiment,normaliseDomaine,coutEtape,prochaineEtape,peutConstruire,mouvementFinance,construire,reculerEtape,avancerEtape,ligneDesJoueurs,CARTOUCHES_DOMAINE,cartouchesValides,FONCTIONS_BATIMENT,NOM_FONCTION,SENSIBLES_DANGER,cleanDanger,dangersDe,ajouteDanger,retireDanger,cleFormeDanger,formesActives,RANGS_HERBORISTE,SOUS_TYPES_POTION,normaliseIngredients,normaliseHerbo,fonctionActive,fonctionParNom,TAUX_VENTE,prixAchat,prixVente,orDe,ajouteOr,peutAcheter,MATERIAUX,cleRessource,CLES_RICHESSES,lisCompte,normaliseCompte,calqueDisponible,centroide,batimentSous,pnjDuBatiment,deplaceZone,
  talentDeClasse,estAmelioration,premierActeDeClasse,estTalentDepart,NIVEAU_MAX,
- talentTire,DICE_KEYS,COFFRE_ONGLETS_MAX,COFFRE_ONGLETS_BASE,COFFRE_PLACES,PRIX_ONGLETS,normaliseCoffreGroupe,normaliseOpsCoffre,placesOnglet,appliqueOpCoffre,jugeOpCoffre,doorBlocksVue,RARETES_TALENT,AMELIORATIONS_GENERIQUES,nomAjuste,reprendAAO,CARTES_TIRAGE,CHOIX_TIRAGE,rareteTalent,niveauTirage,familleTalent,talentsTirables,BONUS_TIRAGE,bonusTirage,tireCartes,faitsTirages,cartesPrises,tiragesDus,normaliseTirages,poseTirage,donnesAilleurs,estGenerique,seCumule,foisPris,rangRarete,ameliorationsCumulees,raretesPrises,texteAjuste,ROSACE_PLACES,TYPES_ROSACE,vaEnRosace,horsRosace,normaliseRosace,equipeRosace,poseRosace,passeAuxTirages,talentsDeDepart,prendDepart,ajustements,LIMITES_TALENT,limiteTalent,texteLimite,TYPES_LIMITES,limiteParDefaut,modeObjet,phraseDeObjet,passifsPortes,EQUIPEMENTS,equippedPool,equippedRanged,equippedDef,MAINS_MAX,EMPLACEMENTS,NOM_EMPLACEMENT,placesEmplacement,emplacementDe,armuresDe,portesA,placesLibres,defenseOf,doorHiddenFrom,doorLockedFor,doorPierces,doorBlocks,rectsOverlap,fillPolygonGridSi,noirDeLaPierre,attaqueMainsNues,objetsQuiComptent,DISTANCE_MOUVEMENT,bonusMouvementDe,mouvementPropre,distanceMouvement,cleanLumiere,lumiereDe,lumierePortee,objetsLumineux,obscuriteDe,ajouteObscurite,retireObscurite,dansObscurite,impraticableDe,ajouteImpraticable,retireImpraticable,difficileDe,ajouteDifficile,retireDifficile,remplitObscurite,predateurDe,phrasePredateur,CARACS_PREDATEUR,weaponHands,gearAttacks,attackChoices,chosenAttack,closestOnSegment,pointInPolygon,slideOutOfWalls,ecarteDesSocles,dansUnSocle,segmentCoupeSocles,poserHorsDesSocles,placeLibreDeCeCote,skillRoll,statesOf,hasState,setState,ONDE_EXCLUS,frozenSolid,blinded,bleedOf,addBleed,RANG_TYPE,rangType,ordreCibles,cleTalent,effetParNom,cleClasse,OBJETS_CODES,USAGES_OBJET,usageConsomme,usageHorsCombat,USAGES_LIMITES,usageLimite,NOM_USAGE,objetCode,paramsObjet,phraseObjet,usageObjet,immunites,immuniseEtat,immuniseDe,poseImmunite,classeDe,bonusPV,pvMaximum,pvEspece,ESPECES_PV,talentCode,voletsDe,reglageCommun,reglageTalent,paramsTalent,phraseTalent,libelleTalent,nomEffet,ciblesPermises,orbesPermis,desOrbe,poolOrbe,texteDesOrbe,DES_ORBE,etatDesOrbes,partDuRempart,porteEffet,mauvaisSort,regenerationDe,montantRegeneration,etatRefuse,desRefuses,briseLaGarde,briseContre,etatOrbeAuPalier,ditEtatOrbe,POINTS_MAX,POINTS_CLES,pointsMax,pointsUses,pointsRestants,depensePoint,rendPoint,epuisePoints,talentDuCatalogue,manqueTalent,nomPrerequis,talentsDependants,talentsSans,talentsTenus,PALIERS_MAX,PALIERS,paliersDe,coutPalier,talentAuPalier,ELEMENTS,CLASSES_ELEMENTAIRES,classeElementaire,elementDe,remplaceElement,aDesAccolades,ACCOLADES,sorteAccolade,estElementaire,talentPourElement,palierDe,talentsAuPalier,sansAmeliorationsRemplacees,COMPETENCES_CLASSE,competencesDeClasse,ESPECES,especeDe,bonusEspece,bonusCreation,ptDepenses,xpDisponible,normalisePaliersActeur,ordonneTalents,esquiveDe,ETATS_JEU,CHOIX_ETAT,TALENTS_CODES,ETATS_CUMULES,cumulable,compteEtat,ajouteEtat,infligeEtat,ondeCures,etatsDArmes,applyDamage,applyHeal,STAT_LIMITS,readStat,writeStat};
+ talentTire,TALENT_ATTAQUE,DICE_KEYS,COFFRE_ONGLETS_MAX,COFFRE_ONGLETS_BASE,COFFRE_PLACES,PRIX_ONGLETS,normaliseCoffreGroupe,normaliseOpsCoffre,placesOnglet,appliqueOpCoffre,jugeOpCoffre,doorBlocksVue,RARETES_TALENT,AMELIORATIONS_GENERIQUES,nomAjuste,reprendAAO,CARTES_TIRAGE,CHOIX_TIRAGE,rareteTalent,niveauTirage,familleTalent,talentsTirables,BONUS_TIRAGE,bonusTirage,tireCartes,faitsTirages,cartesPrises,tiragesDus,normaliseTirages,poseTirage,donnesAilleurs,estGenerique,seCumule,foisPris,rangRarete,ameliorationsCumulees,raretesPrises,texteAjuste,ROSACE_PLACES,TYPES_ROSACE,vaEnRosace,horsRosace,normaliseRosace,equipeRosace,poseRosace,passeAuxTirages,talentsDeDepart,prendDepart,ajustements,LIMITES_TALENT,limiteTalent,texteLimite,TYPES_LIMITES,limiteParDefaut,modeObjet,phraseDeObjet,passifsPortes,EQUIPEMENTS,equippedPool,equippedRanged,equippedDef,MAINS_MAX,EMPLACEMENTS,NOM_EMPLACEMENT,placesEmplacement,emplacementDe,armuresDe,portesA,placesLibres,defenseOf,doorHiddenFrom,doorLockedFor,doorPierces,doorBlocks,rectsOverlap,fillPolygonGridSi,noirDeLaPierre,attaqueMainsNues,objetsQuiComptent,DISTANCE_MOUVEMENT,bonusMouvementDe,mouvementPropre,distanceMouvement,cleanLumiere,lumiereDe,lumierePortee,objetsLumineux,obscuriteDe,ajouteObscurite,retireObscurite,dansObscurite,impraticableDe,ajouteImpraticable,retireImpraticable,difficileDe,ajouteDifficile,retireDifficile,remplitObscurite,predateurDe,phrasePredateur,CARACS_PREDATEUR,weaponHands,gearAttacks,attackChoices,chosenAttack,closestOnSegment,pointInPolygon,slideOutOfWalls,ecarteDesSocles,dansUnSocle,segmentCoupeSocles,poserHorsDesSocles,placeLibreDeCeCote,skillRoll,statesOf,hasState,setState,ONDE_EXCLUS,frozenSolid,blinded,bleedOf,addBleed,RANG_TYPE,rangType,ordreCibles,cleTalent,effetParNom,cleClasse,OBJETS_CODES,USAGES_OBJET,usageConsomme,usageHorsCombat,USAGES_LIMITES,usageLimite,NOM_USAGE,objetCode,paramsObjet,phraseObjet,usageObjet,immunites,immuniseEtat,immuniseDe,poseImmunite,classeDe,bonusPV,pvMaximum,pvEspece,ESPECES_PV,talentCode,voletsDe,reglageCommun,reglageTalent,paramsTalent,phraseTalent,libelleTalent,nomEffet,ciblesPermises,orbesPermis,desOrbe,poolOrbe,texteDesOrbe,DES_ORBE,etatDesOrbes,partDuRempart,porteEffet,mauvaisSort,regenerationDe,montantRegeneration,etatRefuse,desRefuses,briseLaGarde,briseContre,etatOrbeAuPalier,ditEtatOrbe,POINTS_MAX,POINTS_CLES,pointsMax,pointsUses,pointsRestants,depensePoint,rendPoint,epuisePoints,talentDuCatalogue,manqueTalent,nomPrerequis,talentsDependants,talentsSans,talentsTenus,PALIERS_MAX,PALIERS,paliersDe,coutPalier,talentAuPalier,ELEMENTS,CLASSES_ELEMENTAIRES,classeElementaire,elementDe,remplaceElement,aDesAccolades,ACCOLADES,sorteAccolade,estElementaire,talentPourElement,palierDe,talentsAuPalier,sansAmeliorationsRemplacees,COMPETENCES_CLASSE,competencesDeClasse,ESPECES,especeDe,bonusEspece,bonusCreation,ptDepenses,xpDisponible,normalisePaliersActeur,ordonneTalents,esquiveDe,ETATS_JEU,CHOIX_ETAT,TALENTS_CODES,ETATS_CUMULES,cumulable,compteEtat,ajouteEtat,infligeEtat,ondeCures,etatsDArmes,applyDamage,applyHeal,STAT_LIMITS,readStat,writeStat};
 if(typeof module!=='undefined')module.exports=api;else Object.assign(root,api);
 })(globalThis);

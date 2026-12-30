@@ -1677,7 +1677,7 @@ function modeleActuel(tpl){if(!tpl)return tpl;const liste=catalog.monsters||[];
 /* v1.109 — La progression d'une carte : en la quittant, la table retient les adversaires encore debout (place, PV, états) et ceux
    qu'on y avait déjà posés ; le reste — objets pris, portes, coffres, pièges, terrains détruits, brouillard — vit déjà sur la carte.
    À la réouverture : la reprendre, ou repartir à zéro. Une seule progression par carte. */
-const CHAMPS_PROGRESSION=['x','y','hp','max','states','cumuls','bleed','armure','hidden','vu','revealed','connu','alignementJeu','inventaire','bourse','plantesVolees','entendu','name','numero'];
+const CHAMPS_PROGRESSION=['x','y','hp','max','states','cumuls','bleed','armure','hidden','vu','revealed','connu','alignementJeu','inventaire','bourse','plantesVolees','entendu','name','numero','level'];
 function noteProgression(){const m=maps.find(x=>x&&x.id===currentMapId);if(!m||view!=='mj'||(typeof spectateur==='function'&&spectateur()))return;
  const poses=new Set((m.foes||[]).map(f=>f&&f.id).filter(Boolean));
  const advs=actors.filter(a=>a&&!a.hero&&a.pose&&poses.has(a.pose)&&alive(a)&&!a.retire).map(a=>{const o={pose:a.pose};CHAMPS_PROGRESSION.forEach(k=>{if(a[k]!==undefined)o[k]=structuredClone(a[k])});return o});
@@ -1739,7 +1739,7 @@ function ouvreCarte(m,reprendre){const id=m.id;
   if(!f.id)f.id=crypto.randomUUID();
   // Reprise : un adversaire tombé ne revient pas ; un adversaire posé depuis dans l'éditeur arrive, neuf.
   const garde=prog&&(prog.adversaires||[]).find(x=>x.pose===f.id);if(prog&&!garde&&(prog.poses||[]).includes(f.id))return;
-  const a=fromMonster(t);a.x=f.x;a.y=f.y;
+  const a=poseNiveauAdv(fromMonster(t),garde?garde.level:f.niveau);a.x=f.x;a.y=f.y;
   // Le lien vers sa pose : l'éditeur retrouve ainsi l'adversaire en jeu.
   a.pose=f.id;
   // L'alignement choisi pour ce PNJ-là dans l'éditeur l'emporte sur celui de son modèle.
@@ -1872,6 +1872,7 @@ mapsPage.innerHTML=
   +'<label id="door-perception-label" hidden>Réussites de Perception pour le trouver <input type="number" id="door-perception" min="1" max="9"></label>'
   +'<label id="door-pierre-label" hidden><input type="checkbox" id="door-pierre"> Dans la pierre</label>'
   +'<label id="door-crochet-label" hidden>Réussites de Ruse pour la crocheter <input type="number" id="door-crochet" min="1" max="9"></label>'
+  +'<label id="foe-niveau-label" hidden>Niveau <input type="number" id="foe-niveau" min="1" max="'+NIVEAU_MAX+'"></label>'
   +'<label id="foe-cache-label" hidden><input type="checkbox" id="foe-cache"> Caché — le MJ le révèle d’un clic en jeu</label>'
   +'<button id="foe-objets" hidden>✎ Objets portés</button>'
   +'<label id="foe-alignement-label" hidden>Alignement <select id="foe-alignement"></select></label>'
@@ -2333,7 +2334,7 @@ function renderCanvas(){const c=$('map-canvas'),m=mapDraft;$('map-hint').textCon
  $('door-perception-label').hidden=!(porte&&porte.secret);if(porte&&porte.secret)$('door-perception').value=Number(porte.perception)||1;
  $('door-pierre-label').hidden=!(porte&&porte.secret);if(porte&&porte.secret)$('door-pierre').checked=porte.pierre===true;
  $('door-crochet-label').hidden=!(porte&&porte.keyLocked);if(porte&&porte.keyLocked)$('door-crochet').value=difficultePorte(porte);
- $('foe-cache-label').hidden=$('foe-objets').hidden=!adv;if(adv)$('foe-cache').checked=adv.cache===true;
+ $('foe-cache-label').hidden=$('foe-niveau-label').hidden=$('foe-objets').hidden=!adv;if(adv){$('foe-cache').checked=adv.cache===true;$('foe-niveau').value=adv.niveau||1}
  // Un PNJ peut débloquer une quête cachée : l'aventurier qui le rejoint au contact la découvre.
  {const pnj=!!adv&&!!(modeleActuel(adv.tpl)||adv.tpl||{}).pnj;$('foe-quete-label').hidden=$('foe-alignement-label').hidden=!pnj;
   if(pnj){const s=$('foe-alignement');s.replaceChildren(...ALIGNEMENTS.map(([k,nom])=>new Option(nom,k)));s.value=alignementPose(adv)}
@@ -2344,7 +2345,7 @@ function renderCanvas(){const c=$('map-canvas'),m=mapDraft;$('map-hint').textCon
  /* Une masse ne s'annonce pas en morceaux : elle est « la zone de blocage », qu'elle soit
     née d'un rectangle, d'un coup de pinceau ou de vingt gestes mêlés. */
  $('shape-label').textContent=mapSel?(porte&&porte.secret?'Passage secret':adv&&(modeleActuel(adv.tpl)||adv.tpl).pnj?'PNJ':KINDS[mapSel.kind])
-  +(adv?' · '+adv.tpl.name+(adv.cache?' · caché':''):'')+(obj?' · '+obj.nom+(obj.visible?'':' · caché'):'')+(lum?' · '+lum.nom+' · '+lum.rayon+' m':'')+(coffre?' · '+coffre.nom+(coffre.cache?' · caché':''):'')+(piege?' · '+piege.nom+(piege.cache?' · caché':''):'')+(piegeDuDecl?' · '+piegeDuDecl.nom:'')+(verrou?' · verrouillée':''):'Aucune sélection.';
+  +(adv?' · '+adv.tpl.name+(adv.niveau>1?' · niveau '+adv.niveau:'')+(adv.cache?' · caché':''):'')+(obj?' · '+obj.nom+(obj.visible?'':' · caché'):'')+(lum?' · '+lum.nom+' · '+lum.rayon+' m':'')+(coffre?' · '+coffre.nom+(coffre.cache?' · caché':''):'')+(piege?' · '+piege.nom+(piege.cache?' · caché':''):'')+(piegeDuDecl?' · '+piegeDuDecl.nom:'')+(verrou?' · verrouillée':''):'Aucune sélection.';
  {const xp=m.jcj===true?0:xpDeCarte(m);$('map-xp').textContent=xp+' xp';if(typeof marqueGain==='function')$('map-xp').append(marqueGain(xp))}
  $('map-count').textContent=matiereDe(m).length+' zone(s) de blocage, '+obscuriteDe(m).length+' zone(s) d’obscurité, '+(m.lumieres||[]).length+' lumière(s), '+m.doors.length+' porte(s), '
   +m.foes.length+' adversaire(s), '+m.objets.length+' objet(s), '+m.coffres.length+' coffre(s), '+(m.pieges||[]).length+' piège(s)'+(m.start?', zone de départ définie.':', aucune zone de départ.');
@@ -3051,6 +3052,11 @@ $('foe-alignement').onchange=()=>{const f=mapSel&&mapSel.kind==='foe'&&shapeAt(m
  if(v===alignementDe({pnj:true,alignement:t.alignement}))delete f.alignement;else f.alignement=v;
  const a=adversaireDeLaTable(mapDraft,f);if(a&&a.pnj){a.alignementJeu=alignementPose(f);if(typeof basculeAdverse==='function')basculeAdverse(a);render();scheduleSave()}
  renderCanvas();saveMaps()};
+// v1.601 : le niveau de cet adversaire-là, sur cette carte ; ouverte sur la table, il le prend tout de suite.
+$('foe-niveau').onchange=()=>{const f=mapSel&&mapSel.kind==='foe'&&shapeAt(mapSel);if(!f)return;
+ pushUndo();const n=Math.max(1,Math.min(NIVEAU_MAX,Math.trunc(Number($('foe-niveau').value))||1));if(n>1)f.niveau=n;else delete f.niveau;
+ const a=adversaireDeLaTable(mapDraft,f);if(a){poseNiveauAdv(a,n);render();scheduleSave()}
+ renderCanvas();saveMaps()};
 $('foe-cache').onchange=()=>{const f=mapSel&&mapSel.kind==='foe'&&shapeAt(mapSel);if(!f)return;
  pushUndo();if($('foe-cache').checked)f.cache=true;else delete f.cache;
  // La carte est ouverte sur la table : l'adversaire posé là suit la case tout de suite, sans rouvrir la carte.
@@ -3428,7 +3434,7 @@ limiteBtn.onclick=()=>{mouvementLimiteExplo=!mouvementLimiteExplo;try{localStora
  refreshGmBar();render();scheduleSave()};
 // L'état des icônes se lit d'un coup d'œil : voile levé, déplacements gelés.
 // L'XP que rapportent les adversaires posés sur une carte, selon le bestiaire du moment.
-function xpDeCarte(m){return (m&&m.foes||[]).map(f=>modeleActuel(f.tpl)||f.tpl||{}).filter(t=>!duCoteTroupe(t)).reduce((s,t)=>s+(Math.max(0,Math.trunc(Number(t.xp))||0)),0)}
+function xpDeCarte(m){return (m&&m.foes||[]).map(f=>poseNiveauAdv({...(modeleActuel(f.tpl)||f.tpl||{}),level:1},f.niveau)).filter(t=>!duCoteTroupe(t)).reduce((s,t)=>s+(Math.max(0,Math.trunc(Number(t.xp))||0)),0)}
 function refreshGmBar(){const m=currentMap(),mj=view==='mj';
  // La barre annonce la carte qu'on joue, pas le mot « carte tactique » : c'est la seule
  // trace du nom de la carte depuis que le bandeau de scène a disparu.
@@ -4023,7 +4029,7 @@ function adversairesAuCombat(){actors.forEach(o=>{if(!surCarteAdv(o)||o.hero)ret
   if(porteTalent(o,'horsetoile')&&o.etoileSortie!==numeroCombat)setState(o,'Invisible',true);
   if(porteTalent(o,'appel')&&o.appelFait!==numeroCombat){o.appelFait=numeroCombat;appelle(o,'appel','reveille','grimoire',2)}});render();scheduleSave()}
 // La fin de chaque tour : Source, Débordement, Planétaire, Prélèvement, Morts rendues ; au tour pair, le Rappel du Sablier.
-function deDirect(o,h,couleur,code,cle){const v=d6();rollOnBoard([{dice:[[v,DICE_KEYS.indexOf(couleur)]]}],o,h);encaisse(h,v,o);log(phraseJournal(talentDe(o,code),code,cle,{lanceur:nomNum(o),cible:nomNum(h),n:v}),{ton:'degats'})}
+function deDirect(o,h,couleur,code,cle){const v=d6(),n=Math.round(v*dixiemesNiveau(o)/10);rollOnBoard([{dice:[[v,DICE_KEYS.indexOf(couleur)]],bonus:n-v}],o,h);encaisse(h,n,o,'',null,talentDe(o,code));log(phraseJournal(talentDe(o,code),code,cle,{lanceur:nomNum(o),cible:nomNum(h),n}),{ton:'degats'})}
 function soigneVerts(o,n,code,cle){const d=Array.from({length:n},()=>d6());rollOnBoard([{dice:d.map(v=>[v,4])}],o,null);const g=applyHeal(o,d.reduce((s,v)=>s+v,0));if(g>0){floatNumber(o,'+'+g,'gain');log(phraseJournal(talentDe(o,code),code,cle,{lanceur:nomNum(o),n:g}),{ton:'soin'})}}
 function finDuTourSpectres(){if(!enCombat()||!mjAppareil())return;
  actors.filter(o=>surCarteAdv(o)&&!o.hero).forEach(o=>{

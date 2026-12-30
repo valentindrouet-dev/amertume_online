@@ -492,11 +492,11 @@ dialog#fiche-fenetre:not(#x){width:min(1640px,100vw - 116px);max-width:none;heig
 .banque[hidden]{display:none}
 .banque .accueil-titre{display:flex;align-items:center;gap:12px;margin:0 0 .6em}
 .banque :is(.accueil-titre>:is(h3,.tal-aide,.ao-btn),section>p){white-space:nowrap}.banque .accueil-titre>:is(h3,.ao-btn){flex:none}.banque .accueil-titre>.tal-aide{margin:0;font-size:.84em}
-.banque-raretes{display:flex;flex-wrap:wrap;gap:10px clamp(16px,1.5vw,28px);max-height:32vh;overflow:auto;padding:2px}
+.banque-raretes{display:flex;flex-wrap:wrap;gap:10px clamp(16px,1.5vw,28px);max-height:32vh;overflow:auto;padding:4px}
 .banque section>p{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:.78em;letter-spacing:.08em;text-transform:uppercase;color:var(--r)}
 .banque section>p>i{flex:1;min-width:8px;height:1px;background:linear-gradient(90deg,var(--r),transparent)}
 .banque section>div{display:flex;flex-wrap:wrap;gap:6px}
-.banque .banque-tuile{--c:clamp(38px,2.75vw,52px);position:relative;display:grid;place-items:center;width:var(--c);min-width:0;height:var(--c);min-height:0;margin:0;padding:0;border:0;border-image:none;border-radius:11%;background:url(img/ui/kit-objet-gris.webp) center/100% 100% no-repeat;box-shadow:none;color:#FFF8E9;font:500 calc(var(--c)*.3)/1 var(--ac-police);cursor:grab}
+.banque .banque-tuile{--c:clamp(38px,2.75vw,52px);position:relative;display:grid;place-items:center;width:var(--c);min-width:0;height:var(--c);min-height:0;margin:0;padding:0;border:0;border-image:none;border-radius:11%;background:url(img/ui/kit-objet-gris.webp) center/100% 100% no-repeat;box-shadow:none;color:#FFF8E9;font:500 calc(var(--c)*.3)/1 var(--ac-police);cursor:pointer}
 .banque [data-rarete=peu] .banque-tuile{background-image:url(img/ui/kit-objet-vert.webp)}
 .banque [data-rarete=rare] .banque-tuile{background-image:url(img/ui/kit-objet-bleu.webp)}
 .banque [data-rarete=epique] .banque-tuile{background-image:url(img/ui/kit-objet-violet.webp)}
@@ -506,8 +506,8 @@ dialog#fiche-fenetre:not(#x){width:min(1640px,100vw - 116px);max-width:none;heig
 .banque-tuile .pt{width:1em;height:1em}
 .banque-tuile>b{position:absolute;right:2px;bottom:3px;font-weight:700;letter-spacing:-.02em;-webkit-text-stroke:3px #4A2D1B;paint-order:stroke fill;text-shadow:none}
 .livre .banque section>p>.livre-plus{margin:0}
-.banque-tenue .cat-carte.hors-banque{opacity:.35}
-.livre .cat-carte.cible-place>.cat-pill{outline:3px solid #F6CB73;outline-offset:2px}
+.banque-tuile[aria-pressed=true]::after{content:'✓';position:absolute;top:-4px;right:-4px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--green);color:#FFF8E9;font:700 11px/1 system-ui;box-shadow:0 0 0 1.5px #101B38}
+:is(.banque.sans-talent .banque-tuile,.banque-tuile:disabled){opacity:.4;cursor:default}
 #choix-tirage-form{display:grid;gap:10px;min-width:min(620px,80vw)}
 .choix-tirage-ligne{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:10px}
 /* ---------- Les livres (v1.636, même maquette) : un titre et ses outils, une liste à gauche, des pages à droite ---------- */
@@ -579,7 +579,14 @@ body.ui-refonte .livre :is(.cat-carte,.livre-image) .cat-pill.gear-carre{width:v
 .livre-lignes b{font-weight:500;color:#FFE9B2;text-align:right}
 .livre-lignes b p{font:inherit;color:inherit}
 /* La fiche d'une créature (v1.659) : ses attaques, ses talents et son butin en lignes, comme ses caractéristiques. */
+#bestiary-page{--fiche:clamp(506px,42vw,740px)}
 #bestiary-page .livre-image{margin:0 0 10px}
+.fiche-niveau{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 10px;margin:10px 0 4px;text-align:left}
+.fiche-niveau b{font:italic 900 1.3em/1 'Frappe AAO',var(--ac-police);color:#FFE9B2}
+.fiche-niveau input{grid-column:1/-1}
+.fiche-niveaux>.stat-row{zoom:1.4}
+.fiche-niveaux .t-dmg strong{word-spacing:-.22em}
+.livre-groupe .livre-lignes{align-self:stretch}
 #bestiary-page .livre-fiche .ao-separateur{margin:12px auto}
 #bestiary-page .livre-fiche .livre-lignes>p{padding-block:.3em}
 .livre-groupe>.livre-rubrique{margin:0 0 6px}
@@ -587,8 +594,8 @@ body.ui-refonte .livre :is(.cat-carte,.livre-image) .cat-pill.gear-carre{width:v
 .livre-groupe .bulle-attaque,.livre-groupe .livre-lignes>p{min-height:2em;box-sizing:border-box;padding:.3em .6em}
 .livre-groupe .bulle-attaque{gap:4px 8px}
 .livre-groupe .bulle-attaque:nth-child(odd){background:#4A2D1B70}
-.livre-groupe .bulle-att-nom{flex:1 1 0;min-width:0;font:inherit;color:inherit}
-.livre-groupe .bulle-degats{flex:0 0 100%;margin:0;text-align:right;font-size:.9em}
+.livre-groupe .bulle-att-nom{flex:1 1 8em;min-width:0;font:inherit;color:inherit}
+.livre-groupe .bulle-degats{flex:0 0 13.5em;margin:0;text-align:right;font-size:.9em}
 .livre-groupe .livre-lignes>p{justify-content:flex-start}
 .livre-groupe .livre-lignes b{margin-left:auto;white-space:nowrap}
 .livre-groupe .livre-lignes .r-commun{color:inherit}
@@ -630,9 +637,9 @@ body.ui-refonte .livre :is(.cat-carte,.livre-image) .cat-pill.gear-carre{width:v
 .forge-chance span{flex:1}
 #forge-page .forge-chance input{width:70px;text-align:center;font-size:1.25em;font-weight:500;color:#FFE4A9}
 .forge-chance b{color:#F6CB73;font-size:1.15em;font-weight:500}
-#forge-tirage [type=range]{appearance:none;width:100%;height:8px;min-height:0;margin:8px 0;padding:0;border:0;border-radius:4px;background:linear-gradient(90deg,#F6CB73 var(--p),#3C2317 0);box-shadow:0 0 0 1px #E6EBFF26}
-#forge-tirage [type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;border:0;border-radius:0;background:var(--ao-img-losange-or) center/contain no-repeat;box-shadow:none;cursor:pointer}
-#forge-tirage [type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:0;background:var(--ao-img-losange-or) center/contain no-repeat;cursor:pointer}
+:is(#forge-tirage,.fiche-niveau) [type=range]{appearance:none;width:100%;height:8px;min-height:0;margin:8px 0;padding:0;border:0;border-radius:4px;background:linear-gradient(90deg,#F6CB73 var(--p),#3C2317 0);box-shadow:0 0 0 1px #E6EBFF26}
+:is(#forge-tirage,.fiche-niveau) [type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;border:0;border-radius:0;background:var(--ao-img-losange-or) center/contain no-repeat;box-shadow:none;cursor:pointer}
+:is(#forge-tirage,.fiche-niveau) [type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:0;background:var(--ao-img-losange-or) center/contain no-repeat;cursor:pointer}
 :is(.forge-parts i,.forge-part,.echelle-rang).r-inhabituel{--part:#91D093}
 :is(.forge-parts i,.forge-part,.echelle-rang).r-rare{--part:#8EC3F9}
 :is(.forge-parts i,.forge-part,.echelle-rang).r-mystique{--part:#C1B0FD}
