@@ -1732,7 +1732,7 @@ try{
   await p.evaluate(()=>RE.coup(RE.E,RE.H[0]));await p.waitForTimeout(900);r.uneFois=await p.evaluate(()=>RE.coups.join('')==='EHE');
   await p.evaluate(()=>{RE.pose(false,RE.E,'vengeance');RE.E.vengeance={de:RE.H[0].id,tour:round};reactionsAuto()});r.adversaire=await attend('RE.coups.includes("E")');
   for(const k of ['bondissement','traction']){await p.evaluate(k=>{RE.pose(true,RE.H[0],k);RE.coup(RE.E,RE.H[0])},k);r[k]=await attend('RE.contact()')}
-  await p.evaluate(()=>{RE.pose(true,RE.H[0],'revanche');RE.H[0].revanche={de:RE.E.id,tour:round};reactionsAuto()});r.revanche=await attend('RE.contact()');
+  await p.evaluate(()=>{RE.pose(true,RE.H[0],'revanche');RE.H[0].revanche={de:RE.E.id,tour:round};reactionsAuto();tourSuivant()});r.revanche=await attend('RE.contact()');
   await p.evaluate(()=>{RE.pose(true,RE.H[0],'revanche');setState(RE.H[0],'Sommeil',true);RE.H[0].revanche={de:RE.E.id,tour:round};reactionsAuto()});await p.waitForTimeout(900);r.endormi=await p.evaluate(()=>!RE.dits.some(t=>/Revanche/.test(t)));
   await p.evaluate(()=>{RE.pose(false,RE.H[0],'repli');RE.coup(RE.E,RE.H[0])});r.repli=await attend('RE.dits.some(t=>/Repli/.test(t))');
   await p.evaluate(()=>{RE.pose(false,RE.H[0],'pasdecote');RE.coup(RE.E,RE.H[0])});r.pasDeCote=await attend('RE.dits.some(t=>/Pas de Côté/.test(t))&&RE.H[0].hp===60');

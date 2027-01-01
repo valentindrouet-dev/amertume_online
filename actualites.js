@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.610","d":"2027-01-01","t":"Une réaction ne se perd plus au changement de tour"},
 {"v":"1.609","d":"2027-01-01","t":"Réactions automatiques, barre d’action et pointeurs"},
 {"v":"1.608","d":"2026-12-30","t":"Le Creuset : XP à l’échelle du Bestiaire"},
 {"v":"1.607","d":"2026-12-30","t":"Le Creuset : la forge d’adversaires"},
