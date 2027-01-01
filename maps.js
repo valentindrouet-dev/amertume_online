@@ -1775,7 +1775,7 @@ tabs.append(autresRubriques);
 // Un choix fait, le panneau se referme ; ailleurs et Échap, le navigateur s'en charge.
 autresRubriques.addEventListener('click',e=>{if(e.target.closest('button'))autresRubriques.hidePopover()});
 document.querySelector('.view-controls').before(tabs);
-const PAGES=['accueil','table','maps','domaine','heroes','talents','armory','bestiary','forge','icones','regles','settings','maj'];
+const PAGES=['accueil','table','maps','domaine','heroes','talents','armory','bestiary','forge','icones','regles','stats','settings','maj'];
 /* Sous l'onglet ouvert, chez le MJ seul et pendant une table en ligne : un petit viseur. Un clic envoie tous les joueurs
    connectés sur cet onglet, s'il leur est ouvert. */
 const envoiOngletBtn=document.createElement('button');envoiOngletBtn.type='button';envoiOngletBtn.className='envoi-onglet';envoiOngletBtn.textContent='⌖';envoiOngletBtn.hidden=true;let envoiOngletPage=null;
@@ -1792,7 +1792,7 @@ function majOnglets(){majEnvoiOnglet();const ouverts=ongletsJoueurs();{const cv=
   // v0.925 : chez le MJ, les onglets ouverts aux joueurs en vert pâle.
   b.classList.toggle('ouvert-joueurs',view==='mj'&&ouverts.includes(b.dataset.page))});
  document.body.classList.toggle('vue-joueur',view!=='mj');
- if(view!=='mj'&&PAGES.some(x=>!ouverts.includes(x)&&document.body.classList.contains('page-'+x)))showPage('table',false)}
+ if(view!=='mj'&&PAGES.some(x=>x!=='stats'&&!ouverts.includes(x)&&document.body.classList.contains('page-'+x)))showPage('table',false)}
 /* L'onglet ouvert est un réglage d'appareil, comme le thème : recharger en plein
    travail au bestiaire doit y ramener, pas rejeter sur la table de jeu. Il ne voyage
    donc ni dans la sauvegarde de partie, ni dans la publication. */
@@ -1803,13 +1803,14 @@ function lastPage(){try{const p=localStorage.getItem('amertume-page');
    ramène à la table, mais cela ne doit pas effacer l'onglet où le MJ travaillait. */
 // Changer d'onglet montre les colonnes cachées ; la page Mises à jour se dessine à l'ouverture.
 function showPage(p,retenir){cacheInterfaceTable(false);ouvrePage(p,retenir);if(p==='maj')renderMaj();requestAnimationFrame(placeTablePleine)}
-function ouvrePage(p,retenir=true){if(!ongletsJoueurs().includes(p)&&view!=='mj')return;
+// Le Bilan du combat (« stats ») s'ouvre de la Table, à tous : il en garde l'onglet.
+function ouvrePage(p,retenir=true){if(p!=='stats'&&!ongletsJoueurs().includes(p)&&view!=='mj')return;const onglet=p==='stats'?'table':p;
  // Une bulle ouverte appartient à la page qu'on quitte : elle s'en va avec elle.
  if(typeof fermerBulle==='function')fermerBulle();
  if(retenir)rememberPage(p);
  PAGES.forEach(x=>document.body.classList.toggle('page-'+x,x===p&&x!=='table'));
  fermeFenetreFiche();if(p!=='heroes'&&fichePosee()&&arbresDialog.open)arbresDialog.close();
- tabs.querySelectorAll('button[data-page]').forEach(b=>{b.classList.toggle('on',b.dataset.page===p);if(b.dataset.page===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});majEnvoiOnglet();
+ tabs.querySelectorAll('button[data-page]').forEach(b=>{b.classList.toggle('on',b.dataset.page===onglet);if(b.dataset.page===onglet)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});majEnvoiOnglet();
  // v1.059 : rechargée, la page rouvre la carte qu'on éditait — l'appareil s'en souvient —, sinon celle de la table.
  if(p==='maps'){if(!maps.length)newMap();if(!mapDraft){let id='';try{id=localStorage.getItem('amertume-carte-editee')||''}catch(e){}mapDraft=maps.find(m=>m.id===id)||maps.find(m=>m.id===currentMapId)||maps[0]}
   // La carte du domaine, si c'est elle qu'on éditait, se rouvre à sa place.

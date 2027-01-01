@@ -5185,23 +5185,21 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
 {const page=fs.readFileSync('index.html','utf8');
  assert.ok(page.includes("bilan?'Fin du combat :':'Fin du combat.',bilan?{bilan}:undefined")&&page.includes("b.textContent='Statistiques';")&&page.includes("li.append(' ',b,'.')"),'la fin du combat');
  assert.ok(!page.includes("log('Début du tour '")&&page.includes("function separateurTour(j){if(rejeuJournal||logRound===round||!enCombat())return;")&&page.includes("bilanPartis=[];logRound=null}"),'les tours au journal');}
-/* v0.541 — Stats de Combat : une distinction tient en deux lignes, le nom du combattant en bulle au survol de son token. */
-{const src=fs.readFileSync('editor.js','utf8');
- assert.ok(!src.includes("'stats-prix-qui'")&&src.includes("jeton.setAttribute('aria-label',p.top.nom);")&&src.includes("ouvrirBulle(jeton,d,'bulle-talent')"),'le nom au survol du token');}
 /* v0.540 — Le compteur des bonus de l'arbre en icônes chiffrées, deux lignes au plus, le nom en bulle. */
 {const src=fs.readFileSync('editor.js','utf8'),feuille=fs.readFileSync('editor.css','utf8');
  assert.ok(src.includes("c.className='arbres-bonus-n';boite.className='bonus-ico';if(ic)boite.append(remplitCase(ic));")&&src.includes("ouvrirBulle(c,d,'bulle-talent')"),'le compteur condensé');}
-/* v0.539 — Stats de Combat : le token du combattant désigné à chaque distinction, l'icône des Dégâts après les dégâts de
-   chaque camp, « Mise à Mort » au lieu de « mis à terre ». */
-{const src=fs.readFileSync('editor.js','utf8');
- assert.ok(!src.includes("el('span','stats-medaille',p.ico)")
-  &&src.includes("i.src=imgUrl('DEGATS.webp');i.alt='';i.draggable=false;v.append(' ',i)")&&src.includes("['abat','Mise à Mort']];")&&!src.includes("'mis à terre'"),'tokens, icône des Dégâts, Mise à Mort');}
 /* v0.538 — Bulle d'un bonus « + 2 <icône> Endu » ; sous le total d'XP de l'arbre, ce qu'il donne de chaque caractéristique ;
    un talent posé sur un autre, ou une amélioration sur une autre, échangent leurs places. */
 {const src=fs.readFileSync('editor.js','utf8'),feuille=fs.readFileSync('editor.css','utf8');
  assert.ok(src.includes("if(talent&&c!=='pa'&&c!=='pm'){const t=nom.textContent;nom.textContent=t.charAt(0).toUpperCase()+t.slice(1).toLowerCase()}")&&src.includes("boite.append(remplitCase(ic));plus.after(' ',boite)}"),'la bulle d’un bonus');
  assert.ok(src.includes('function nomBonusArbre(p,n){')&&src.includes("l.className='arbres-bonus';")&&feuille.includes('#arbres .dialog-head .arbres-bonus{'),'le compteur des bonus de l’arbre');
  assert.ok(src.includes('function echangeTalents(id,b){')&&src.includes('if(autre&&echangeTalents(id,autre)){arbreChange();return}')&&src.includes("[a.liens,b.liens]=[b.liens,a.liens];"),'l’échange de places');}
+/* v1.611 — Le Bilan du combat : une page ouverte à tous depuis la Table, jamais retenue ; un tableau par camp, les distinctions à droite. */
+{const ed=fs.readFileSync('editor.js','utf8'),mp=fs.readFileSync('maps.js','utf8'),rf=fs.readFileSync('refonte.css','utf8');
+ assert.ok(ed.includes("showPage('stats',false)")&&mp.includes("if(p!=='stats'&&!ongletsJoueurs().includes(p)&&view!=='mj')return;const onglet=p==='stats'?'table':p;")&&mp.includes("PAGES.some(x=>x!=='stats'&&!ouverts.includes(x)"),'la page du bilan, pour tous');
+ assert.ok(ed.includes("[['infD','Directs'],['infEtat','États'],['sub','Subis'],['soin','Soins'],['dist','Distance'],['coups','Attaques'],['crit','Critiques'],['abat','Tués']]")&&rf.includes("#stats-page{--troupe:#86EBD0;--adverse:#FF9C90}"),'le tableau du bilan');
+ const vm=require('vm'),c={};vm.createContext(c);vm.runInContext(ed.match(/const accordeStat=.*/)[0]+";this.r=[accordeStat(0,'dégâts subis'),accordeStat(1,'adversaires tués'),accordeStat(2,'dégâts infligés'),accordeStat(1,'dégâts à distance')]",c);
+ assert.equal(c.r.join('|'),'0 dégât subi|1 adversaire tué|2 dégâts infligés|1 dégât à distance');}
 /* v0.537 — Stats de Combat : chaque combattant compte ses chiffres là où le geste a lieu, ils voyagent avec lui ; la fin
    du combat les fige dans sa ligne du journal, que « Stats de Combat » ouvre chez chacun. */
 {const page=fs.readFileSync('index.html','utf8'),src=fs.readFileSync('editor.js','utf8'),vivant=fs.readFileSync('live.js','utf8'),ia=fs.readFileSync('ia.js','utf8');
@@ -5212,7 +5210,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
  assert.ok(vivant.includes("const detail={...(meta&&meta.bilan?{bilan:meta.bilan}:{}),")&&vivant.includes('bilan:rec.detail&&typeof rec.detail===\'object\'&&rec.detail.bilan||undefined'),'en ligne : les compteurs et la ligne du bilan');
  assert.ok(src.includes('function lisBilan(o){')&&src.includes('function ouvrirStatsCombat(brut){const b=lisBilan(brut);if(!b)return;'),'la fenêtre');
  // Le bilan venu d'ailleurs est relu : chiffres bornés, noms coupés, camp connu.
- {const vm=require('vm'),deb=src.indexOf('function lisBilan(o){'),fin=src.indexOf('const statsDialog=');const ctx={};vm.createContext(ctx);vm.runInContext(src.slice(deb,fin)+';this.r=lisBilan({tours:"3",liste:[{nom:"x".repeat(99),camp:"pirate",inf:-4,sub:"12",pic:1e9},null]});',ctx);
+ {const vm=require('vm'),deb=src.indexOf('function lisBilan(o){'),fin=src.indexOf('const statsPage=');const ctx={};vm.createContext(ctx);vm.runInContext(src.slice(deb,fin)+';this.r=lisBilan({tours:"3",liste:[{nom:"x".repeat(99),camp:"pirate",inf:-4,sub:"12",pic:1e9},null]});',ctx);
   assert.ok(ctx.r.tours===3&&ctx.r.liste.length===1&&ctx.r.liste[0].nom.length===60&&ctx.r.liste[0].camp==='adverse'&&ctx.r.liste[0].inf===0&&ctx.r.liste[0].sub===12&&ctx.r.liste[0].pic===1e6,'le bilan relu');}}
 /* v0.536 — Les talents de mouvement voient par-dessus les alliés de celui qui se déplace ; une cible repoussée heurte tout
    socle vivant ; la piste des dés défile, sans titre. */
@@ -5528,8 +5526,6 @@ assert.ok(fs.readFileSync('editor.css','utf8').includes("#arbres.v2 .arbres-tete
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("function ficheOnglet(a){const c=heroCard(a,actors.indexOf(a));c.classList.add('fiche-onglet');")&&ed.includes("c.querySelectorAll(':scope>.titre-comps,:scope>.titre-kit,:scope>.bloc-inventaire').forEach(x=>x.remove());"),'v1.193');}
 /* v1.192 — Les Marques sur la ligne du niveau, après la classe. */
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("const cl=puces.querySelector('.hero-identite>.sheet-class');if(cl)cl.after(p);else puces.append(p)}"),'v1.192');}
-/* v1.191 — Stats de Combat : les titres à Brisure sur une ligne, les autres sur une seconde ; la fenêtre plus large. */
-{const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(css.includes("#stats-combat{width:min(1240px,96vw)}"),'v1.191');}
 /* v1.190 — Les onglets d'aventurier dans l'ordre Caractéristiques, Inventaire, Talents, Bonus, Espèce, Métier, Statistiques ; les statistiques d'une vie. */
 {const ed=fs.readFileSync('editor.js','utf8'),pg=fs.readFileSync('index.html','utf8'),lv=fs.readFileSync('live.js','utf8'),dm=fs.readFileSync('domaine.js','utf8');
  assert.ok(pg.includes("function ajouteBilan(a,k,n){if(!a||!(n>0))return;ajouteVie(a,k,n);if(!enCombat())return;")&&pg.includes("ajouteVie(a,'tests',1);if(jet.reussites>0)ajouteVie(a,'reussis',1);")
@@ -5548,7 +5544,7 @@ assert.ok(fs.readFileSync('editor.css','utf8').includes("#arbres.v2 .arbres-tete
  assert.deepEqual(r.detail,{passes:3,arretes:1,couleurs:[0,2],bloque:3},'le détail du coup');assert.ok(!Object.keys(r).includes('detail'));
  const r2=C.resolveAttack({dice:[[2,0],[3,0]],def:4,dmg:5,roll:()=>1});assert.deepEqual(r2.detail,{passes:0,arretes:2,couleurs:[],bloque:10},'tout bloqué : les faces et les Dégâts');
  assert.equal(C.fonctionParNom('Tour de Mystique'),'','v1.645 : la Tour Mystique ne fait plus rien');
- assert.ok(fs.readFileSync('editor.js','utf8').includes("['objets','🧪','L’ingénieux','objets utilisés'],['intouch','✦','L’intouchable','dégâts subis',true]];"),'les titres');}
+ assert.ok(fs.readFileSync('editor.js','utf8').includes("['objets','L’ingénieux','objets utilisés'],['intouch','L’intouchable','dégâts subis',true]];"),'les titres');}
 /* v1.182 — L'arbre se mesure sur ses ronds, pas sur les conteneurs des talents (larges de leur nom caché). */
 assert.ok(fs.readFileSync('editor.js','utf8').includes("if(n.tagName.toLowerCase()==='svg'||n.classList.contains('arbre-noeud'))return;"),'v1.182');
 /* v1.181 — Tous les onglets des arbres ont la taille de l'onglet Bonus, verrouillée. */
@@ -6582,18 +6578,12 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 {const pg=fs.readFileSync('index.html','utf8');assert.ok(pg.includes("const s=a.formeGeant.socleAvant;if(s&&s!=='large'&&s!=='huge')a.socle=s;else delete a.socle;delete a.formeGeant}")&&pg.includes("catalog.semisForge.push('geant-376')"),'v1.376');}
 /* v1.377 — La sauvegarde globale se relit sans refus à tort (marque BOM, texte autour, version absente ou autre) ; un refus dit le fichier, sa taille et l'erreur. */
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("function lisSauvegardeGlobale(texte,nom){")&&ed.includes("fichier.text().then(async texte=>{const s=lisSauvegardeGlobale(texte,fichier.name);")&&ed.includes("if(Array.isArray(s.actors)&&s.version!==7&&s.version!==8)s={...s,version:8};"),'v1.377');}
-/* v1.378 — Stats de Combat en deux colonnes : camps à gauche, distinctions à droite. */
-{const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ed.includes("g.remove();cote.append(el('h3','','Distinctions'),g);gauche.append(...corps.children);mise.append(gauche,cote);corps.append(mise)}}")&&css.includes(".stats-mise{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:22px;align-items:start}"),'v1.378');}
-/* v1.379 — Stats de Combat : bandeau sous le titre, cadres à double liseré, icônes Dégâts / Soin / Coma. */
-{const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ed.includes("const ICO_COL={infD:'degats',sub:'degats',soin:'soin',abat:'coma'}")&&ed.includes("c.dataset.k=p.k;c.append(jeton,t);")&&css.includes("#stats-combat>.dialog-head{position:sticky;top:0;z-index:3;"),'v1.379');}
-/* v1.380 — Stats de Combat : colonnes égales, en-têtes renommés (icônes Dégâts / Mouvement, États, Attaques, Kills). */
-{const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ed.includes("dist:['metres','','Distance'],coups:[null,'Attaques'],crit:[null,'Critiques'],abat:['coma','Kills']}")&&css.includes(".stats-principal .stats-table{table-layout:fixed}"),'v1.380');}
 /* v1.381 — Durée chronométrée du combat (bilan, Stats), temps en combat de chaque aventurier, nom de la carte ouverte au milieu de l'écran. */
 {const pg=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8'),lv=fs.readFileSync('live.js','utf8'),mp=fs.readFileSync('maps.js','utf8');
  assert.ok(pg.includes("return {tours:round,...(duree?{duree}:{}),liste:")&&pg.includes("if(h&&bilan.duree)ajouteVie(h,'temps_combat',bilan.duree)")&&ed.includes("['temps_combat','Temps en combat']")
   &&lv.includes("annonceFlottante(m.name,'annonce-carte')")&&mp.includes("annonceFlottante(m.name,'annonce-carte')"),'v1.381');}
 /* v1.382 — Un socle pris dans la matière en sort par le plus court ; la durée du combat a sa case ; l'icône Dégâts des scores est celle des colonnes. */
-{const pg=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8');assert.ok(pg.includes("function sortieDeMatiere(S,murs,tk,pref){")&&pg.includes("const c=cheminVers({...r,chemin0:T},p)")&&ed.includes("c.after(score('tours duree',dureeLisible(b.duree),'Durée'))")&&ed.includes("corps.querySelectorAll('.stats-score img.stats-degats')"),'v1.382');}
+{const pg=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8');assert.ok(pg.includes("function sortieDeMatiere(S,murs,tk,pref){")&&pg.includes("const c=cheminVers({...r,chemin0:T},p)"),'v1.382');}
 /* v1.383 — Traverser un mur reste impossible : un socle pris dans la matière ressort du côté d'où il venait, par la sortie la plus
    courte ; un point dans la matière est hors de portée (on n'y pose pas un socle). */
 {const pg=fs.readFileSync('index.html','utf8');assert.ok(pg.includes("const dmin=Math.min(...sorties.map(u=>u.d)),courtes=sorties.filter(u=>u.d<=dmin+tk/2);")&&pg.includes("libre0:(noteLibre(a),dernierLibrePx(a,size)),")&&pg.includes(" return {pts:[S,p],long:Infinity}}\nfunction appliqueRegleMouvement")&&!pg.includes("return murs.some(f=>shapeContains(f,p))?{pts:[S,p],long:droit}"),'v1.383');}

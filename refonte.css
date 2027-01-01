@@ -51,8 +51,8 @@ body.ui-refonte input:is([type=checkbox],[type=radio]):disabled{opacity:.5}
 /* ---------- Niveau 1 : les grands conteneurs — le panneau du kit (kit-panneau.webp, en neuf zones) ----------
    Le cadre garde son épaisseur, quelle que soit la taille ; son centre, une vignette sans motif, s'étire sans se déformer. */
 body.ui-refonte :is(body>main>.panel,body>main>aside.panel,body>main>section.panel),
-body.ui-refonte dialog:not(#stats-combat){border:11px solid transparent;border-image:var(--rf-cadre);border-radius:12px;background:none;box-shadow:none}
-body.ui-refonte dialog:not(#stats-combat){border-image:var(--rf-cadre-plein);box-shadow:0 25px 64px #2C1B1280}
+body.ui-refonte dialog{border:11px solid transparent;border-image:var(--rf-cadre);border-radius:12px;background:none;box-shadow:none}
+body.ui-refonte dialog{border-image:var(--rf-cadre-plein);box-shadow:0 25px 64px #2C1B1280}
 body.ui-refonte dialog::backdrop{background:#2D1B12C4}
 /* ---------- Niveau 2 : les modules — un filet fin, une surface sobre, des angles à peine arrondis ---------- */
 body.ui-refonte :is(details.bloc-replie,.tool-bar,.reglage,.hero-card,.cibles-groupe,.dom-carte,.dom-bloc,#picker-body,.arbres-detail,.maj-carte,.planche-panneau){border-radius:10px;border-image:var(--k-cadre)}
@@ -1467,3 +1467,49 @@ html,:where(select,label,output){cursor:var(--p-normal)}
 #map[data-pointeur]{cursor:var(--pointeur)!important}
 .placement #map[data-pointeur] *{cursor:inherit!important}
 :is(button,[role=button]):is(:disabled,.inerte){cursor:var(--p-interdit)!important}
+/* ---------- Le Bilan du combat (v1.611, maquette de Valentin) : une page, les scores et les tableaux à gauche, les distinctions à droite ---------- */
+#stats-page{--troupe:#86EBD0;--adverse:#FF9C90}
+#stats-page #stats-retour{padding-inline:1.4em;text-transform:uppercase}
+.stats-mise{display:grid;grid-template-columns:minmax(0,2.7fr) minmax(280px,1fr);gap:1em;padding-bottom:2em}
+.stats-mise:not(:has(.stats-cote)){grid-template-columns:minmax(0,1fr)}
+.stats-principal{display:flex;flex-direction:column;gap:1em;min-width:0}
+.stats-mise .ao-panneau{padding:1.05em 1.15em}
+#stats-page .accueil-titre{margin:0 0 .6em}
+#stats-page .accueil-titre h3{font-size:1.25em}
+#stats-page .accueil-titre>b{font-weight:500}
+#stats-page .camp-troupe :is(h3,.accueil-titre>b,.inf:not(.zero)),#stats-page .camp-troupe>span:first-child{color:var(--troupe)}
+#stats-page .camp-adverse :is(h3,.accueil-titre>b,.inf:not(.zero)),#stats-page .camp-adverse>span:first-child{color:var(--adverse)}
+.stats-scores{display:flex}
+.stats-score{display:flex;flex:1 1 auto;flex-direction:column;align-items:center;gap:.25em;padding:0 1.2em;text-align:center}
+.stats-score.camp{flex:2 1 0}
+.stats-score+.stats-score{border-left:1px solid #FFECC247}
+.stats-score>span{font-size:.87em;font-weight:500;letter-spacing:.02em;text-transform:uppercase;color:#FFE7B0}
+.stats-score>b{display:flex;align-items:center;gap:.25em;font-size:2.1em;font-weight:500;line-height:1.1;white-space:nowrap}
+.stats-score:not(.camp)>b{margin:auto 0}
+.stats-score .dmg-ico{width:.72em;height:.72em;object-fit:contain}
+.stats-score>small{font-size:.87em;color:#F5DEC2}
+.stats-table{width:100%;margin:0;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.stats-table :is(th,td){padding:.34em .4em;border:0;text-align:center;white-space:nowrap}
+.stats-table :is(th,td):first-child{width:20%;padding-left:.7em;text-align:left}
+.stats-table th{padding-bottom:.6em;font-size:.87em;font-weight:400;color:#F5DEC2;background:none}
+.stats-table td{font-weight:500}
+.stats-table tbody tr:nth-child(odd){background:#1E0D0652}
+.stats-table .zero{font-weight:400;color:#F5DEC2A6}
+.stats-table .inf{font-size:1.1em}
+.stats-barre{display:block;width:min(4.2em,90%);height:4px;margin:.25em auto 0;border-radius:2px;background:linear-gradient(currentColor,currentColor) 0/var(--part) 100% no-repeat #1E0D0699}
+.stats-table tfoot td{padding-block:.7em;border-top:1px solid #FBD8949E}
+.stats-nom{display:flex;align-items:center;gap:.9em;min-width:0}
+.stats-nom>span:last-child{min-width:0;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+.stats-portrait{display:grid;flex:none;place-items:center;box-sizing:border-box;width:2.5em;height:2.5em;overflow:hidden;border:2px solid var(--troupe);border-radius:50%;background:#1E0D06}
+.stats-portrait.camp-adverse{border-color:var(--adverse)}
+.stats-portrait img{width:100%;height:100%;object-fit:cover}
+.stats-cote ul{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
+.stats-cote li{display:flex;align-items:center;gap:.9em;padding:1.05em .1em}
+.stats-cote li+li{border-top:1px solid #FFECC247}
+.stats-cote li>div{display:grid;gap:.25em;min-width:0}
+.stats-cote li b{font-weight:500}
+.stats-cote li div>span{font-size:.87em;color:#FFE0A0}
+.stats-cote :is(.stats-portrait,.stats-ico){flex:none;width:2.9em;height:2.9em}
+.stats-cote .stats-ico{box-sizing:border-box;padding:.4em;object-fit:contain}
+.stats-ico:not([src]){visibility:hidden}
+@media(max-width:1100px){.stats-mise{grid-template-columns:minmax(0,1fr)}}

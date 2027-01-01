@@ -1701,7 +1701,9 @@ try{
  // Le bouton des statistiques, dans la rangée des utilitaires : doré à la fin d'un combat, éteint une fois ouvert, retiré au combat suivant.
  {const r=await p.evaluate(()=>{const b=document.getElementById('bouton-stats-combat'),v={},m0=mode;showPage('table');mode='exploration';dernierBilan=null;majStatsCombat();v.avant=b.hidden;
    log('⚔ Fin du combat.',{bilan:{liste:[{id:'x',nom:'Essai',camp:'troupe',inf:3}]}});v.montre=!b.hidden&&b.getBoundingClientRect().width>0&&b.getAttribute('aria-label')==='Statistiques du combat'&&!!b.querySelector('svg,img');
-   v.rangee=!!b.closest('#attack-row');v.dore=b.classList.contains('debut-combat');b.click();const d=[...document.querySelectorAll('dialog')].find(x=>x.open);v.ouvre=!!d;if(d)d.close();v.eteint=!b.hidden&&!b.classList.contains('debut-combat');
+   v.rangee=!!b.closest('#attack-row');v.dore=b.classList.contains('debut-combat');b.click();const S=document.getElementById('stats-page'),vu=()=>!!S.offsetParent;v.ouvre=vu()&&S.querySelectorAll('.stats-camp').length===1&&S.querySelector('.stats-cote').textContent.includes('Essai · 3 dégâts infligés');
+   v.onglet=document.querySelector('button.on[data-page]').dataset.page==='table'&&localStorage.getItem('amertume-page')!=='stats';document.getElementById('stats-retour').click();v.retour=!vu()&&!!document.querySelector('main.layout').offsetParent;
+   view='joueur';try{ouvrirStatsCombat({liste:[]});majOnglets();v.joueur=vu()}finally{view='mj';document.querySelector('button[data-page=table]').click();v.parOnglet=!vu()}v.eteint=!b.hidden&&!b.classList.contains('debut-combat');
    mode='combat';majStatsCombat();v.combat=b.hidden;mode=m0;dernierBilan=null;majStatsCombat();return v});
   dit(Object.values(r).every(Boolean),'« Statistiques du combat » : bouton de la rangée, doré jusqu’au clic, du combat fini au suivant',JSON.stringify(r))}
  // v1.600 : « Importer d’AAO » — sans sa base, rien ne bouge et elle n'est pas créée ; avec, une copie d'abord, puis le mélange.

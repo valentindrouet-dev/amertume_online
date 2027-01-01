@@ -1335,79 +1335,56 @@ const NOTE_HORS_COMBAT='Un talent se rend hors combat.';
 function peutRendreTalent(a,t){if(view==='mj')return true;if(!a||aventurierEnCombat(a))return false;return t&&typeof estBonus==='function'&&estBonus(t)?a.reposPris===true:true}
 const noteRendre=t=>t&&typeof estBonus==='function'&&estBonus(t)?NOTE_REPOS_MARQUES:NOTE_HORS_COMBAT;
 const actorDialog=dialog('actor-editor','Modifier la fiche','<form id="actor-form"><div class="form-actions" id="actor-haut" hidden><button type="button" id="actor-conversion" class="conversion-bouton">🎲</button><button type="submit" class="primary">Enregistrer la fiche</button></div><div id="actor-fields"></div><p class="form-error" id="actor-error" role="alert"></p><div class="form-actions"><button type="button" id="delete-actor">Retirer de la scène</button><button type="button" id="save-template">Enregistrer au bestiaire</button><button type="submit" class="primary">Enregistrer la fiche</button></div></form>');
-/* ---------- Stats de Combat ----------
-   La fenêtre qu'ouvre le lien de fin de combat, au journal : en tête, les tours et les dégâts de chaque camp face à
-   face ; puis les distinctions, chacune à qui en a le plus ; enfin un tableau par camp. Le bilan vient du journal,
-   d'un autre appareil parfois : il est relu, chiffres et noms bornés, avant d'être montré. */
+/* ---------- Bilan du combat ----------
+   La page qu'ouvrent le bouton des statistiques et le journal (v1.611, maquette de Valentin) : en tête, les dégâts de chaque camp, les tours et la
+   durée ; un tableau par camp ; à droite les distinctions, chacune à qui en a le plus. Le bilan vient du journal, d'un autre appareil
+   parfois : il est relu, chiffres et noms bornés, avant d'être montré. */
 function lisBilan(o){if(!o||typeof o!=='object'||!Array.isArray(o.liste))return null;const n=v=>Math.max(0,Math.min(1e6,Math.trunc(Number(v))||0));
  return {tours:n(o.tours),duree:n(o.duree),liste:o.liste.slice(0,60).filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||'').slice(0,80),nom:String(x.nom||'?').slice(0,60),camp:x.camp==='troupe'?'troupe':'adverse',
   inf:n(x.inf),infEtat:Math.min(n(x.inf),n(x.infEtat)),sub:n(x.sub),soin:n(x.soin),dist:n(x.dist),coups:n(x.coups),crit:n(x.crit),abat:n(x.abat),pic:n(x.pic),tir:n(x.tir),etats:n(x.etats),objets:n(x.objets),donne:n(x.donne),bloc:n(x.bloc)}))}}
-const statsDialog=dialog('stats-combat','Stats de Combat','<div id="stats-combat-corps"></div>');
-/* v1.183 : le Meilleur soigneur se lit aux PV qu'il a soignés aux autres (« donne ») ; cinq titres de plus, et l'Intouchable, le moins
-   de dégâts subis parmi les aventuriers (cinquième champ : le minimum l'emporte). */
-const DISTINCTIONS=[['inf','⚔','Meilleur combattant','dégâts infligés'],['sub','🩸','Le plus éprouvé','PV perdus'],['donne','✚','Meilleur soigneur','PV soignés'],
- ['pic','💥','Coup le plus fort','dégâts d’un coup'],['abat','💀','Exécuteur','Mise à Mort'],['crit','✸','Roi du critique','critiques'],['dist','👣','Le plus mobile','m parcourus'],
- ['bloc','🛡','Le Rempart','dégâts bloqués par la DEF'],['tir','🏹','Meilleur tireur','dégâts à distance'],['etats','☠','Maître des états','états infligés'],['soin','💚','Le Survivant','PV récupérés'],
- ['objets','🧪','L’ingénieux','objets utilisés'],['intouch','✦','L’intouchable','dégâts subis',true]];
+const statsPage=document.createElement('main');statsPage.id='stats-page';statsPage.className='livre';
+statsPage.innerHTML='<div class="livre-tete"><h1>Bilan du combat</h1><div class="livre-outils"><button id="stats-retour" type="button" class="ao-btn" data-ao-ton="or">Retour à la table</button></div></div><div id="stats-corps" class="stats-mise"></div>';
+document.querySelector('main.layout').after(statsPage);$('stats-retour').onclick=()=>showPage('table');
+/* v1.183 : le Meilleur soigneur se lit aux PV qu'il a soignés aux autres (« donne ») ; l'Intouchable, au moins de dégâts subis parmi les
+   aventuriers (quatrième champ : le minimum l'emporte). Le cinquième : l'icône de la planche des compétences qui remplace le token,
+   si le MJ l'a découpée. */
+const DISTINCTIONS=[['inf','Meilleur combattant','dégâts infligés'],['sub','Le plus éprouvé','PV perdus'],['donne','Meilleur soigneur','PV soignés'],
+ ['pic','Coup le plus fort','dégâts en un coup',false,2],['abat','Exécuteur','adversaires tués'],['crit','Roi du critique','critiques'],['dist','Le plus mobile','m parcourus'],
+ ['bloc','Le rempart','dégâts bloqués',false,5],['tir','Meilleur tireur','dégâts à distance',false,4],['etats','Maître des états','états infligés',false,3],['soin','Le survivant','PV récupérés'],
+ ['objets','L’ingénieux','objets utilisés'],['intouch','L’intouchable','dégâts subis',true]];
 // Qui tient une distinction, parmi ces lignes du bilan ; à la fin d'un combat, chacune compte comme un titre pour son aventurier.
 const tenantDe=(l,k,min)=>{const x=[...l].sort((x,y)=>min?x.sub-y.sub:y[k]-x[k])[0];return x&&(min||x[k]>0)?x:null};
 function compteTitres(b){const l=b.liste.filter(x=>x.camp==='troupe'&&actors.some(o=>o&&o.hero&&o.id===x.id));
- DISTINCTIONS.forEach(([k,,,,min])=>{const x=tenantDe(l,k,min);if(x)ajouteVie(actors.find(o=>o&&o.id===x.id),'titres',1)})}
+ DISTINCTIONS.forEach(([k,,,min])=>{const x=tenantDe(l,k,min);if(x)ajouteVie(actors.find(o=>o&&o.id===x.id),'titres',1)})}
 /* v1.316 : les dégâts infligés se lisent en deux colonnes — ceux des coups, ceux des états (« infEtat ») ; le total « inf », coups et
    états ensemble, reste ce que comptent les titres et les scores. */
-const COLONNES_STATS=[['infD','Infligés'],['infEtat','Dégâts d’états'],['sub','Subis'],['soin','Soignés'],['dist','Distance'],['coups','Coups'],['crit','Critiques'],['abat','Mise à Mort']];
-function portraitStats(x){const a=actors.find(o=>o&&o.id===x.id),el=document.createElement('span');el.className='stats-portrait '+x.camp;
+const COLONNES_STATS=[['infD','Directs'],['infEtat','États'],['sub','Subis'],['soin','Soins'],['dist','Distance'],['coups','Attaques'],['crit','Critiques'],['abat','Tués']];
+function portraitStats(x){const a=actors.find(o=>o&&o.id===x.id),el=document.createElement('span');el.className='stats-portrait camp-'+x.camp;
  if(a&&a.image){const im=document.createElement('img');im.src=a.image;im.alt='';poseCadrage(im,a.cadrage);el.append(im)}else el.textContent=(x.nom||'?').trim().charAt(0).toUpperCase();return el}
-function ouvrirStatsCombat(brut){const b=lisBilan(brut);if(!b)return;const corps=$('stats-combat-corps');corps.replaceChildren();
+// « 2 dégâts infligés », « 1 dégât infligé ».
+const accordeStat=(n,t)=>n+' '+(n<2?t.replace(/s(?= |$)/g,''):t);
+function ouvrirStatsCombat(brut){const b=lisBilan(brut);if(!b)return;
  b.liste.forEach(x=>{x.infD=Math.max(0,x.inf-x.infEtat)});
- const somme=(l,k)=>l.reduce((s,x)=>s+x[k],0),troupe=b.liste.filter(x=>x.camp==='troupe'),adv=b.liste.filter(x=>x.camp!=='troupe');
- const el=(tag,cls,texte)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(texte!==undefined)e.textContent=texte;return e};
- const score=(cls,valeur,libelle,degats)=>{const d=el('div','stats-score '+cls),v=el('b','',String(valeur));
-  if(degats){const i=document.createElement('img');i.className='stats-degats';i.src=imgUrl('DEGATS.webp');i.alt='';i.draggable=false;v.append(' ',i)}
-  d.append(v,el('span','',libelle));return d};
- const tete=el('div','stats-tableau');tete.append(score('troupe',somme(troupe,'inf'),'Dégâts des aventuriers',true),score('tours',b.tours,b.tours>1?'tours':'tour'),score('adverse',somme(adv,'inf'),'Dégâts des adversaires',true));corps.append(tete);
+ const somme=(l,k)=>l.reduce((s,x)=>s+x[k],0),camps=[['troupe','Aventuriers',b.liste.filter(x=>x.camp==='troupe')],['adverse','Adversaires',b.liste.filter(x=>x.camp!=='troupe')]];
+ const titre=(t,...x)=>talEl('div','accueil-titre',talEl('h3','',t),talEl('i',''),...x),valeur=(c,v)=>c==='dist'?v+' m':String(v);
+ const score=(cls,nom,v,...x)=>talEl('div','stats-score '+cls,talEl('span','',nom),talEl('b','',String(v),...x));
+ const [sT,sA]=camps.map(([k,nom,l])=>{const d=somme(l,'infD'),e=somme(l,'infEtat'),s=score('camp camp-'+k,nom,somme(l,'inf'),' ',iconeDegats());
+  s.append(talEl('small','',accordeStat(d,'directs')+(e?' + '+e+' d’états':'')));return s});
+ const gauche=talEl('div','stats-principal',talEl('div','stats-scores ao-panneau',sT,score('','Tours',b.tours),b.duree?score('','Durée',dureeLisible(b.duree)):null,sA));
+ camps.forEach(([k,nom,l])=>{if(!l.length)return;
+  const t=talEl('table','stats-table'),th=t.createTHead().insertRow(),tb=t.createTBody(),max=Math.max(1,...l.map(x=>x.infD));
+  ['Combattant',...COLONNES_STATS.map(c=>c[1])].forEach(x=>{const c=talEl('th','',x);c.scope='col';th.append(c)});
+  [...l].sort((x,y)=>y.inf-x.inf||y.sub-x.sub).forEach(x=>{const r=tb.insertRow();r.insertCell().append(talEl('span','stats-nom',portraitStats(x),talEl('span','',x.nom)));
+   COLONNES_STATS.forEach(([c])=>{const d=r.insertCell();d.className=(c==='infD'?'inf':'')+(x[c]?'':' zero');d.textContent=valeur(c,x[c]);
+    if(c==='infD'){const j=talEl('i','stats-barre');j.style.setProperty('--part',Math.round(x.infD/max*100)+'%');d.append(j)}})});
+  const tf=t.createTFoot().insertRow();tf.insertCell().textContent='Total';COLONNES_STATS.forEach(([c])=>{tf.insertCell().textContent=valeur(c,somme(l,c))});
+  gauche.append(talEl('section','stats-camp ao-panneau camp-'+k,titre(nom,talEl('b','',accordeStat(somme(l,'inf'),'dégâts infligés'))),t))});
  // v1.189 : les titres se disputent entre aventuriers seulement.
- const prix=DISTINCTIONS.map(([k,ico,titre,unite,min])=>{const top=tenantDe(troupe,k,min);return top?{k,ico,titre,unite,top,val:min?top.sub:top[k]}:null}).filter(Boolean);
- if(prix.length){const g=el('div','stats-distinctions'),rang=el('div','stats-rang');g.append(rang);
-  // Le token dit qui ; son nom paraît en bulle, au survol.
-  prix.forEach(p=>{const c=el('div','stats-prix '+p.top.camp),t=el('div','stats-prix-texte');
-   t.append(el('strong','',p.titre),el('span','stats-prix-val',p.val+' '+p.unite));
-   const jeton=portraitStats(p.top);jeton.classList.add('stats-jeton');jeton.setAttribute('aria-label',p.top.nom);
-   surveille(jeton,()=>{const d=el('div','talent-detail large'),n=el('p','talent-bulle-nom');n.append(el('b','',p.top.nom));d.append(n);ouvrirBulle(jeton,d,'bulle-talent')});
-   c.dataset.k=p.k;c.append(jeton,t);rang.append(c)});corps.append(g)}
- const maxInf=Math.max(1,...b.liste.map(x=>x.infD)),valeur=(c,v)=>c==='dist'?v+' m':String(v);
- [['troupe','Aventuriers',troupe],['adverse','Adversaires',adv]].forEach(([k,titre,l])=>{if(!l.length)return;
-  const s=el('section','stats-camp '+k);s.append(el('h3','',titre));const t=el('table','stats-table'),th=t.createTHead().insertRow();
-  ['',...COLONNES_STATS.map(c=>c[1])].forEach(x=>th.append(el('th','',x)));
-  const tb=t.createTBody();[...l].sort((x,y)=>y.inf-x.inf||y.sub-x.sub).forEach(x=>{const r=tb.insertRow(),n=r.insertCell(),nom=el('span','stats-nom');
-   nom.append(portraitStats(x),el('span','',x.nom));n.append(nom);
-   COLONNES_STATS.forEach(([c])=>{const d=r.insertCell();d.className='stats-n '+c+(c==='infD'?' inf':'')+(x[c]?'':' zero');d.textContent=valeur(c,x[c]);
-    if(c==='infD'&&x.infD){const barre=el('i','stats-barre');barre.style.width=Math.round(x.infD/maxInf*100)+'%';d.append(barre)}})});
-  const tf=t.createTFoot().insertRow();tf.insertCell().textContent='Total';COLONNES_STATS.forEach(([c])=>{const d=tf.insertCell();d.className='stats-n';d.textContent=valeur(c,somme(l,c))});
-  s.append(t);corps.append(s)});
- /* v1.378 — Deux colonnes : à gauche les scores et les tableaux des camps ; à droite les distinctions. Sous les dégâts d'un camp, la part des coups et celle des états. */
- // v1.381 : sous les tours, la durée réelle du combat.
- // v1.382 : la durée a sa propre case, entre les tours et les dégâts des adversaires, au format des tours.
- if(b.duree&&typeof dureeLisible==='function'){const c=tete.querySelector('.stats-score.tours');if(c)c.after(score('tours duree',dureeLisible(b.duree),'Durée'))}
- [['troupe',troupe],['adverse',adv]].forEach(([k,l])=>{const e=somme(l,'infEtat'),c=tete.querySelector('.stats-score.'+k);if(e&&c)c.append(el('small','stats-score-detail','('+somme(l,'infD')+' directs + '+e+' d’états)'))});
- {const g=corps.querySelector('.stats-distinctions');if(g){const mise=el('div','stats-mise'),gauche=el('div','stats-principal'),cote=el('aside','stats-cote');
-  g.remove();cote.append(el('h3','','Distinctions'),g);gauche.append(...corps.children);mise.append(gauche,cote);corps.append(mise)}}
- /* v1.379 — Les icônes du jeu dans les Stats : Dégâts, Soin et Coma (celles de l'onglet Icônes), aux en-têtes des colonnes
-    et devant la valeur des distinctions. */
- {const ico=k=>{let im=null;try{im=k==='soin'?(logoBonus({carac:'soin'})||(()=>{const i=document.createElement('img');i.src=imgUrl('item_healpotion.png');i.alt='';return i})())
-   :k==='coma'?imageEtat('Coma'):logoBonus({carac:'dmg'})}catch(e){im=null}if(!im)return null;im=im.cloneNode?im:im;im.classList.add('stats-ico');im.setAttribute('aria-hidden','true');im.draggable=false;return im};
-  const ICO_COL={infD:'degats',sub:'degats',soin:'soin',abat:'coma'},ICO_PRIX={inf:'degats',sub:'degats',pic:'degats',tir:'degats',intouch:'degats',donne:'soin',soin:'soin',abat:'coma'};
-  /* v1.380 — Les en-têtes : Dégâts infligés et Distance par leur seule icône (Dégâts, Mouvement), « États » et « Kills » derrière
-     la leur, « Attaques » pour les coups. Les colonnes chiffrées ont toutes la même largeur. */
-  const icoM=()=>{try{const im=logoBonus({carac:'metres'});if(im){im.classList.add('stats-ico');im.setAttribute('aria-hidden','true');return im}}catch(e){signaleErreur(e,'logoBonus')}return null};
-  const ENTETES={infD:['degats','','Dégâts infligés'],infEtat:['degats','États'],sub:['degats','Subis'],soin:['soin','Soignés'],dist:['metres','','Distance'],coups:[null,'Attaques'],crit:[null,'Critiques'],abat:['coma','Kills']};
-  corps.querySelectorAll('.stats-table').forEach(t=>{const ths=t.tHead&&t.tHead.rows[0]?[...t.tHead.rows[0].cells]:[];COLONNES_STATS.forEach(([c],i)=>{const e=ENTETES[c],th=ths[i+1];if(!e||!th)return;
-   const im=e[0]==='metres'?icoM():e[0]?ico(e[0]):null;th.replaceChildren();if(im){th.classList.add('avec-ico');th.append(im)}if(e[1])th.append(e[1]);else{th.classList.add('ico-seule');th.setAttribute('aria-label',e[2]);th.title=e[2]}});
-   });
-  // v1.382 : les scores du haut prennent la même icône Dégâts que les colonnes.
-  corps.querySelectorAll('.stats-score img.stats-degats').forEach(i=>{const im=ico('degats');if(im){im.classList.add('stats-degats');i.replaceWith(im)}});
-  corps.querySelectorAll('.stats-prix[data-k]').forEach(c=>{const k=ICO_PRIX[c.dataset.k],v=c.querySelector('.stats-prix-val');if(!k||!v)return;const im=ico(k);if(im)v.prepend(im)})}
- statsDialog.showModal()}
+ const prix=DISTINCTIONS.map(([k,nom,unite,min,ico])=>{const x=tenantDe(camps[0][2],k,min);if(!x)return null;
+  const id='planches/competences_1.webp#'+ico,im=iconeDe(id)&&logoImage(id,LOGOS_TOUS,'stats-ico');
+  return talEl('li','',im||portraitStats(x),talEl('div','',talEl('b','',nom),talEl('span','',x.nom+' · '+accordeStat(min?x.sub:x[k],unite))))}).filter(Boolean);
+ $('stats-corps').replaceChildren(gauche,...(prix.length?[talEl('aside','stats-cote ao-panneau',titre('Distinctions'),talEl('ul','',...prix))]:[]));
+ showPage('stats',false);scrollTo(0,0)}
 /* ---------- Pages Armurerie et Bestiaire ---------- */
 // Les tris de l'Armurerie, déclarés avant sa page, qui en fait son menu (voir trieObjets).
 const TRIS_ARMURERIE=[['','Ordre de création'],['nom','Nom (A → Z)'],['rarete','Rareté'],['prix','Prix croissant'],['prix-','Prix décroissant'],
