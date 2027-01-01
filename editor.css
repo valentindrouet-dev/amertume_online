@@ -2427,7 +2427,7 @@ button.btn-action.debut-combat{animation:debut-rayonne 1.1s ease-in-out infinite
 .shape.coffre.cache{border-style:dashed;opacity:.7}
 .shape.foe.cache{opacity:.55;outline:2px dashed #8e6bb0;outline-offset:2px}
 /* À la table : sans contour, sa seule teinte ; aucun anneau quand on clique dessus. */
-#map-coffres .coffre{fill:rgba(140,72,16,.32);stroke:none;cursor:var(--p-fouille);outline:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#map-coffres .coffre{fill:rgba(140,72,16,.32);stroke:none;cursor:var(--p-main);outline:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 #map-coffres .coffre.cache{opacity:.65}
 #map-coffres .coffre.voile{opacity:.35}#coffres-caches{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}#coffres-caches .coffre-cache-mj{fill:#b06fd01f;stroke:#b06fd0;stroke-width:2px;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
 #map-coffres .coffre.ouvert{opacity:.35;cursor:var(--p-normal);pointer-events:none}
@@ -3119,7 +3119,6 @@ button.danger:not(.ico):hover:not(:disabled){background:color-mix(in srgb,var(--
 /* v0.912 — Le coût d'un talent de la barre d'actions, en icônes de PA et de PM à cheval sur le bas du rond. */
 .barre-actions button.btn-action.rond{position:relative;overflow:visible}
 .barre-actions .cout-bas{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);display:flex;gap:1px;pointer-events:none;z-index:2}
-.barre-actions .cout-bas.a-cote{left:auto;right:-6px;transform:none}
 .barre-actions .cout-bas .pt{display:block;width:16px;height:16px;border-radius:50%;filter:drop-shadow(0 1px 1px color-mix(in srgb,#000 50%,transparent))}
 .barre-actions .cout-bas .pt.action{background:url(img/points/pa.webp) center/contain no-repeat}
 .barre-actions .cout-bas .pt.mvt{background:url(img/points/pm.webp) center/contain no-repeat}

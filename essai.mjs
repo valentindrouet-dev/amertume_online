@@ -1226,11 +1226,11 @@ try{
    r.titre=await p.waitForFunction(d=>!!bulleEl&&bulleEl.textContent===d,nom,{timeout:2000}).then(()=>true,()=>false);await p.mouse.move(2,2);await p.waitForTimeout(80);
    r.rendu=await k.evaluate((e,d)=>e.title===d&&!bulleEl,nom);await p.evaluate(()=>{showPage('table');render()});
    dit(Object.values(r).every(Boolean),'v1.650 : talents par niveau, bulles agrandies, banque en tuiles, titres en bulles',JSON.stringify(r))}
-  // Les pointeurs : le bouton d'Attaque et l'adversaire visé, la carte pendant un geste, puis rendue ; au Bestiaire, ni bulle ni pastille.
+  // Les pointeurs : rien au survol du bouton ni de l'adversaire, la carte pendant un geste, puis rendue ; au Bestiaire, ni bulle ni pastille.
   {const r=await p.evaluate(()=>{const o={},h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x));if(!h||!e)return {absent:true};const cur=x=>(/pointeurs\/([a-z]+)/.exec(getComputedStyle(x).cursor)||[])[1],s0=selected,c0=[h.targets,h.target];
     try{showPage('table');poseCibles(h,[actors.indexOf(e)]);selected=actors.indexOf(h);render();const k=pointeurAttaque(activeAttack(h)),b=document.querySelector('#attack-choices>button:not([data-talent])');b.classList.remove('inerte');b.disabled=false;
-     o.normal=cur(document.documentElement)==='normal';o.bouton=cur(b)===k;b.classList.add('inerte');o.interdit=cur(b)==='interdit';
-     o.cible=!hostiles(e,h)||cur(document.querySelector('#map-view .token[data-id="'+e.id+'"]'))===k;
+     o.normal=cur(document.documentElement)==='normal';o.bouton=cur(b)!==k;b.classList.add('inerte');o.interdit=cur(b)==='interdit';
+     o.cible=!hostiles(e,h)||cur(document.querySelector('#map-view .token[data-id="'+e.id+'"]'))!==k;
      viserCible('essai',()=>{});o.geste=cur($('map'))==='zone';annulerPlacement();o.rendu=!$('map').dataset.pointeur;
      showPage('bestiary');const j=document.querySelector('#bestiary-page .best-carre');j.dispatchEvent(new PointerEvent('pointerenter'));o.bestiaire=!document.querySelector('.bulle-modele')&&!document.querySelector('.best-carre .pastille-extension')}
     finally{[h.targets,h.target]=c0;selected=s0;showPage('table');render()}return o});
@@ -1698,11 +1698,12 @@ try{
    const x=ficheModele(catalog.monsters.find(m=>(m.attacks||[]).length)||catalog.monsters[0]).map(e=>e.textContent).join(' ');v.fiche=/PV\d/.test(x)&&/XP\d/.test(x)&&!/Référence|Catégorie/.test(x);
    if(placementEnCours)annulerPlacement();selected=se;render();return v});
   dit(r.absent||Object.values(r).every(Boolean),'la fiche à jour depuis la Table ; la créature en lignes',JSON.stringify(r))}
- // v1.600 : le bouton des statistiques, d'un combat fini jusqu'au suivant.
+ // Le bouton des statistiques, dans la rangée des utilitaires : doré à la fin d'un combat, éteint une fois ouvert, retiré au combat suivant.
  {const r=await p.evaluate(()=>{const b=document.getElementById('bouton-stats-combat'),v={},m0=mode;showPage('table');mode='exploration';dernierBilan=null;majStatsCombat();v.avant=b.hidden;
-   log('⚔ Fin du combat.',{bilan:{liste:[{id:'x',nom:'Essai',camp:'troupe',inf:3}]}});v.montre=!b.hidden&&b.getBoundingClientRect().width>0&&b.textContent==='Statistiques du combat';b.click();const d=[...document.querySelectorAll('dialog')].find(x=>x.open);v.ouvre=!!d;if(d)d.close();
+   log('⚔ Fin du combat.',{bilan:{liste:[{id:'x',nom:'Essai',camp:'troupe',inf:3}]}});v.montre=!b.hidden&&b.getBoundingClientRect().width>0&&b.getAttribute('aria-label')==='Statistiques du combat'&&!!b.querySelector('svg,img');
+   v.rangee=!!b.closest('#attack-row');v.dore=b.classList.contains('debut-combat');b.click();const d=[...document.querySelectorAll('dialog')].find(x=>x.open);v.ouvre=!!d;if(d)d.close();v.eteint=!b.hidden&&!b.classList.contains('debut-combat');
    mode='combat';majStatsCombat();v.combat=b.hidden;mode=m0;dernierBilan=null;majStatsCombat();return v});
-  dit(Object.values(r).every(Boolean),'v1.600 : « Statistiques du combat », du combat fini au suivant',JSON.stringify(r))}
+  dit(Object.values(r).every(Boolean),'« Statistiques du combat » : bouton de la rangée, doré jusqu’au clic, du combat fini au suivant',JSON.stringify(r))}
  // v1.600 : « Importer d’AAO » — sans sa base, rien ne bouge et elle n'est pas créée ; avec, une copie d'abord, puis le mélange.
  {const r=await p.evaluate(async()=>{const v={},bases=async()=>(await indexedDB.databases()).some(x=>x.name==='aao_v1'),texte=()=>JSON.stringify(catalog.talents),t0=texte();showPage('talents');renderTalents();
    v.vide=await litTalentsAAO()===null&&!await bases();await importeAAO();v.rien=texte()===t0&&!await bases();
@@ -1714,6 +1715,34 @@ try{
    const k=await new Promise(ok=>{const g=db.transaction('state').objectStore('state').get('copie:avant-aao');g.onsuccess=()=>ok(g.result)});v.copie=!!k&&k.catalog.talents.length>0&&!JSON.stringify(k.catalog.talents).includes('aao-essai');
    v.liste=(await new Promise(ok=>listeCopies(ok))).some(x=>x.genre==='avant-aao');indexedDB.deleteDatabase('aao_v1');return v});
   dit(Object.values(r).every(Boolean),'v1.600 : importer d’AAO, une copie avant, les textes à relire',JSON.stringify(r))}
+ // Les réactions partent seules, sans clic ni fenêtre, une fois par tour ; endormi, on ne réagit pas. Dernier essai de la page : il laisse la table à lui.
+ {await p.evaluate(()=>{showPage('table');if(placementEnCours)annulerPlacement();const H=actors.filter(x=>x.hero&&!x.horsCarte).slice(0,2),E=actors.find(x=>!x.hero&&!x.orbeStatique&&!x.horsCarte);actors.splice(0,actors.length,...H,E);window.RE={H,E};
+   recalculerPV=()=>false;walls=()=>[];for(const k of ['revanche','vengeance','repli','traction','bondissement','pasdecote','intervention','bouclierfeu','orbes','ancresol'])catalog.talents.push({id:'re-'+k,name:TALENTS_CODES[k].nom,type:'reac',effet:k,effects:''});
+   if(!enCombat())basculerMode('combat');
+   // Les deux premiers dés de chaque coup font 5, les autres 1.
+   let n=0;const f0=frappeSeule;frappeSeule=function(...x){n=0;RE.coups.push(x[0]===E?'E':'H');return f0.apply(this,x)};d6=()=>n++<2?5:1;
+   RE.pose=(loin,porteur,...k)=>{round++;RE.coups=[];RE.dits=[];[...H,E].forEach(a=>{a.hp=a.max=60;a.def=0;a.states=[];a.talents=[];a.rosace=[];a.talentsJoues=[];delete a.recharges;a.orbes=0;a.vu=true;a.hidden=false;a.revealed=true;a.garde=null;a.mvtBonus=0;REACTIONS&&Object.keys(REACTIONS).forEach(c=>delete a[c])});
+    porteur.talents=k.map(x=>'re-'+x);porteur.rosace=[...porteur.talents];const s=mapSize();E.x=40;E.y=60;H[1].x=28;H[1].y=60;H[0].x=loin?52:40+100*(contactRadius(tokenOf(E))+tokenOf(H[0])/2-4)/s.width;H[0].y=60;
+    E.weapons=[];E.attacks=[{name:'Coup',dice:{white:2},range:loin?'distance':'contact',targets:'one'}];E.activeAttack=0;render()};
+   {const l0=log;log=(t,...x)=>{RE.dits.push(String(t));return l0(t,...x)}}
+   RE.coup=(a,b)=>{selected=actors.indexOf(a);attack({vises:[actors.indexOf(b)],libre:true,sansAction:true,horsCadence:true})};
+   RE.contact=()=>contactsDe(H[0]).includes(E)});
+  const fenetre=()=>p.evaluate(()=>!document.querySelector('.choix-intervention,.bulle-reaction')),attend=f=>p.waitForFunction(f,null,{timeout:6000}).then(()=>true,()=>false),r={};
+  await p.evaluate(()=>{RE.pose(false,RE.H[0],'vengeance');RE.coup(RE.E,RE.H[0])});r.vengeance=await attend('RE.coups.join("")==="EH"');
+  await p.evaluate(()=>RE.coup(RE.E,RE.H[0]));await p.waitForTimeout(900);r.uneFois=await p.evaluate(()=>RE.coups.join('')==='EHE');
+  await p.evaluate(()=>{RE.pose(false,RE.E,'vengeance');RE.E.vengeance={de:RE.H[0].id,tour:round};reactionsAuto()});r.adversaire=await attend('RE.coups.includes("E")');
+  for(const k of ['bondissement','traction']){await p.evaluate(k=>{RE.pose(true,RE.H[0],k);RE.coup(RE.E,RE.H[0])},k);r[k]=await attend('RE.contact()')}
+  await p.evaluate(()=>{RE.pose(true,RE.H[0],'revanche');RE.H[0].revanche={de:RE.E.id,tour:round};reactionsAuto()});r.revanche=await attend('RE.contact()');
+  await p.evaluate(()=>{RE.pose(true,RE.H[0],'revanche');setState(RE.H[0],'Sommeil',true);RE.H[0].revanche={de:RE.E.id,tour:round};reactionsAuto()});await p.waitForTimeout(900);r.endormi=await p.evaluate(()=>!RE.dits.some(t=>/Revanche/.test(t)));
+  await p.evaluate(()=>{RE.pose(false,RE.H[0],'repli');RE.coup(RE.E,RE.H[0])});r.repli=await attend('RE.dits.some(t=>/Repli/.test(t))');
+  await p.evaluate(()=>{RE.pose(false,RE.H[0],'pasdecote');RE.coup(RE.E,RE.H[0])});r.pasDeCote=await attend('RE.dits.some(t=>/Pas de Côté/.test(t))&&RE.H[0].hp===60');
+  await p.evaluate(()=>{RE.pose(false,RE.H[0],'bouclierfeu','orbes');RE.coup(RE.E,RE.H[0])});r.bouclier=await attend('RE.E.states.includes("Feu")');
+  await p.evaluate(()=>{RE.pose(false,RE.H[1],'intervention');RE.H[1].garde=RE.H[0].id;setState(RE.H[0],'Gardé',true);RE.H[1].x=30;RE.coup(RE.E,RE.H[0])});r.intervention=await attend('RE.dits.some(t=>/Intervention/.test(t))');
+  await p.evaluate(()=>{RE.pose(false,RE.H[0],'ancresol');infligeEtat(RE.H[0],'Au sol')});await p.waitForTimeout(300);r.ancre=await p.evaluate(()=>!hasState(RE.H[0],'Au sol'));
+  // Le bouton de la réaction reste dans la barre, mais ne fait rien.
+  r.bouton=await p.evaluate(()=>{RE.pose(true,RE.H[0],'revanche');selected=0;render();const b=document.querySelector('#attack-choices [data-talent="re-revanche"]');if(!b)return false;b.click();return !placementEnCours&&!RE.contact()});
+  r.fenetre=await fenetre();
+  dit(Object.values(r).every(Boolean),'les réactions partent toutes seules, une fois par tour',JSON.stringify(r))}
  await p.close();
 }catch(e){soucis.push(etape+' : l’essai s’est arrêté — '+String(e.message).split('\n')[0])}
 finally{await ctx.close().catch(()=>{});serveur.close();try{fs.rmSync(profil,{recursive:true,force:true})}catch(e){}}

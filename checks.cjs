@@ -1110,8 +1110,9 @@ assert.equal(readStat('level','9',1),9);assert.equal(readStat('level','25',1),25
  const m={hero:false,xp:0,level:3};writeStat(m,'xp','900');assert.equal(m.level,3,'un adversaire garde le niveau qu’on lui donne');}
 // Les pointeurs : une image chacun, aucun écrit en dur, et chaque code de talent rangé existe.
 {const fs=require('fs'),C=require('./combat.js'),page=fs.readFileSync('index.html','utf8'),css=['editor.css','refonte.css','habillage.css'].map(f=>fs.readFileSync(f,'utf8')).join('')+page;
+ assert.ok(css.includes('\n#map[data-pointeur]{cursor:var(--pointeur)!important}')&&!css.includes('\n[data-pointeur]{cursor'),'un pointeur de talent seulement sur la carte, le temps du geste');
  assert.ok(!/cursor:(pointer|default|help|not-allowed|crosshair)/.test(css),'un pointeur du navigateur écrit en dur : prendre var(--p-…)');
- const noms=[...new Set([...css.matchAll(/var\(--p-([a-z]+)\)/g)].map(x=>x[1]))];assert.equal(noms.length,12);noms.filter(n=>n!=='main').forEach(n=>assert.ok(fs.existsSync('img/pointeurs/'+n+'.webp'),n));
+ const noms=[...new Set([...css.matchAll(/var\(--p-([a-z]+)\)/g)].map(x=>x[1]))];assert.equal(noms.length,11);noms.filter(n=>n!=='main').forEach(n=>assert.ok(fs.existsSync('img/pointeurs/'+n+'.webp'),n));
  const P=eval('('+/const POINTEURS=(\{[^;]*\});/.exec(page)[1]+')');Object.values(P).flat().forEach(k=>assert.ok(C.TALENTS_CODES[k],'pointeur d’un talent inconnu : '+k))}
 // v1.602 : 10 % sur le niveau précédent ; un dé de plus tous les 5 niveaux ; l'ancienne échelle se convertit une seule fois.
 {const C=require('./combat.js'),lit=a=>[a.level,a.hp,a.max,a.def,a.dmg,a.xp].join(),ancien=()=>({level:6,hp:35,max:35,def:3,dmg:9,xp:23});
@@ -5431,7 +5432,7 @@ assert.ok(fs.existsSync('img/points/pa.webp')&&fs.existsSync('img/points/pm.webp
 {const C=require('./combat.js'),ix=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8'),mp=fs.readFileSync('maps.js','utf8'),lv=fs.readFileSync('live.js','utf8');
  assert.equal(C.especeDe('nain').extension,'dnd');['visionprofondeurs','ventrepierre','ancresol','rancune'].forEach(k=>assert.ok(C.TALENTS_CODES[k]&&C.TALENTS_CODES[k].espece,k));
  assert.equal(C.cleanObjet({nom:'x',pierre:true,test:{comp:3,reussites:2}}).pierre,true);{const m=C.cleanMap({coffres:[{x:1,y:1,w:5,h:5,cache:true,pierre:true}],doors:[{x:1,y:1,w:5,h:5,secret:true,pierre:true}]});assert.equal(m.coffres[0].pierre,true);assert.equal(m.doors[0].pierre,true)}
- assert.ok(ix.includes("function ajouteRancune(b,a)")&&ix.includes("bonus+=bonusRancune(a,b);")&&ix.includes("function fenetreAncre(b,x,activer,laisser,oui)")&&ix.includes("(etat==='Poison'&&(porteEffet(c,'ventrepierre')||porteEffet(c,'masquerespiratoire')))")
+ assert.ok(ix.includes("function ajouteRancune(b,a)")&&ix.includes("bonus+=bonusRancune(a,b);")&&ix.includes("function reagit(b,x,effet)")&&ix.includes("(etat==='Poison'&&(porteEffet(c,'ventrepierre')||porteEffet(c,'masquerespiratoire')))")
   &&ix.includes("x.code.cle==='visionnoir'||x.code.cle==='visionprofondeurs'")&&ed.includes("c.semisForge.push('espece-nain')")&&ed.includes("if(a&&(t.effet==='gageur'||t.effet==='rancune')){const g=gagesEl(a,t.effet==='rancune'?'rancunes':'gages');if(g)panneau.append(g)}")
   &&ed.includes("porteEffet(talentsCodes(a),'ventrepierre')&&cleNomObjet(o.name).includes('potion')")&&mp.includes("reussites+pierre(d)>=")&&mp.includes("reussites+pierre(c)>=")&&lv.includes("'malefice','rancunes',"),'v0.899');}
 /* v0.898 — Réglages d'une classe ou d'une espèce et leur équipement de départ ; la forge de l'éditeur d'adversaire, pièce unique. */
@@ -5702,7 +5703,7 @@ assert.ok(fs.readFileSync('editor.css','utf8').includes('.bille-plasma{position:
   &&h.includes("return a.plasmaTour===undefined||a.plasmaTour===null||!Number.isFinite(t)||t>round}"),'v0.876 : pas de recharge au tour');}
 /* v0.875 — Fenêtres des réactions et du début de combat sur la carte, sous ses boutons, côte à côte. */
 {const h=fs.readFileSync('index.html','utf8'),c=fs.readFileSync('editor.css','utf8');
- assert.ok(h.includes(' pileFenetres().append(d);choixIntervention=')&&h.includes('function placePileFenetres(){')
+ assert.ok(h.includes('function placePileFenetres(){')
   &&c.includes('#pile-fenetres{position:absolute;')&&c.includes('#pile-fenetres>.fenetres-debut{display:contents}'),'v0.875 : pile des fenêtres sur la carte');}
 /* v0.874 — Les améliorations de la bulle suivent l'ordre de l'onglet de l'arbre. */
 assert.ok(fs.readFileSync('editor.js','utf8').includes("const ams=sansAmeliorationsRemplacees(tenues).sort((x,y)=>rangA(x)[0]-rangA(y)[0]||rangA(x)[1]-rangA(y)[1]);"),'v0.874 : ordre des améliorations dans la bulle');
@@ -5770,20 +5771,18 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("rose:'#b04a8a',plasma:'#
 /* v0.850 — Le Mécaniste : classe rose-violet, 12 PV, Savoir, Perception et Technique ; sa planche d'icônes. */
 {const ed=fs.readFileSync('editor.js','utf8'),cb=fs.readFileSync('combat.js','utf8');
  assert.ok(ed.includes("if(!c.semisForge.includes('classe-mecaniste')){")&&cb.includes("'Mécaniste':['Savoir','Perception','Technique']")&&fs.existsSync('img/planches/MECANISTE.webp'),'v0.850 : la classe Mécaniste et sa planche');}
-/* v0.849 — Une réaction disponible brille dans la barre. */
-{const page=fs.readFileSync('index.html','utf8');assert.ok(page.includes("peut:libre,rayonne:(debut||(talent.type==='reac'&&!!eff.peut))&&libre,"),'v0.849 : la réaction disponible brille');}
+/* v1.609 — Une réaction part toute seule : ni fenêtre, ni marque, ni bouton qui brille ou se presse. */
+{const page=fs.readFileSync('index.html','utf8');assert.ok(page.includes("const auto=code.type==='reac',")&&page.includes('agir:()=>{if(auto)return;')&&page.includes('setTimeout(()=>replique(b,a),300);reactionsAuto();return r}')
+  &&!/fenetreAncre|interventionAttente|interventionMarque|demandeIntervention/.test(page),'v1.609 : réactions automatiques');}
 /* v0.848 — Rouvrir la carte en cours garde le zoom. */
 {const mp=fs.readFileSync('maps.js','utf8');assert.ok(mp.includes(" const memeCarte=currentMapId===id;")&&mp.includes(" if(!memeCarte)resetMapZoom();showPage('table');render();"),'v0.848 : la même carte garde son zoom');}
-/* v0.846 — Intervention a son bouton de réaction ; les talents de début de combat ont leur fenêtre en haut de l'écran. */
+/* v0.846 — Les talents de début de combat ont leur fenêtre en haut de l'écran. */
 {const page=fs.readFileSync('index.html','utf8');
- assert.ok(page.includes(" intervention:{fn:intervention,\n  peut:a=>interventionEnCours(a),")&&page.includes("if(choixIntervention&&choixIntervention.g===a.id&&choixIntervention.choix&&(choixIntervention.cle||'intervention')===cle){choixIntervention.choix(true);return null}"),'v0.846 : le bouton d’Intervention');
  assert.ok(page.includes("function majFenetresDebut(){if(fenDebut){fenDebut.el.remove();fenDebut=null}}")&&page.includes("bs=bs.filter(b=>b&&(talentDebut(b.talent)||talentDebutTour(b.talent,a))&&b.peut);")&&page.includes("if(typeof majFenetresDebut==='function')queueMicrotask(majFenetresDebut);"),'v0.846 : la fenêtre des talents de début de combat');}
-/* v0.845 — Le « ! » au-dessus du porteur tant que Vengeance est ouverte. */
-{const page=fs.readFileSync('index.html','utf8');assert.ok(page.includes("else if(vengeanceOuverte(a)||(typeof interventionMarque!=='undefined'&&interventionMarque===a.id))marque=")&&page.includes("function vengeanceOuverte(a){if(!a||!alive(a)||!a.vengeance)return false;"),'v0.845 : le « ! » de Vengeance');}
 /* v0.844 — Vengeance : blessé par un adversaire au contact, le porteur lui rend une Attaque gratuite. */
 {const page=fs.readFileSync('index.html','utf8'),cb=fs.readFileSync('combat.js','utf8');
  assert.ok(cb.includes("vengeance:{cle:'vengeance',nom:'Vengeance',type:'reac',")&&page.includes("porteEffet(talentsCodes(b),'vengeance')&&contactsDe(b).includes(a))b.vengeance={de:a.id,tour:round};")
-  &&page.includes("delete a.vengeance;selected=actors.indexOf(a);attack({vises:[actors.indexOf(b)],sansAction:true});return null}"),'v0.844 : Vengeance ouverte par le coup reçu au contact, une Attaque gratuite');}
+  &&page.includes("delete a.vengeance;selected=actors.indexOf(a);attack({vises:[actors.indexOf(b)],sansAction:true,libre:true});return null}"),'v0.844 : Vengeance ouverte par le coup reçu au contact, une Attaque gratuite');}
 /* v0.843 — Prix des bonus par ligne de l'arbre : 100 par ligne pour Dégâts, Endurance et PV, 100 de plus pour Vie, 50 pour une compétence. */
 {const ed=fs.readFileSync('editor.js','utf8');
  assert.ok(ed.includes("const base=carac==='comp'?50:['dmg','endu','pv'].includes(carac)?100*L:carac==='vie'?100*(L+1):null;")&&ed.includes("if(x.ligneAuto!==L){prixBonusLigne(x,L);x.ligneAuto=L;change=true}"),'v0.843 : le barème par ligne, recalculé au changement de ligne');
@@ -5794,12 +5793,11 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("rose:'#b04a8a',plasma:'#
 {const ed=fs.readFileSync('editor.js','utf8');
  assert.ok(ed.includes("const k=structuredClone(x);k.id=crypto.randomUUID();k.famille=talentFamily(T);k.voie=T.voie||'';delete k.pos;")&&ed.includes("c.addEventListener('dragstart',e=>{glisse=x;bonusTenu=bonus?x:null;"),'v0.840 : la copie du bonus glissé sur un talent');
  assert.ok(ed.includes("function selMecanique(valeur,premiere){")&&ed.includes("if(premiere&&premiere!==GENERIQUES)rangs=[premiere,...rangs.filter(k=>k!==premiere)];"),'v0.840 : la classe éditée en tête des mécaniques');}
-/* v0.839 — Intervention : le coup d'un adversaire attend 10 s le choix du porteur, « ! » au-dessus de lui ; Intervenir le pose au contact et prend sa Réaction. */
+/* v0.839 — Intervention : avant le coup d'un adversaire, le porteur se pose au contact de l'allié et prend sa Réaction. */
 {const page=fs.readFileSync('index.html','utf8'),cb=fs.readFileSync('combat.js','utf8'),lv=fs.readFileSync('live.js','utf8');
  assert.ok(cb.includes("intervention:{cle:'intervention',nom:'Intervention',type:'reac',"),'v0.839 : le talent Intervention');
- assert.ok(page.includes("return attackSansIntervention(opts)}")&&page.includes("const iv=interventionPossible(a,vises);if(iv){demandeIntervention(iv,a,opts);return}")
-  &&page.includes("const minuterie=setTimeout(()=>fini(false),10000);")&&page.includes("if(bouge){croises=avant;ramasseContacts(g,croises,depart,mapSize(),walls());")&&page.includes("degatsOpportunite(g,[...croises]);render();scheduleSave()}"),'v0.839 : la pause, le choix, le déplacement');
- assert.ok(page.includes("(typeof interventionMarque!=='undefined'&&interventionMarque===a.id))marque=")&&lv.includes("rec.effet==='intervention'&&typeof interventionRecue==='function'"),'v0.839 : le « ! » et la réponse du joueur par la table');}
+ assert.ok(page.includes("return attackSansIntervention(opts)}")&&page.includes("const iv=interventionPossible(a,vises);if(iv){intervient(iv,a,opts);return}")
+  &&page.includes("if(bouge){croises=avant;ramasseContacts(g,croises,depart,mapSize(),walls());")&&page.includes("degatsOpportunite(g,[...croises]);render();scheduleSave()}"),'v0.839 : le déplacement');}
 /* v0.838 — Gardien : allié visible, la moitié de ses dégâts au contact, Totalité et Deux alliés ; Gardé en vert. */
 {const page=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8'),cb=fs.readFileSync('combat.js','utf8');
  assert.ok(page.includes("function passeParLeGardien(b,degats){")&&page.includes("{const x=passeParLeGardien(b,reste);if(x){reste=x.reste;gardien.push(...x.dits)}}")&&page.includes("porteEffet(talentsCodes(g),'gardientotal')?degats:Math.min(partDuRempart(degats),degats)"),'v0.838 : le Gardien prend la moitié, la totalité amélioré');
@@ -6243,7 +6241,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
  ctxO.actors[1].checks=[1,0,0];assert.equal(ctxO.ouvertureCombat(),false,'un PA aussi');
  ctxO.actors[1].checks=[0,0,0];ctxO.round=2;assert.equal(ctxO.ouvertureCombat(),false,'passé le premier tour, plus du combat');ctxO.round=1;
  assert.deepEqual([{effet:'gardien'},{effet:'gardien',debutCombat:false},{debutCombat:true},{}].map(ctxO.t),[true,false,true,false]);
- assert.ok(page.includes("peut:libre,rayonne:(debut||(talent.type==='reac'&&!!eff.peut))&&libre,")&&page.includes("if(b&&t.rayonne)b.classList.add('debut-combat')")
+ assert.ok(page.includes("peut:libre,rayonne:debut&&libre,")&&page.includes("if(b&&t.rayonne)b.classList.add('debut-combat')")
   &&page.includes("else if(debutEnAttente(a))marque=boutonsDebut(a,i);")&&src.includes("if(t.rayonne)b.classList.add('debut-combat');")&&src.includes('name="debutCombat"'),'les talents de début de combat');
  assert.ok(page.includes("function estMort(a){return !!a&&a.hero===true&&(a.poussiere===true||a.vie!==undefined&&a.vie!==null&&Math.trunc(Number(a.vie))<=0&&")
   &&page.includes("+(estMort(a)?' mort':'')")&&src.includes("if(estMort(a)){c.classList.add('mort');")&&src.includes("function ressusciter(a){if(view!=='mj'||!estMort(a)||a.poussiere===true)return;")

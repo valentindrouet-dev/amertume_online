@@ -884,9 +884,11 @@ body.ui-refonte main.layout .barre-onglets>:is(.o-pa,.o-pm){display:none!importa
  body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond.on:not(:disabled,.inerte){filter:drop-shadow(0 0 1px #FFF8EA) drop-shadow(0 0 4px #C79A3B)}
  /* Le coût et le compte tiennent sur le bas du bouton, le chiffre du raccourci sur son coin : ils ne débordent plus sur l'autre rangée. */
  body.ui-refonte main.layout .barre-actions .cout-bas{bottom:-2px}
- body.ui-refonte main.layout .barre-actions .cout-bas.a-cote{right:-2px}
  body.ui-refonte main.layout .barre-actions .cout-bas .pt{width:calc(var(--t)*.27);height:calc(var(--t)*.27)}
  body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond .compte-rond{bottom:-2px;min-width:0;padding:0 3px;font-size:9px;border-width:1px}
+ /* v1.609 : sur un talent, l'Attaque ou un objet, le nombre en haut à droite, en grand ; le coût reste au bas, la touche ne bouge pas. */
+ body.ui-refonte main.layout .map-panel section.attack-card.barre-actions .choix-attaques button.btn-action.rond .compte-rond{left:auto;right:-2px;top:-2px;bottom:auto;transform:none;display:grid;place-items:center;box-sizing:border-box;min-width:max(18px,calc(var(--t)*.38));height:max(18px,calc(var(--t)*.38));padding:0 4px;
+  border:1.5px solid #F6CB73;border-radius:99px;background:#1B120D;color:#fff;font:900 max(14px,calc(var(--t)*.29))/1 AaoTexte,system-ui;z-index:3}
  /* v1.603 : écrit comme le niveau d'un aventurier dans la colonne, à cheval en bas à droite. */
  body.ui-refonte main.layout section.attack-card.barre-actions .choix-attaques button.btn-action[data-touche]:not(.pris)::after{left:auto;top:auto;right:2%;bottom:0;min-width:0;height:auto;border:0;border-radius:0;background:none;color:#fff;font:italic 900 max(13px,calc(var(--t)*.3))/1 'Frappe AAO',Georgia,serif;-webkit-text-stroke:.17em #392216;paint-order:stroke fill}
  /* Les cibles, au-dessus de la barre, gardent leur taille quand la barre est réduite. */
@@ -1306,8 +1308,9 @@ body.ui-refonte{--map-bg:#704524}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette #reveal[data-rang=u][data-rang]{background:radial-gradient(circle at 50% 35%,#4a8fe0,#1c4c9a)}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette #repos[data-rang=u][data-rang]{background:radial-gradient(circle at 50% 35%,#4ed873,#168a42)}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.gros-boutons{position:absolute;left:calc(50% - (var(--n,1) - 1)/2*49*var(--u) - 21*var(--u));top:auto;bottom:calc(46*var(--u));gap:calc(7*var(--u))}
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.gros-boutons>*{width:calc(42*var(--u));height:calc(42*var(--u));border:2px solid #F6CB73;border-radius:50%;background:radial-gradient(circle at 50% 35%,#995b2be6,#412718e6)}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.gros-boutons>*{width:calc(42*var(--u));height:calc(42*var(--u));border:2px solid #F6CB73;border-radius:50%;background:radial-gradient(circle at 50% 35%,#a3344a,#4a0f1c)}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.gros-boutons :is(svg,img){width:calc(24*var(--u));height:calc(24*var(--u))}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette #bouton-stats-combat :is(svg,img){width:calc(26*var(--u));height:calc(26*var(--u));fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
  /* Le combattant, en bas à gauche : son médaillon, ses chiffres, ses PV. */
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif{display:contents}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif::before{content:'';position:absolute;z-index:1;left:calc(20*var(--u));bottom:calc(20*var(--u));width:calc(124*var(--u));height:calc(124*var(--u));background:url(img/ui/kit-portrait.webp) center/100% 100% no-repeat;
@@ -1348,7 +1351,6 @@ body.sans-journal main.layout .journal-panel{display:none!important}
  body.ui-refonte.carte-pleine.sans-combattants main.layout>.stack>.panel:has(#round) :is(#next,#start-combat){padding-inline:2px;white-space:nowrap;font-size:13px}
  body.ui-refonte.carte-pleine main.layout :is(#groupe-actif,#groupe-adverses){flex:0 1 auto;min-height:0;max-height:100%;width:max-content;display:flex;flex-direction:column;align-items:flex-end;align-self:flex-end;gap:calc(3px*var(--e,1));margin-right:-12px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#D8B57C transparent;pointer-events:auto}
  body.ui-refonte.carte-pleine main.layout #groupe-adverses{align-items:flex-start;align-self:flex-start;margin:0 0 0 -12px}
- body.ui-refonte.carte-pleine #bouton-stats-combat{position:fixed;z-index:3;top:calc(var(--haut-table) + 180px);right:calc(188px*var(--e,1) + 12px);width:224px;margin:0;pointer-events:auto}
  /* --k : la taille selon le type. */
  body.ui-refonte :is(#groupe-actif,#groupe-adverses) .ga{--k:1;--u:calc(var(--e,1)*var(--k)*1px);position:relative;flex:none;width:calc(142*var(--u));height:calc(78*var(--u));padding:0;border:0;border-radius:0;box-shadow:none;text-shadow:none;transform:none;opacity:1;color:#FFF8E9;cursor:var(--p-main);
   background:linear-gradient(#F3EAD0,#F3EAD0) 100% 0/72% 1px no-repeat,linear-gradient(90deg,transparent 14%,#392216D9 48%,#392216A6)}
@@ -1439,7 +1441,7 @@ body.ui-refonte #dom-journal-quetes-corps .dom-quete-actions button{min-height:4
 /* La pointe seule de la flèche d'or de la planche (kit-vise-maitrise), couchée vers la droite. */
 #fleche-cible::before{content:'';position:absolute;--l:calc(var(--token)*.46);left:calc(var(--token)*.68);top:0;width:var(--l);height:calc(var(--l)*.58);translate:-50% -50%;rotate:-90deg;background:url(img/ui/kit-vise-maitrise.webp) bottom/100% auto no-repeat}
 /* Les pointeurs (CHARTE.md, « Pointeurs ») : images au double, point actif après elles ; un navigateur qui ne les lit pas garde les siens. */
-:root{--p-normal:default;--p-main:pointer;--p-attaque:pointer;--p-tir:crosshair;--p-magie:pointer;--p-soin:pointer;--p-mouvement:pointer;--p-interdit:not-allowed;--p-ruee:pointer;--p-porte:pointer;--p-fouille:pointer;--p-zone:crosshair}
+:root{--p-normal:default;--p-main:pointer;--p-attaque:pointer;--p-tir:crosshair;--p-magie:pointer;--p-soin:pointer;--p-mouvement:pointer;--p-interdit:not-allowed;--p-ruee:pointer;--p-fouille:pointer;--p-zone:crosshair}
 @supports (cursor:image-set(url(img/pointeurs/normal.webp) 2x) 1 1,default){:root{
  --p-normal:image-set(url(img/pointeurs/normal.webp) 2x) 1 1,default;
  --p-main:var(--p-normal);
@@ -1450,7 +1452,6 @@ body.ui-refonte #dom-journal-quetes-corps .dom-quete-actions button{min-height:4
  --p-mouvement:image-set(url(img/pointeurs/mouvement.webp) 2x) 1 1,pointer;
  --p-interdit:image-set(url(img/pointeurs/interdit.webp) 2x) 16 16,not-allowed;
  --p-ruee:image-set(url(img/pointeurs/ruee.webp) 2x) 1 1,pointer;
- --p-porte:image-set(url(img/pointeurs/porte.webp) 2x) 1 3,pointer;
  --p-fouille:image-set(url(img/pointeurs/fouille.webp) 2x) 10 11,pointer;
  --p-zone:image-set(url(img/pointeurs/zone.webp) 2x) 20 20,crosshair}}
 html,:where(select,label,output){cursor:var(--p-normal)}
@@ -1463,6 +1464,6 @@ html,:where(select,label,output){cursor:var(--p-normal)}
 [data-pointeur=ruee]{--pointeur:var(--p-ruee)}
 [data-pointeur=fouille]{--pointeur:var(--p-fouille)}
 [data-pointeur=zone]{--pointeur:var(--p-zone)}
-[data-pointeur]{cursor:var(--pointeur)!important}
+#map[data-pointeur]{cursor:var(--pointeur)!important}
 .placement #map[data-pointeur] *{cursor:inherit!important}
 :is(button,[role=button]):is(:disabled,.inerte){cursor:var(--p-interdit)!important}

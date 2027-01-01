@@ -1274,7 +1274,7 @@ function renderAttackChoices(){const boite=$('attack-choices');if(!boite)return;
   const compte=typeof compteDuTexte==='function'?compteDuTexte(t.texte):'';
   if(compte)b.append(Object.assign(document.createElement('span'),{className:'compte-rond',textContent:compte}));
   // v0.912 : à cheval sur le bas du rond, son coût en icônes de PA et de PM, trois au plus de chaque ; rien s'il est gratuit.
-  {const c=coutEnIcones(t.cout);if(c){if(compte)c.classList.add('a-cote');b.append(c)}}
+  {const c=coutEnIcones(t.cout);if(c)b.append(c)}
   inerte(b,!t.peut);b.setAttribute('aria-label',t.texte+' — '+t.titre);
   // Un talent de début de combat encore à faire rayonne, pour ne pas l'oublier.
   if(t.rayonne)b.classList.add('debut-combat');
